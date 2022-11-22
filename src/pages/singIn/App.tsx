@@ -5,6 +5,7 @@ import Ellipse from './images/ellipse/Ellipse.png'
 import linha1 from './images/lines/linha-1.png'
 import linha2 from './images/lines/linha-2.png'
 import linha3 from './images/lines/linha-3.png'
+import GreenButton from '../../components/Buttons/greenButton';
 
 function App() {
   return (
@@ -17,7 +18,14 @@ function App() {
            <img src={linha3} className="linha3" alt="linha3" />
         </div>
         <div className='login'>
-
+          <div className='buttonEntrar'>
+            <GreenButton name="ENTRAR"/>
+          </div>
+          <div className='cadastro'>
+            <a className='greenLink'
+            href="https://reactjs.org"
+            rel="noopener noreferrer">Cadastre-se</a>
+          </div>
         </div>
         <div className='aviso'>
           <span>
