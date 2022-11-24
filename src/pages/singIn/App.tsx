@@ -1,10 +1,10 @@
 import React from 'react';
 import './App.css';
 import backgroudLogin from './images/backgroundLogin.png';
-import Ellipse from './images/ellipse/Ellipse.png'
-import linha1 from './images/lines/linha-1.png'
-import linha2 from './images/lines/linha-2.png'
-import linha3 from './images/lines/linha-3.png'
+import Ellipse from './images/ellipse/Ellipse.png';
+import linha1 from './images/lines/linha-1.png';
+import linha2 from './images/lines/linha-2.png';
+import linha3 from './images/lines/linha-3.png';
 
 function App() {
   return (
@@ -16,9 +16,7 @@ function App() {
            <img src={linha2} className="linha2" alt="linha2" />
            <img src={linha3} className="linha3" alt="linha3" />
         </div>
-        <div className='login'>
-
-        </div>
+        <div className='login'></div>
         <div className='aviso'>
           <span>
               O Instituto de Meio Ambiente do Acre – IMAC, Autarquia Estadual, 
