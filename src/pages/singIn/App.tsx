@@ -1,15 +1,15 @@
 import React from 'react';
 import './App.css';
 import backgroudLogin from './images/backgroundLogin.png';
-import Ellipse from './images/ellipse/Ellipse.png'
-import linha1 from './images/lines/linha-1.png'
-import linha2 from './images/lines/linha-2.png'
+import Ellipse from './images/ellipse/Ellipse.png';
+import linha1 from './images/lines/linha-1.png';
+import linha2 from './images/lines/linha-2.png';
 import linha3 from './images/lines/linha-3.png'
 
 function App() {
   return (
     <div className="AppImac">
-      <header  style={{ backgroundImage: `url(${backgroudLogin})`}} className="App-header">
+      <header  style={{ backgroundImage: `url(${backgroudLogin})` }} className="App-header">
         <img src={Ellipse} className="App-ellipse" alt="Ellipse" />
         <div className='backgroundLines'>
            <img src={linha1} className="linha1" alt="linha1" />
