@@ -6,7 +6,7 @@ export const H1 = styled.h1`
     font-weight: 300;
     font-size: 48px;
     line-height: 59px;
-    color: ${props => `${props.color}`}
+    color: ${(props) => `${props.color}`}
 
 `;
 
@@ -20,7 +20,7 @@ export const H2 = styled.h2`
     font-weight: 300;
     font-size: 40px;
     line-height: 49px;
-    color: ${props => `${props.color}`}
+    color: ${(props) => `${props.color}`}
 `;
 
 export const H2Bold = styled(H2)`
@@ -33,7 +33,7 @@ export const H3 = styled.h3`
     font-weight: 300;
     font-size: 33px;
     line-height: 40px;
-    color: ${props => `${props.color}`}
+    color: ${(props) => `${props.color}`}
 `;
 
 export const H3Bold = styled(H3)`
@@ -46,7 +46,7 @@ export const H4 = styled.h4`
     font-weight: 300;
     font-size: 28px;
     line-height: 34px;
-    color: ${props => `${props.color}`}
+    color: ${(props) => `${props.color}`}
 `;
 
 export const H4Bold = styled(H4)`
@@ -59,13 +59,12 @@ export const H5 = styled.h5`
     font-weight: 300;
     font-size: 23px;
     line-height: 28px;
-    color: ${props => `${props.color}`}
+    color: ${(props) => `${props.color}`}
 `;
 
 export const H5Bold = styled(H5)`
     font-weight: 700;
 `;
-
 
 export const H6 = styled.h6`
     font-family: 'Montserrat';
@@ -73,7 +72,7 @@ export const H6 = styled.h6`
     font-weight: 300;
     font-size: 19px;
     line-height: 23px;
-    color: ${props => `${props.color}`}
+    color: ${(props) => `${props.color}`}
 `;
 
 export const H6Bold = styled(H6)`
@@ -86,7 +85,7 @@ export const P = styled.p`
     font-weight: 400;
     font-size: 16px;
     line-height: 20px;
-    color: ${props => `${props.color}`}
+    color: ${(props) => `${props.color}`}
 `;
 
 export const PBold = styled(P)`
@@ -99,7 +98,7 @@ export const Small = styled.small`
     font-weight: 400;
     font-size: 14px;
     line-height: 17px;
-    color: ${props => `${props.color}`}
+    color: ${(props) => `${props.color}`}
 `;
 
 export const SmallBold = styled(Small)`

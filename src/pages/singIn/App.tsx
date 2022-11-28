@@ -1,4 +1,4 @@
-import {Small} from '../../styles';
+import { Small } from '../../styles';
 import './App.css';
 import backgroudLogin from './images/backgroundLogin.png';
 import Ellipse from './images/ellipse/Ellipse.png';
@@ -19,13 +19,13 @@ function App() {
           <img src={linha2} className="linha2" alt="linha2" />
           <img src={linha3} className="linha3" alt="linha3" />
         </div>
-        <div className='login'></div>
-        <div className='aviso'>
+        <div className="login"></div>
+        <div className="aviso">
           <Small>
-              O Instituto de Meio Ambiente do Acre – IMAC, Autarquia Estadual, 
-              foi criada através da lei nº 851, de 23 de outubro de 1986 e tem 
-              como princípio básico ser o executor da política ambiental do Estado, 
-              dentro dos preceitos estabelecidos pela Lei nº 1117/94.
+            O Instituto de Meio Ambiente do Acre – IMAC, Autarquia Estadual, foi
+            criada através da lei nº 851,de 23 de outubro de 1986 e tem como
+            princípio básico ser o executor da política ambiental do Estado,
+            dentro dos preceitos estabelecidos pela Lei nº 1117/94.
           </Small>
         </div>
       </header>
