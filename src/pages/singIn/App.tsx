@@ -1,4 +1,3 @@
-import React from 'react';
 import './App.css';
 import backgroudLogin from './images/backgroundLogin.png';
 import Ellipse from './images/ellipse/Ellipse.png'
@@ -10,29 +9,23 @@ import GreenButton from '../../components/Buttons/greenButton';
 function App() {
   return (
     <div className="AppImac">
-      <header  style={{ backgroundImage: `url(${backgroudLogin})`}} className="App-header">
+      <header
+        style={{ backgroundImage: `url(${backgroudLogin})` }}
+        className="App-header"
+      >
         <img src={Ellipse} className="App-ellipse" alt="Ellipse" />
-        <div className='backgroundLines'>
-           <img src={linha1} className="linha1" alt="linha1" />
-           <img src={linha2} className="linha2" alt="linha2" />
-           <img src={linha3} className="linha3" alt="linha3" />
+        <div className="backgroundLines">
+          <img src={linha1} className="linha1" alt="linha1" />
+          <img src={linha2} className="linha2" alt="linha2" />
+          <img src={linha3} className="linha3" alt="linha3" />
         </div>
-        <div className='login'>
-          <div className='buttonEntrar'>
-            <GreenButton name="ENTRAR"/>
-          </div>
-          <div className='cadastro'>
-            <a className='greenLink'
-            href="https://reactjs.org"
-            rel="noopener noreferrer">Cadastre-se</a>
-          </div>
-        </div>
-        <div className='aviso'>
+        <div className="login"></div>
+        <div className="aviso">
           <span>
-              O Instituto de Meio Ambiente do Acre – IMAC, Autarquia Estadual, 
-              foi criada através da lei nº 851, de 23 de outubro de 1986 e tem 
-              como princípio básico ser o executor da política ambiental do Estado, 
-              dentro dos preceitos estabelecidos pela Lei nº 1117/94.
+            O Instituto de Meio Ambiente do Acre – IMAC, Autarquia Estadual, foi
+            criada através da lei nº 851, de 23 de outubro de 1986 e tem como
+            princípio básico ser o executor da política ambiental do Estado,
+            dentro dos preceitos estabelecidos pela Lei nº 1117/94.
           </span>
         </div>
       </header>
