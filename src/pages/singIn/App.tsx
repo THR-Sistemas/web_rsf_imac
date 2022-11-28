@@ -1,3 +1,4 @@
+import { Small } from '../../styles';
 import './App.css';
 import backgroudLogin from './images/backgroundLogin.png';
 import Ellipse from './images/ellipse/Ellipse.png'
@@ -21,12 +22,12 @@ function App() {
         </div>
         <div className="login"></div>
         <div className="aviso">
-          <span>
+          <Small>
             O Instituto de Meio Ambiente do Acre – IMAC, Autarquia Estadual, foi
-            criada através da lei nº 851, de 23 de outubro de 1986 e tem como
+            criada através da lei nº 851,de 23 de outubro de 1986 e tem como
             princípio básico ser o executor da política ambiental do Estado,
             dentro dos preceitos estabelecidos pela Lei nº 1117/94.
-          </span>
+          </Small>
         </div>
       </header>
     </div>
