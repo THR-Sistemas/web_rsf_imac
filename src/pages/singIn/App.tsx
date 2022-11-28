@@ -1,12 +1,13 @@
 import { SmallBold, H6Bold, Small } from '../../assets/styles';
 import './App.css';
-import backgroudLogin from './images/backgroundLogin.png';
-import Ellipse from './images/ellipse/Ellipse.png';
-import linha1 from './images/lines/linha-1.png';
-import linha2 from './images/lines/linha-2.png';
-import linha3 from './images/lines/linha-3.png';
+import backgroudLogin from '../../images/backgroundLogin.png';
+import Ellipse from '../../images/ellipse/Ellipse.png';
+import linha1 from '../../images/lines/linha-1.png';
+import linha2 from '../../images/lines/linha-2.png';
+import linha3 from '../../images/lines/linha-3.png';
 import GreenButton from '../../components/Buttons/greenButton';
 import InputText from '../../components/inputText/inputText';
+import ImacLogo from '../../components/IMAC/imacLogo';
 
 function App() {
   return (
@@ -23,6 +24,9 @@ function App() {
         </div>
         <div className="login">
           <div>
+            <div>
+              <ImacLogo />
+            </div>
             <div>
               <H6Bold>CPF</H6Bold>
               <InputText></InputText>
