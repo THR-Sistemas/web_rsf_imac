@@ -105,7 +105,8 @@ export const Small = styled.small`
     font-size: 14px;
     line-height: 17px;
     margin:0px;
-    color: ${(props) => `${props.color}`}
+    color: ${(props) => `${props.color}`};
+    font-size: ${(props) => `${props.fontSize}`}
 `;
 
 export const SmallBold = styled(Small)`

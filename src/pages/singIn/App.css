@@ -102,7 +102,13 @@
   display: inline-block
 }
 
-.checkbox {
-  background-color: #1D4A36;
-  border: 1px solid #D6DF24;
+#imacLogo {
+  margin-bottom: 20px;
+  margin-top: 45px;
+  position: relative;
 }
+
+.loginData {
+  position: relative;
+}
+

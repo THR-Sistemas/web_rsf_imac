@@ -24,10 +24,11 @@ function App() {
         </div>
         <div className="login">
           <div>
-            <div>
+            <div id="imacLogo">
               <ImacLogo />
+              <Small fontSize="8px">INSTITUTO DO MEIO AMBIENTE DO ACRE</Small>
             </div>
-            <div>
+            <div className="loginData">
               <H6Bold>CPF</H6Bold>
               <InputText></InputText>
               <H6Bold>SENHA</H6Bold>
@@ -45,7 +46,7 @@ function App() {
             <GreenButton name="ENTRAR" />
           </div>
           <div>
-            <H6Bold color="#D6DF24">Cadastre-se</H6Bold>
+            <SmallBold color="#D6DF24">Cadastre-se</SmallBold>
           </div>
         </div>
         <div className="aviso">
