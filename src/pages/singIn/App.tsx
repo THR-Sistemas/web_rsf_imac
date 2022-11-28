@@ -1,10 +1,10 @@
-import { Small } from '../../styles';
+import { Small, P } from '../../styles';
 import './App.css';
 import backgroudLogin from './images/backgroundLogin.png';
-import Ellipse from './images/ellipse/Ellipse.png'
-import linha1 from './images/lines/linha-1.png'
-import linha2 from './images/lines/linha-2.png'
-import linha3 from './images/lines/linha-3.png'
+import Ellipse from './images/ellipse/Ellipse.png';
+import linha1 from './images/lines/linha-1.png';
+import linha2 from './images/lines/linha-2.png';
+import linha3 from './images/lines/linha-3.png';
 import GreenButton from '../../components/Buttons/greenButton';
 
 function App() {
@@ -20,7 +20,12 @@ function App() {
           <img src={linha2} className="linha2" alt="linha2" />
           <img src={linha3} className="linha3" alt="linha3" />
         </div>
-        <div className="login"></div>
+        <div className="login">
+          <div className="buttonEntrar">
+            <GreenButton name="ENTRAR" />
+          </div>
+          <P color="#D6DF24"> Cadastre-se </P>
+        </div>
         <div className="aviso">
           <Small>
             O Instituto de Meio Ambiente do Acre – IMAC, Autarquia Estadual, foi
