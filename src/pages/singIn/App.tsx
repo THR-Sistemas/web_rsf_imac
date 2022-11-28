@@ -1,4 +1,4 @@
-import { Small, P } from '../../styles';
+import { Small, P, H6 } from '../../assets/styles';
 import './App.css';
 import backgroudLogin from './images/backgroundLogin.png';
 import Ellipse from './images/ellipse/Ellipse.png';
@@ -21,10 +21,17 @@ function App() {
           <img src={linha3} className="linha3" alt="linha3" />
         </div>
         <div className="login">
+          <div className="forgotPassword">
+            <input type="checkbox" />
+            <P>Lembrar CPF</P>
+            <P color="#D6DF24">Esqueci minha senha</P>
+          </div>
           <div className="buttonEntrar">
             <GreenButton name="ENTRAR" />
           </div>
-          <P color="#D6DF24"> Cadastre-se </P>
+          <div>
+            <H6 color="#D6DF24">Cadastre-se</H6>
+          </div>
         </div>
         <div className="aviso">
           <Small>
