@@ -86,8 +86,23 @@
 .buttonEntrar {
   position: relative;
   left:10%;
+  margin-top: 30px;
 }
 
 .forgotPassword {
   orientation: horizontal;
+}
+
+.cpfSelection { 
+  display: inline-block;
+  margin-right: 50px;
+
+}
+.forgotPassword { 
+  display: inline-block
+}
+
+.checkbox {
+  background-color: #1D4A36;
+  border: 1px solid #D6DF24;
 }

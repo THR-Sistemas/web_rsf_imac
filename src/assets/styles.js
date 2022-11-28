@@ -6,8 +6,8 @@ export const H1 = styled.h1`
     font-weight: 300;
     font-size: 48px;
     line-height: 59px;
+    margin:0px;
     color: ${(props) => `${props.color}`}
-
 `;
 
 export const H1Bold = styled(H1)`
@@ -20,6 +20,7 @@ export const H2 = styled.h2`
     font-weight: 300;
     font-size: 40px;
     line-height: 49px;
+    margin:0px;
     color: ${(props) => `${props.color}`}
 `;
 
@@ -33,6 +34,7 @@ export const H3 = styled.h3`
     font-weight: 300;
     font-size: 33px;
     line-height: 40px;
+    margin:0px;
     color: ${(props) => `${props.color}`}
 `;
 
@@ -46,6 +48,7 @@ export const H4 = styled.h4`
     font-weight: 300;
     font-size: 28px;
     line-height: 34px;
+    margin:0px;
     color: ${(props) => `${props.color}`}
 `;
 
@@ -59,6 +62,7 @@ export const H5 = styled.h5`
     font-weight: 300;
     font-size: 23px;
     line-height: 28px;
+    margin:0px;
     color: ${(props) => `${props.color}`}
 `;
 
@@ -72,6 +76,7 @@ export const H6 = styled.h6`
     font-weight: 300;
     font-size: 19px;
     line-height: 23px;
+    margin:10px;
     color: ${(props) => `${props.color}`}
 `;
 
@@ -85,6 +90,7 @@ export const P = styled.p`
     font-weight: 400;
     font-size: 16px;
     line-height: 20px;
+    margin:0px;
     color: ${(props) => `${props.color}`}
 `;
 
@@ -98,6 +104,7 @@ export const Small = styled.small`
     font-weight: 400;
     font-size: 14px;
     line-height: 17px;
+    margin:0px;
     color: ${(props) => `${props.color}`}
 `;
 
