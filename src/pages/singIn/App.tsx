@@ -2,9 +2,9 @@ import { SmallBold, H6Bold, Small } from '../../assets/styles';
 import './App.css';
 import backgroudLogin from '../../images/backgroundLogin.png';
 import Ellipse from '../../images/ellipse/Ellipse.png';
-import linha1 from '../../images/lines/linha-1.png';
-import linha2 from '../../images/lines/linha-2.png';
-import linha3 from '../../images/lines/linha-3.png';
+// import linha1 from '../../images/lines/linha-1.png';
+// import linha2 from '../../images/lines/linha-2.png';
+// import linha3 from '../../images/lines/linha-3.png';
 import GreenButton from '../../components/Buttons/greenButton';
 import InputText from '../../components/inputText/inputText';
 import ImacLogo from '../../components/IMAC/imacLogo';
@@ -17,16 +17,15 @@ function App() {
         className="App-header"
       >
         <img src={Ellipse} className="App-ellipse" alt="Ellipse" />
-        <div className="backgroundLines">
+        {/* <div className="backgroundLines">
           <img src={linha1} className="linha1" alt="linha1" />
           <img src={linha2} className="linha2" alt="linha2" />
           <img src={linha3} className="linha3" alt="linha3" />
-        </div>
+        </div> */}
         <div className="login">
           <div>
             <div id="imacLogo">
-              <ImacLogo />
-              <Small fontSize="8px">INSTITUTO DO MEIO AMBIENTE DO ACRE</Small>
+              <ImacLogo footerLogo="true" />
             </div>
             <div className="loginData">
               <H6Bold>CPF</H6Bold>

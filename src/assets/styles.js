@@ -104,7 +104,6 @@ export const Small = styled.small`
     font-weight: 400;
     font-size: 14px;
     line-height: 17px;
-    margin:0px;
     color: ${(props) => `${props.color}`};
     font-size: ${(props) => `${props.fontSize}`}
 `;
