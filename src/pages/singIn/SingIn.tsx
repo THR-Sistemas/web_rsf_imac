@@ -7,6 +7,7 @@ import Ellipse from '../../images/ellipse/Ellipse.png';
 // import linha3 from '../../images/lines/linha-3.png';
 import GreenButton from '../../components/Buttons/greenButton';
 import ImacLogo from '../../components/IMAC/imacLogo';
+import { Link } from 'react-router-dom';
 
 function SingIn() {
   return (
@@ -44,7 +45,9 @@ function SingIn() {
             <GreenButton name="ENTRAR" />
           </div>
           <div>
-            <SmallBold color="#D6DF24">Cadastre-se</SmallBold>
+            <Link to="/singUp">
+              <SmallBold color="#D6DF24">Cadastre-se</SmallBold>
+            </Link>
           </div>
         </div>
         <div className="aviso">
