@@ -1,5 +1,5 @@
 import { SmallBold, H6Bold, Small } from '../../assets/styles';
-import './App.css';
+import './SingIn.css';
 import backgroudLogin from '../../images/backgroundLogin.png';
 import Ellipse from '../../images/ellipse/Ellipse.png';
 // import linha1 from '../../images/lines/linha-1.png';
@@ -9,7 +9,7 @@ import GreenButton from '../../components/Buttons/greenButton';
 import InputText from '../../components/inputText/inputText';
 import ImacLogo from '../../components/IMAC/imacLogo';
 
-function App() {
+function SingIn() {
   return (
     <div className="AppImac">
       <header
@@ -61,4 +61,4 @@ function App() {
   );
 }
 
-export default App;
+export default SingIn;
