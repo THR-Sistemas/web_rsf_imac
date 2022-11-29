@@ -1,0 +1,15 @@
+.profileData {
+   /* background-color: rgb(241, 222, 199); */
+   margin-top:10%;
+   width: 40%;
+   margin-left: 5%;
+}
+
+.labelA {
+    display: inline-block
+}
+
+.labelB {
+    display: inline-block;
+    margin-left: 10px;
+}

@@ -49,11 +49,11 @@ export const H4 = styled.h4`
     font-size: 28px;
     line-height: 34px;
     margin:0px;
-    color: ${(props) => `${props.color}`}
+    color: ${(props) => `${props.color}`};
 `;
 
 export const H4Bold = styled(H4)`
-    font-weight: 700;
+    font-weight: bolder;
 `;
 
 export const H5 = styled.h5`
@@ -110,4 +110,20 @@ export const Small = styled.small`
 
 export const SmallBold = styled(Small)`
     font-weight: 700;
+`;
+
+export const Input = styled.input`
+    border-radius: 8px;
+    width: 490px;
+    height: 40px;
+    background: #FFFFFF;
+    width: ${(props) => `${props.Width}`};
+    box-sizing: border-box;
+    border: 1px solid #DCDCDC;
+`;
+
+export const InputLogin = styled(Input)`
+    width: 80%;
+    background: #D9D9D9;
+    border: none;
 `;
