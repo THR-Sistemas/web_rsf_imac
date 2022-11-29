@@ -1,7 +1,6 @@
-import { H4Bold, Input, PBold } from '../../assets/styles';
+import { H4Bold, Input, PBold, GreyButtom } from '../../assets/styles';
 import profileDataBackgroud from '../../images/Icons/profileDataBackgroud.png';
 import picProfile from '../../images/Icons/picProfileDark.png';
-import StandarButtom from '../../components/Buttons/standart/standarButtom';
 import './singUp.css';
 
 function SingUp() {
@@ -48,7 +47,7 @@ function SingUp() {
           </form>
         </div>
         <div className="newProfileButton">
-          <StandarButtom name="PRÓXIMO" />
+          <GreyButtom type="submit" value="PRÓXIMO" />
         </div>
       </div>
       <div className="profileDataBackgroud">
