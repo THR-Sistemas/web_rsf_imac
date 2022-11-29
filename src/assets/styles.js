@@ -127,3 +127,34 @@ export const InputLogin = styled(Input)`
     background: #D9D9D9;
     border: none;
 `;
+
+export const GreyButtom = styled.input`
+    color: white;
+    background: #798597;
+    border-radius: 100px;
+    width: 150px;
+    height: 35px;
+    border: none;
+    width: ${(props) => `${props.Width}`};
+    height: ${(props) => `${props.Height}`};
+`;
+
+export const BlueButtom = styled(GreyButtom)`
+    background: #2791F3;
+`;
+
+export const GreenButtom = styled(GreyButtom)`
+    background: #8CBE29;
+`;
+
+export const YellowButtom = styled(GreyButtom)`
+    background: #FDBF0F;
+`;
+
+export const SecundaryBlueButtom = styled(GreyButtom)`
+    background: #94C5E8;
+`;
+
+export const SecundaryGreenButtom = styled(GreyButtom)`
+    background: #9CDBAD;
+`;
