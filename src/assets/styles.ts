@@ -98,7 +98,11 @@ export const PBold = styled(P)`
     font-weight: 700;
 `;
 
-export const Small = styled.small`
+interface SmallProps {
+  fontSize?: string;
+}
+
+export const Small = styled.small<SmallProps>`
     font-family: 'Montserrat';
     font-style: normal;
     font-weight: 400;
@@ -112,7 +116,11 @@ export const SmallBold = styled(Small)`
     font-weight: 700;
 `;
 
-export const Input = styled.input`
+interface InputProps {
+  Width?: string;
+}
+
+export const Input = styled.input<InputProps>`
     border-radius: 8px;
     width: 490px;
     height: 40px;
@@ -128,7 +136,12 @@ export const InputLogin = styled(Input)`
     border: none;
 `;
 
-export const GreyButtom = styled.input`
+interface ButtonProps {
+  Width?: string;
+  Height?: string;
+}
+
+export const GreyButtom = styled.input<ButtonProps>`
     color: white;
     background: #798597;
     border-radius: 100px;

@@ -1,15 +1,18 @@
-import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
+import { Routes, Route } from 'react-router-dom';
 import SingUp from './pages/singUp/singUp';
 import SingIn from './pages/singIn/SingIn';
+import Home from './pages/Home';
+import Navbar from './components/Navbar';
 
 function Routing() {
   return (
-    <Router>
-      <Routes>
-        <Route path="/singUp" element={<SingUp />} />
-        <Route path="/" element={<SingIn />} />
-      </Routes>
-    </Router>
+    <Routes>
+      <Route path="/singUp" element={<SingUp />} />
+      <Route path="/login" element={<SingIn />} />
+      <Route element={<Navbar />}>
+        <Route path="/" element={<Home />} />
+      </Route>
+    </Routes>
   );
 }
 
