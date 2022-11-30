@@ -1,0 +1,45 @@
+.profileData {
+   /* background-color: rgb(241, 222, 199); */
+   width: 40%;
+   margin-left: 5%;
+   margin-top: 7%;
+   display: inline-block;
+}
+
+.newProfileButton {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    margin-top: 30px;
+}
+
+.labelA {
+    margin-top: 18px;
+    display: inline-block
+}
+
+.labelB {
+    display: inline-block;
+    margin-left: 10px;
+}
+
+.profileDataBackgroud {
+    display: inline-block;
+    margin-left: 5%;
+}
+
+.picProfile {
+    height: 60px;
+    margin-bottom: 20px;
+}
+
+.titleProfileData {
+    margin-bottom: 30px;
+}
+
+.singleLabel { 
+    margin-top: 18px;
+}
+
+

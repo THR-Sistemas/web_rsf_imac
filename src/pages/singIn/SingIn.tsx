@@ -1,4 +1,4 @@
-import { SmallBold, H6Bold, Small } from '../../assets/styles';
+import { SmallBold, H6Bold, Small, InputLogin } from '../../assets/styles';
 import './SingIn.css';
 import backgroudLogin from '../../images/backgroundLogin.png';
 import Ellipse from '../../images/ellipse/Ellipse.png';
@@ -6,8 +6,8 @@ import Ellipse from '../../images/ellipse/Ellipse.png';
 // import linha2 from '../../images/lines/linha-2.png';
 // import linha3 from '../../images/lines/linha-3.png';
 import GreenButton from '../../components/Buttons/greenButton';
-import InputText from '../../components/inputText/inputText';
 import ImacLogo from '../../components/IMAC/imacLogo';
+import { Link } from 'react-router-dom';
 
 function SingIn() {
   return (
@@ -29,9 +29,9 @@ function SingIn() {
             </div>
             <div className="loginData">
               <H6Bold>CPF</H6Bold>
-              <InputText></InputText>
+              <InputLogin type="text" name="inputText" />
               <H6Bold>SENHA</H6Bold>
-              <InputText></InputText>
+              <InputLogin type="text" name="inputText" />
             </div>
             <div className="cpfSelection">
               <input className="checkbox" type="checkbox" />
@@ -45,7 +45,9 @@ function SingIn() {
             <GreenButton name="ENTRAR" />
           </div>
           <div>
-            <SmallBold color="#D6DF24">Cadastre-se</SmallBold>
+            <Link to="/singUp">
+              <SmallBold color="#D6DF24">Cadastre-se</SmallBold>
+            </Link>
           </div>
         </div>
         <div className="aviso">
