@@ -1,5 +1,5 @@
 import { PBold } from '../../assets/styles';
-import profileDataBackgroud from '../../images/Icons/profileDataBackgroud.png';
+import profileDataBackgroud from '../../images/Icons/halfProfile.png';
 import picProfile from '../../images/Icons/picProfileDark.png';
 import './index.css';
 import Button from '../../components/styled/Buttons/Button';
@@ -12,8 +12,17 @@ import H4 from '../../components/styled/Texts/H4';
 
 function SingUp() {
   return (
-    <Div px="3rem">
-      <Flex width="100%" className="a">
+    <Div
+      style={{ backgroundImage: `url(${profileDataBackgroud})` }}
+      backgroundRepeat="no-repeat"
+      backgroundSize="50%"
+      backgroundPosition="right"
+      px="3rem"
+      border="1px solid #DCDCDC"
+      height="100vh"
+      width="100vw"
+    >
+      <Flex>
         <Div className="profileData">
           <img src={picProfile} alt="picProfile" className="picProfile" />
           <Div className="titleProfileData">
@@ -57,19 +66,16 @@ function SingUp() {
               </Div>
             </form>
           </Div>
-          <Div backgroundColor="black">
+          <Div>
             <Button
               backgroundColor="dark-primary-400"
               type="submit"
               width="150px"
+              marginLeft="35%"
             >
               PRÓXIMO
             </Button>
-            {/* <GreyButtom type="submit" value="PRÓXIMO" /> */}
           </Div>
-        </Div>
-        <Div className="profileDataBackgroud" width="50%">
-          <img src={profileDataBackgroud} alt="picProfile" />
         </Div>
       </Flex>
     </Div>
