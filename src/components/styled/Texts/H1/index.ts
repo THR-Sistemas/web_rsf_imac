@@ -1,5 +1,5 @@
 import styled from 'styled-components';
-import BaseText from '../Text/base.styled';
+import BaseText from './base.styled';
 
 const H1 = styled(BaseText)``;
 

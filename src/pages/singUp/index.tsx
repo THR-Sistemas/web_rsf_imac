@@ -1,14 +1,17 @@
 import { PBold } from '../../assets/styles';
 import profileDataBackgroud from '../../images/Icons/halfProfile.png';
-import picProfile from '../../images/Icons/picProfileDark.png';
+import picProfile from '../../images/Icons/picProfileGreen.png';
 import './index.css';
 import Button from '../../components/styled/Buttons/Button';
 import Div from '../../components/styled/Containers/Div';
+import InLine from '../../components/styled/Containers/DivInLine';
 import Flex from '../../components/styled/Containers/Flex';
 import Input from '../../components/styled/Inputs/InputText/Input';
 import Grid from '../../components/styled/Containers/Grid';
 import Label from '../../components/styled/Containers/Labels/index';
-import H4 from '../../components/styled/Texts/H4';
+import H2 from '../../components/styled/Texts/H2';
+import { Link } from 'react-router-dom';
+import H6 from '../../components/styled/Texts/H6';
 
 function SingUp() {
   return (
@@ -24,11 +27,23 @@ function SingUp() {
     >
       <Flex>
         <Div className="profileData">
-          <img src={picProfile} alt="picProfile" className="picProfile" />
+          <InLine>
+            <img src={picProfile} alt="picProfile" className="picProfile" />
+          </InLine>
+          <InLine position="relative" bottom="10%" left="2%">
+            <Link
+              style={{
+                top: '10%',
+                color: '#71cd8c',
+                textDecoration: 'none',
+              }}
+              to="/singUp"
+            >
+              <H6 color="green-rimarsy-700">Adicionar Foto de Perfil</H6>
+            </Link>
+          </InLine>
           <Div className="titleProfileData">
-            <H4 font-weight="700" color="#353D49">
-              Preencha os campos
-            </H4>
+            <H2 color="green-primary-700">Preencha os campos </H2>
           </Div>
           <Div>
             <form>
@@ -68,7 +83,7 @@ function SingUp() {
           </Div>
           <Div>
             <Button
-              backgroundColor="dark-primary-400"
+              backgroundColor="green-primary-200"
               type="submit"
               width="150px"
               marginLeft="35%"

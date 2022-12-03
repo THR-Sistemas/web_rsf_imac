@@ -8,7 +8,7 @@ import {
   SpaceProps,
 } from 'styled-system';
 
-const BaseText = styled.h6<ColorProps & TypographyProps & SpaceProps>`
+const BaseText = styled.h2<ColorProps & TypographyProps & SpaceProps>`
 ${color}
 ${space}
 ${typography}
