@@ -1,7 +1,8 @@
 import styled from 'styled-components';
 import BaseButton from '../base.styled';
 
-const DefaultButton = styled(BaseButton)`
+const Button = styled(BaseButton)`
+border-radius: 100px;
 `;
 
-export default DefaultButton;
+export default Button;

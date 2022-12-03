@@ -1,5 +1,5 @@
 import { SmallBold, H6Bold, Small, InputLogin } from '../../assets/styles';
-import './SingIn.css';
+import './index.css';
 import backgroudLogin from '../../images/backgroundLogin.png';
 import Ellipse from '../../images/ellipse/Ellipse.png';
 // import linha1 from '../../images/lines/linha-1.png';

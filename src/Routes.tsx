@@ -1,6 +1,6 @@
 import { Routes, Route } from 'react-router-dom';
-import SingUp from './pages/singUp/singUp';
-import SingIn from './pages/singIn/SingIn';
+import SingUp from './pages/singUp';
+import SingIn from './pages/singIn';
 import Home from './pages/Home';
 import Navbar from './components/Navbar';
 

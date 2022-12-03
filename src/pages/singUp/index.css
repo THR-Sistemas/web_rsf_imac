@@ -16,12 +16,14 @@
 
 .labelA {
     margin-top: 18px;
-    display: inline-block
+    display: inline-block;
+    width: 50%;
 }
 
 .labelB {
     display: inline-block;
     margin-left: 10px;
+    width: 50%;
 }
 
 .profileDataBackgroud {
