@@ -3,6 +3,10 @@ import SingUp from './pages/singUp/singUp';
 import SingIn from './pages/singIn/SingIn';
 import Home from './pages/Home';
 import Navbar from './components/Navbar';
+import Properties from './pages/Properties';
+import RegisterProperty from './pages/RegisterProperty';
+import RegisterPropertyForm from './pages/RegisterPropertyForm';
+import Profile from './pages/Profile';
 
 function Routing() {
   return (
@@ -11,6 +15,13 @@ function Routing() {
       <Route path="/login" element={<SingIn />} />
       <Route element={<Navbar />}>
         <Route path="/" element={<Home />} />
+        <Route path="/properties" element={<Properties />} />
+        <Route path="/register/property" element={<RegisterProperty />} />
+        <Route
+          path="/register/property/form"
+          element={<RegisterPropertyForm />}
+        />
+        <Route path="/profile" element={<Profile />} />
       </Route>
     </Routes>
   );

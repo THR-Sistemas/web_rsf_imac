@@ -1,0 +1,183 @@
+import React from 'react';
+import { useNavigate } from 'react-router-dom';
+import Div from '../styled/Containers/Div';
+import Flex from '../styled/Containers/Flex';
+import Grid from '../styled/Containers/Grid';
+import Img from '../styled/Images/Img';
+import Text from '../styled/Texts/Text';
+
+import './style.css';
+
+const SideBarMenu = () => {
+  const navigate = useNavigate();
+
+  const displaySideBarMenuOnMobile = (event: React.MouseEvent<HTMLElement>) => {
+    event.currentTarget.classList.toggle('rotate');
+
+    const sideBar = document.getElementsByTagName('aside')[0];
+    sideBar.classList.toggle('sidebar__expanded');
+  };
+
+  return (
+    <Grid
+      as="aside"
+      height={{
+        xsm: 'calc(100% + 75px)',
+        lg: 'calc(100vh - 65px)',
+      }}
+      width="70px"
+      gridTemplateRows={{
+        xsm: '50px repeat(5, 70px) auto',
+        md: 'repeat(5, 70px) auto',
+      }}
+      gridGap="0.5rem"
+      bg="dark-primary-50"
+      className="sidebar"
+    >
+      <Div
+        height="100%"
+        width="100%"
+        pl="1rem"
+        pt="1rem"
+        display={{
+          sm: 'flex',
+          md: 'none',
+        }}
+      >
+        <Img
+          src="/images/gray_chevron.svg"
+          width="2rem"
+          height="2rem"
+          cursor="pointer"
+          className="image_holder__transition"
+          onClick={displaySideBarMenuOnMobile}
+        />
+      </Div>
+      <Flex
+        alignItems="center"
+        flexWrap="wrap"
+        height="100%"
+        width="100%"
+        pl="1rem"
+        cursor="pointer"
+        className="sidebar_item__lateral_bar sidebar_item_underline"
+        onClick={() => navigate('/')}
+      >
+        <Img
+          src="/images/home_icon.svg"
+          width="2rem"
+          height="2rem"
+          cursor="pointer"
+        />
+        <Text as="p" fontWeight="bolder" ml="1rem" color="dark-primary-400">
+          Home
+        </Text>
+      </Flex>
+      <Flex
+        alignItems="center"
+        flexWrap="wrap"
+        height="100%"
+        width="100%"
+        pl="1rem"
+        cursor="pointer"
+        className="sidebar_item__lateral_bar sidebar_item_underline"
+        onClick={() => navigate('/notifications')}
+      >
+        <Img
+          src="/images/gray_bell_icon.svg"
+          width="2rem"
+          height="2rem"
+          cursor="pointer"
+        />
+        <Text as="p" fontWeight="bolder" ml="1rem" color="dark-primary-400">
+          Caixa de Entrada
+        </Text>
+      </Flex>
+      <Flex
+        alignItems="center"
+        flexWrap="wrap"
+        height="100%"
+        width="100%"
+        pl="1rem"
+        cursor="pointer"
+        className="sidebar_item__lateral_bar sidebar_item_underline"
+        onClick={() => navigate('/properties')}
+      >
+        <Img
+          src="/images/gray_location_icon.svg"
+          width="2rem"
+          height="2rem"
+          cursor="pointer"
+        />
+        <Text as="p" fontWeight="bolder" ml="1rem" color="dark-primary-400">
+          Minhas Propriedades
+        </Text>
+      </Flex>
+      <Flex
+        alignItems="center"
+        flexWrap="wrap"
+        height="100%"
+        width="100%"
+        pl="1rem"
+        cursor="pointer"
+        className="sidebar_item__lateral_bar sidebar_item_underline"
+        onClick={() => navigate('/requests')}
+      >
+        <Img
+          src="/images/gray_file_list_icon.svg"
+          width="2rem"
+          height="2rem"
+          cursor="pointer"
+        />
+        <Text as="p" fontWeight="bolder" ml="1rem" color="dark-primary-400">
+          Minhas Solicitações
+        </Text>
+      </Flex>
+      <Flex
+        alignItems="center"
+        flexWrap="wrap"
+        height="100%"
+        width="100%"
+        pl="1rem"
+        pt="1rem"
+        cursor="pointer"
+        className="sidebar_item__lateral_bar sidebar_item_underline"
+        onClick={() => navigate('/licenses')}
+      >
+        <Img
+          src="/images/gray_certificate_icon.svg"
+          width="2rem"
+          height="2rem"
+          cursor="pointer"
+        />
+        <Text as="p" fontWeight="bolder" ml="1rem" color="dark-primary-400">
+          Minhas Licenças
+        </Text>
+      </Flex>
+      <Flex
+        alignItems={{
+          xsm: 'start',
+          md: 'end',
+        }}
+        height="100%"
+        width="100%"
+        pl="1rem"
+        pb="2rem"
+        pt="1rem"
+        cursor="pointer"
+      >
+        <Img
+          src="/images/logout_icon.svg"
+          width="2rem"
+          height="2rem"
+          cursor="pointer"
+        />
+        <Text as="p" fontWeight="bolder" ml="1rem" color="dark-primary-400">
+          Sair
+        </Text>
+      </Flex>
+    </Grid>
+  );
+};
+
+export default SideBarMenu;
