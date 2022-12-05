@@ -2,8 +2,8 @@ import styled from 'styled-components';
 import BaseContainer from '../base.styled';
 
 const Div = styled(BaseContainer)`
-  width:300px;
-  height: 200px;
+  width:350px;
+  height: 250px;
   box-shadow: 0 5px 16px rgba(0,0,0,0.2);
   background: #fff;
   color: #000;
