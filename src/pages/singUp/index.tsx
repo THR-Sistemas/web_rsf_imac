@@ -39,7 +39,9 @@ function SingUp() {
               }}
               to="/singUp"
             >
-              <H6 color="green-rimarsy-700">Adicionar Foto de Perfil</H6>
+              <H6 text-align="center" color="green-rimarsy-700">
+                Adicionar Foto de Perfil
+              </H6>
             </Link>
           </InLine>
           <Div className="titleProfileData">
