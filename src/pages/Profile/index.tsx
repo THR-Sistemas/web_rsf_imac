@@ -1,28 +1,26 @@
-import React from 'react';
-import { FormProvider, useForm } from 'react-hook-form';
-import FormInput from '../../components/Inputs/FormInput';
+import React, { useEffect } from 'react';
 import Div from '../../components/styled/Containers/Div';
 import Flex from '../../components/styled/Containers/Flex';
 import Grid from '../../components/styled/Containers/Grid';
 import Img from '../../components/styled/Images/Img';
 import Text from '../../components/styled/Texts/Text';
-import * as yup from 'yup';
-import { yupResolver } from '@hookform/resolvers/yup';
-import DefaultButton from '../../components/styled/Buttons/DefaultButton';
+import Picture from '../../components/Picture/ index';
+import UserForm, { UserData } from './Form';
 
 const Profile = () => {
-  const rules = yup.object().shape({
-    name: yup.string().required('Campo obrigatorio.'),
-    cpf: yup.string().required('Campo obrigatorio.'),
-    rg: yup.string().required('Campo obrigatorio.'),
-    birthData: yup.string().required('Campo obrigatorio.'),
-    cellphone: yup.string().required('Campo obrigatorio.'),
-    email: yup.string().required('Campo obrigatorio.'),
-  });
+  const user = {} as UserData;
 
-  const methods = useForm({
-    resolver: yupResolver(rules),
-  });
+  const fetchUser = async () => {
+    try {
+      // const { data } = await axios.get('/user/:id', { token });
+    } catch (error) {
+      //
+    }
+  };
+
+  useEffect(() => {
+    fetchUser();
+  }, []);
 
   return (
     <Grid
@@ -30,15 +28,48 @@ const Profile = () => {
       height="100%"
       gridTemplateColumns={{
         xsm: '100%',
-        lg: '50% 50%',
+        lg: '60% 40%',
+        xl: '50% 50%',
       }}
     >
-      <Flex as="main" flexDirection="column" pl="3rem" pt="3rem">
-        <Text as="h1" fontWeight="bolder" color="green-primary-700">
+      <Flex
+        as="main"
+        flexDirection="column"
+        pl={{
+          xsm: '1rem',
+          md: '5rem',
+          lg: '3rem',
+        }}
+        pr={{
+          xsm: '1rem',
+          md: '5rem',
+          lg: '0rem',
+        }}
+        pt={{
+          xsm: '1.5rem',
+          md: '3rem',
+        }}
+      >
+        <Text
+          as="h1"
+          textAlign={{
+            xsm: 'center',
+            md: 'start',
+          }}
+          fontWeight="bolder"
+          color="green-primary-700"
+        >
           Meu Perfil
         </Text>
 
-        <Flex alignItems="center" mt="1.5rem">
+        <Flex
+          alignItems="center"
+          justifyContent={{
+            xsm: 'center',
+            md: 'start',
+          }}
+          mt="1.5rem"
+        >
           <Div
             borderRadius="50%"
             bg="green-primary-700"
@@ -65,102 +96,35 @@ const Profile = () => {
           </Flex>
         </Flex>
 
-        <Grid
-          gridTemplateColumns="repeat(3, 1fr)"
-          gridTemplateRows="repeat(3, 1fr)"
-          gridRowGap="1rem"
-          gridColumnGap="0.5rem"
-          mt="1.5rem"
-        >
-          <FormProvider {...methods}>
-            <Div as="label" gridColumn="1 / span 3">
-              <FormInput
-                label="Nome"
-                register={methods.register}
-                validationName="ownerData.requester"
-              />
-            </Div>
-            <Div as="label" gridColumn="1 / span 1">
-              <FormInput
-                label="CPF"
-                register={methods.register}
-                validationName="ownerData.requester"
-              />
-            </Div>
-            <Div as="label" gridColumn="2 / span 1">
-              <FormInput
-                label="RG"
-                register={methods.register}
-                validationName="ownerData.requester"
-              />
-            </Div>
-            <Div as="label" gridColumn="3 / span 1">
-              <FormInput
-                label="Data de Nascimento"
-                register={methods.register}
-                validationName="ownerData.requester"
-              />
-            </Div>
-            <Div as="label" gridColumn="1 / span 1">
-              <FormInput
-                label="Celular"
-                register={methods.register}
-                validationName="ownerData.requester"
-              />
-            </Div>
-            <Div as="label" gridColumn="2 / span 2">
-              <FormInput
-                label="Email"
-                register={methods.register}
-                validationName="ownerData.requester"
-              />
-            </Div>
-            <Div as="label" mt="1rem" gridColumn="1 / span 2">
-              <FormInput
-                label="Senha"
-                register={methods.register}
-                validationName="ownerData.requester"
-              />
-            </Div>
-            <Div
-              alignSelf="center"
-              justifySelf="center"
-              gridColumn="3 / span 1"
-              mt="1.5rem"
-              cursor="pointer"
-            >
-              <Text fontWeight="bolder" color="green-primary-700">
-                Alterar Senha
-              </Text>
-            </Div>
-          </FormProvider>
-        </Grid>
-        <DefaultButton
-          width="300px"
-          height="45px"
-          mt="2rem"
-          bg="green-primary-700"
-          color="white"
-          fontSize="1.2rem"
-          border="0px"
-          borderRadius="100px"
-          cursor="pointer"
-        >
-          SALVAR ALTERAÇÕES
-        </DefaultButton>
+        <UserForm userData={user} />
       </Flex>
-      <Flex alignItems="center">
-        <Img
-          src="/gifs/user_profile.gif"
-          alt="GIF com um cadeado fechando"
-          display={{
-            xsm: 'none',
-            lg: 'flex',
-          }}
-          width="470px"
-          height="390px"
-        />
-      </Flex>
+      <Div
+        display={{
+          xsm: 'none',
+          lg: 'block',
+        }}
+      >
+        <Flex height="100%" alignItems="center" justifyContent="center">
+          <Div
+            width={{
+              lg: '380px',
+              xl: '470px',
+            }}
+            height={{
+              lg: '320px',
+              xl: '390px',
+            }}
+          >
+            <Picture
+              minWidthShow={1024}
+              src="/gifs/user_profile.gif"
+              alt="GIF de cadeado se fechando"
+              height="100%"
+              width="100%"
+            />
+          </Div>
+        </Flex>
+      </Div>
     </Grid>
   );
 };

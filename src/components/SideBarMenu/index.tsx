@@ -23,7 +23,7 @@ const SideBarMenu = () => {
       as="aside"
       height={{
         xsm: 'calc(100% + 75px)',
-        lg: 'calc(100vh - 65px)',
+        md: 'calc(100vh - 65px)',
       }}
       width="70px"
       gridTemplateRows={{

@@ -12,12 +12,6 @@ import Flex from '../../../styled/Containers/Flex';
 import Img from '../../../styled/Images/Img';
 import Text from '../../../styled/Texts/Text';
 
-// DOING: CREATE SELECT COMPONENT
-
-// TODO: ADAPT MULTI STEP FORM TO TABLET AND MOBILE LAYOUT
-// TODO: REFACTOR CODE OF MULTI STEP FORM
-// TODO: ADD STYLE TO HOME VIEW AND NAVBAR. SINCE IT'S LAYOUT IS FINISHED
-
 interface Props {
   currentPage: IpageCustom;
   pages: Array<IpageCustom>;
