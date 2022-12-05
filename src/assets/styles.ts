@@ -113,7 +113,7 @@ export const Small = styled.small<SmallProps>`
 `;
 
 export const SmallBold = styled(Small)`
-    font-weight: 700;
+    font-weight: 900;
 `;
 
 interface InputProps {
