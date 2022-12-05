@@ -16,7 +16,6 @@ import React, { useState } from 'react';
 import x from '../../images/Icons/x.png';
 import Modal from '../../components/styled/Containers/Modal';
 import Button from '../../components/styled/Buttons/Button';
-import Input from '../../components/styled/Inputs/InputText/Input';
 import ConfirmEmail from '../../images/Icons/confirmaEmail.png';
 
 function SingIn() {
@@ -64,20 +63,20 @@ function SingIn() {
                 </H3>
               </Div>
               <Div width="80%">
-                <Small fontSize="10px" color="#232932" fontWeight="900">
+                <SmallBold fontSize="12px" color="#232932">
                   Preencha seu CPF abaixo para que possamos
-                </Small>
+                </SmallBold>
                 <Div marginTop="-5%">
-                  <Small fontSize="10px" color="black" fontWeight="900">
+                  <SmallBold fontSize="12px" color="black">
                     localizar o seu cadastro
-                  </Small>
+                  </SmallBold>
                 </Div>
               </Div>
-              <Div marginTop="10px" marginBottom="10px">
+              <Div marginTop="10px" marginBottom="10px" width="90%">
                 <H6 fontWeight="900" color="#353D49">
                   CPF
                 </H6>
-                <Input width="100%" type="text" name="E-mail" />
+                <InputLogin width="100%" type="text" name="E-mail" />
               </Div>
               <Button
                 width="150px"

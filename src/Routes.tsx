@@ -4,6 +4,7 @@ import SingIn from './pages/singIn';
 import SingUP2 from './pages/singUp/step2/singUpStep2';
 import Home from './pages/Home';
 import Navbar from './components/Navbar';
+import Visao from './pages/Vision';
 
 function Routing() {
   return (
@@ -11,6 +12,7 @@ function Routing() {
       <Route path="/singUp" element={<SingUp />} />
       <Route path="/login" element={<SingIn />} />
       <Route path="/singUP2" element={<SingUP2 />} />
+      <Route path="/visao" element={<Visao />} />
       <Route element={<Navbar />}>
         <Route path="/" element={<Home />} />
       </Route>
