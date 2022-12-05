@@ -2,7 +2,7 @@ import { PBold } from '../../assets/styles';
 import profileDataBackgroud from '../../images/Icons/halfProfile.png';
 import picProfile from '../../images/Icons/picProfileGreen.png';
 import './index.css';
-import Button from '../../components/styled/Buttons/Button';
+import Button from '../../components/Buttons';
 import Div from '../../components/styled/Containers/Div';
 import InLine from '../../components/styled/Containers/DivInLine';
 import Flex from '../../components/styled/Containers/Flex';
@@ -55,7 +55,7 @@ function SingUp() {
                   <Input width="100%" type="text" name="name" />
                 </Label>
               </Div>
-              <Grid>
+              <Grid gridTemplateColumns="255px 255px">
                 <Label>
                   <PBold color="#353D49">RG/SSP:</PBold>
                   <Input width="90%" type="text" name="RG/SSP" />
@@ -65,7 +65,7 @@ function SingUp() {
                   <Input width="90%" type="text" name="CNPJ/CPF" />
                 </Label>
               </Grid>
-              <Grid>
+              <Grid gridTemplateColumns="255px 255px">
                 <Label>
                   <PBold color="#353D49">Data de Nascimento:</PBold>
                   <Input width="90%" type="text" name="Data de Nascimento" />
