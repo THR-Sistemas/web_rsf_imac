@@ -1,24 +1,20 @@
-import styled from 'styled-components';
 import {
-  space,
-  color,
   layout,
+  space,
+  typography,
   border,
-  position,
-  background,
-  ColorProps,
+  color,
   LayoutProps,
   SpaceProps,
+  TypographyProps,
   BorderProps,
+  ColorProps,
   PositionProps,
   BackgroundProps,
+  position,
+  background,
 } from 'styled-system';
-
-interface Props {
-  cursor?: string;
-}
-
-let cursor = `cursor ${(props: Props) => props.cursor ?? 'default'}`;
+import styled from 'styled-components';
 
 const BaseInput = styled.input<
   ColorProps &
@@ -29,16 +25,16 @@ const BaseInput = styled.input<
     BorderProps &
     PositionProps &
     BackgroundProps &
-    Props
+    TypographyProps
 >`
-
-${space}
-${color}
 ${layout}
-${border}
+${space}
 ${position}
+${typography}
 ${background}
-${cursor}
+${border}
+${color}
+outline: none;
 `;
 
 export default BaseInput;

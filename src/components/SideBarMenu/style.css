@@ -1,0 +1,60 @@
+.sidebar {
+  transition: width 0.3s ease-in;
+  cursor: pointer;
+}
+
+.sidebar p {
+  display: none;
+}
+
+@media screen and (max-width: 639px) {
+  .sidebar__expanded {
+    width: 100vw !important;
+    z-index: 100;
+  }
+
+  .sidebar__expanded p {
+    display: inline-block;
+  }
+}
+
+@media screen and (min-width: 640px) {
+  .sidebar:hover p {
+    display: inline-block;
+  }
+
+  .sidebar:hover {
+    position: relative;
+    z-index: 100;
+    width: 250px;
+    filter: drop-shadow(0 10px 8px rgb(0 0 0 / 0.04))
+      drop-shadow(0 4px 3px rgb(0 0 0 / 0.1));
+  }
+
+  .sidebar_item__lateral_bar::before {
+    content: '';
+    height: 54px;
+    width: 6px;
+    background-color: #019544;
+    position: relative;
+    right: 1rem;
+    visibility: hidden;
+    transition: visibility ease-in-out;
+  }
+
+  .sidebar_item__lateral_bar:hover::before {
+    visibility: visible;
+  }
+
+  .sidebar_item_underline::after {
+    content: '';
+    width: 90%;
+    height: 2px;
+    background-color: rgb(246, 246, 246);
+    filter: drop-shadow(0px 4px 20px #000);
+  }
+}
+
+.rotate {
+  transform: rotate(180deg);
+}

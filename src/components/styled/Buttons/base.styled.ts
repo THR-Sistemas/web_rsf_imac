@@ -12,23 +12,19 @@ import {
   BorderProps,
 } from 'styled-system';
 
+interface Props {
+  cursor?: string;
+}
+
 const BaseButton = styled.button<
-  ColorProps & FontSizeProps & LayoutProps & SpaceProps & BorderProps
+  ColorProps & FontSizeProps & LayoutProps & SpaceProps & BorderProps & Props
 >`
 ${layout}
 ${border}
 ${space}
 ${color}
 ${fontSize}
-height: 40px;
-padding-top: 5px;
-cursor: pointer;
-color: white;
-border: none;
-cursor: pointer;
-align-items: center;
-justify-content: center;
-align-self: center;
+cursor: ${(props: Props) => props.cursor ?? 'default'}
 `;
 
 export default BaseButton;

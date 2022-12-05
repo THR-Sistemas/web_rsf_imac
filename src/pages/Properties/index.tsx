@@ -1,0 +1,261 @@
+import React, { useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import SearchBar from '../../components/SearchBar';
+import DefaultButton from '../../components/styled/Buttons/DefaultButton';
+import Div from '../../components/styled/Containers/Div';
+import Flex from '../../components/styled/Containers/Flex';
+import Img from '../../components/styled/Images/Img';
+import Text from '../../components/styled/Texts/Text';
+import DataTable from '../../components/Tables/DataTable';
+import {
+  Pagination,
+  TableHeader,
+} from '../../components/Tables/DataTable/types';
+import useViewport from '../../hooks/useViewPort';
+
+interface PropertiesDataTable {
+  id: number;
+  registerDate: string;
+  car: string;
+  name: string;
+  type: string;
+  city: string;
+  register: (row: PropertiesDataTable) => JSX.Element;
+  requestLicense: (row: PropertiesDataTable) => JSX.Element;
+}
+
+const Properties = () => {
+  const [showSearchBarInMobile, setShowSearchBarInMobile] =
+    useState<boolean>(false);
+  const { isMobile } = useViewport();
+  const [properties, setPropertires] = useState<Array<PropertiesDataTable>>([]);
+  const [pages, setPages] = useState<Pagination>({
+    currentPage: 0,
+    totalPages: 1,
+  });
+  const navigate = useNavigate();
+
+  const tableHeader: Array<TableHeader> = [
+    { label: 'Data de registro' },
+    { label: 'CAR' },
+    { label: 'Nome' },
+    { label: 'Tipo' },
+    { label: 'Cidade' },
+    { label: 'Cadastro' },
+    { label: 'Solicitar Licença' },
+  ];
+
+  const handleSearchTerm = async (searchTerm: string) => {
+    try {
+      console.log(searchTerm);
+      // const response = await axios.get(`approval-panel?term${searchTerm}`)
+
+      // approvalItems(response.data)
+    } catch (error) {
+      // Handle response error
+    }
+  };
+
+  const register = (row: PropertiesDataTable) => {
+    if (!isMobile) {
+      return (
+        <Link to={`/${row.id}`}>
+          <img src="/images/document_download_icon.svg"></img>
+        </Link>
+      );
+    }
+
+    return (
+      <button
+        className="w-full py-1 rounded-lg bg-blue-positive text-white"
+        onClick={() => navigate(`/`)}
+      >
+        Detalhes
+      </button>
+    );
+  };
+
+  const requestLicense = (row: PropertiesDataTable) => {
+    if (!isMobile) {
+      return (
+        <DefaultButton
+          width="100%"
+          height="2rem"
+          py="0.25rem"
+          borderRadius="0.75rem"
+          bg="green-primary-200"
+          color="white"
+          fontSize="1rem"
+          border="none"
+          cursor="pointer"
+          onClick={() => navigate(`/properties/${row.id}/licenses`)}
+        >
+          SOLICITAR
+        </DefaultButton>
+      );
+    }
+
+    return (
+      <DefaultButton
+        width="100%"
+        py="0.25rem"
+        borderRadius="0.75rem"
+        bg="green-primary-200"
+        color="white"
+        border="0px"
+        onClick={() => navigate(`/`)}
+      >
+        SOLICITAR
+      </DefaultButton>
+    );
+  };
+
+  const fetchData = async (orderBy?: string) => {
+    try {
+      // const response = await axios.get(`approval-panel${orderBy ? `?order${orderBy}` : ''}`)
+
+      const data: Array<PropertiesDataTable> = [];
+
+      for (let index = 0; index < 10; index++) {
+        const temp = {
+          id: Math.round(Math.random() * 10000),
+          registerDate: '10/10/2022',
+          car: '000000000000',
+          name: 'Case de nome mocado ' + Math.round(Math.random() * 100),
+          type: 'Tipo mocado ' + Math.round(Math.random() * 100),
+          city: 'Cidade dos Mocks ' + Math.round(Math.random() * 100),
+          register,
+          requestLicense,
+        };
+
+        data.push(temp);
+      }
+
+      setPropertires((previous) => [...previous, ...data]);
+
+      const pagination = { currentPage: pages.currentPage + 1, totalPages: 10 };
+      console.log(orderBy);
+
+      // if (orderBy) {
+      //   setPropertires(data)
+      // } else {
+      //   setPropertires(prevState => [...prevState, ...data])
+      // }
+
+      setPages({
+        currentPage: pagination.currentPage,
+        totalPages: pagination.totalPages,
+      });
+    } catch (error) {
+      //
+    }
+  };
+
+  return (
+    <>
+      <Div width="100%" px="1.25rem">
+        <Flex
+          width="100%"
+          my="1rem"
+          justifyContent="space-between"
+          flexDirection={{
+            xsm: 'column',
+            md: 'row',
+          }}
+          alignItems="center"
+        >
+          <Div />
+          {/* 1.17 */}
+          {/* 2 */}
+          <Text
+            as="h1"
+            color="green-primary-700"
+            ml={{
+              lg: '10rem',
+              xl: '15rem',
+            }}
+            fontSize={{
+              xsm: '1.5rem',
+              sm: '1.7rem',
+              lg: '2rem',
+            }}
+            textAlign="center"
+          >
+            MINHAS PROPRIEDADES
+          </Text>
+
+          <Flex alignItems="center" mt={{ xsm: '1rem', md: '0rem' }}>
+            <SearchBar
+              handleSearch={handleSearchTerm}
+              activeOnMobile={setShowSearchBarInMobile}
+              isActiveOnMobile={showSearchBarInMobile}
+            />
+          </Flex>
+        </Flex>
+      </Div>
+      <Div as="td"></Div>
+      <Div width="100%" px={`${showSearchBarInMobile ? '1.25rem' : '2rem'}`}>
+        <DataTable
+          tableHeader={tableHeader}
+          tableData={properties}
+          columns={[
+            'registerDate',
+            'car',
+            'name',
+            'type',
+            'city',
+            'register',
+            'requestLicense',
+          ]}
+          fetchData={fetchData}
+          pagination={pages}
+          setPagination={setPages}
+        ></DataTable>
+      </Div>
+      <Flex
+        width="100%"
+        justifyContent="center"
+        mt="1.25rem"
+        mb={{
+          xsm: '1rem',
+          md: '0rem',
+        }}
+      >
+        <Div></Div>
+        <DefaultButton
+          width={{
+            xsm: '17rem',
+            sm: '19rem',
+            md: '23rem',
+          }}
+          height="2.75rem"
+          bg="green-primary-300"
+          color="white"
+          border="0px"
+          borderRadius="100px"
+          fontSize={{
+            xsm: '1rem',
+            sm: '1.10rem',
+            md: '1.25rem',
+          }}
+          cursor="pointer"
+          onClick={() => navigate('/register/property')}
+        >
+          CADASTRAR PROPRIEDADE
+        </DefaultButton>
+        <Img
+          src="/images/brasil_icon.svg"
+          position="absolute"
+          right="2rem"
+          bottom="-0.75rem"
+          display={{
+            xsm: 'none',
+            md: 'inline',
+          }}
+        />
+      </Flex>
+    </>
+  );
+};
+
+export default Properties;
