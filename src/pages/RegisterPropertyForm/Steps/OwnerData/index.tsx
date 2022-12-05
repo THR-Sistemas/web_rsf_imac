@@ -1,0 +1,432 @@
+import React, { useEffect, useState } from 'react';
+import FormInput from '../../../../components/Inputs/FormInput';
+import Div from '../../../../components/styled/Containers/Div';
+import Flex from '../../../../components/styled/Containers/Flex';
+import Grid from '../../../../components/styled/Containers/Grid';
+import Img from '../../../../components/styled/Images/Img';
+import Text from '../../../../components/styled/Texts/Text';
+
+interface Props {
+  methods: any;
+}
+
+const OwnerData = ({ methods }: Props) => {
+  const { register, setValue } = methods;
+
+  const [files, setFiles] = useState<Array<File>>([]);
+
+  useEffect(() => {
+    register('ownerData.files');
+  }, []);
+
+  return (
+    <Grid
+      height="100%"
+      width="100%"
+      gridTemplateRows="repeat(10, 5rem)"
+      gridTemplateColumns="repeat(5, 1fr)"
+      mt="1rem"
+    >
+      <Div
+        as="label"
+        ml={{
+          xsm: '0rem',
+          md: '1rem',
+        }}
+        gridColumn="1 / span 3"
+      >
+        <FormInput
+          label="Requerente"
+          register={register}
+          validationName="ownerData.requester"
+          errors={methods.formState.errors?.ownerData?.requester}
+        />
+      </Div>
+      <Div
+        as="label"
+        ml={{
+          xsm: '0rem',
+          md: '1rem',
+        }}
+        gridColumn="4 / span 1"
+      >
+        <FormInput
+          label="CNPJ/CPF"
+          register={register}
+          validationName="ownerData.cpfCnpj"
+          errors={methods.formState.errors?.ownerData?.cpfCnpj}
+        />
+      </Div>
+      <Div
+        as="label"
+        ml={{
+          xsm: '0rem',
+          md: '1rem',
+        }}
+        gridColumn="5 / span 1"
+      >
+        <FormInput
+          label="RG/SSP"
+          register={register}
+          validationName="ownerData.rg"
+          errors={methods.formState.errors?.ownerData?.rg}
+        />
+      </Div>
+      <Div
+        as="label"
+        ml={{
+          xsm: '0rem',
+          md: '1rem',
+        }}
+        gridColumn="1 / span 4"
+      >
+        <FormInput
+          label="Nome Completo"
+          register={register}
+          validationName="ownerData.name"
+          errors={methods.formState.errors?.ownerData?.name}
+        />
+      </Div>
+      <Div
+        as="label"
+        ml={{
+          xsm: '0rem',
+          md: '1rem',
+        }}
+        gridColumn="5 / span 1"
+      >
+        <FormInput
+          label="Data de Nascimento"
+          register={register}
+          validationName="ownerData.birthDate"
+          errors={methods.formState.errors?.ownerData?.birthDate}
+        />
+      </Div>
+      <Div
+        as="label"
+        ml={{
+          xsm: '0rem',
+          md: '1rem',
+        }}
+        gridColumn="1 / span 2"
+      >
+        <FormInput
+          label="Naturalidade"
+          register={register}
+          validationName="ownerData.naturalness"
+          errors={methods.formState.errors?.ownerData?.naturalness}
+        />
+      </Div>
+
+      <Div
+        as="label"
+        ml={{
+          xsm: '0rem',
+          md: '1rem',
+        }}
+        gridColumn="3 / span 2"
+      >
+        <FormInput
+          label="Nacionalidade"
+          register={register}
+          validationName="ownerData.nationality"
+          errors={methods.formState.errors?.ownerData?.nationality}
+        />
+      </Div>
+      <Div
+        as="label"
+        ml={{
+          xsm: '0rem',
+          md: '1rem',
+        }}
+        gridColumn="5 / span 1"
+      >
+        <FormInput
+          label="Estado Civil"
+          register={register}
+          validationName="ownerData.maritalStatus"
+          errors={methods.formState.errors?.ownerData?.maritalStatus}
+        />
+      </Div>
+      <Div
+        as="label"
+        ml={{
+          xsm: '0rem',
+          md: '1rem',
+        }}
+        gridColumn="1 / span 2"
+      >
+        <FormInput
+          label="Celular"
+          register={register}
+          validationName="ownerData.cellphone"
+          errors={methods.formState.errors?.ownerData?.cellphone}
+        />
+      </Div>
+      <Div
+        as="label"
+        ml={{
+          xsm: '0rem',
+          md: '1rem',
+        }}
+        gridColumn="3 / span 3"
+      >
+        <FormInput
+          label="E-mail"
+          register={register}
+          validationName="ownerData.email"
+          errors={methods.formState.errors?.ownerData?.email}
+        />
+      </Div>
+      <Div
+        as="label"
+        ml={{
+          xsm: '0rem',
+          md: '1rem',
+        }}
+        gridColumn="1 / span 4"
+      >
+        <FormInput
+          label="Logradouro"
+          register={register}
+          validationName="ownerData.patio"
+          errors={methods.formState.errors?.ownerData?.patio}
+        />
+      </Div>
+      <Div
+        as="label"
+        ml={{
+          xsm: '0rem',
+          md: '1rem',
+        }}
+        gridColumn="5 / span 1"
+      >
+        <FormInput
+          label="CEP"
+          register={register}
+          validationName="ownerData.zipCode"
+          errors={methods.formState.errors?.ownerData?.zipCode}
+        />
+      </Div>
+      <Div
+        as="label"
+        ml={{
+          xsm: '0rem',
+          md: '1rem',
+        }}
+        gridColumn="1 / span 3"
+      >
+        <FormInput
+          label="Endereço"
+          register={register}
+          validationName="ownerData.address"
+          errors={methods.formState.errors?.ownerData?.address}
+        />
+      </Div>
+      <Div
+        as="label"
+        ml={{
+          xsm: '0rem',
+          md: '1rem',
+        }}
+        gridColumn="4 / span 1"
+      >
+        <FormInput
+          label="Número"
+          register={register}
+          validationName="ownerData.addressNumber"
+          errors={methods.formState.errors?.ownerData?.addressNumber}
+        />
+      </Div>
+      <Div
+        as="label"
+        ml={{
+          xsm: '0rem',
+          md: '1rem',
+        }}
+        gridColumn="5 / span 1"
+      >
+        <FormInput
+          label="Bairro"
+          register={register}
+          validationName="ownerData.district"
+          errors={methods.formState.errors?.ownerData?.district}
+        />
+      </Div>
+      <Div
+        as="label"
+        ml={{
+          xsm: '0rem',
+          md: '1rem',
+        }}
+        gridColumn="1 / span 3"
+      >
+        <FormInput
+          label="Complemento"
+          register={register}
+          validationName="ownerData.complement"
+          errors={methods.formState.errors?.ownerData?.complement}
+        />
+      </Div>
+      <Div
+        as="label"
+        ml={{
+          xsm: '0rem',
+          md: '1rem',
+        }}
+        gridColumn="4 / span 1"
+      >
+        <FormInput
+          label="Estado"
+          register={register}
+          validationName="ownerData.state"
+          errors={methods.formState.errors?.ownerData?.state}
+        />
+      </Div>
+      <Div
+        as="label"
+        ml={{
+          xsm: '0rem',
+          md: '1rem',
+        }}
+        gridColumn="5 / span 1"
+      >
+        <FormInput
+          label="Cidade"
+          register={register}
+          validationName="ownerData.city"
+          errors={methods.formState.errors?.ownerData?.city}
+        />
+      </Div>
+
+      <Div
+        height="200px"
+        gridColumn="1 / span 5"
+        gridRow="8 / span 3"
+        mt="1rem"
+        pl="1rem"
+        overflow="auto"
+      >
+        <Text as="strong" fontSize="1.2rem" fontWeight="bolder">
+          Upload de documentos
+        </Text>
+
+        {methods.formState.errors?.ownerData?.files?.message && (
+          <Text color="red-negative">
+            {methods.formState.errors?.ownerData?.files?.message}
+          </Text>
+        )}
+
+        <Flex flexDirection="column">
+          {files.map((file, index) => {
+            return (
+              <Flex key={index} width="100%" mt="1rem">
+                <Flex
+                  width="90%"
+                  height="3.5rem"
+                  alignItems="center"
+                  bg="green-primary-200"
+                  opacity="0.5"
+                  borderRadius="0.75rem"
+                >
+                  <Img
+                    src="/images/green_circle_check_icon.svg"
+                    height="50px"
+                    width="50px"
+                    ml="1rem"
+                    mr="2rem"
+                  />
+                  <Text fontSize="1.1rem" fontWeight="bolder">
+                    Especificação do Documento: {file.name}
+                  </Text>
+                </Flex>
+                <Img
+                  src="/images/eye_icon.svg"
+                  ml="1rem"
+                  cursor="pointer"
+                  onClick={() => {
+                    window.open(URL.createObjectURL(file), '_blank');
+                  }}
+                />
+                <Img
+                  src="/images/trash_icon.svg"
+                  ml="1rem"
+                  cursor="pointer"
+                  onClick={() => {
+                    const changedFiles = [...files];
+                    changedFiles.splice(index, 1);
+
+                    setValue('ownerData.files', changedFiles);
+
+                    setFiles(changedFiles);
+                  }}
+                />
+              </Flex>
+            );
+          })}
+          <Flex width="100%" mt="1rem">
+            <Flex
+              alignItems="center"
+              width="90%"
+              height="3.5rem"
+              bg="dark-primary-50"
+              opacity="0.5"
+              borderRadius="0.75rem"
+            >
+              <Flex
+                height="50px"
+                width="50px"
+                justifyContent="center"
+                alignItems="center"
+                ml="1rem"
+                bg="blue-positive"
+                opacity="0.5"
+                borderRadius="50%"
+              ></Flex>
+              <Img
+                src="/images/file_icon.svg"
+                height="30px"
+                width="30px"
+                position="relative"
+                right="2.4rem"
+              />
+              <Text
+                fontSize="1.1rem"
+                fontWeight="bolder"
+                color="blue-positive"
+                mr="0.2rem"
+                style={{
+                  cursor: 'pointer',
+                }}
+                onClick={async () => {
+                  const tempInput = document.createElement('input');
+                  tempInput.type = 'file';
+                  tempInput.onchange = () => {
+                    if (!tempInput.files) {
+                      return;
+                    }
+
+                    const newFile = tempInput.files[0];
+                    const changedFiles = [...files, newFile];
+
+                    setValue('ownerData.files', changedFiles);
+
+                    setFiles(changedFiles);
+                  };
+                  tempInput.click();
+                }}
+              >
+                Clique aqui
+              </Text>
+              <Text fontSize="1.1rem" fontWeight="bolder">
+                para inserir o documento
+              </Text>
+            </Flex>
+          </Flex>
+        </Flex>
+      </Div>
+    </Grid>
+  );
+};
+
+export default OwnerData;

@@ -1,4 +1,3 @@
-
 @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@100&display=swap');
 
 body {
@@ -13,4 +12,112 @@ body {
 code {
   font-family: source-code-pro, Menlo, Monaco, Consolas, 'Courier New',
     monospace;
+}
+
+.table_row__hover:hover {
+  background-color: #ecedf1;
+}
+
+.scroll_table::-webkit-scrollbar {
+  width: 4px;
+}
+
+.scroll_table::-webkit-scrollbar-track {
+  background: #ecedf1;
+}
+
+.scroll_table::-webkit-scrollbar-thumb {
+  background-color: #ced4db;
+  border-radius: 30px;
+}
+
+.image_holder__transition {
+  transition: all 0.5s;
+}
+
+.scale__to_right {
+  transform: scale(1.2) translateX(3.75rem);
+  position: relative;
+  z-index: 100;
+}
+
+.scale__to_left {
+  transform: scale(1.2) translateX(-3.75rem);
+  position: relative;
+  z-index: 100;
+}
+
+.blur_sm {
+  filter: blur(2px);
+}
+
+#image_holder__container:hover .image_holder,
+#image_holder__container:focus .image_holder {
+  transform: scale(1.2);
+}
+
+.transition_image_overlay {
+  transition: all 0.5s;
+}
+
+.image_holder:before {
+  content: '';
+  display: block;
+  height: 100%;
+  width: 100%;
+  position: absolute;
+  top: 0;
+  left: 0;
+  cursor: pointer;
+}
+
+.image_holder__green:before {
+  background-color: rgba(1, 149, 68, 0.3);
+}
+
+.image_holder__gray:before {
+  background-color: rgba(98, 112, 133, 0.3);
+}
+
+.shadow_md {
+  --tw-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+  --tw-shadow-colored: 0 4px 6px -1px var(--tw-shadow-color),
+    0 2px 4px -2px var(--tw-shadow-color);
+  box-shadow: var(--tw-ring-offset-shadow, 0 0 #0000),
+    var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow);
+}
+
+.shadow_lg {
+  filter: drop-shadow(0 10px 8px rgb(0 0 0 / 0.04))
+    drop-shadow(0 4px 3px rgb(0 0 0 / 0.1));
+}
+
+.home_card__transition {
+  transition: all 0.4s ease-in-out;
+}
+
+.home_card__hover:hover {
+  color: white;
+  transform: scale(1.08);
+  border: none;
+}
+
+.home_card__hover_green:hover {
+  background-color: #019544;
+}
+
+.home_card__hover_blue:hover {
+  background-color: #2791f3;
+}
+
+.home_card__hover_yellow:hover {
+  background-color: #fdbf0f;
+}
+
+.home_card__transition path {
+  transition: all 1s ease-in-out;
+}
+
+.home_card__transition:hover path {
+  fill: white;
 }

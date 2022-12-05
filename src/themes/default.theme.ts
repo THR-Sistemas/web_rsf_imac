@@ -1,6 +1,4 @@
-import { DefaultTheme } from 'styled-components';
-
-const theme: DefaultTheme = {
+const theme = {
   breakpoints: {
     xsm: '22.5rem',
     sm: '40rem',

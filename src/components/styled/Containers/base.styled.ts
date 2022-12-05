@@ -16,9 +16,9 @@ import {
 
 interface Props {
   cursor?: string;
+  float?: string;
+  hover?: string;
 }
-
-let cursor = `cursor ${(props: Props) => props.cursor ?? 'default'}`;
 
 const BaseContainer = styled.div<
   ColorProps &
@@ -35,7 +35,8 @@ ${layout}
 ${border}
 ${position}
 ${background}
-${cursor}
+cursor: ${({ cursor }: Props) => cursor ?? 'default'};
+float: ${({ float }: Props) => float ?? 'none'};
 `;
 
 export default BaseContainer;

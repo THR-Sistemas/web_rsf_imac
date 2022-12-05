@@ -4,6 +4,10 @@ import SingIn from './pages/singIn';
 import SingUP2 from './pages/singUp/step2/singUpStep2';
 import Home from './pages/Home';
 import Navbar from './components/Navbar';
+import Properties from './pages/Properties';
+import RegisterProperty from './pages/RegisterProperty';
+import RegisterPropertyForm from './pages/RegisterPropertyForm';
+import Profile from './pages/Profile';
 import Visao from './pages/Vision';
 
 function Routing() {
@@ -15,6 +19,13 @@ function Routing() {
       <Route path="/visao" element={<Visao />} />
       <Route element={<Navbar />}>
         <Route path="/" element={<Home />} />
+        <Route path="/properties" element={<Properties />} />
+        <Route path="/register/property" element={<RegisterProperty />} />
+        <Route
+          path="/register/property/form"
+          element={<RegisterPropertyForm />}
+        />
+        <Route path="/profile" element={<Profile />} />
       </Route>
     </Routes>
   );
