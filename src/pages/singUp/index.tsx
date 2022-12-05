@@ -82,14 +82,23 @@ function SingUp() {
             </form>
           </Div>
           <Div>
-            <Button
-              backgroundColor="green-primary-200"
-              type="submit"
-              width="150px"
-              marginLeft="35%"
+            <Link
+              style={{
+                top: '10%',
+                color: '#71cd8c',
+                textDecoration: 'none',
+              }}
+              to="/singUp2"
             >
-              PRÓXIMO
-            </Button>
+              <Button
+                backgroundColor="green-primary-200"
+                type="submit"
+                width="150px"
+                marginLeft="35%"
+              >
+                PRÓXIMO
+              </Button>
+            </Link>
           </Div>
         </Div>
       </Flex>
