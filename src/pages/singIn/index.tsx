@@ -1,6 +1,7 @@
 import { SmallBold, H6Bold, InputLogin } from '../../assets/styles';
 import './index.css';
-import backgroudLogin from '../../images/backgroundLogin.png';
+// import backgroudLogin from '../../images/backgroundLogin.png';
+// import backgroudLogin2 from '../../images/passaros.png';
 import Ellipse from '../../images/ellipse/Ellipse.png';
 // import linha1 from '../../images/lines/linha-1.png';
 // import linha2 from '../../images/lines/linha-2.png';
@@ -60,10 +61,7 @@ function SingIn() {
   return (
     <>
       <div className="AppImac">
-        <header
-          style={{ backgroundImage: `url(${backgroudLogin})` }}
-          className="App-header"
-        >
+        <header className="App-header">
           {showModal ? (
             <Modal>
               <Div padding="10px" position="absolute" right="3%" top="3%">
