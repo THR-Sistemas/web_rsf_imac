@@ -2,7 +2,7 @@ import { PBold } from '../../assets/styles';
 import profileDataBackgroud from '../../images/Icons/halfProfile.png';
 import picProfile from '../../images/Icons/picProfileGreen.png';
 import './index.css';
-import Button from '../../components/Buttons/base.styled';
+import Button from '../../components/Buttons/DefaultButton';
 import Div from '../../components/styled/Containers/Div';
 import InLine from '../../components/styled/Containers/DivInLine';
 import Flex from '../../components/styled/Containers/Flex';

@@ -15,7 +15,8 @@ import H6 from '../../components/styled/Texts/H6';
 import React, { useState } from 'react';
 import x from '../../images/Icons/x.png';
 import Modal from '../../components/styled/Containers/Modal';
-import Button from '../../components/Buttons/ButtonLogin';
+import ButtonLogin from '../../components/Buttons/ButtonLogin';
+import Button from '../../components/Buttons/DefaultButton';
 import ConfirmEmail from '../../images/Icons/confirmaEmail.png';
 import { useEffect } from 'react';
 import axios from 'axios';
@@ -170,14 +171,14 @@ function SingIn() {
               </a>
             </div>
             <Div position="relative" marginTop="30px">
-              <Button
+              <ButtonLogin
                 onClick={() =>
                   entrar('chaveCpf', cpf, 'valorPassword', password)
                 }
                 name="ENTRAR"
               >
                 ENTRAR
-              </Button>
+              </ButtonLogin>
             </Div>
             <div>
               <Link
