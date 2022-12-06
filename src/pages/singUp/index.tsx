@@ -2,7 +2,7 @@ import { PBold } from '../../assets/styles';
 import profileDataBackgroud from '../../images/Icons/halfProfile.png';
 import picProfile from '../../images/Icons/picProfileGreen.png';
 import './index.css';
-import Button from '../../components/Buttons';
+import Button from '../../components/Buttons/DefaultButton';
 import Div from '../../components/styled/Containers/Div';
 import InLine from '../../components/styled/Containers/DivInLine';
 import Flex from '../../components/styled/Containers/Flex';
@@ -12,8 +12,33 @@ import Label from '../../components/styled/Containers/Labels/index';
 import H2 from '../../components/styled/Texts/H2';
 import { Link } from 'react-router-dom';
 import H6 from '../../components/styled/Texts/H6';
+import React, { useState } from 'react';
 
 function SingUp() {
+  const [nomeCompleto, setNomeCompleto] = useState('');
+  const [rgSsp, setRgSSP] = useState('');
+  const [cnpjCpf, setCNPJCPF] = useState('');
+  const [dataDeNascimento, setDataDeNascimento] = useState('');
+  const [celular, setcelular] = useState('');
+  const [email, setEmail] = useState('');
+
+  const cadastrardados = (
+    nome: any,
+    rgssp: any,
+    cnpjcpf: any,
+    datadenascimento: any,
+    telefone: any,
+    eMail: any,
+  ) => {
+    localStorage.setItem('nomecompleto', nome);
+    localStorage.setItem('rgssp', rgssp);
+    localStorage.setItem('cnpjcpf', cnpjcpf);
+    localStorage.setItem('datadenascimento', datadenascimento);
+    localStorage.setItem('telefone', telefone);
+    localStorage.setItem('email', eMail);
+
+    window.location.replace('/singUp2');
+  };
   return (
     <Div
       style={{ backgroundImage: `url(${profileDataBackgroud})` }}
@@ -52,33 +77,69 @@ function SingUp() {
               <Div>
                 <Label>
                   <PBold color="#353D49">Nome Completo:</PBold>
-                  <Input width="100%" type="text" name="name" />
+                  <Input
+                    onChange={(e) => setNomeCompleto(e.target.value)}
+                    type="text"
+                    name="nomeCompleto"
+                    value={nomeCompleto}
+                    width="100%"
+                  />
                 </Label>
               </Div>
               <Grid gridTemplateColumns="255px 255px">
                 <Label>
                   <PBold color="#353D49">RG/SSP:</PBold>
-                  <Input width="90%" type="text" name="RG/SSP" />
+                  <Input
+                    onChange={(e) => setRgSSP(e.target.value)}
+                    type="text"
+                    name="rgSsp"
+                    value={rgSsp}
+                    width="90%"
+                  />
                 </Label>
                 <Label>
                   <PBold color="#353D49">CNPJ/CPF:</PBold>
-                  <Input width="90%" type="text" name="CNPJ/CPF" />
+                  <Input
+                    onChange={(e) => setCNPJCPF(e.target.value)}
+                    type="text"
+                    name="cnpjCpf"
+                    value={cnpjCpf}
+                    width="90%"
+                  />
                 </Label>
               </Grid>
               <Grid gridTemplateColumns="255px 255px">
                 <Label>
                   <PBold color="#353D49">Data de Nascimento:</PBold>
-                  <Input width="90%" type="text" name="Data de Nascimento" />
+                  <Input
+                    onChange={(e) => setDataDeNascimento(e.target.value)}
+                    type="text"
+                    name="dataDeNascimento"
+                    value={dataDeNascimento}
+                    width="90%"
+                  />
                 </Label>
                 <Label>
                   <PBold color="#353D49">Celular:</PBold>
-                  <Input width="90%" type="text" name="Celular" />
+                  <Input
+                    onChange={(e) => setcelular(e.target.value)}
+                    type="text"
+                    name="celular"
+                    value={celular}
+                    width="90%"
+                  />
                 </Label>
               </Grid>
               <Div>
                 <Label>
                   <PBold color="#353D49">E-mail</PBold>
-                  <Input width="100%" type="text" name="E-mail" />
+                  <Input
+                    onChange={(e) => setEmail(e.target.value)}
+                    type="text"
+                    name="email"
+                    value={email}
+                    width="100%"
+                  />
                 </Label>
               </Div>
             </form>
@@ -97,6 +158,17 @@ function SingUp() {
                 type="submit"
                 width="150px"
                 marginLeft="35%"
+                onClick={() =>
+                  cadastrardados(
+                    nomeCompleto,
+                    rgSsp,
+                    cnpjCpf,
+                    dataDeNascimento,
+                    celular,
+                    email,
+                  )
+                }
+                name="ENTRAR"
               >
                 PRÓXIMO
               </Button>
