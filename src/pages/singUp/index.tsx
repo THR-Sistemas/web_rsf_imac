@@ -138,7 +138,7 @@ function SingUp() {
                     type="text"
                     name="email"
                     value={email}
-                    width="90%"
+                    width="100%"
                   />
                 </Label>
               </Div>
