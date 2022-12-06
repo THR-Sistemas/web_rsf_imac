@@ -12,13 +12,12 @@ import Div from '../../components/styled/Containers/Div';
 import Small from '../../components/styled/Texts/Small';
 import H3 from '../../components/styled/Texts/H3';
 import H6 from '../../components/styled/Texts/H6';
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import x from '../../images/Icons/x.png';
 import Modal from '../../components/styled/Containers/Modal';
 import ButtonLogin from '../../components/Buttons/ButtonLogin';
 import Button from '../../components/Buttons/DefaultButton';
 import ConfirmEmail from '../../images/Icons/confirmaEmail.png';
-import { useEffect } from 'react';
 import axios from 'axios';
 
 function SingIn() {
@@ -41,16 +40,13 @@ function SingIn() {
     setShowModal2((prev) => !prev);
   };
 
-  const entrar = (
-    chaveCpf: any,
-    valorcpf: any,
-    chavePassword: any,
-    valorPassword: any,
-  ) => {
-    localStorage.setItem(chaveCpf, valorcpf);
-    localStorage.setItem(chavePassword, valorPassword);
+  const entrar = (valorcpf: any, valorPassword: any) => {
+    var dBcpf = localStorage.getItem('cnpjcpf');
+    var dBpassword = localStorage.getItem('password');
 
-    window.location.replace('/');
+    if (dBcpf === valorcpf && dBpassword === valorPassword) {
+      window.location.replace('/');
+    }
   };
 
   useEffect(() => {
@@ -171,12 +167,7 @@ function SingIn() {
               </a>
             </div>
             <Div position="relative" marginTop="30px">
-              <ButtonLogin
-                onClick={() =>
-                  entrar('chaveCpf', cpf, 'valorPassword', password)
-                }
-                name="ENTRAR"
-              >
+              <ButtonLogin onClick={() => entrar(cpf, password)} name="ENTRAR">
                 ENTRAR
               </ButtonLogin>
             </Div>
