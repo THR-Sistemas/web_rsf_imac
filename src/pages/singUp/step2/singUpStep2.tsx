@@ -1,6 +1,6 @@
 import { PBold } from '../../../assets/styles';
 import profileDataBackgroud from '../../../images/Icons/halfProfile.png';
-import Button from '../../../components/Buttons';
+import Button from '../../../components/Buttons/base.styled';
 import Div from '../../../components/styled/Containers/Div';
 import Input from '../../../components/styled/Inputs/InputText/Input';
 import Label from '../../../components/styled/Containers/Labels/index';

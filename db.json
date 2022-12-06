@@ -1,0 +1,16 @@
+{
+  "Usuarios": [
+    {
+      "id": 1,
+      "cpf": 112345,
+      "senha": "1234",
+      "nomeCompleto": "usuario 1"
+    },
+    {
+      "id": 2
+    },
+    {
+      "id": 3
+    }
+  ]
+}

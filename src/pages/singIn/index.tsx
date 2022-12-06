@@ -5,7 +5,7 @@ import Ellipse from '../../images/ellipse/Ellipse.png';
 // import linha1 from '../../images/lines/linha-1.png';
 // import linha2 from '../../images/lines/linha-2.png';
 // import linha3 from '../../images/lines/linha-3.png';
-import GreenButton from '../../components/Buttons/greenButton';
+// import GreenButton from '../../components/Buttons/greenButton';
 import ImacLogo from '../../components/IMAC/imacLogo';
 import { Link } from 'react-router-dom';
 import Div from '../../components/styled/Containers/Div';
@@ -15,12 +15,17 @@ import H6 from '../../components/styled/Texts/H6';
 import React, { useState } from 'react';
 import x from '../../images/Icons/x.png';
 import Modal from '../../components/styled/Containers/Modal';
-import Button from '../../components/Buttons';
+import Button from '../../components/Buttons/ButtonLogin';
 import ConfirmEmail from '../../images/Icons/confirmaEmail.png';
+import { useEffect } from 'react';
+import axios from 'axios';
 
 function SingIn() {
   const [showModal, setShowModal] = useState(false);
   const [showModal2, setShowModal2] = useState(false);
+  const [cpf, setcpf] = useState('');
+  const [password, setpassword] = useState('');
+  const [usuarios, setUsuarios] = useState([]);
 
   const openModal = () => {
     setShowModal((prev) => !prev);
@@ -34,6 +39,26 @@ function SingIn() {
   const openModal3 = () => {
     setShowModal2((prev) => !prev);
   };
+
+  const entrar = (
+    chaveCpf: any,
+    valorcpf: any,
+    chavePassword: any,
+    valorPassword: any,
+  ) => {
+    localStorage.setItem(chaveCpf, valorcpf);
+    localStorage.setItem(chavePassword, valorPassword);
+
+    window.location.replace('/');
+  };
+
+  useEffect(() => {
+    const url = 'http://localhost:5000/Usuarios';
+    axios.get(url).then((response) => {
+      setUsuarios(response.data);
+      console.log(usuarios);
+    });
+  }, [cpf]);
 
   return (
     <>
@@ -120,9 +145,19 @@ function SingIn() {
               </div>
               <div className="loginData">
                 <H6Bold>CPF</H6Bold>
-                <InputLogin type="text" name="cpf" />
+                <InputLogin
+                  onChange={(e) => setcpf(e.target.value)}
+                  type="text"
+                  name="cpf"
+                  value={cpf}
+                />
                 <H6Bold>SENHA</H6Bold>
-                <InputLogin type="text" name="senha" />
+                <InputLogin
+                  onChange={(e) => setpassword(e.target.value)}
+                  value={password}
+                  type="text"
+                  name="senha"
+                />
               </div>
               <div className="cpfSelection">
                 <input className="checkbox" type="checkbox" />
@@ -134,9 +169,16 @@ function SingIn() {
                 </SmallBold>
               </a>
             </div>
-            <div className="buttonEntrar">
-              <GreenButton name="ENTRAR" />
-            </div>
+            <Div position="relative" marginTop="30px">
+              <Button
+                onClick={() =>
+                  entrar('chaveCpf', cpf, 'valorPassword', password)
+                }
+                name="ENTRAR"
+              >
+                ENTRAR
+              </Button>
+            </Div>
             <div>
               <Link
                 style={{
