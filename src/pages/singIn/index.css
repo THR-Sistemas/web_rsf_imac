@@ -19,17 +19,30 @@
   background-repeat: no-repeat;
   background-position: center;
   transition: all 3s;
-  animation: slides1 15s ease-in-out alternate;
+  animation: slides1 18s ease-in-out alternate;
   background-image: url(../../images/passaros.png);
 }
 
 @keyframes slides1 {
+
+  from {
+    margin-right: -50%;
+    width: 300%
+  }
+
+  to {
+    margin-right: 0%;
+    width: 100%;
+  }
+  
   0% {
+    background-size: 110%;
     background-position: left;
     background-image: url(../../images/backgroundLogin.png);
   }
-  30%  {
-    background-position: right;
+  50%  {
+    background-size: 100%;
+    background-position: left;
     background-image: url(../../images/passaros.png);
   }
 
