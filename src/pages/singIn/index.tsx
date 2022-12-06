@@ -43,10 +43,6 @@ function SingIn() {
     setShowModal2((prev) => !prev);
   };
 
-  // const showinitialBack = () => {
-  //   setInitialBack((prev) => !prev);
-  // };
-
   const entrar = (valorcpf: any, valorPassword: any) => {
     var dBcpf = localStorage.getItem('cnpjcpf');
     var dBpassword = localStorage.getItem('password');
@@ -55,6 +51,7 @@ function SingIn() {
       window.location.replace('/');
     }
   };
+
   React.useEffect(() => {
     const id = setTimeout(() => {
       setInitialBack(false);
