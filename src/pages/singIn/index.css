@@ -14,8 +14,28 @@
   color: white;
   max-width: 100%;
   max-height: 100%;
+
   background-size: cover;
   background-repeat: no-repeat;
+  background-position: center;
+  transition: all 3s;
+  animation: slides1 15s ease-in-out alternate;
+  background-image: url(../../images/passaros.png);
+}
+
+@keyframes slides1 {
+  0% {
+    background-position: left;
+    background-image: url(../../images/backgroundLogin.png);
+  }
+  30%  {
+    background-position: right;
+    background-image: url(../../images/passaros.png);
+  }
+
+  100% {
+    background-image: url(../../images/passaros.png);
+  }
 }
 
 .App-ellipse {
