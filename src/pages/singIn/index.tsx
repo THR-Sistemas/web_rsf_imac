@@ -22,9 +22,13 @@ import axios from 'axios';
 function SingIn() {
   const [showModal, setShowModal] = useState(false);
   const [showModal2, setShowModal2] = useState(false);
+  const [initialBack, setInitialBack] = useState(true);
+  const [principal, setPrincipal] = useState(false);
   const [cpf, setcpf] = useState('');
   const [password, setpassword] = useState('');
   const [usuarios, setUsuarios] = useState([]);
+
+  // const initialBack = true;
 
   const openModal = () => {
     setShowModal((prev) => !prev);
@@ -39,6 +43,10 @@ function SingIn() {
     setShowModal2((prev) => !prev);
   };
 
+  // const showinitialBack = () => {
+  //   setInitialBack((prev) => !prev);
+  // };
+
   const entrar = (valorcpf: any, valorPassword: any) => {
     var dBcpf = localStorage.getItem('cnpjcpf');
     var dBpassword = localStorage.getItem('password');
@@ -47,6 +55,13 @@ function SingIn() {
       window.location.replace('/');
     }
   };
+  React.useEffect(() => {
+    const id = setTimeout(() => {
+      setInitialBack(false);
+      setPrincipal(true);
+    }, 8000);
+    return () => clearTimeout(id);
+  }, []);
 
   useEffect(() => {
     const url = 'http://localhost:5000/Usuarios';
@@ -59,136 +74,142 @@ function SingIn() {
   return (
     <>
       <div className="AppImac">
-        <header className="App-header">
-          {showModal ? (
-            <Modal>
-              <Div padding="10px" position="absolute" right="3%" top="3%">
+        {initialBack && <Div className="startBackground"></Div>}
+        {principal && (
+          <header className="App-header">
+            {showModal ? (
+              <Modal>
+                <Div padding="10px" position="absolute" right="3%" top="3%">
+                  <Link
+                    style={{
+                      top: '10%',
+                      color: '#71cd8c',
+                      textDecoration: 'none',
+                    }}
+                    to="/login"
+                    onClick={openModal}
+                  >
+                    <img src={x} height="10px" alt="ok" />
+                  </Link>
+                </Div>
+                <Div>
+                  <H3 color="#232932" fontWeight="900">
+                    Seja Bem-vindo!
+                  </H3>
+                </Div>
+                <Div width="80%">
+                  <SmallBold fontSize="12px" color="#232932">
+                    Preencha seu CPF abaixo para que possamos
+                  </SmallBold>
+                  <Div marginTop="-5%">
+                    <SmallBold fontSize="12px" color="black">
+                      localizar o seu cadastro
+                    </SmallBold>
+                  </Div>
+                </Div>
+                <Div marginTop="10px" marginBottom="10px" width="90%">
+                  <H6 fontWeight="900" color="#353D49">
+                    CPF
+                  </H6>
+                  <InputLogin width="100%" type="text" name="E-mail" />
+                </Div>
+                <Button
+                  width="150px"
+                  backgroundColor="green-primary-700"
+                  type="submit"
+                  onClick={openModal2}
+                >
+                  Enviar
+                </Button>
+              </Modal>
+            ) : null}
+            {showModal2 ? (
+              <Modal>
+                <Div padding="10px" position="absolute" right="3%" top="3%">
+                  <Link
+                    style={{
+                      color: '#71cd8c',
+                      textDecoration: 'none',
+                    }}
+                    to="/login"
+                    onClick={openModal3}
+                  >
+                    <img src={x} height="10px" alt="ok" />
+                  </Link>
+                </Div>
+                <Div>
+                  <img height="240px" src={ConfirmEmail} alt="confirmEmail" />
+                </Div>
+              </Modal>
+            ) : null}
+            <img src={Ellipse} className="App-ellipse" alt="Ellipse" />
+            {/* <div className="backgroundLines">
+          <img src={linha1} className="linha1" alt="linha1" />
+          <img src={linha2} className="linha2" alt="linha2" />
+          <img src={linha3} className="linha3" alt="linha3" />
+        </div> */}
+            <div className="login">
+              <div>
+                <div id="imacLogo">
+                  <ImacLogo footerLogo="true" />
+                </div>
+                <div className="loginData">
+                  <H6Bold>CPF</H6Bold>
+                  <InputLogin
+                    onChange={(e) => setcpf(e.target.value)}
+                    type="text"
+                    name="cpf"
+                    value={cpf}
+                  />
+                  <H6Bold>SENHA</H6Bold>
+                  <InputLogin
+                    onChange={(e) => setpassword(e.target.value)}
+                    value={password}
+                    type="text"
+                    name="senha"
+                  />
+                </div>
+                <div className="cpfSelection">
+                  <input className="checkbox" type="checkbox" />
+                  <Small>Lembrar CPF</Small>
+                </div>
+                <a onClick={openModal}>
+                  <SmallBold color="#D6DF24" className="forgotPassword">
+                    Esqueci minha senha
+                  </SmallBold>
+                </a>
+              </div>
+              <Div position="relative" marginTop="30px">
+                <ButtonLogin
+                  onClick={() => entrar(cpf, password)}
+                  name="ENTRAR"
+                >
+                  ENTRAR
+                </ButtonLogin>
+              </Div>
+              <div>
                 <Link
                   style={{
                     top: '10%',
                     color: '#71cd8c',
                     textDecoration: 'none',
                   }}
-                  to="/login"
-                  onClick={openModal}
+                  to="/singUp"
                 >
-                  <img src={x} height="10px" alt="ok" />
+                  <SmallBold color="#D6DF24">Cadastre-se</SmallBold>
                 </Link>
-              </Div>
-              <Div>
-                <H3 color="#232932" fontWeight="900">
-                  Seja Bem-vindo!
-                </H3>
-              </Div>
-              <Div width="80%">
-                <SmallBold fontSize="12px" color="#232932">
-                  Preencha seu CPF abaixo para que possamos
-                </SmallBold>
-                <Div marginTop="-5%">
-                  <SmallBold fontSize="12px" color="black">
-                    localizar o seu cadastro
-                  </SmallBold>
-                </Div>
-              </Div>
-              <Div marginTop="10px" marginBottom="10px" width="90%">
-                <H6 fontWeight="900" color="#353D49">
-                  CPF
-                </H6>
-                <InputLogin width="100%" type="text" name="E-mail" />
-              </Div>
-              <Button
-                width="150px"
-                backgroundColor="green-primary-700"
-                type="submit"
-                onClick={openModal2}
-              >
-                Enviar
-              </Button>
-            </Modal>
-          ) : null}
-          {showModal2 ? (
-            <Modal>
-              <Div padding="10px" position="absolute" right="3%" top="3%">
-                <Link
-                  style={{
-                    color: '#71cd8c',
-                    textDecoration: 'none',
-                  }}
-                  to="/login"
-                  onClick={openModal3}
-                >
-                  <img src={x} height="10px" alt="ok" />
-                </Link>
-              </Div>
-              <Div>
-                <img height="240px" src={ConfirmEmail} alt="confirmEmail" />
-              </Div>
-            </Modal>
-          ) : null}
-          <img src={Ellipse} className="App-ellipse" alt="Ellipse" />
-          {/* <div className="backgroundLines">
-          <img src={linha1} className="linha1" alt="linha1" />
-          <img src={linha2} className="linha2" alt="linha2" />
-          <img src={linha3} className="linha3" alt="linha3" />
-        </div> */}
-          <div className="login">
-            <div>
-              <div id="imacLogo">
-                <ImacLogo footerLogo="true" />
               </div>
-              <div className="loginData">
-                <H6Bold>CPF</H6Bold>
-                <InputLogin
-                  onChange={(e) => setcpf(e.target.value)}
-                  type="text"
-                  name="cpf"
-                  value={cpf}
-                />
-                <H6Bold>SENHA</H6Bold>
-                <InputLogin
-                  onChange={(e) => setpassword(e.target.value)}
-                  value={password}
-                  type="text"
-                  name="senha"
-                />
-              </div>
-              <div className="cpfSelection">
-                <input className="checkbox" type="checkbox" />
-                <Small>Lembrar CPF</Small>
-              </div>
-              <a onClick={openModal}>
-                <SmallBold color="#D6DF24" className="forgotPassword">
-                  Esqueci minha senha
-                </SmallBold>
-              </a>
             </div>
-            <Div position="relative" marginTop="30px">
-              <ButtonLogin onClick={() => entrar(cpf, password)} name="ENTRAR">
-                ENTRAR
-              </ButtonLogin>
-            </Div>
-            <div>
-              <Link
-                style={{
-                  top: '10%',
-                  color: '#71cd8c',
-                  textDecoration: 'none',
-                }}
-                to="/singUp"
-              >
-                <SmallBold color="#D6DF24">Cadastre-se</SmallBold>
-              </Link>
+            <div className="aviso">
+              <SmallBold>
+                O Instituto de Meio Ambiente do Acre – IMAC, Autarquia Estadual,
+                foi criada através da lei nº 851,de 23 de outubro de 1986 e tem
+                como princípio básico ser o executor da política ambiental do
+                Estado, dentro dos preceitos estabelecidos pela Lei nº 1117/94.
+              </SmallBold>
             </div>
-          </div>
-          <div className="aviso">
-            <SmallBold>
-              O Instituto de Meio Ambiente do Acre – IMAC, Autarquia Estadual,
-              foi criada através da lei nº 851,de 23 de outubro de 1986 e tem
-              como princípio básico ser o executor da política ambiental do
-              Estado, dentro dos preceitos estabelecidos pela Lei nº 1117/94.
-            </SmallBold>
-          </div>
-        </header>
+          </header>
+        )}
       </div>
     </>
   );
