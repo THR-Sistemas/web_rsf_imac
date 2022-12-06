@@ -1,13 +1,3 @@
-# API QUE GUARDA DADOS DE USUSARIOS DO SISTEMA IMAC
-# URL BASE : localhost
-# Endpoints:
-# localhost/dados (GET)
-# localhost/dados/id (GET)
-# localhost/dado/id (PUT)
-# localhost/dado/id (DELETE)
-# localhost/dados (GET)
-# Recursos - Dados IMAC
-
 from flask import Flask, jsonify, request
 from db import Usuarios
 

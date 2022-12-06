@@ -55,7 +55,7 @@ function SingIn() {
       setUsuarios(response.data);
       console.log(usuarios);
     });
-  }, [cpf]);
+  }, []);
 
   return (
     <>
