@@ -30,8 +30,27 @@ function SingUp() {
     telefone: any,
     eMail: any,
   ) => {
-    const verified = nomeCompleto.length;
-    if (verified > 3) {
+    const verifiedRg = rgssp.length >= 7;
+    const verifiedcnpjcpf = cnpjcpf.length === 11 || cnpjcpf.length === 14;
+    const verifiedTelefone = telefone.length === 11;
+    const verifiedEmail = eMail.indexOf('@') > 0;
+    const verifiedNome = nome.indexOf(' ') !== -1 && nome.length > 5;
+
+    const verifiedDta = () => {
+      if (
+        verifiedRg &&
+        verifiedcnpjcpf &&
+        datadenascimento &&
+        verifiedTelefone &&
+        verifiedEmail &&
+        verifiedNome
+      ) {
+        return true;
+      }
+      return false;
+    };
+
+    if (verifiedDta()) {
       localStorage.setItem('nomecompleto', nome);
       localStorage.setItem('rgssp', rgssp);
       localStorage.setItem('cnpjcpf', cnpjcpf);
@@ -93,7 +112,7 @@ function SingUp() {
                   <PBold color="#353D49">RG/SSP:</PBold>
                   <Input
                     onChange={(e) => setRgSSP(e.target.value)}
-                    type="text"
+                    type="number"
                     name="rgSsp"
                     value={rgSsp}
                     width="90%"
@@ -103,7 +122,7 @@ function SingUp() {
                   <PBold color="#353D49">CNPJ/CPF:</PBold>
                   <Input
                     onChange={(e) => setCNPJCPF(e.target.value)}
-                    type="text"
+                    type="number"
                     name="cnpjCpf"
                     value={cnpjCpf}
                     width="90%"
@@ -125,7 +144,7 @@ function SingUp() {
                   <PBold color="#353D49">Celular:</PBold>
                   <Input
                     onChange={(e) => setcelular(e.target.value)}
-                    type="text"
+                    type="number"
                     name="celular"
                     value={celular}
                     width="90%"
@@ -147,34 +166,25 @@ function SingUp() {
             </form>
           </Div>
           <Div>
-            <Link
-              style={{
-                top: '10%',
-                color: '#71cd8c',
-                textDecoration: 'none',
-              }}
-              to="/singUp2"
+            <Button
+              backgroundColor="green-primary-200"
+              type="submit"
+              width="150px"
+              marginLeft="35%"
+              onClick={() =>
+                cadastrarDados(
+                  nomeCompleto,
+                  rgSsp,
+                  cnpjCpf,
+                  dataDeNascimento,
+                  celular,
+                  email,
+                )
+              }
+              name="proximo"
             >
-              <Button
-                backgroundColor="green-primary-200"
-                type="submit"
-                width="150px"
-                marginLeft="35%"
-                onClick={() =>
-                  cadastrarDados(
-                    nomeCompleto,
-                    rgSsp,
-                    cnpjCpf,
-                    dataDeNascimento,
-                    celular,
-                    email,
-                  )
-                }
-                name="proximo"
-              >
-                PRÓXIMO
-              </Button>
-            </Link>
+              PRÓXIMO
+            </Button>
           </Div>
         </Div>
       </Flex>
