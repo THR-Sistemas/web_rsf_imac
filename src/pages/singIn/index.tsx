@@ -10,7 +10,7 @@ import { Link } from 'react-router-dom';
 import Div from '../../components/styled/Containers/Div';
 import Small from '../../components/styled/Texts/Small';
 import H3 from '../../components/styled/Texts/H3';
-import H6 from '../../components/styled/Texts/H6';
+import H5 from '../../components/styled/Texts/H5';
 import React, { useState, useEffect } from 'react';
 import x from '../../images/Icons/x.png';
 import Modal from '../../components/styled/Containers/Modal';
@@ -111,14 +111,17 @@ function SingIn() {
                     </SmallBold>
                   </Div>
                 </Div>
-                <Div marginTop="10px" marginBottom="10px" width="90%">
-                  <H6 fontWeight="900" color="#353D49">
-                    CPF
-                  </H6>
+                <Div
+                  color="#353D49"
+                  marginTop="10px"
+                  marginBottom="10px"
+                  width="90%"
+                >
+                  <H5 fontWeight="bolder">CPF</H5>
                   <InputLogin
                     onChange={(e) => setcpfRecuperacao(e.target.value)}
                     value={cpfRecuperacao}
-                    type="text"
+                    type="number"
                     width="100%"
                     name="cpfRecuperacao"
                   />
@@ -167,7 +170,7 @@ function SingIn() {
                   <H6Bold>CPF</H6Bold>
                   <InputLogin
                     onChange={(e) => setcpf(e.target.value)}
-                    type="text"
+                    type="number"
                     name="cpf"
                     value={cpf}
                   />
