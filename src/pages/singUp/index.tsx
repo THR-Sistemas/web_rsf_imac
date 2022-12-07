@@ -22,22 +22,24 @@ function SingUp() {
   const [celular, setcelular] = useState('');
   const [email, setEmail] = useState('');
 
-  const cadastrardados = (
-    nome: any,
+  const cadastrarDados = (
+    nome: string,
     rgssp: any,
     cnpjcpf: any,
     datadenascimento: any,
     telefone: any,
     eMail: any,
   ) => {
-    localStorage.setItem('nomecompleto', nome);
-    localStorage.setItem('rgssp', rgssp);
-    localStorage.setItem('cnpjcpf', cnpjcpf);
-    localStorage.setItem('datadenascimento', datadenascimento);
-    localStorage.setItem('telefone', telefone);
-    localStorage.setItem('email', eMail);
-
-    window.location.replace('/singUp2');
+    const verified = nomeCompleto.length;
+    if (verified > 3) {
+      localStorage.setItem('nomecompleto', nome);
+      localStorage.setItem('rgssp', rgssp);
+      localStorage.setItem('cnpjcpf', cnpjcpf);
+      localStorage.setItem('datadenascimento', datadenascimento);
+      localStorage.setItem('telefone', telefone);
+      localStorage.setItem('email', eMail);
+      window.location.replace('/singUp2');
+    }
   };
   return (
     <Div
@@ -113,7 +115,7 @@ function SingUp() {
                   <PBold color="#353D49">Data de Nascimento:</PBold>
                   <Input
                     onChange={(e) => setDataDeNascimento(e.target.value)}
-                    type="text"
+                    type="date"
                     name="dataDeNascimento"
                     value={dataDeNascimento}
                     width="90%"
@@ -159,7 +161,7 @@ function SingUp() {
                 width="150px"
                 marginLeft="35%"
                 onClick={() =>
-                  cadastrardados(
+                  cadastrarDados(
                     nomeCompleto,
                     rgSsp,
                     cnpjCpf,
@@ -168,7 +170,7 @@ function SingUp() {
                     email,
                   )
                 }
-                name="ENTRAR"
+                name="proximo"
               >
                 PRÓXIMO
               </Button>
