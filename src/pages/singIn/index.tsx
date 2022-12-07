@@ -25,18 +25,20 @@ function SingIn() {
   const [initialBack, setInitialBack] = useState(true);
   const [principal, setPrincipal] = useState(false);
   const [cpf, setcpf] = useState('');
+  const [cpfRecuperacao, setcpfRecuperacao] = useState('');
   const [password, setpassword] = useState('');
   const [usuarios, setUsuarios] = useState([]);
-
-  // const initialBack = true;
 
   const openModal = () => {
     setShowModal((prev) => !prev);
   };
 
   const openModal2 = () => {
-    setShowModal2((prev) => !prev);
-    setShowModal((prev) => !prev);
+    const tamanhoCpfRecuperacao = cpfRecuperacao.length;
+    if (tamanhoCpfRecuperacao === 11 || tamanhoCpfRecuperacao === 14) {
+      setShowModal2((prev) => !prev);
+      setShowModal((prev) => !prev);
+    }
   };
 
   const openModal3 = () => {
@@ -47,7 +49,12 @@ function SingIn() {
     var dBcpf = localStorage.getItem('cnpjcpf');
     var dBpassword = localStorage.getItem('password');
 
-    if (dBcpf === valorcpf && dBpassword === valorPassword) {
+    if (
+      dBcpf === valorcpf &&
+      dBpassword === valorPassword &&
+      valorPassword &&
+      valorcpf
+    ) {
       window.location.replace('/');
     }
   };
@@ -108,7 +115,13 @@ function SingIn() {
                   <H6 fontWeight="900" color="#353D49">
                     CPF
                   </H6>
-                  <InputLogin width="100%" type="text" name="E-mail" />
+                  <InputLogin
+                    onChange={(e) => setcpfRecuperacao(e.target.value)}
+                    value={cpfRecuperacao}
+                    type="text"
+                    width="100%"
+                    name="cpfRecuperacao"
+                  />
                 </Div>
                 <Button
                   width="150px"
