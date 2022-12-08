@@ -1,4 +1,5 @@
-import React from 'react';
+import React, { useContext } from 'react';
+import { NotificationContext } from 'contexts/Notifications/NotificationsContext';
 import { useNavigate } from 'react-router-dom';
 import Div from '../styled/Containers/Div';
 import Flex from '../styled/Containers/Flex';
@@ -10,6 +11,8 @@ import './style.css';
 
 const SideBarMenu = () => {
   const navigate = useNavigate();
+
+  const { notificationsNumber } = useContext(NotificationContext);
 
   const displaySideBarMenuOnMobile = (event: React.MouseEvent<HTMLElement>) => {
     event.currentTarget.classList.toggle('rotate');
@@ -89,6 +92,26 @@ const SideBarMenu = () => {
           height="2rem"
           cursor="pointer"
         />
+        {notificationsNumber !== 0 && (
+          <Flex
+            justifyContent="center"
+            alignItems="center"
+            height="1.2rem"
+            width="1.2rem"
+            position="absolute"
+            zIndex="100"
+            left="2.5rem"
+            bg="#D0342C"
+            borderRadius="50%"
+            color="white"
+            style={{
+              fontWeight: 'bolder',
+              fontSize: '1rem',
+            }}
+          >
+            {notificationsNumber}
+          </Flex>
+        )}
         <Text as="p" fontWeight="bolder" ml="1rem" color="dark-primary-400">
           Caixa de Entrada
         </Text>
@@ -164,17 +187,24 @@ const SideBarMenu = () => {
         pl="1rem"
         pb="2rem"
         pt="1rem"
-        cursor="pointer"
       >
-        <Img
-          src="/images/logout_icon.svg"
-          width="2rem"
-          height="2rem"
-          cursor="pointer"
-        />
-        <Text as="p" fontWeight="bolder" ml="1rem" color="dark-primary-400">
-          Sair
-        </Text>
+        <Flex cursor="pointer" justifyContent="center">
+          <Img
+            src="/images/logout_icon.svg"
+            width="2rem"
+            height="2rem"
+            cursor="pointer"
+          />
+          <Text
+            as="p"
+            pt="0.5rem"
+            fontWeight="bolder"
+            ml="1rem"
+            color="dark-primary-400"
+          >
+            Sair
+          </Text>
+        </Flex>
       </Flex>
     </Grid>
   );

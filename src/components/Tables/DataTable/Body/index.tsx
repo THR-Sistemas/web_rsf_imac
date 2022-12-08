@@ -39,7 +39,7 @@ const Body = ({ columns, tableData }: Props) => {
           return (
             <Flex
               as="td"
-              key={value}
+              key={typeof value === 'function' ? Math.random() * 1000 : value}
               justifyContent="space-between"
               width={tableColumnWidthPercentage + '%'}
               cursor="pointer"
@@ -48,7 +48,7 @@ const Body = ({ columns, tableData }: Props) => {
                 wordBreak: 'break-all',
               }}
             >
-              {typeof value === 'function' ? value(row) : value}
+              {typeof value === 'function' ? value(row, index) : value}
             </Flex>
           );
         })}

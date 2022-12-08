@@ -57,7 +57,7 @@ const Header = ({ tableHeader, orderBy, setOrderBy }: Props) => {
         width={tableColumnWidthPercentage + '%'}
         mb="0.5rem"
         justifyContent={header.align ?? null}
-        key={header.label}
+        key={header.label + header.label}
       >
         {header.canOrder && <Img src="/images/pink_arrow_down.svg" />}
         <p>{header.label}</p>

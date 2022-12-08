@@ -1,33 +1,33 @@
-import { SmallBold, H6Bold, InputLogin } from '../../assets/styles';
+import React, { useState, useEffect, useRef, useContext } from 'react';
+import { SmallBold, H6Bold, InputLogin } from 'assets/styles';
 import './index.css';
-import Ellipse from '../../images/ellipse/Ellipse.png';
-// import linha1 from '../../images/lines/linha-1.png';
-// import linha2 from '../../images/lines/linha-2.png';
-// import linha3 from '../../images/lines/linha-3.png';
-// import GreenButton from '../../components/Buttons/greenButton';
-import ImacLogo from '../../components/IMAC/imacLogo';
-import { Link } from 'react-router-dom';
-import Div from '../../components/styled/Containers/Div';
-import Small from '../../components/styled/Texts/Small';
-import H3 from '../../components/styled/Texts/H3';
-import H5 from '../../components/styled/Texts/H5';
-import React, { useState, useEffect } from 'react';
-import x from '../../images/Icons/x.png';
-import Modal from '../../components/styled/Containers/Modal';
-import ButtonLogin from '../../components/Buttons/ButtonLogin';
-import Button from '../../components/Buttons/DefaultButton';
-import ConfirmEmail from '../../images/Icons/confirmaEmail.png';
-import axios from 'axios';
+import Ellipse from 'images/ellipse/Ellipse.png';
+import ImacLogo from 'components/IMAC/imacLogo';
+import { Link, useNavigate } from 'react-router-dom';
+import Div from 'components/styled/Containers/Div';
+import Small from 'components/styled/Texts/Small';
+import H3 from 'components/styled/Texts/H3';
+import H5 from 'components/styled/Texts/H5';
+import x from 'images/Icons/x.png';
+import Modal from 'components/styled/Containers/Modal';
+import ButtonLogin from 'components/Buttons/ButtonLogin';
+import Button from 'components/Buttons/DefaultButton';
+import ConfirmEmail from 'images/Icons/confirmaEmail.png';
+import Input from 'components/styled/Inputs/Input';
+import { AuthContext } from 'contexts/Auth/AuthContext';
 
 function SingIn() {
   const [showModal, setShowModal] = useState(false);
   const [showModal2, setShowModal2] = useState(false);
   const [initialBack, setInitialBack] = useState(true);
   const [principal, setPrincipal] = useState(false);
-  const [cpf, setcpf] = useState('');
   const [cpfRecuperacao, setcpfRecuperacao] = useState('');
-  const [password, setpassword] = useState('');
-  const [usuarios, setUsuarios] = useState([]);
+
+  const cpfCnpjInput = useRef<HTMLInputElement | null>(null);
+  const passwordInput = useRef<HTMLInputElement | null>(null);
+
+  const { login } = useContext(AuthContext);
+  const navigate = useNavigate();
 
   const openModal = () => {
     setShowModal((prev) => !prev);
@@ -45,34 +45,27 @@ function SingIn() {
     setShowModal2((prev) => !prev);
   };
 
-  const entrar = (valorcpf: any, valorPassword: any) => {
-    var dBcpf = localStorage.getItem('cnpjcpf');
-    var dBpassword = localStorage.getItem('password');
+  const handleLogin = async () => {
+    if (cpfCnpjInput.current?.value && passwordInput.current?.value) {
+      try {
+        const isLoggedIn = await login(
+          cpfCnpjInput.current.value,
+          passwordInput.current.value,
+        );
 
-    if (
-      dBcpf === valorcpf &&
-      dBpassword === valorPassword &&
-      valorPassword &&
-      valorcpf
-    ) {
-      window.location.replace('/');
+        if (isLoggedIn) navigate('/');
+      } catch (error) {
+        console.log(error);
+      }
     }
   };
 
-  React.useEffect(() => {
+  useEffect(() => {
     const id = setTimeout(() => {
       setInitialBack(false);
       setPrincipal(true);
     }, 8000);
     return () => clearTimeout(id);
-  }, []);
-
-  useEffect(() => {
-    const url = 'http://localhost:5000/Usuarios';
-    axios.get(url).then((response) => {
-      setUsuarios(response.data);
-      console.log(usuarios);
-    });
   }, []);
 
   return (
@@ -156,11 +149,6 @@ function SingIn() {
               </Modal>
             ) : null}
             <img src={Ellipse} className="App-ellipse" alt="Ellipse" />
-            {/* <div className="backgroundLines">
-          <img src={linha1} className="linha1" alt="linha1" />
-          <img src={linha2} className="linha2" alt="linha2" />
-          <img src={linha3} className="linha3" alt="linha3" />
-        </div> */}
             <div className="login">
               <div>
                 <div id="imacLogo">
@@ -168,18 +156,30 @@ function SingIn() {
                 </div>
                 <div className="loginData">
                   <H6Bold>CPF</H6Bold>
-                  <InputLogin
-                    onChange={(e) => setcpf(e.target.value)}
-                    type="number"
+                  <Input
                     name="cpf"
-                    value={cpf}
+                    type="text"
+                    ref={cpfCnpjInput}
+                    width="80%"
+                    height="2.5rem"
+                    pl="1rem"
+                    border="none"
+                    borderRadius="0.5rem"
+                    bg="dark-primary-50"
+                    fontSize="1.2rem"
                   />
                   <H6Bold>SENHA</H6Bold>
-                  <InputLogin
-                    onChange={(e) => setpassword(e.target.value)}
-                    value={password}
+                  <Input
+                    name="cpf"
                     type="text"
-                    name="senha"
+                    ref={passwordInput}
+                    width="80%"
+                    height="2.5rem"
+                    pl="1rem"
+                    border="none"
+                    borderRadius="0.5rem"
+                    bg="dark-primary-50"
+                    fontSize="1.2rem"
                   />
                 </div>
                 <div className="cpfSelection">
@@ -193,10 +193,7 @@ function SingIn() {
                 </a>
               </div>
               <Div position="relative" marginTop="30px">
-                <ButtonLogin
-                  onClick={() => entrar(cpf, password)}
-                  name="ENTRAR"
-                >
+                <ButtonLogin name="ENTRAR" onClick={handleLogin}>
                   ENTRAR
                 </ButtonLogin>
               </Div>

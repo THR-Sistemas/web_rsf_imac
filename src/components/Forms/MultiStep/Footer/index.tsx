@@ -1,16 +1,12 @@
 import React, { useState } from 'react';
 import { useFormContext } from 'react-hook-form';
 import { useNavigate } from 'react-router-dom';
-import {
-  IPageAction,
-  IpageCustom,
-  PageActionEnum,
-} from '../../../../reducers/page';
-import Modal from '../../../Modal';
-import DefaultButton from '../../../styled/Buttons/DefaultButton';
-import Flex from '../../../styled/Containers/Flex';
-import Img from '../../../styled/Images/Img';
-import Text from '../../../styled/Texts/Text';
+import { IPageAction, IpageCustom, PageActionEnum } from 'reducers/page';
+import Modal from 'components/Modal';
+import DefaultButton from 'components/styled/Buttons/DefaultButton';
+import Flex from 'components/styled/Containers/Flex';
+import Img from 'components/styled/Images/Img';
+import Text from 'components/styled/Texts/Text';
 
 interface Props {
   currentPage: IpageCustom;
