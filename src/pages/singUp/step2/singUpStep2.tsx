@@ -1,4 +1,4 @@
-import { PBold } from '../../../assets/styles';
+import Text from '../../../components/styled/Texts/Text';
 import profileDataBackgroud from '../../../images/Icons/halfProfile.png';
 import Button from '../../../components/Buttons/DefaultButton';
 import Div from '../../../components/styled/Containers/Div';
@@ -15,11 +15,19 @@ import { Link } from 'react-router-dom';
 function SingUp() {
   const [showModal, setShowModal] = useState(false);
   const [password, setPassword] = useState('');
-  const [validaSenha, setValidaSenha] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
 
-  const cadastrarSenha = (senha: any, senhaconfirma: any) => {
-    if (senha === senhaconfirma) {
-      localStorage.setItem('password', senha);
+  const validarSenha = () => {
+    if (password === confirmPassword && confirmPassword.length >= 8) {
+      return true;
+    }
+
+    return false;
+  };
+
+  const cadastrarSenha = () => {
+    if (validarSenha()) {
+      localStorage.setItem('password', password);
       setShowModal((prev) => !prev);
     }
   };
@@ -69,7 +77,9 @@ function SingUp() {
               <form>
                 <Div marginTop="30px">
                   <Label>
-                    <PBold color="#353D49">Senha:</PBold>
+                    <Text fontSize="15px" as="h1" color="#353D49">
+                      Senha:
+                    </Text>
                     <Input
                       width="100%"
                       type="text"
@@ -81,13 +91,15 @@ function SingUp() {
                 </Div>
                 <Div marginTop="30px">
                   <Label>
-                    <PBold color="#353D49">Confirme sua senha:</PBold>
+                    <Text fontSize="15px" as="h1" color="#353D49">
+                      Confirme sua senha:
+                    </Text>
                     <Input
                       width="100%"
                       type="text"
                       name="validaSenha"
-                      onChange={(e) => setValidaSenha(e.target.value)}
-                      value={validaSenha}
+                      onChange={(e) => setConfirmPassword(e.target.value)}
+                      value={confirmPassword}
                     />
                   </Label>
                 </Div>
@@ -100,7 +112,7 @@ function SingUp() {
                 width="150px"
                 marginLeft="35%"
                 marginTop="30px"
-                onClick={() => cadastrarSenha(password, validaSenha)}
+                onClick={() => cadastrarSenha()}
               >
                 CONCLUIR
               </Button>

@@ -316,7 +316,7 @@ const Cadastros = () => {
             >
               Usuários
             </Text>
-            <Link to="/Cadastros">
+            <Link to="/UsuariosCadastrados">
               <img id="setaGoLink" src={setaGo} height="10px" alt="ok" />
             </Link>
           </Grid>
