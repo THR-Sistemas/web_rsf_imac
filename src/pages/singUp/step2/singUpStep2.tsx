@@ -1,6 +1,6 @@
 import { PBold } from '../../../assets/styles';
 import profileDataBackgroud from '../../../images/Icons/halfProfile.png';
-import Button from '../../../components/Buttons';
+import Button from '../../../components/Buttons/DefaultButton';
 import Div from '../../../components/styled/Containers/Div';
 import Input from '../../../components/styled/Inputs/InputText/Input';
 import Label from '../../../components/styled/Containers/Labels/index';
@@ -14,9 +14,14 @@ import { Link } from 'react-router-dom';
 
 function SingUp() {
   const [showModal, setShowModal] = useState(false);
+  const [password, setPassword] = useState('');
+  const [validaSenha, setValidaSenha] = useState('');
 
-  const openModal = () => {
-    setShowModal((prev) => !prev);
+  const cadastrarSenha = (senha: any, senhaconfirma: any) => {
+    if (senha === senhaconfirma) {
+      localStorage.setItem('password', senha);
+      setShowModal((prev) => !prev);
+    }
   };
 
   return (
@@ -65,13 +70,25 @@ function SingUp() {
                 <Div marginTop="30px">
                   <Label>
                     <PBold color="#353D49">Senha:</PBold>
-                    <Input width="100%" type="text" name="name" />
+                    <Input
+                      width="100%"
+                      type="text"
+                      name="password"
+                      onChange={(e) => setPassword(e.target.value)}
+                      value={password}
+                    />
                   </Label>
                 </Div>
                 <Div marginTop="30px">
                   <Label>
                     <PBold color="#353D49">Confirme sua senha:</PBold>
-                    <Input width="100%" type="text" name="name" />
+                    <Input
+                      width="100%"
+                      type="text"
+                      name="validaSenha"
+                      onChange={(e) => setValidaSenha(e.target.value)}
+                      value={validaSenha}
+                    />
                   </Label>
                 </Div>
               </form>
@@ -83,7 +100,7 @@ function SingUp() {
                 width="150px"
                 marginLeft="35%"
                 marginTop="30px"
-                onClick={openModal}
+                onClick={() => cadastrarSenha(password, validaSenha)}
               >
                 CONCLUIR
               </Button>
