@@ -174,3 +174,24 @@
 .loginData {
   position: relative;
 }
+
+a {
+  cursor: pointer;
+}
+
+input:focus, input:focus {
+  box-shadow: 0 0 0 0;
+  outline: 0;
+}
+
+input {
+  padding-left: 1em;
+  padding-right: 1em;
+  color:#737a85;
+} 
+
+input[type=number]::-webkit-inner-spin-button,
+    input[type=number]::-webkit-outer-spin-button {
+        -webkit-appearance: none;
+        margin: 0;
+    }

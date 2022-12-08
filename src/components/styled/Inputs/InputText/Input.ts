@@ -8,6 +8,7 @@ background: #FFFFFF;
 box-sizing: border-box;
 border: 1px solid #DCDCDC;
 height: 40px;
+
 `;
 
 export default Input;

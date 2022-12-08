@@ -9,8 +9,9 @@ import ImacLogo from '../../components/IMAC/imacLogo';
 import { Link } from 'react-router-dom';
 import Div from '../../components/styled/Containers/Div';
 import Small from '../../components/styled/Texts/Small';
-import H3 from '../../components/styled/Texts/H3';
-import H5 from '../../components/styled/Texts/H5';
+// import H3 from '../../components/styled/Texts/H3';
+// import H5 from '../../components/styled/Texts/H5';
+import Text from '../../components/styled/Texts/Text';
 import React, { useState, useEffect } from 'react';
 import x from '../../images/Icons/x.png';
 import Modal from '../../components/styled/Containers/Modal';
@@ -83,7 +84,7 @@ function SingIn() {
           <header className="App-header">
             {showModal ? (
               <Modal>
-                <Div padding="10px" position="absolute" right="3%" top="3%">
+                <Div padding="5px" position="absolute" right="3%" top="0%">
                   <Link
                     style={{
                       top: '10%',
@@ -93,22 +94,27 @@ function SingIn() {
                     to="/login"
                     onClick={openModal}
                   >
-                    <img src={x} height="10px" alt="ok" />
+                    <img src={x} height="10px" alt="close" />
                   </Link>
                 </Div>
                 <Div>
-                  <H3 color="#232932" fontWeight="900">
+                  <Text
+                    as="h1"
+                    fontSize="28px"
+                    color="#232932"
+                    fontWeight="bolder"
+                  >
                     Seja Bem-vindo!
-                  </H3>
+                  </Text>
                 </Div>
-                <Div width="80%">
-                  <SmallBold fontSize="12px" color="#232932">
+                <Div width="80%" marginTop="0.3em">
+                  <Text as="h1" fontSize="12px" color="black">
                     Preencha seu CPF abaixo para que possamos
-                  </SmallBold>
-                  <Div marginTop="-5%">
-                    <SmallBold fontSize="12px" color="black">
+                  </Text>
+                  <Div>
+                    <Text as="h1" fontSize="12px" color="black">
                       localizar o seu cadastro
-                    </SmallBold>
+                    </Text>
                   </Div>
                 </Div>
                 <Div
@@ -117,7 +123,14 @@ function SingIn() {
                   marginBottom="10px"
                   width="90%"
                 >
-                  <H5 fontWeight="bolder">CPF</H5>
+                  <Text
+                    as="h1"
+                    fontSize="20px"
+                    color="#232932"
+                    fontWeight="bolder"
+                  >
+                    CPF
+                  </Text>
                   <InputLogin
                     onChange={(e) => setcpfRecuperacao(e.target.value)}
                     value={cpfRecuperacao}
