@@ -1,0 +1,40 @@
+.toast {
+  height: 60px;
+  width: 300px;
+
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  
+  position: fixed;
+  z-index: 100;
+  top: 0.5rem;
+  right: 1rem;
+
+  background-color: #fdbf0f;
+  
+  color: black;
+  font-weight: bolder;
+
+  border-radius: 0.5rem;
+
+  animation: toast_animation;
+  animation-fill-mode: forwards;
+}
+
+@keyframes toast_animation {
+  0% {
+    transform: translateY(0);
+    opacity: 0;
+  }
+
+  50% {
+    transform: translateY(2rem);
+    opacity: 1;
+  }
+
+  100% {
+    transform: translateY(2rem);
+    opacity: 0;
+  }
+}

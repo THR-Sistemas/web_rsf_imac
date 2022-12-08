@@ -1,0 +1,176 @@
+.AppImac {
+  text-align: center;
+}
+
+.startBackground {
+  z-index:10;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height:100vh;
+  width:100vw;
+
+  position: relative;
+  align-self: center;
+  position: relative;
+
+  background-size: cover;
+  background-repeat: no-repeat;
+  background-position: center;
+  transition: all 3s;
+  animation: channgeeeee 10s ease-in-out alternate;
+  background-image: url(../../images/backgroundgreenImac.png);
+}
+
+@keyframes channgeeeee {
+
+  0% {
+    background-size: 100%;
+    transition-delay: 30s;
+    background-position: left;
+    background-image: url(../../images/backgroungGreen.png);
+  }
+  50%  {
+    background-size: 100%;
+    transition-delay: 30s;
+    background-position: left;
+    background-image: url(../../images/backgroundgreenImac.png);
+  }
+
+  100% {
+    transition-delay: 30s;
+    background-image: url(../../images/backgroundgreenImac.png);
+  }
+}
+
+/* 0e5513 */
+.App-header {
+  background-color: #034908;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  font-size: calc(10px + 2vmin);
+  color: white;
+  max-width: 100%;
+  max-height: 100%;
+
+  background-size: cover;
+  background-repeat: no-repeat;
+  background-position: center;
+  transition: all 3s;
+  animation: slides1 28s ease-in-out alternate;
+  background-image: url(../../images/passaros.png);
+}
+
+@keyframes slides1 {
+  
+  0% {
+    background-size: 110%;
+    background-position: left;
+    background-image: url(../../images/backgroundLogin.png);
+  }
+  34%  {
+    background-size: 110%;
+    background-position: left;
+    background-image: url(../../images/backgroundLogin.png);
+  }
+  34%  {
+    background-size: 100%;
+    background-position: left;
+    animation-delay: 160s;
+    background-image: url(../../images/passaros.png);
+  }
+
+  100% {
+    animation-delay: 180s;
+    animation-play-state: running;
+    background-image: url(../../images/passaros.png);
+  }
+}
+
+.App-ellipse {
+  top:0.3%;
+  align-self: flex-end;
+  max-width: 100%;
+  max-height: 100%;
+  filter: blur(200px);
+  position: absolute;
+}
+
+.linha1 {
+  position: absolute;
+  right: 45%;
+  max-height: 100%;
+  size: cover;
+}
+
+.linha2 {
+  position: absolute;
+  right: 35%;
+  left: 4%;
+  max-height: 100%;
+  size: cover;
+}
+
+.linha3 {
+  position: absolute;
+  right: 30%;
+  left: 24%;
+  max-height: 100%;
+  size: cover;
+}
+
+.login {
+  position: absolute;
+  width: 30%;
+  height: 68%;
+  top: 10%;
+  background: rgba(29, 67, 49, 0.5);
+  box-shadow: 0px 4px 4px rgba(0, 0, 0, 0.25);
+  backdrop-filter: blur(5px);
+  border-radius: 25px;
+}
+
+.aviso {
+  position: absolute;
+  width: 30%;
+  height: 20%;
+  left: 50%px;
+  top: 80%;
+  font-family: 'Montserrat';
+  font-style: normal;
+  font-weight: 500;
+  font-size: 13px;
+  line-height: 17px;
+  text-align: center;
+  color: #FFFFFF;
+}
+
+.buttonEntrar {
+  position: relative;
+  left:10%;
+  margin-top: 30px;
+}
+
+.cpfSelection { 
+  display: inline-block;
+  margin-right: 50px;
+
+}
+.forgotPassword { 
+  display: inline-block;
+}
+
+#imacLogo {
+  margin-bottom: 20px;
+  margin-top: 45px;
+  position: relative;
+  height: 70px;
+}
+
+.loginData {
+  position: relative;
+}

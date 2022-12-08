@@ -9,15 +9,29 @@ import {
   TypographyProps,
   BorderProps,
   ColorProps,
+  PositionProps,
+  BackgroundProps,
+  position,
+  background,
 } from 'styled-system';
 import styled from 'styled-components';
 
 const BaseInput = styled.input<
-  LayoutProps & SpaceProps & TypographyProps & BorderProps & ColorProps
+  ColorProps &
+    SpaceProps &
+    ColorProps &
+    LayoutProps &
+    SpaceProps &
+    BorderProps &
+    PositionProps &
+    BackgroundProps &
+    TypographyProps
 >`
 ${layout}
 ${space}
+${position}
 ${typography}
+${background}
 ${border}
 ${color}
 outline: none;

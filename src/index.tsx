@@ -1,12 +1,14 @@
 import React from 'react';
 import ReactDOM from 'react-dom/client';
-import App from './pages/Main/App';
+import App from './pages/Main';
 import reportWebVitals from './reportWebVitals';
 import GlobalStyle from './styles/global';
 import { BrowserRouter } from 'react-router-dom';
 import { ThemeProvider } from 'styled-components';
 import './styles/global.css';
 import theme from './themes/default.theme';
+import NotificationsProvider from 'contexts/Notifications/NotificationsProvider';
+import { AuthProvider } from 'contexts/Auth/AuthProvider';
 
 const root = ReactDOM.createRoot(
   document.getElementById('root') as HTMLElement,
@@ -15,10 +17,14 @@ const root = ReactDOM.createRoot(
 root.render(
   <React.StrictMode>
     <BrowserRouter>
-      <ThemeProvider theme={theme}>
-        <GlobalStyle />
-        <App />
-      </ThemeProvider>
+      <AuthProvider>
+        <NotificationsProvider>
+          <ThemeProvider theme={theme}>
+            <GlobalStyle />
+            <App />
+          </ThemeProvider>
+        </NotificationsProvider>
+      </AuthProvider>
     </BrowserRouter>
   </React.StrictMode>,
 );

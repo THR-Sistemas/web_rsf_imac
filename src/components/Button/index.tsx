@@ -9,10 +9,10 @@ import {
   ColorProps,
   LayoutProps,
   SpaceProps,
-  BorderProps
+  BorderProps,
 } from 'styled-system';
 
-const Button = styled.button<
+const Buttom = styled.button<
   ColorProps & FontSizeProps & LayoutProps & SpaceProps & BorderProps
 >`
 ${layout}
@@ -28,4 +28,4 @@ border-radius: 8px;
 cursor: pointer;
 `;
 
-export default Button;
+export default Buttom;

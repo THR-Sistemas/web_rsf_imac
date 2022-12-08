@@ -1,4 +1,5 @@
 import { createGlobalStyle } from 'styled-components';
+import './global.css';
 
 const GlobalStyle = createGlobalStyle`
 * {
@@ -13,7 +14,6 @@ body {
   padding: 0;
   overflow-x: hidden;
   overflow-y: auto;
-
   font-family: 'Montserrat';
 }
 `;

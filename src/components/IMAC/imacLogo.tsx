@@ -20,7 +20,7 @@ function ImacLogo(props: any) {
       </div>
       {props.footerLogo ? (
         <div className="institutoDoMA">
-          <Small>INSTITUTO DO MEIO AMBIENTE DO ACRE</Small>
+          <Small fontSize="8px">INSTITUTO DO MEIO AMBIENTE DO ACRE</Small>
         </div>
       ) : (
         <></>

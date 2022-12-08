@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 import SearchBar from '../../components/SearchBar';
 import DefaultButton from '../../components/styled/Buttons/DefaultButton';
 import Div from '../../components/styled/Containers/Div';
@@ -33,10 +33,11 @@ const PropertyLicenses = () => {
     totalPages: 1,
   });
   const navigate = useNavigate();
+  const params = useParams();
 
   const tableHeader: Array<TableHeader> = [
     { label: 'Data da Solicitação' },
-    { label: 'Tipologia da Licensa' },
+    { label: 'Tipologia da Licença' },
     { label: 'Atividade' },
     { label: 'Data de Vencimento' },
     { label: 'Status' },
@@ -106,8 +107,6 @@ const PropertyLicenses = () => {
           alignItems="center"
         >
           <Div />
-          {/* 1.17 */}
-          {/* 2 */}
           <Text
             as="h1"
             color="green-primary-700"
@@ -122,7 +121,7 @@ const PropertyLicenses = () => {
             }}
             textAlign="center"
           >
-            MINHAS PROPRIEDADES
+            Licenças da Propriedade
           </Text>
 
           <Flex alignItems="center" mt={{ xsm: '1rem', md: '0rem' }}>
@@ -134,7 +133,7 @@ const PropertyLicenses = () => {
           </Flex>
         </Flex>
       </Div>
-      <Div as="td"></Div>
+      <Div as="div"></Div>
       <Div width="100%" px={`${showSearchBarInMobile ? '1.25rem' : '2rem'}`}>
         <DataTable
           tableHeader={tableHeader}
@@ -178,15 +177,15 @@ const PropertyLicenses = () => {
             md: '1.25rem',
           }}
           cursor="pointer"
-          onClick={() => navigate('/properties/12/licenses/register')}
+          onClick={() => navigate(`/properties/${params.id}/licenses/register`)}
         >
-          SOLICITAR NOVA LICENSA
+          SOLICITAR NOVA LICENÇA
         </DefaultButton>
         <Img
           src="/images/brasil_icon.svg"
           position="absolute"
           right="2rem"
-          bottom="-0.75rem"
+          bottom="1rem"
           display={{
             xsm: 'none',
             md: 'inline',

@@ -3,6 +3,10 @@ import {
   space,
   color,
   layout,
+  gridRow,
+  gridColumn,
+  alignSelf,
+  justifySelf,
   border,
   position,
   background,
@@ -12,6 +16,10 @@ import {
   BorderProps,
   PositionProps,
   BackgroundProps,
+  GridRowProps,
+  GridColumnProps,
+  AlignSelfProps,
+  JustifySelfProps,
 } from 'styled-system';
 
 interface Props {
@@ -27,11 +35,19 @@ const BaseContainer = styled.div<
     BorderProps &
     PositionProps &
     BackgroundProps &
+    GridRowProps &
+    GridColumnProps &
+    AlignSelfProps &
+    JustifySelfProps &
     Props
 >`
 ${space}
 ${color}
 ${layout}
+${gridRow}
+${gridColumn}
+${alignSelf}
+${justifySelf}
 ${border}
 ${position}
 ${background}

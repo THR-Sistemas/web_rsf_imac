@@ -1,13 +1,13 @@
 import React from 'react';
-import DefaultButton from '../../../components/styled/Buttons/DefaultButton';
-import FormInput from '../../../components/Inputs/FormInput';
+import DefaultButton from 'components/styled/Buttons/DefaultButton';
+import FormInput from 'components/Inputs/FormInput';
 import { FormProvider, useForm } from 'react-hook-form';
-import Div from '../../../components/styled/Containers/Div';
-import Grid from '../../../components/styled/Containers/Grid';
-import Text from '../../../components/styled/Texts/Text';
+import Div from 'components/styled/Containers/Div';
+import Grid from 'components/styled/Containers/Grid';
+import Text from 'components/styled/Texts/Text';
 import * as yup from 'yup';
 import { yupResolver } from '@hookform/resolvers/yup';
-import Flex from '../../../components/styled/Containers/Flex';
+import Flex from 'components/styled/Containers/Flex';
 
 export interface UserData {
   name: string;
