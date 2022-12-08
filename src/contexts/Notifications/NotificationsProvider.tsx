@@ -1,16 +1,18 @@
-import React, { useEffect, useRef, useState } from 'react';
+import { AuthContext } from 'contexts/Auth/AuthContext';
+import React, { useContext, useEffect, useRef, useState } from 'react';
 import { NotificationContext } from './NotificationsContext';
 
-const WEBSOCKET_ENDPOINT: string =
-  'wss://demo.piesocket.com/v3/channel_123?api_key=VCXCEuvhGcBDP7XhiJJUDvR1e1D3eiVjgZ9VRiaV&notify_self';
+const WEBSOCKET_ENDPOINT: string = '';
 
 const NotificationsProvider = ({ children }: { children: JSX.Element }) => {
   const [isConnected, setIsConnected] = useState<boolean>(false);
   const [notificationsNumber, setNotificationsNumber] = useState<number>(0);
 
+  const { user } = useContext(AuthContext);
+
   const websocket = useRef<WebSocket | null>(null);
 
-  useEffect(() => {
+  const setupWebSocket = () => {
     const socket = new WebSocket(WEBSOCKET_ENDPOINT);
 
     socket.onopen = () => {
@@ -26,11 +28,14 @@ const NotificationsProvider = ({ children }: { children: JSX.Element }) => {
       }
     };
 
-    socket.onclose = (e) => {
-      console.log(e);
+    socket.onclose = () => {
       setIsConnected(false);
     };
-  }, []);
+  };
+
+  useEffect(() => {
+    if (user && WEBSOCKET_ENDPOINT) setupWebSocket();
+  }, [user]);
 
   return (
     <NotificationContext.Provider

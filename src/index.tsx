@@ -8,6 +8,7 @@ import { ThemeProvider } from 'styled-components';
 import './styles/global.css';
 import theme from './themes/default.theme';
 import NotificationsProvider from 'contexts/Notifications/NotificationsProvider';
+import { AuthProvider } from 'contexts/Auth/AuthProvider';
 
 const root = ReactDOM.createRoot(
   document.getElementById('root') as HTMLElement,
@@ -16,12 +17,14 @@ const root = ReactDOM.createRoot(
 root.render(
   <React.StrictMode>
     <BrowserRouter>
-      <NotificationsProvider>
-        <ThemeProvider theme={theme}>
-          <GlobalStyle />
-          <App />
-        </ThemeProvider>
-      </NotificationsProvider>
+      <AuthProvider>
+        <NotificationsProvider>
+          <ThemeProvider theme={theme}>
+            <GlobalStyle />
+            <App />
+          </ThemeProvider>
+        </NotificationsProvider>
+      </AuthProvider>
     </BrowserRouter>
   </React.StrictMode>,
 );

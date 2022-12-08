@@ -1,12 +1,12 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import Modal from '../../components/Modal';
-import DefaultButton from '../../components/styled/Buttons/DefaultButton';
-import Div from '../../components/styled/Containers/Div';
-import Flex from '../../components/styled/Containers/Flex';
-import Img from '../../components/styled/Images/Img';
-import Input from '../../components/styled/Inputs/Input';
-import Text from '../../components/styled/Texts/Text';
+import Modal from 'components/Modal';
+import DefaultButton from 'components/styled/Buttons/DefaultButton';
+import Div from 'components/styled/Containers/Div';
+import Flex from 'components/styled/Containers/Flex';
+import Img from 'components/styled/Images/Img';
+import Input from 'components/styled/Inputs/Input';
+import Text from 'components/styled/Texts/Text';
 
 enum PropertyType {
   RURAL = 'RURAL',
