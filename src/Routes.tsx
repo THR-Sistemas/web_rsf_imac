@@ -7,6 +7,7 @@ import Navbar from './components/Navbar';
 import Properties from './pages/Properties';
 import RegisterProperty from './pages/RegisterProperty';
 import RegisterPropertyForm from './pages/RegisterPropertyForm';
+import Cadastros from './pages/Cadastros';
 import Profile from './pages/Profile';
 import Visao from './pages/Vision';
 import PropertyLicenses from './pages/PropertyLicenses';
@@ -33,6 +34,7 @@ function Routing() {
           element={<RegisterPropertyForm />}
         />
         <Route path="/profile" element={<Profile />} />
+        <Route path="/cadastros" element={<Cadastros />} />
       </Route>
     </Routes>
   );
