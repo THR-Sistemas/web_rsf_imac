@@ -165,8 +165,6 @@ const Properties = () => {
           alignItems="center"
         >
           <Div />
-          {/* 1.17 */}
-          {/* 2 */}
           <Text
             as="h1"
             color="green-primary-700"
@@ -193,7 +191,7 @@ const Properties = () => {
           </Flex>
         </Flex>
       </Div>
-      <Div as="td"></Div>
+      <Div as="div"></Div>
       <Div width="100%" px={`${showSearchBarInMobile ? '1.25rem' : '2rem'}`}>
         <DataTable
           tableHeader={tableHeader}
@@ -229,7 +227,7 @@ const Properties = () => {
             md: '23rem',
           }}
           height="2.75rem"
-          bg="green-primary-300"
+          bg="green-primary-700"
           color="white"
           border="0px"
           borderRadius="100px"
@@ -247,7 +245,7 @@ const Properties = () => {
           src="/images/brasil_icon.svg"
           position="absolute"
           right="2rem"
-          bottom="-0.75rem"
+          bottom="1rem"
           display={{
             xsm: 'none',
             md: 'inline',

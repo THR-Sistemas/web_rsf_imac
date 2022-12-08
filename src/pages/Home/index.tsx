@@ -16,9 +16,8 @@ const Home = () => {
           xsm: '1rem',
           sm: '2rem',
           md: '3rem',
-          lg: '4rem',
-          xl: '4rem',
-          '2xl': '8rem',
+          xl: '3.5rem',
+          '2xl': '6.5rem',
         }}
         textAlign="center"
         fontSize="28px"
@@ -307,7 +306,7 @@ const Home = () => {
             fontWeight="bolder"
             fontSize="1.75rem"
           >
-            Minhas Licensas
+            Minhas Licenças
           </Text>
         </Flex>
       </Flex>

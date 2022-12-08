@@ -11,6 +11,9 @@ import Profile from './pages/Profile';
 import Visao from './pages/Vision';
 import PropertyLicenses from './pages/PropertyLicenses';
 import PropertyRegisterLicense from './pages/PropertyRegisterLicense';
+import Requests from 'pages/Requests';
+import Licenses from 'pages/Licenses';
+import Notifications from 'pages/Notifications';
 
 function Routing() {
   return (
@@ -22,6 +25,9 @@ function Routing() {
       <Route element={<Navbar />}>
         <Route path="/" element={<Home />} />
         <Route path="/properties" element={<Properties />} />
+        <Route path="/requests" element={<Requests />} />
+        <Route path="/licenses" element={<Licenses />} />
+        <Route path="/notifications" element={<Notifications />} />
         <Route path="/properties/:id/licenses" element={<PropertyLicenses />} />
         <Route
           path="/properties/:id/licenses/register"

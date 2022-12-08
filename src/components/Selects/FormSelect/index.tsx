@@ -1,9 +1,9 @@
-import React, { useState } from 'react';
+import React, { Dispatch, useState } from 'react';
 import Input from '../../styled/Inputs/Input';
 import Text from '../../styled/Texts/Text';
 import Div from '../../styled/Containers/Div';
 
-interface FormSelectOption {
+export interface FormSelectOption {
   id: number;
   label: string;
   [key: string]: unknown;
@@ -12,14 +12,15 @@ interface FormSelectOption {
 interface Props {
   label: string;
   options: Array<FormSelectOption>;
+  setValue?: Dispatch<React.SetStateAction<FormSelectOption | null>>;
+  formContext?: any;
 }
 
-const FormSelect = ({ options, label }: Props) => {
+const FormSelect = ({ options, label, setValue }: Props) => {
   const [isOptionsVisible, setIsOptionsVisible] = useState<boolean>(false);
   const [selectedOption, setSelectedOption] = useState<FormSelectOption | null>(
     null,
   );
-
   const [filterText, setFilterText] = useState<string>('');
 
   const filteredOptions = options.filter((opt) =>
@@ -61,6 +62,7 @@ const FormSelect = ({ options, label }: Props) => {
             px="1rem"
             overflow="auto"
             position="absolute"
+            zIndex="100"
             borderBottomLeftRadius="0.6rem"
             borderBottomRightRadius="0.6rem"
             bg="white"
@@ -76,6 +78,11 @@ const FormSelect = ({ options, label }: Props) => {
                 borderBottom="1px solid #DCDCDC"
                 onClick={() => {
                   setSelectedOption(option);
+
+                  if (setValue) {
+                    setValue(option);
+                  }
+
                   setIsOptionsVisible(false);
                 }}
               >
