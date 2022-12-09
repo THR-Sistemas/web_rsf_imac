@@ -100,7 +100,7 @@ const UsuariosCadastrados = () => {
             >
               Administrador do usuário
             </Text>
-            <Link to="/UsuariosCadastrados">
+            <Link to="/DetalhesUsuario">
               <img
                 id="downloadIcon"
                 src="./images/document_download_icon.svg"
@@ -155,7 +155,7 @@ const UsuariosCadastrados = () => {
             >
               Administrador do usuário
             </Text>
-            <Link to="/UsuariosCadastrados">
+            <Link to="/DetalhesUsuario">
               <img
                 id="downloadIcon"
                 src="./images/document_download_icon.svg"
@@ -210,7 +210,7 @@ const UsuariosCadastrados = () => {
             >
               Administrador do usuário
             </Text>
-            <Link to="/UsuariosCadastrados">
+            <Link to="/DetalhesUsuario">
               <img
                 id="downloadIcon"
                 src="./images/document_download_icon.svg"
@@ -265,7 +265,7 @@ const UsuariosCadastrados = () => {
             >
               Administrador do usuário
             </Text>
-            <Link to="/UsuariosCadastrados">
+            <Link to="/DetalhesUsuario">
               <img
                 id="downloadIcon"
                 src="./images/document_download_icon.svg"
@@ -320,7 +320,7 @@ const UsuariosCadastrados = () => {
             >
               Administrador do usuário
             </Text>
-            <Link to="/UsuariosCadastrados">
+            <Link to="/DetalhesUsuario">
               <img
                 id="downloadIcon"
                 src="./images/document_download_icon.svg"
@@ -375,7 +375,7 @@ const UsuariosCadastrados = () => {
             >
               Administrador do usuário
             </Text>
-            <Link to="/UsuariosCadastrados">
+            <Link to="/DetalhesUsuario">
               <img
                 id="downloadIcon"
                 src="./images/document_download_icon.svg"
@@ -430,7 +430,7 @@ const UsuariosCadastrados = () => {
             >
               Administrador do usuário
             </Text>
-            <Link to="/UsuariosCadastrados">
+            <Link to="/DetalhesUsuario">
               <img
                 id="downloadIcon"
                 src="./images/document_download_icon.svg"
@@ -485,7 +485,7 @@ const UsuariosCadastrados = () => {
             >
               Administrador do usuário
             </Text>
-            <Link to="/UsuariosCadastrados">
+            <Link to="/DetalhesUsuario">
               <img
                 id="downloadIcon"
                 src="./images/document_download_icon.svg"
