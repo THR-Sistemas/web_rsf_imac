@@ -9,3 +9,40 @@ opacity: 1;
 color: rgb(255, 255, 255);
 
 }
+
+#DivSelectPerfil:hover, #DivSelectPerfil:active
+
+{ 
+    transition: 0.5s;
+    opacity: 1;
+    font-weight: bolder;
+    color: #006424;
+    background: url("../../images/Icons/UsuarioSelectGreeen.png") no-repeat left / 3.0em;
+    background-color: #D6DF24; 
+    padding-left: 2.9em;
+
+}
+#DivSelectPerfil {
+    background: url("../../images/Icons/usuarioSelect.png") no-repeat left / 3.0em;
+    padding-left: 2.9em;
+    background-color: #ecedf1; 
+}
+
+#DivdetalhestPerfil {
+    background: url("../../images/Icons/usuarioSelect.png") no-repeat left / 3.0em;
+    padding-left: 2.9em;
+    background-color: #ecedf1; 
+}
+
+#DivdetalhestPerfilSelected {
+    background: url("../../images/Icons/UsuarioSelectGreeen.png") no-repeat left / 3.0em;
+    background-color: #D6DF24; 
+    padding-left: 2.9em;
+    color: #006424;
+}
+
+#DivPicIcon {
+    background: url("../../images/Icons/pickIcon.png") no-repeat left / 1.8em;
+    padding-left: 2.9em;
+    color: #353D49
+}
