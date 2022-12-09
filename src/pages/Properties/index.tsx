@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { getProperties } from 'services/http/properties';
 import SearchBar from '../../components/SearchBar';
 import DefaultButton from '../../components/styled/Buttons/DefaultButton';
 import Div from '../../components/styled/Containers/Div';
@@ -34,6 +35,7 @@ const Properties = () => {
     totalPages: 1,
   });
   const navigate = useNavigate();
+  const maxRowNumber = 10;
 
   const tableHeader: Array<TableHeader> = [
     { label: 'Data de registro' },
@@ -113,27 +115,33 @@ const Properties = () => {
   const fetchData = async (orderBy?: string) => {
     try {
       // const response = await axios.get(`approval-panel${orderBy ? `?order${orderBy}` : ''}`)
-
+      const response = await getProperties({
+        limit: maxRowNumber,
+        offset: pages.currentPage * 10,
+      });
       const data: Array<PropertiesDataTable> = [];
 
-      for (let index = 0; index < 10; index++) {
+      response?.results.forEach((res: any) => {
         const temp = {
-          id: Math.round(Math.random() * 10000),
+          id: res?.id,
           registerDate: '10/10/2022',
           car: '000000000000',
-          name: 'Case de nome mocado ' + Math.round(Math.random() * 100),
-          type: 'Tipo mocado ' + Math.round(Math.random() * 100),
-          city: 'Cidade dos Mocks ' + Math.round(Math.random() * 100),
+          name: res?.name,
+          type: res?.type,
+          city: res?.city,
           register,
           requestLicense,
         };
 
         data.push(temp);
-      }
+      });
 
       setPropertires((previous) => [...previous, ...data]);
 
-      const pagination = { currentPage: pages.currentPage + 1, totalPages: 10 };
+      const pagination = {
+        currentPage: pages.currentPage + 1,
+        totalPages: +response?.count / maxRowNumber,
+      };
       console.log(orderBy);
 
       // if (orderBy) {
