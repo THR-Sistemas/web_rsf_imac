@@ -28,17 +28,22 @@ function SingIn() {
   const [cpf, setcpf] = useState('');
   const [cpfRecuperacao, setcpfRecuperacao] = useState('');
   const [password, setpassword] = useState('');
-  const [usuarios, setUsuarios] = useState([]);
+  const [envioAutorizado, setEnvioAutorizado] = useState(false);
+
+  useEffect(() => {
+    localStorage.setItem('cpfRecuperacao', cpfRecuperacao);
+  }, [cpfRecuperacao]);
 
   const openModal = () => {
     setShowModal((prev) => !prev);
   };
 
-  const openModal2 = () => {
+  const enviarCpfRecupercao = () => {
     const tamanhoCpfRecuperacao = cpfRecuperacao.length;
     if (tamanhoCpfRecuperacao === 11 || tamanhoCpfRecuperacao === 14) {
       setShowModal2((prev) => !prev);
       setShowModal((prev) => !prev);
+      setEnvioAutorizado(true);
     }
   };
 
@@ -60,6 +65,21 @@ function SingIn() {
     }
   };
 
+  useEffect(() => {
+    const cpfRecuperacaoTosend = localStorage.getItem('cpfRecuperacao');
+    if (envioAutorizado) {
+      axios
+        .get(
+          'https://crm.justutorial.com.br/api/users/' +
+            cpfRecuperacaoTosend +
+            '/',
+        )
+        .then((response) => {
+          console.log(response.data);
+        });
+    }
+  }, [envioAutorizado]);
+
   React.useEffect(() => {
     const id = setTimeout(() => {
       setInitialBack(false);
@@ -67,15 +87,6 @@ function SingIn() {
     }, 8000);
     return () => clearTimeout(id);
   }, []);
-
-  useEffect(() => {
-    const url = 'http://localhost:5000/Usuarios';
-    axios.get(url).then((response) => {
-      setUsuarios(response.data);
-      console.log(usuarios);
-    });
-  }, []);
-
   return (
     <>
       <div className="AppImac">
@@ -143,7 +154,7 @@ function SingIn() {
                   width="150px"
                   backgroundColor="green-primary-700"
                   type="submit"
-                  onClick={openModal2}
+                  onClick={enviarCpfRecupercao}
                 >
                   Enviar
                 </Button>
