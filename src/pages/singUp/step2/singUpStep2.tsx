@@ -5,29 +5,61 @@ import Div from '../../../components/styled/Containers/Div';
 import Input from '../../../components/styled/Inputs/InputText/Input';
 import Label from '../../../components/styled/Containers/Labels/index';
 import H2 from '../../../components/styled/Texts/H2';
-import React, { useState } from 'react';
 import Modal from '../../../components/styled/Containers/Modal';
 import Background from '../../../components/styled/Containers/Background';
 import Ok from '../../../images/Icons/Ok.png';
 import x from '../../../images/Icons/x.png';
 import { Link } from 'react-router-dom';
+import React, { useEffect, useState } from 'react';
+import axios from 'axios';
 
-function SingUp() {
+function SingUp2() {
   const [showModal, setShowModal] = useState(false);
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
+  const [creationAuthorized, setCreationAuthorized] = useState(false);
 
   const validarSenha = () => {
     if (password === confirmPassword && confirmPassword.length >= 8) {
+      localStorage.setItem('password', password);
       return true;
     }
 
     return false;
   };
 
+  useEffect(() => {
+    const cnpjCpf = localStorage.getItem('cnpjcpf');
+    const nomeCompleto = localStorage.getItem('nomecompleto');
+    const rgSsp = localStorage.getItem('rgssp');
+    const dataDeNascimento = localStorage.getItem('datadenascimento');
+    const celular = localStorage.getItem('telefone');
+    const email = localStorage.getItem('email');
+    const senha = localStorage.getItem('password');
+
+    const dataCreation = {
+      username: cnpjCpf,
+      password: senha,
+      name: nomeCompleto,
+      email: email,
+      identity_document: rgSsp,
+      ssp: '',
+      birthday: dataDeNascimento,
+      mobile_number: celular,
+      is_superuser: true,
+    };
+
+    console.log(dataCreation);
+    axios
+      .post('https://crm.justutorial.com.br/api/users/', dataCreation)
+      .then((response) => {
+        console.log(response.data);
+      });
+  }, [creationAuthorized]);
+
   const cadastrarSenha = () => {
     if (validarSenha()) {
-      localStorage.setItem('password', password);
+      setCreationAuthorized(true);
       setShowModal((prev) => !prev);
     }
   };
@@ -124,4 +156,4 @@ function SingUp() {
   );
 }
 
-export default SingUp;
+export default SingUp2;
