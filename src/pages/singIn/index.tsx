@@ -15,6 +15,7 @@ import Button from 'components/Buttons/DefaultButton';
 import ConfirmEmail from 'images/Icons/confirmaEmail.png';
 import Input from 'components/styled/Inputs/Input';
 import { AuthContext } from 'contexts/Auth/AuthContext';
+import Text from 'components/styled/Texts/Text';
 
 function SingIn() {
   const [showModal, setShowModal] = useState(false);
@@ -22,6 +23,9 @@ function SingIn() {
   const [initialBack, setInitialBack] = useState(true);
   const [principal, setPrincipal] = useState(false);
   const [cpfRecuperacao, setcpfRecuperacao] = useState('');
+
+  const [showInvalidCredentialsMessage, setShowInvalidCredentialsMessage] =
+    useState<boolean>(false);
 
   const cpfCnpjInput = useRef<HTMLInputElement | null>(null);
   const passwordInput = useRef<HTMLInputElement | null>(null);
@@ -53,7 +57,11 @@ function SingIn() {
           passwordInput.current.value,
         );
 
-        if (isLoggedIn) navigate('/');
+        if (isLoggedIn) {
+          navigate('/');
+          return;
+        }
+        setShowInvalidCredentialsMessage(true);
       } catch (error) {
         console.log(error);
       }
@@ -170,8 +178,8 @@ function SingIn() {
                   />
                   <H6Bold>SENHA</H6Bold>
                   <Input
-                    name="cpf"
-                    type="text"
+                    name="password"
+                    type="password"
                     ref={passwordInput}
                     width="80%"
                     height="2.5rem"
@@ -181,6 +189,20 @@ function SingIn() {
                     bg="dark-primary-50"
                     fontSize="1.2rem"
                   />
+                  {showInvalidCredentialsMessage && (
+                    <>
+                      <br />
+                      <Text
+                        as="small"
+                        mt="1rem"
+                        fontSize="1rem"
+                        fontWeight="bolder"
+                        color="red-negative"
+                      >
+                        As credênciais informadas estão incorretas.
+                      </Text>
+                    </>
+                  )}
                 </div>
                 <div className="cpfSelection">
                   <input className="checkbox" type="checkbox" />
