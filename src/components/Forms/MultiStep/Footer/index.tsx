@@ -59,8 +59,8 @@ const Footer = ({ currentPage, pages, pageReducer }: Props) => {
 
   const applyActions = (action: PageActionEnum) => {
     try {
+      console.log(getValues());
       if (canSubmitForm(action)) {
-        console.log(getValues());
         setShowSubmitedModal(true);
         setTimeout(() => {
           setShowSubmitedModal(false);

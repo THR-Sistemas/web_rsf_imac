@@ -32,7 +32,9 @@ export const AuthProvider = ({ children }: { children: JSX.Element }) => {
       if (status !== 200) return false;
 
       // User mockado para teste
-      if (cpfCnpj === 'admin') {
+      if (cpfCnpj === '723.191.770-43') {
+        console.log('ola');
+
         setUser({
           id: 1,
           name: 'User Admin',
