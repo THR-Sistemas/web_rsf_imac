@@ -13,6 +13,7 @@ import {
   TableHeader,
 } from '../../components/Tables/DataTable/types';
 import useViewport from '../../hooks/useViewPort';
+import { format } from 'date-fns';
 
 interface PropertiesDataTable {
   id: number;
@@ -121,20 +122,22 @@ const Properties = () => {
       });
       const data: Array<PropertiesDataTable> = [];
 
-      response?.results.forEach((res: any) => {
-        const temp = {
-          id: res?.id,
-          registerDate: '10/10/2022',
-          car: '000000000000',
-          name: res?.name,
-          type: res?.type,
-          city: res?.city,
-          register,
-          requestLicense,
-        };
+      response?.results.forEach(
+        ({ id, creation_date, car_number, name, type, city }) => {
+          const temp = {
+            id,
+            registerDate: format(new Date(creation_date), 'dd/MM/yyyy'),
+            car: car_number,
+            name,
+            type: 'teste',
+            city,
+            register,
+            requestLicense,
+          };
 
-        data.push(temp);
-      });
+          data.push(temp);
+        },
+      );
 
       setPropertires((previous) => [...previous, ...data]);
 

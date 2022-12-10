@@ -1,5 +1,6 @@
 import { getAxios } from 'hooks/useAxios';
 import { ENDPOINTS } from 'services/endpoints';
+import { IPropertiesPaginate } from 'types/Properties';
 
 export interface IPropertyQuery {
   limit?: number;
@@ -11,11 +12,14 @@ export interface IPropertyQuery {
 export const getProperties = async (queryParams?: IPropertyQuery) => {
   const propertiesApi = getAxios();
 
-  const response = await propertiesApi.get<any>(ENDPOINTS.properties, {
-    params: {
-      ...queryParams,
+  const response = await propertiesApi.get<IPropertiesPaginate>(
+    ENDPOINTS.properties,
+    {
+      params: {
+        ...queryParams,
+      },
     },
-  });
+  );
 
   return response.data;
 };
