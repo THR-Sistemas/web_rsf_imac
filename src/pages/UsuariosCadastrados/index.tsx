@@ -9,6 +9,7 @@ import Button from '../../components/Buttons/DefaultButton';
 import Usuario from './usuariocomponente/usuario';
 import React, { useEffect, useState } from 'react';
 import axios from 'axios';
+import { Link } from 'react-router-dom';
 
 const UsuariosCadastrados = () => {
   const [consulta, setConsulta] = useState(true);
@@ -18,7 +19,7 @@ const UsuariosCadastrados = () => {
     if (consulta) {
       try {
         axios
-          .get('https://crm.justutorial.com.br/api/users/?limit=10')
+          .get('https://crm.justutorial.com.br/api/users/?limit=20')
           .then((response) => {
             setsetUsers(response.data.results);
           });
@@ -87,14 +88,16 @@ const UsuariosCadastrados = () => {
         <Usuario usuario={i} />
       ))}
       <Div marginTop="4%">
-        <Button
-          backgroundColor="green-primary-300"
-          type="submit"
-          width="250px"
-          name="cadastrarUsuario"
-        >
-          CADASTRAR
-        </Button>
+        <Link to="/CadastrarUsuario">
+          <Button
+            backgroundColor="green-primary-300"
+            type="submit"
+            width="250px"
+            name="cadastrarUsuario"
+          >
+            CADASTRAR
+          </Button>
+        </Link>
       </Div>
     </DivCenter>
   );

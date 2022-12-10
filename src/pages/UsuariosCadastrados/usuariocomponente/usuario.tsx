@@ -72,7 +72,7 @@ const Usuario = (props: any) => {
               alt="download"
             />
           </Link>
-          <Link to="/UsuariosCadastrados">
+          <Link to="/EditarUsuario" onClick={visualizarCadastro}>
             <img
               id="editarIcon"
               src={EditarIcon}

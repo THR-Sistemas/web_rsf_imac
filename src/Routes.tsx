@@ -9,6 +9,8 @@ import RegisterProperty from './pages/RegisterProperty';
 import RegisterPropertyForm from './pages/RegisterPropertyForm';
 import Cadastros from './pages/Cadastros';
 import DetalhesUsuario from './pages/DetalhesDeUsuario';
+import EditarUsuario from './pages/DetalhesDeUsuario/EditarUsuario';
+import CadastrarUsuario from './pages/DetalhesDeUsuario/CadastrarUsuario';
 import UsuariosCadastrados from './pages/UsuariosCadastrados';
 import Profile from './pages/Profile';
 import Visao from './pages/Vision';
@@ -39,6 +41,8 @@ function Routing() {
         <Route path="/cadastros" element={<Cadastros />} />
         <Route path="/UsuariosCadastrados" element={<UsuariosCadastrados />} />
         <Route path="/DetalhesUsuario" element={<DetalhesUsuario />} />
+        <Route path="/EditarUsuario" element={<EditarUsuario />} />
+        <Route path="/CadastrarUsuario" element={<CadastrarUsuario />} />
       </Route>
     </Routes>
   );
