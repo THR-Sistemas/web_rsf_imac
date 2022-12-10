@@ -1,13 +1,15 @@
 import React from 'react';
 import Input from '../../styled/Inputs/Input';
 import Text from '../../styled/Texts/Text';
-
+import InputMask from 'react-input-mask';
 interface Props {
   label: string;
   register: any;
   validationName: string;
   errors?: any;
   disabled?: boolean;
+  type?: string;
+  mask?: string;
 }
 
 const FormInput = ({
@@ -16,6 +18,8 @@ const FormInput = ({
   register,
   disabled,
   errors,
+  type,
+  mask,
 }: Props) => {
   return (
     <>
@@ -23,14 +27,16 @@ const FormInput = ({
         {label}
       </Text>
       <Input
-        type="text"
+        as={mask ? InputMask : 'input'}
+        type={type || 'text'}
         width="100%"
         height="2.5rem"
         border="2px solid #DCDCDC"
         borderRadius="0.6rem"
-        pl="1rem"
+        p="0 1rem"
         fontSize="1rem"
         disabled={disabled}
+        mask={mask}
         {...register(validationName)}
       />
       {errors?.type && <Text color="red-negative">{errors.message}</Text>}

@@ -1,6 +1,4 @@
-import React from 'react';
 import DefaultButton from 'components/styled/Buttons/DefaultButton';
-import FormInput from 'components/Inputs/FormInput';
 import { FormProvider, useForm } from 'react-hook-form';
 import Div from 'components/styled/Containers/Div';
 import Grid from 'components/styled/Containers/Grid';
@@ -8,29 +6,36 @@ import Text from 'components/styled/Texts/Text';
 import * as yup from 'yup';
 import { yupResolver } from '@hookform/resolvers/yup';
 import Flex from 'components/styled/Containers/Flex';
+import FormInput from 'components/Inputs/FormInput';
+import { CELLPHONE_MASK, CPF_MASK } from 'utils/constants';
+import { unmaskValue } from 'utils/mask';
 
 export interface UserData {
   name: string;
   cpf: string;
-  rg: string;
-  birthDate: string;
-  cellphone: string;
+  identity_document: string;
+  birth_date: string;
+  mobile_number: string;
   email: string;
   password: string;
 }
 
 interface Props {
   userData: UserData;
+  onSubmit: any;
 }
 
-const UserForm = ({ userData }: Props) => {
+const UserForm = ({ userData, onSubmit }: Props) => {
   const rules = yup.object().shape({
     name: yup.string().required('Campo obrigatorio.'),
     cpf: yup.string().required('Campo obrigatorio.'),
-    rg: yup.string().required('Campo obrigatorio.'),
-    birthDate: yup.string().required('Campo obrigatorio.'),
-    cellphone: yup.string().required('Campo obrigatorio.'),
-    email: yup.string().required('Campo obrigatorio.'),
+    identity_document: yup.string().required('Campo obrigatorio.'),
+    birth_date: yup.string().required('Campo obrigatorio.'),
+    mobile_number: yup.string().required('Campo obrigatorio.'),
+    email: yup
+      .string()
+      .email('Digite um Email válido')
+      .required('Campo obrigatorio.'),
     password: yup.string().required('Campo obrigatorio.'),
   });
 
@@ -42,7 +47,8 @@ const UserForm = ({ userData }: Props) => {
 
   const submitFormData = (data: UserData) => {
     try {
-      console.log(data);
+      onSubmit();
+      console.log({ ...data, mobile_number: unmaskValue(data?.mobile_number) });
       console.log(userData);
       // Request to the backend
     } catch (error) {
@@ -88,6 +94,7 @@ const UserForm = ({ userData }: Props) => {
               register={methods.register}
               validationName="cpf"
               errors={methods.formState.errors?.cpf}
+              mask={CPF_MASK}
             />
           </Div>
           <Div
@@ -100,8 +107,8 @@ const UserForm = ({ userData }: Props) => {
             <FormInput
               label="RG"
               register={methods.register}
-              validationName="rg"
-              errors={methods.formState.errors?.rg}
+              validationName="identity_document"
+              errors={methods.formState.errors?.identity_document}
             />
           </Div>
           <Div
@@ -114,8 +121,9 @@ const UserForm = ({ userData }: Props) => {
             <FormInput
               label="Data de Nascimento"
               register={methods.register}
-              validationName="birthDate"
-              errors={methods.formState.errors?.birthDate}
+              validationName="birth_date"
+              errors={methods.formState.errors?.birth_date}
+              type="date"
             />
           </Div>
           <Div
@@ -128,8 +136,9 @@ const UserForm = ({ userData }: Props) => {
             <FormInput
               label="Celular"
               register={methods.register}
-              validationName="cellphone"
-              errors={methods.formState.errors?.cellphone}
+              validationName="mobile_number"
+              errors={methods.formState.errors?.mobile_number}
+              mask={CELLPHONE_MASK}
             />
           </Div>
           <Div

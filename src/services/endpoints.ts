@@ -1,3 +1,4 @@
 export const ENDPOINTS = {
-  properties: 'api/property/',
+  properties: 'property/',
+  myUser: 'users/me',
 };
