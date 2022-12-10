@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import Div from '../../components/styled/Containers/Div';
 import DivCenter from '../../components/styled/Containers/CenterDiv';
 import Text from '../../components/styled/Texts/Text';
@@ -16,6 +16,27 @@ import bordaPerfil from '../../images/lines/retanguloPerfil.png';
 import picIcon from '../../images/Icons/pickIcon.png';
 
 const UsuariosCadastrados = () => {
+  const [nomeVisualizar, setnomeVisualizar] = useState('');
+  const [rgVisualizar, setrgVisualizar] = useState('');
+  const [cpfVisualizar, setcpfVisualizar] = useState('');
+  const [celularVisualizar, setcelularVisualizar] = useState('');
+  const [emailVisualizar, setemailVisualizar] = useState('');
+  const [dataDeNacimentoVisualizar, setdataDeNacimentoVisualizar] =
+    useState('');
+  const [senhaVisualizar, setsenhaVisualizar] = useState('');
+
+  useEffect(() => {
+    setnomeVisualizar(localStorage.getItem('nomeVisualizar') || '');
+    setrgVisualizar(localStorage.getItem('rgVisualizar') || '');
+    setcpfVisualizar(localStorage.getItem('cpfVisualizar') || '');
+    setcelularVisualizar(localStorage.getItem('celularVisualizar') || '');
+    setemailVisualizar(localStorage.getItem('emailVisualizar') || '');
+    setdataDeNacimentoVisualizar(
+      localStorage.getItem('dataDeNacimentoVisualizar') || '',
+    );
+    setsenhaVisualizar(localStorage.getItem('senhaVisualizar') || '');
+  }, []);
+
   const [showSearchBarInMobile, setShowSearchBarInMobile] =
     useState<boolean>(false);
 
@@ -81,7 +102,7 @@ const UsuariosCadastrados = () => {
                   <Input
                     type="text"
                     name="nomeCompleto"
-                    value="ADMINISTRADOR"
+                    value={nomeVisualizar}
                     width="95%"
                     backgroundColor="dark-primary-100"
                   />
@@ -95,7 +116,7 @@ const UsuariosCadastrados = () => {
                   <Input
                     type="number"
                     name="rgSsp"
-                    value="2323232"
+                    value={rgVisualizar}
                     width="100%"
                     backgroundColor="dark-primary-100"
                   />
@@ -107,7 +128,7 @@ const UsuariosCadastrados = () => {
                   <Input
                     type="number"
                     name="cnpjCpf"
-                    value="34343434343"
+                    value={cpfVisualizar}
                     width="100%"
                     backgroundColor="dark-primary-100"
                   />
@@ -121,7 +142,7 @@ const UsuariosCadastrados = () => {
                   <Input
                     type="date"
                     name="dataDeNascimento"
-                    value="1998-12-12"
+                    value={dataDeNacimentoVisualizar}
                     width="100%"
                     backgroundColor="dark-primary-100"
                   />
@@ -133,7 +154,7 @@ const UsuariosCadastrados = () => {
                   <Input
                     type="number"
                     name="celular"
-                    value="11454545545"
+                    value={celularVisualizar}
                     width="100%"
                     backgroundColor="dark-primary-100"
                   />
@@ -147,7 +168,7 @@ const UsuariosCadastrados = () => {
                   <Input
                     type="text"
                     name="email"
-                    value="administrador_1@teste.com"
+                    value={emailVisualizar}
                     width="95%"
                     backgroundColor="dark-primary-100"
                   />
@@ -161,7 +182,7 @@ const UsuariosCadastrados = () => {
                   <Input
                     type="text"
                     name="senha"
-                    value="12345678"
+                    value={senhaVisualizar}
                     width="100%"
                     backgroundColor="dark-primary-100"
                   />
@@ -208,7 +229,7 @@ const UsuariosCadastrados = () => {
                   <Input
                     type="text"
                     name="email"
-                    value="User 1"
+                    value="User"
                     width="95%"
                     backgroundColor="dark-primary-100"
                   />
@@ -285,7 +306,7 @@ const UsuariosCadastrados = () => {
           </Div>
         </Flex>
         <Div marginTop="1%">
-          <Link to="/Cadastros">
+          <Link to="/UsuariosCadastrados">
             <Button
               backgroundColor="dark-primary-100"
               type="submit"

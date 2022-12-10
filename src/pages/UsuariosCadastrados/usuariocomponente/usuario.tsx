@@ -8,6 +8,25 @@ import EditarIcon from '../../../images/Icons/editarIcon.png';
 
 const Usuario = (props: any) => {
   const name = props.usuario.name;
+  const rgVisualizar = props.usuario.identity_document;
+  const cpfVisualizar = props.usuario.username;
+  const celularVisualizar = props.usuario.mobile_number;
+  const emailVisualizar = props.usuario.email;
+  const dataDeNacimentoVisualizar = props.usuario.birthday;
+  const senhaVisualizar = props.usuario.password;
+
+  const visualizarCadastro = () => {
+    localStorage.setItem('nomeVisualizar', name);
+    localStorage.setItem('rgVisualizar', rgVisualizar);
+    localStorage.setItem('cpfVisualizar', cpfVisualizar);
+    localStorage.setItem('celularVisualizar', celularVisualizar);
+    localStorage.setItem('emailVisualizar', emailVisualizar);
+    localStorage.setItem(
+      'dataDeNacimentoVisualizar',
+      dataDeNacimentoVisualizar,
+    );
+    localStorage.setItem('senhaVisualizar', senhaVisualizar);
+  };
   return (
     <Flex
       width="100%"
@@ -45,7 +64,7 @@ const Usuario = (props: any) => {
           >
             {name}
           </Text>
-          <Link to="/DetalhesUsuario">
+          <Link to="/DetalhesUsuario" onClick={visualizarCadastro}>
             <img
               id="downloadIcon"
               src="./images/document_download_icon.svg"
