@@ -1,5 +1,6 @@
 import React, { useContext } from 'react';
 import { NotificationContext } from 'contexts/Notifications/NotificationsContext';
+import { AuthContext } from 'contexts/Auth/AuthContext';
 import { useNavigate } from 'react-router-dom';
 import Div from '../styled/Containers/Div';
 import Flex from '../styled/Containers/Flex';
@@ -13,6 +14,7 @@ const SideBarMenu = () => {
   const navigate = useNavigate();
 
   const { notificationsNumber } = useContext(NotificationContext);
+  const { logout } = useContext(AuthContext);
 
   const displaySideBarMenuOnMobile = (event: React.MouseEvent<HTMLElement>) => {
     event.currentTarget.classList.toggle('rotate');
@@ -165,7 +167,7 @@ const SideBarMenu = () => {
         pt="1rem"
         cursor="pointer"
         className="sidebar_item__lateral_bar sidebar_item_underline"
-        onClick={() => navigate('/licenses')}
+        onClick={() => navigate('/personal-licenses')}
       >
         <Img
           src="/images/gray_certificate_icon.svg"
@@ -188,7 +190,7 @@ const SideBarMenu = () => {
         pb="2rem"
         pt="1rem"
       >
-        <Flex cursor="pointer" justifyContent="center">
+        <Flex cursor="pointer" justifyContent="center" onClick={() => logout()}>
           <Img
             src="/images/logout_icon.svg"
             width="2rem"

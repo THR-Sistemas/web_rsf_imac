@@ -11,10 +11,13 @@ import Profile from './pages/Profile';
 import Visao from './pages/Vision';
 import PropertyLicenses from './pages/PropertyLicenses';
 import PropertyRegisterLicense from './pages/PropertyRegisterLicense';
-import Requests from 'pages/Requests';
-import Licenses from 'pages/Licenses';
+import PersonalLicenses from 'pages/PersonalLicenses';
 import Notifications from 'pages/Notifications';
 import ProtectedRoute from 'Routes/ProtectedRoute';
+import Registrations from 'pages/Registrations';
+import Instituition from 'pages/Registrations/SubPages/Instituition';
+import Licenses from 'pages/Licenses';
+import TaskCenter from 'pages/TaskCenter';
 
 function Routing() {
   return (
@@ -23,13 +26,21 @@ function Routing() {
       <Route path="/login" element={<SingIn />} />
       <Route path="/singUP2" element={<SingUP2 />} />
       <Route path="/visao" element={<Visao />} />
+
       <Route element={<ProtectedRoute />}>
         <Route element={<Navbar />}>
           <Route path="/" element={<Home />} />
           <Route path="/properties" element={<Properties />} />
-          <Route path="/requests" element={<Requests />} />
+          <Route path="/personal-licenses" element={<PersonalLicenses />} />
           <Route path="/licenses" element={<Licenses />} />
+          <Route path="/task-center" element={<TaskCenter />} />
           <Route path="/notifications" element={<Notifications />} />
+
+          <Route path="/registrations">
+            <Route path="" element={<Registrations />} />
+            <Route path="instituition" element={<Instituition />} />
+          </Route>
+
           <Route
             path="/properties/:id/licenses"
             element={<PropertyLicenses />}
