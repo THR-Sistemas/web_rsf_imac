@@ -117,7 +117,7 @@ const Properties = () => {
       // const response = await axios.get(`approval-panel${orderBy ? `?order${orderBy}` : ''}`)
       const response = await getProperties({
         limit: maxRowNumber,
-        offset: pages.currentPage * 10,
+        offset: pages.currentPage * maxRowNumber,
       });
       const data: Array<PropertiesDataTable> = [];
 
