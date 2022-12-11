@@ -58,10 +58,30 @@ const Profile = () => {
           justifyContent="center"
           alignItems="center"
         >
-          <Img src="/gifs/green_check.gif" width="20.5rem" height="15.6rem" />
-          <Text fontSize="2rem" textAlign="center" fontWeight="900">
-            Perfil atualizado com sucesso!
-          </Text>
+          <Div
+            borderRadius="50%"
+            bg="green-primary-700"
+            px="0.6rem"
+            py="0.5rem"
+          >
+            <Img
+              src="/images/user_icon.svg"
+              alt="Ícone representando uma pessoa"
+              height="2.5rem"
+              width="2.5rem"
+            />
+          </Div>
+          <Flex alignItems="center" cursor="pointer">
+            {/* <Img
+              src="/images/camera_icon.svg"
+              alt="Ícone verde de camêra"
+              ml="1rem"
+              cursor="pointer"
+            />
+            <Text ml="0.5rem" color="green-primary-700" fontWeight="bolder">
+              Alterar Foto
+            </Text> */}
+          </Flex>
         </Flex>
       </Modal>
       <Grid
