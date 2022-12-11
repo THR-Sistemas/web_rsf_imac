@@ -84,7 +84,7 @@ const Profile = () => {
             />
           </Div>
           <Flex alignItems="center" cursor="pointer">
-            <Img
+            {/* <Img
               src="/images/camera_icon.svg"
               alt="Ícone verde de camêra"
               ml="1rem"
@@ -92,7 +92,7 @@ const Profile = () => {
             />
             <Text ml="0.5rem" color="green-primary-700" fontWeight="bolder">
               Alterar Foto
-            </Text>
+            </Text> */}
           </Flex>
         </Flex>
 

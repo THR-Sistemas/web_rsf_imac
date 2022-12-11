@@ -47,23 +47,24 @@ function SingUp2() {
       email: email,
       identity_document: rgSsp,
       ssp: ssptosend,
-      birthday: dataDeNascimento,
+      birth_date: dataDeNascimento,
       mobile_number: celular,
       is_superuser: false,
     };
 
-    console.log(dataCreation);
-    axios
-      .post('https://crm.justutorial.com.br/api/users/', dataCreation)
-      .then((response) => {
-        console.log(response.data);
-      });
+    if (creationAuthorized) {
+      axios
+        .post('https://crm.justutorial.com.br/api/users/', dataCreation)
+        .then((response) => {
+          console.log(response.data);
+        });
+    }
   }, [creationAuthorized]);
 
   const cadastrarSenha = () => {
     if (validarSenha()) {
       setCreationAuthorized(true);
-      setShowModal((prev) => !prev);
+      setShowModal(true);
     }
   };
 

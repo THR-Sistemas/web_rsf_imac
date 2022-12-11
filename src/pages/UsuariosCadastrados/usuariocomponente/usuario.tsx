@@ -12,7 +12,7 @@ const Usuario = (props: any) => {
   const cpfVisualizar = props.usuario.username;
   const celularVisualizar = props.usuario.mobile_number;
   const emailVisualizar = props.usuario.email;
-  const dataDeNacimentoVisualizar = props.usuario.birthday;
+  const dataDeNacimentoVisualizar = props.usuario.birth_date;
   const senhaVisualizar = props.usuario.password;
 
   const visualizarCadastro = () => {

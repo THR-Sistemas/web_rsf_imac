@@ -33,7 +33,7 @@ const UsuariosCadastrados = () => {
         email: emailEditado,
         identity_document: rgEditado,
         ssp: '',
-        birthday: dataDeNacimentoEditado,
+        birth_date: dataDeNacimentoEditado,
         mobile_number: celularEditado,
         is_superuser: true,
       };

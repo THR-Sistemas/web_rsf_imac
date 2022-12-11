@@ -35,8 +35,8 @@ function SingUp() {
   ) => {
     const verifiedRg = rg.length >= 7;
     const verifiedcnpjcpf = cnpjcpf.length === 11 || cnpjcpf.length === 14;
-    const verifiedTelefone = telefone.length <= 9;
-    const verifiedEmail = eMail.indexOf('@') > 0 && eMail.indexOf('.') > 0;
+    const verifiedTelefone = telefone.length >= 9;
+    const verifiedEmail = eMail.indexOf('@') > 0 && eMail.indexOf('.com') > 0;
     const verifiedNome = nome.indexOf(' ') !== -1 && nome.length > 5;
 
     const verifiedDta = () => {
@@ -48,6 +48,7 @@ function SingUp() {
         verifiedEmail &&
         verifiedNome
       ) {
+        setErrodadosInseridos(false);
         return true;
       }
       setErrodadosInseridos(true);

@@ -12,60 +12,56 @@ import { Link } from 'react-router-dom';
 import InputSelect from '../../../components/styled/Inputs/InputSelect/InputSelect';
 import bordaPerfil from '../../../images/lines/retanguloPerfil.png';
 // import picIcon from '../../../images/Icons/pickIcon.png';
+
 import axios from 'axios';
 
 const CadastrarUsuario = () => {
-  const [rgEditado, setrgEditado] = useState('');
-  const [cpfEditado, setcpfEditado] = useState('');
-  const [celularEditado, setcelularEditado] = useState('');
-  const [emailEditado, setemailEditado] = useState('');
-  const [dataDeNacimentoEditado, setdataDeNacimentoEditado] = useState('');
-  const [senhaEditado, setsenhaEditado] = useState('');
-  const [nomeEditado, setnomeEditado] = useState('');
+  const [rgNovo, setrgNovo] = useState('');
+  const [cpfNovo, setcpfNovo] = useState('');
+  const [celularNovo, setcelularNovo] = useState('');
+  const [emailNovo, setemailNovo] = useState('');
+  const [dataDeNacimentoNovo, setdataDeNacimentoNovo] = useState('');
+  const [senhaNovo, setsenhaNovo] = useState('');
+  const [nomeNovo, setnomeNovo] = useState('');
+  const [ErrodadosInseridos, setErrodadosInseridos] = useState(false);
 
   const [criacaoAutorizada, setcriacaoAutorizada] = useState(false);
 
+  const verifiedRg = rgNovo.length >= 7;
+  const verifiedcnpjcpf = cpfNovo.length === 11 || cpfNovo.length === 14;
+  const verifiedTelefone = celularNovo.length >= 9;
+  const verifiedEmail =
+    emailNovo.indexOf('@') > 0 && emailNovo.indexOf('.com') > 0;
+  const verifiedNome = nomeNovo.indexOf(' ') !== -1 && nomeNovo.length > 5;
+  const verifiedSenha = senhaNovo.length >= 8;
+
   const verifiedDta = () => {
     if (
-      rgEditado &&
-      cpfEditado &&
-      celularEditado &&
-      emailEditado &&
-      nomeEditado &&
-      dataDeNacimentoEditado &&
-      senhaEditado
+      verifiedRg &&
+      verifiedcnpjcpf &&
+      verifiedTelefone &&
+      verifiedEmail &&
+      verifiedNome &&
+      dataDeNacimentoNovo &&
+      verifiedSenha
     ) {
-      localStorage.setItem('nomecompleto', nomeEditado);
-      localStorage.setItem('rgssp', rgEditado);
-      localStorage.setItem('cnpjcpf', cpfEditado);
-      localStorage.setItem('datadenascimento', dataDeNacimentoEditado);
-      localStorage.setItem('telefone', celularEditado);
-      localStorage.setItem('email', emailEditado);
-      localStorage.setItem('senha', senhaEditado);
       setcriacaoAutorizada(true);
+      window.location.replace('/UsuariosCadastrados');
     }
-    return false;
+    setErrodadosInseridos(true);
   };
 
   useEffect(() => {
     if (criacaoAutorizada) {
-      const cpfTosend = localStorage.getItem('cnpjcpf');
-      const passwordTosend = localStorage.getItem('senha');
-      const nameTosend = localStorage.getItem('nomecompleto');
-      const emailTosend = localStorage.getItem('email');
-      const idenetityTosend = localStorage.getItem('rgssp');
-      const birthdayTosend = localStorage.getItem('datadenascimento');
-      const mobileTosend = localStorage.getItem('telefone');
-
       const dataCreation = {
-        username: cpfTosend,
-        password: passwordTosend,
-        name: nameTosend,
-        email: emailTosend,
-        identity_document: idenetityTosend,
+        username: cpfNovo,
+        password: senhaNovo,
+        name: nomeNovo,
+        email: emailNovo,
+        identity_document: rgNovo,
         ssp: '',
-        birthday: birthdayTosend,
-        mobile_number: mobileTosend,
+        birth_date: dataDeNacimentoNovo,
+        mobile_number: celularNovo,
         is_superuser: true,
       };
 
@@ -75,7 +71,16 @@ const CadastrarUsuario = () => {
           console.log(response.data);
         });
     }
-  }, [criacaoAutorizada]);
+  }, [
+    criacaoAutorizada,
+    emailNovo,
+    celularNovo,
+    dataDeNacimentoNovo,
+    rgNovo,
+    cpfNovo,
+    nomeNovo,
+    senhaNovo,
+  ]);
 
   const [showSearchBarInMobile, setShowSearchBarInMobile] =
     useState<boolean>(false);
@@ -149,10 +154,10 @@ const CadastrarUsuario = () => {
                   <Input
                     type="text"
                     name="nomeCompleto"
-                    value={nomeEditado}
+                    value={nomeNovo}
                     width="95%"
                     backgroundColor="dark-primary-100"
-                    onChange={(e) => setnomeEditado(e.target.value)}
+                    onChange={(e) => setnomeNovo(e.target.value)}
                   />
                 </Label>
               </Div>
@@ -168,10 +173,10 @@ const CadastrarUsuario = () => {
                   <Input
                     type="text"
                     name="rgSsp"
-                    value={rgEditado}
+                    value={rgNovo}
                     width="100%"
                     backgroundColor="dark-primary-100"
-                    onChange={(e) => setrgEditado(e.target.value)}
+                    onChange={(e) => setrgNovo(e.target.value)}
                   />
                 </Label>
                 <Label>
@@ -185,10 +190,10 @@ const CadastrarUsuario = () => {
                   <Input
                     type="number"
                     name="cnpjCpf"
-                    value={cpfEditado}
+                    value={cpfNovo}
                     width="100%"
                     backgroundColor="dark-primary-100"
-                    onChange={(e) => setcpfEditado(e.target.value)}
+                    onChange={(e) => setcpfNovo(e.target.value)}
                   />
                 </Label>
               </Grid>
@@ -204,11 +209,11 @@ const CadastrarUsuario = () => {
                   <Input
                     type="date"
                     name="dataDeNascimento"
-                    value={dataDeNacimentoEditado}
+                    value={dataDeNacimentoNovo}
                     fontSize={{ xsm: '7px', lg: '10px' }}
                     width="100%"
                     backgroundColor="dark-primary-100"
-                    onChange={(e) => setdataDeNacimentoEditado(e.target.value)}
+                    onChange={(e) => setdataDeNacimentoNovo(e.target.value)}
                   />
                 </Label>
                 <Label>
@@ -222,10 +227,10 @@ const CadastrarUsuario = () => {
                   <Input
                     type="number"
                     name="celular"
-                    value={celularEditado}
+                    value={celularNovo}
                     width="100%"
                     backgroundColor="dark-primary-100"
-                    onChange={(e) => setcelularEditado(e.target.value)}
+                    onChange={(e) => setcelularNovo(e.target.value)}
                   />
                 </Label>
               </Grid>
@@ -241,10 +246,10 @@ const CadastrarUsuario = () => {
                   <Input
                     type="text"
                     name="email"
-                    value={emailEditado}
+                    value={emailNovo}
                     width="95%"
                     backgroundColor="dark-primary-100"
-                    onChange={(e) => setemailEditado(e.target.value)}
+                    onChange={(e) => setemailNovo(e.target.value)}
                   />
                 </Label>
               </Div>
@@ -256,10 +261,10 @@ const CadastrarUsuario = () => {
                   <Input
                     type="text"
                     name="senha"
-                    value={senhaEditado}
-                    width="100%"
+                    value={senhaNovo}
+                    width="95%"
                     backgroundColor="dark-primary-100"
-                    onChange={(e) => setsenhaEditado(e.target.value)}
+                    onChange={(e) => setsenhaNovo(e.target.value)}
                   />
                 </Label>
                 {/* <Grid marginTop="7%" gridTemplateColumns="15% 100%">
@@ -407,8 +412,8 @@ const CadastrarUsuario = () => {
           </Link>
           <Link to="/CadastrarUsuario" onClick={() => verifiedDta()}>
             <Button
-              ml={{ lg: '10px', xsm: '0px' }}
-              mt={{ lg: '0px', xsm: '5px' }}
+              ml={{ lg: '15px', xsm: '0px' }}
+              mt={{ lg: '10px', xsm: '10px' }}
               backgroundColor="green-primary-300"
               type="submit"
               width="200px"
@@ -419,6 +424,20 @@ const CadastrarUsuario = () => {
             </Button>
           </Link>
         </Div>
+        {ErrodadosInseridos && (
+          <Div>
+            <Text
+              textAlign="left"
+              fontSize="11px"
+              color="red"
+              fontWeight="bolder"
+              as="h1"
+            >
+              Verifique se todos os dados foram inseridos e ses: telefone com
+              ddd, cpf/cnpj/email validos
+            </Text>
+          </Div>
+        )}
       </DivCenter>
     </>
   );

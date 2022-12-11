@@ -155,7 +155,7 @@ const UsuariosCadastrados = () => {
                     Data de Nascimento:
                   </Text>
                   <Input
-                    type="text"
+                    type="date"
                     name="dataDeNascimento"
                     value={dataDeNacimentoVisualizar}
                     width="100%"
