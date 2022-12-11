@@ -21,7 +21,7 @@ const Body = ({ columns, tableData }: Props) => {
     return (
       <Flex
         as="tr"
-        key={index}
+        key={Math.random()}
         width="100%"
         height="3rem"
         mb="0.75rem"
@@ -65,7 +65,7 @@ const Body = ({ columns, tableData }: Props) => {
     return (
       <Grid
         as="tr"
-        key={index}
+        key={Math.random() * index}
         width="95%"
         mb="0.75rem"
         px="0.75rem"
