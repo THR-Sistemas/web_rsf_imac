@@ -22,7 +22,7 @@ function SingIn() {
   const [initialBack, setInitialBack] = useState(true);
   const [principal, setPrincipal] = useState(false);
   const [cpfRecuperacao, setcpfRecuperacao] = useState('');
-  const [password, setpassword] = useState('');
+  // const [password, setpassword] = useState('');
   const [envioAutorizado, setEnvioAutorizado] = useState(false);
 
   useEffect(() => {
