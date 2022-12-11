@@ -4,7 +4,6 @@
 
 .startBackground {
   z-index:10;
-  display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
@@ -125,7 +124,6 @@
 
 .login {
   position: absolute;
-  width: 30%;
   height: 68%;
   top: 10%;
   background: rgba(29, 67, 49, 0.5);
@@ -156,14 +154,9 @@
 }
 
 .cpfSelection { 
-  display: inline-block;
   margin-right: 50px;
 
 }
-.forgotPassword { 
-  display: inline-block;
-}
-
 #imacLogo {
   margin-bottom: 20px;
   margin-top: 45px;

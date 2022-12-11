@@ -11,7 +11,7 @@ import Input from '../../components/styled/Inputs/InputText/Input';
 import { Link } from 'react-router-dom';
 import InputSelect from '../../components/styled/Inputs/InputSelect/InputSelect';
 import bordaPerfil from '../../images/lines/retanguloPerfil.png';
-import picIcon from '../../images/Icons/pickIcon.png';
+// import picIcon from '../../images/Icons/pickIcon.png';
 
 const UsuariosCadastrados = () => {
   const [nomeVisualizar, setnomeVisualizar] = useState('');
@@ -21,7 +21,6 @@ const UsuariosCadastrados = () => {
   const [emailVisualizar, setemailVisualizar] = useState('');
   const [dataDeNacimentoVisualizar, setdataDeNacimentoVisualizar] =
     useState('');
-  const [senhaVisualizar, setsenhaVisualizar] = useState('');
 
   useEffect(() => {
     setnomeVisualizar(localStorage.getItem('nomeVisualizar') || '');
@@ -32,7 +31,6 @@ const UsuariosCadastrados = () => {
     setdataDeNacimentoVisualizar(
       localStorage.getItem('dataDeNacimentoVisualizar') || '',
     );
-    setsenhaVisualizar(localStorage.getItem('senhaVisualizar') || '');
   }, []);
 
   const [showSearchBarInMobile, setShowSearchBarInMobile] =
@@ -80,13 +78,16 @@ const UsuariosCadastrados = () => {
             >
               Cadastro de Usuário
             </Text>
-            <Flex alignItems="center" mt={{ xsm: '1rem', md: '0rem' }}>
+            <Div
+              display={{ lg: 'flex', xsm: 'none', sm: 'none' }}
+              mt={{ xsm: '1rem', md: '0rem' }}
+            >
               <SearchBar
                 handleSearch={handleSearchTerm}
                 activeOnMobile={setShowSearchBarInMobile}
                 isActiveOnMobile={showSearchBarInMobile}
               />
-            </Flex>
+            </Div>
           </Grid>
         </Flex>
         <Flex width="100%">
@@ -94,7 +95,11 @@ const UsuariosCadastrados = () => {
             <form>
               <Div>
                 <Label>
-                  <Text fontSize="13px" as="h1" color="#353D49">
+                  <Text
+                    fontSize={{ lg: '13px', xsm: '9px' }}
+                    as="h1"
+                    color="#353D49"
+                  >
                     Nome Completo:
                   </Text>
                   <Input
@@ -106,13 +111,17 @@ const UsuariosCadastrados = () => {
                   />
                 </Label>
               </Div>
-              <Grid gridTemplateColumns="45% 50%">
+              <Grid gridTemplateColumns={{ lg: '45% 50%', xsm: '50% 50%' }}>
                 <Label>
-                  <Text fontSize="13px" as="h1" color="#353D49">
+                  <Text
+                    fontSize={{ lg: '13px', xsm: '9px' }}
+                    as="h1"
+                    color="#353D49"
+                  >
                     RG/SSP:
                   </Text>
                   <Input
-                    type="number"
+                    type="text"
                     name="rgSsp"
                     value={rgVisualizar}
                     width="100%"
@@ -120,11 +129,15 @@ const UsuariosCadastrados = () => {
                   />
                 </Label>
                 <Label>
-                  <Text fontSize="13px" as="h1" color="#353D49">
+                  <Text
+                    fontSize={{ lg: '13px', xsm: '9px' }}
+                    as="h1"
+                    color="#353D49"
+                  >
                     CNPJ/CPF:
                   </Text>
                   <Input
-                    type="number"
+                    type="text"
                     name="cnpjCpf"
                     value={cpfVisualizar}
                     width="100%"
@@ -134,7 +147,11 @@ const UsuariosCadastrados = () => {
               </Grid>
               <Grid gridTemplateColumns="45% 50%">
                 <Label>
-                  <Text fontSize="13px" as="h1" color="#353D49">
+                  <Text
+                    fontSize={{ lg: '13px', xsm: '9px' }}
+                    as="h1"
+                    color="#353D49"
+                  >
                     Data de Nascimento:
                   </Text>
                   <Input
@@ -142,15 +159,20 @@ const UsuariosCadastrados = () => {
                     name="dataDeNascimento"
                     value={dataDeNacimentoVisualizar}
                     width="100%"
+                    fontSize={{ xsm: '7px', lg: '10px' }}
                     backgroundColor="dark-primary-100"
                   />
                 </Label>
                 <Label>
-                  <Text fontSize="13px" as="h1" color="#353D49">
+                  <Text
+                    fontSize={{ lg: '13px', xsm: '9px' }}
+                    as="h1"
+                    color="#353D49"
+                  >
                     Celular:
                   </Text>
                   <Input
-                    type="number"
+                    type="text"
                     name="celular"
                     value={celularVisualizar}
                     width="100%"
@@ -160,7 +182,11 @@ const UsuariosCadastrados = () => {
               </Grid>
               <Div>
                 <Label>
-                  <Text fontSize="13px" as="h1" color="#353D49">
+                  <Text
+                    fontSize={{ lg: '13px', xsm: '9px' }}
+                    as="h1"
+                    color="#353D49"
+                  >
                     E-mail
                   </Text>
                   <Input
@@ -172,7 +198,7 @@ const UsuariosCadastrados = () => {
                   />
                 </Label>
               </Div>
-              <Grid gridTemplateColumns="45% 50%">
+              {/* <Grid gridTemplateColumns="45% 50%">
                 <Label>
                   <Text fontSize="13px" as="h1" color="#353D49">
                     Senha
@@ -218,10 +244,14 @@ const UsuariosCadastrados = () => {
                     </Text>
                   </Link>
                 </Grid>
-              </Grid>
+              </Grid> */}
               <Div>
                 <Label>
-                  <Text fontSize="13px" as="h1" color="#353D49">
+                  <Text
+                    fontSize={{ lg: '13px', xsm: '9px' }}
+                    as="h1"
+                    color="#353D49"
+                  >
                     Usuário
                   </Text>
                   <Input
@@ -233,11 +263,34 @@ const UsuariosCadastrados = () => {
                   />
                 </Label>
               </Div>
+              <Div
+                mt={{ lg: '40px', xsm: '30px' }}
+                ml={{ lg: '130px', xsm: '10px' }}
+              >
+                <Link to="/UsuariosCadastrados">
+                  <Button
+                    backgroundColor="dark-primary-100"
+                    type="submit"
+                    width={{
+                      lg: '250px',
+                      xsm: '100px',
+                    }}
+                    name="cadastrarUsuario"
+                    color="dark-primary-900"
+                  >
+                    VOLTAR
+                  </Button>
+                </Link>
+              </Div>
             </form>
           </Div>
           <Div width="37%" display="inline-block">
             <form>
-              <Div position="absolute" top="14%">
+              <Div
+                display={{ lg: 'block', xsm: 'none' }}
+                position="absolute"
+                top="14%"
+              >
                 <img
                   src={bordaPerfil}
                   width="120%"
@@ -246,7 +299,11 @@ const UsuariosCadastrados = () => {
                 />
               </Div>
               <Div marginLeft="4%" marginTop="0%">
-                <Text as="h1" fontSize="13px" color="#353D49">
+                <Text
+                  as="h1"
+                  fontSize={{ lg: '13px', xsm: '9px' }}
+                  color="#353D49"
+                >
                   Perfil do usuario
                 </Text>
               </Div>
@@ -257,6 +314,7 @@ const UsuariosCadastrados = () => {
                       id="DivdetalhestPerfil"
                       type="button"
                       textAlign="left"
+                      fontSize={{ lg: '20px', xsm: '11.7px' }}
                       name="Administrador"
                       value="Administrador"
                       width="91%"
@@ -271,6 +329,7 @@ const UsuariosCadastrados = () => {
                       textAlign="left"
                       name="Atendente"
                       value="Atendente"
+                      fontSize={{ lg: '20px', xsm: '11px' }}
                       width="91%"
                     />
                   </Label>
@@ -282,6 +341,7 @@ const UsuariosCadastrados = () => {
                       type="button"
                       textAlign="left"
                       name="Usuario"
+                      fontSize={{ lg: '20px', xsm: '11px' }}
                       value="Usuario"
                       width="91%"
                     />
@@ -294,6 +354,7 @@ const UsuariosCadastrados = () => {
                       type="button"
                       textAlign="left"
                       name="Ténico"
+                      fontSize={{ lg: '20px', xsm: '11px' }}
                       value="Ténico"
                       width="91%"
                     />
@@ -303,19 +364,6 @@ const UsuariosCadastrados = () => {
             </form>
           </Div>
         </Flex>
-        <Div marginTop="1%">
-          <Link to="/UsuariosCadastrados">
-            <Button
-              backgroundColor="dark-primary-100"
-              type="submit"
-              width="250px"
-              name="cadastrarUsuario"
-              color="dark-primary-900"
-            >
-              VOLTAR
-            </Button>
-          </Link>
-        </Div>
       </DivCenter>
     </>
   );
