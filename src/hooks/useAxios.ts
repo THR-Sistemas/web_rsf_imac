@@ -14,9 +14,9 @@ export function createAxiosInstance() {
 
   axios.interceptors.request.use(
     (config: AxiosRequestConfig) => {
-      //   const { token } = authManager.get();
-      //   if (token && config.headers)
-      // config.headers.Authorization = `Bearer ${token}`;
+      const token = localStorage.getItem('accessToken');
+      if (token && config.headers)
+        config.headers.Authorization = `Bearer ${token}`;
 
       return config;
     },

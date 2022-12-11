@@ -7,7 +7,7 @@ import { useNavigate } from 'react-router-dom';
 export const AuthProvider = ({ children }: { children: JSX.Element }) => {
   const [user, setUser] = useState<Pick<
     User,
-    'id' | 'name' | 'isAdmin'
+    'id' | 'name' | 'isAdmin' | 'token'
   > | null>(null);
   const navigate = useNavigate();
 
@@ -37,12 +37,14 @@ export const AuthProvider = ({ children }: { children: JSX.Element }) => {
           id: 1,
           name: 'User Admin',
           isAdmin: true,
+          token: data.access,
         });
       } else {
         setUser({
           id: 1,
           name: 'User Comum',
           isAdmin: false,
+          token: data.access,
         });
       }
 
@@ -56,6 +58,28 @@ export const AuthProvider = ({ children }: { children: JSX.Element }) => {
       //   },
       // );
 
+      //!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+      //                              IMPORTANT
+      // CHANGE TOKEN THAT IS RETRIEVING VALUE
+      // FROM A FIXED USER
+      //!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+      // const token = await axios.post(
+      //   'https://crm.justutorial.com.br/api/token/',
+      //   { username: '723.191.770-43', password: '123456789' },
+      // );
+      // console.log('VERIFICAR ESSE ARQUIVO QUANDO LOGIN FOR DESENVOLVIDO');
+
+      // const data: User = {
+      //   id: 1,
+      //   name: 'Matheus',
+      //   cpfCnpj: '15426859885',
+      //   token: token.data?.access,
+      //   isAdmin: true,
+      // };
+
+      if (status !== 200 || !data) return false;
+
+      // setUser(data);
       setToken(data.access);
     } catch (error) {
       return false;

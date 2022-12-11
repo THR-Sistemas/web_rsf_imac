@@ -18,7 +18,7 @@
   background-repeat: no-repeat;
   background-position: center;
   transition: all 3s;
-  animation: channgeeeee 3s ease-in-out alternate;
+  animation: channgeeeee 10s ease-in-out alternate;
   background-image: url(../../images/backgroundgreenImac.png);
 }
 
@@ -26,19 +26,19 @@
 
   0% {
     background-size: 100%;
-    transition-delay: 5s;
+    transition-delay: 30s;
     background-position: left;
     background-image: url(../../images/backgroungGreen.png);
   }
   50%  {
     background-size: 100%;
-    transition-delay: 5s;
+    transition-delay: 30s;
     background-position: left;
     background-image: url(../../images/backgroundgreenImac.png);
   }
 
   100% {
-    transition-delay: 5s;
+    transition-delay: 30s;
     background-image: url(../../images/backgroundgreenImac.png);
   }
 }
@@ -60,7 +60,7 @@
   background-repeat: no-repeat;
   background-position: center;
   transition: all 3s;
-  animation: slides1 5s ease-in-out alternate;
+  animation: slides1 28s ease-in-out alternate;
   background-image: url(../../images/passaros.png);
 }
 
@@ -79,12 +79,12 @@
   34%  {
     background-size: 100%;
     background-position: left;
-    animation-delay: 5s;
+    animation-delay: 160s;
     background-image: url(../../images/passaros.png);
   }
 
   100% {
-    animation-delay: 5;
+    animation-delay: 180;
     animation-play-state: running;
     background-image: url(../../images/passaros.png);
   }
