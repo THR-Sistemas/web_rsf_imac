@@ -49,10 +49,13 @@ function Routing() {
           <Route path="/notifications" element={<Notifications />} />
 
           <Route path="/cadastros" element={<Cadastros />} />
-        <Route path="/UsuariosCadastrados" element={<UsuariosCadastrados />} />
-        <Route path="/DetalhesUsuario" element={<DetalhesUsuario />} />
-        <Route path="/EditarUsuario" element={<EditarUsuario />} />
-        <Route path="/CadastrarUsuario" element={<CadastrarUsuario />} />
+          <Route
+            path="/UsuariosCadastrados"
+            element={<UsuariosCadastrados />}
+          />
+          <Route path="/DetalhesUsuario" element={<DetalhesUsuario />} />
+          <Route path="/EditarUsuario" element={<EditarUsuario />} />
+          <Route path="/CadastrarUsuario" element={<CadastrarUsuario />} />
 
           <Route path="/registrations">
             <Route path="" element={<Registrations />} />

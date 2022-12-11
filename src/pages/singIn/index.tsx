@@ -7,8 +7,6 @@ import ImacLogo from 'components/IMAC/imacLogo';
 import { Link, useNavigate } from 'react-router-dom';
 import Div from 'components/styled/Containers/Div';
 import Small from 'components/styled/Texts/Small';
-import H3 from 'components/styled/Texts/H3';
-import H5 from 'components/styled/Texts/H5';
 import x from 'images/Icons/x.png';
 import Modal from 'components/styled/Containers/Modal';
 import ButtonLogin from 'components/Buttons/ButtonLogin';
@@ -24,7 +22,6 @@ function SingIn() {
   const [initialBack, setInitialBack] = useState(true);
   const [principal, setPrincipal] = useState(false);
   const [cpfRecuperacao, setcpfRecuperacao] = useState('');
-  const [password, setpassword] = useState('');
   const [envioAutorizado, setEnvioAutorizado] = useState(false);
 
   useEffect(() => {
