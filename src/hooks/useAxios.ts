@@ -9,8 +9,16 @@ import { STATUS_CODE, TIME_TO_REDIRECT } from 'utils/constants';
 // const redirect = (path: string) =>
 //   setTimeout(() => (window.location.href = path), TIME_TO_REDIRECT);
 
+// Default config options
+const defaultOptions = {
+  baseURL: process.env.REACT_APP_BACKEND_URL,
+  headers: {
+    'Content-Type': 'application/json',
+  },
+};
+
 export function createAxiosInstance() {
-  const axios = Axios.create({ baseURL: process.env.REACT_APP_BACKEND_URL });
+  const axios = Axios.create(defaultOptions);
 
   axios.interceptors.request.use(
     (config: AxiosRequestConfig) => {

@@ -1,51 +1,33 @@
-import { useContext, useEffect, useState } from 'react';
+import { useContext, useState } from 'react';
 import Div from '../../components/styled/Containers/Div';
 import Flex from '../../components/styled/Containers/Flex';
 import Grid from '../../components/styled/Containers/Grid';
 import Img from '../../components/styled/Images/Img';
 import Text from '../../components/styled/Texts/Text';
 import Picture from '../../components/Picture/ index';
-import UserForm, { UserData } from './Form';
+import UserForm from './Form';
 import Modal from 'components/Modal';
-import { getMyUser } from 'services/http/user';
+import { IUserPut, putUser } from 'services/http/user';
 import { AuthContext } from 'contexts/Auth/AuthContext';
 
 const Profile = () => {
   const { user } = useContext(AuthContext);
-  const token = user?.token;
-
-  const userData: UserData = {
-    name: '',
-    cpf: '',
-    identity_document: '',
-    birth_date: '',
-    mobile_number: '',
-    email: '',
-    password: '',
-  };
+  console.log('USE CONTEXT USER', user);
 
   const [showModal, setShowModal] = useState(false);
-  const onSubmit = () => {
-    setShowModal(true);
-
-    setTimeout(() => {
-      setShowModal(false);
-    }, 1900);
-  };
-
-  const fetchUser = async () => {
+  const onSubmit = async (cpf: string, userPutData: IUserPut) => {
     try {
-      console.log('token used', token);
-      const userTest = await getMyUser();
-      console.log('request', userTest);
-    } catch (error) {
-      console.log('erro', error);
+      console.log('userPutData', userPutData);
+      await putUser(cpf, userPutData);
+
+      setShowModal(true);
+      setTimeout(() => {
+        setShowModal(false);
+      }, 1900);
+    } catch (e) {
+      console.log(e);
     }
   };
-
-  useEffect(() => {
-    fetchUser();
-  }, []);
 
   return (
     <>
@@ -137,7 +119,7 @@ const Profile = () => {
             </Flex>
           </Flex>
 
-          <UserForm onSubmit={onSubmit} userData={userData} />
+          <UserForm onSubmit={onSubmit} userData={user!} />
         </Flex>
         <Div
           display={{

@@ -9,6 +9,8 @@ import Flex from 'components/styled/Containers/Flex';
 import FormInput from 'components/Inputs/FormInput';
 import { CELLPHONE_MASK, CPF_MASK } from 'utils/constants';
 import { unmaskValue } from 'utils/mask';
+import { IUserPut } from 'services/http/user';
+import User from 'types/User';
 
 export interface UserData {
   name: string;
@@ -21,8 +23,8 @@ export interface UserData {
 }
 
 interface Props {
-  userData: UserData;
-  onSubmit: any;
+  userData: User;
+  onSubmit: (cpf: string, userPutData: IUserPut) => Promise<void>;
 }
 
 const UserForm = ({ userData, onSubmit }: Props) => {
@@ -41,16 +43,29 @@ const UserForm = ({ userData, onSubmit }: Props) => {
 
   const methods = useForm<UserData>({
     resolver: yupResolver(rules),
+    defaultValues: {
+      name: userData?.name,
+      cpf: userData?.username,
+      identity_document: userData?.identity_document,
+      birth_date: userData?.birth_date,
+      email: userData?.email,
+      mobile_number: userData?.mobile_number,
+    },
   });
 
   const { handleSubmit } = methods;
 
   const submitFormData = (data: UserData) => {
     try {
-      onSubmit();
-      console.log({ ...data, mobile_number: unmaskValue(data?.mobile_number) });
-      console.log(userData);
-      // Request to the backend
+      const formattedDataForPut: IUserPut = {
+        name: data.name,
+        email: data.email,
+        identity_document: data.identity_document,
+        birth_date: data.birth_date,
+        mobile_number: unmaskValue(data.mobile_number),
+      };
+
+      onSubmit(userData.username, formattedDataForPut);
     } catch (error) {
       //
     }
@@ -95,6 +110,7 @@ const UserForm = ({ userData, onSubmit }: Props) => {
               validationName="cpf"
               errors={methods.formState.errors?.cpf}
               mask={CPF_MASK}
+              disabled={true}
             />
           </Div>
           <Div
