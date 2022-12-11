@@ -56,6 +56,32 @@ export const AuthProvider = ({ children }: { children: JSX.Element }) => {
       //   },
       // );
 
+const status = 200;
+
+      //!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+      //                              IMPORTANT
+      // CHANGE TOKEN THAT IS RETRIEVING VALUE
+      // FROM A FIXED USER
+      //!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+      const token = await axios.post(
+        'https://crm.justutorial.com.br/api/token/',
+        { username: '723.191.770-43', password: '123456789' },
+      );
+      console.log('VERIFICAR ESSE ARQUIVO QUANDO LOGIN FOR DESENVOLVIDO');
+
+      const data: User = {
+        id: 1,
+        name: 'Matheus',
+        cpfCnpj: '15426859885',
+        token: token.data?.access,
+        isAdmin: true,
+      };
+
+      if (status !== 200 || !data) return false;
+
+      setUser(data);
+      setToken(data.token);
+
       setToken(data.access);
     } catch (error) {
       return false;
