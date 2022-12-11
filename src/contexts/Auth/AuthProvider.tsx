@@ -7,7 +7,7 @@ import { useNavigate } from 'react-router-dom';
 export const AuthProvider = ({ children }: { children: JSX.Element }) => {
   const [user, setUser] = useState<Pick<
     User,
-    'id' | 'name' | 'isAdmin'
+    'id' | 'name' | 'isAdmin' | 'token'
   > | null>(null);
   const navigate = useNavigate();
 
@@ -37,12 +37,14 @@ export const AuthProvider = ({ children }: { children: JSX.Element }) => {
           id: 1,
           name: 'User Admin',
           isAdmin: true,
+          token: data.access,
         });
       } else {
         setUser({
           id: 1,
           name: 'User Comum',
           isAdmin: false,
+          token: data.access,
         });
       }
 
