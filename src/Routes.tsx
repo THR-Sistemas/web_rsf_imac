@@ -15,9 +15,17 @@ import PersonalLicenses from 'pages/PersonalLicenses';
 import Notifications from 'pages/Notifications';
 import ProtectedRoute from 'Routes/ProtectedRoute';
 import Registrations from 'pages/Registrations';
-import Instituition from 'pages/Registrations/SubPages/Instituition';
+import Instituition from 'pages/Registrations/Pages/Instituition';
+import ApplicantType from 'pages/Registrations/Pages/ApplicantType';
 import Licenses from 'pages/Licenses';
 import TaskCenter from 'pages/TaskCenter';
+import LicenseType from 'pages/Registrations/Pages/LicenseType';
+import DocumentTypes from 'pages/Registrations/Pages/DocumentTypes';
+import Documents from 'pages/Registrations/Pages/Documents';
+import Area from 'pages/Registrations/Pages/Area';
+import Divisions from 'pages/Registrations/Pages/Divisions';
+import Groups from 'pages/Registrations/Pages/Groups';
+import Activities from 'pages/Registrations/Pages/Activities';
 
 function Routing() {
   return (
@@ -38,7 +46,18 @@ function Routing() {
 
           <Route path="/registrations">
             <Route path="" element={<Registrations />} />
+            <Route path="area" element={<Area />} />
+            <Route path="document-types" element={<DocumentTypes />} />
+            <Route path="document-types/:id" element={<Documents />} />
+            <Route path="divisions" element={<Divisions />} />
+            <Route path="divisions/:id/groups" element={<Groups />} />
+            <Route
+              path="divisions/:id/groups/:groupId/activities"
+              element={<Activities />}
+            />
             <Route path="instituition" element={<Instituition />} />
+            <Route path="applicant-type" element={<ApplicantType />} />
+            <Route path="license-type" element={<LicenseType />} />
           </Route>
 
           <Route

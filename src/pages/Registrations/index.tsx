@@ -51,7 +51,7 @@ const Registrations = () => {
           borderRadius="0.5rem"
           cursor="pointer"
           className="registrations_list__hover"
-          onClick={() => navigate('/registrations/test')}
+          onClick={() => navigate('/registrations/area')}
         >
           <Text
             as="h6"
@@ -86,7 +86,7 @@ const Registrations = () => {
           borderRadius="0.5rem"
           cursor="pointer"
           className="registrations_list__hover"
-          onClick={() => navigate('/registrations/test')}
+          onClick={() => navigate('/registrations/document-types')}
         >
           <Text
             as="h6"
@@ -121,7 +121,7 @@ const Registrations = () => {
           borderRadius="0.5rem"
           cursor="pointer"
           className="registrations_list__hover"
-          onClick={() => navigate('/registrations/test')}
+          onClick={() => navigate('/registrations/divisions')}
         >
           <Text
             as="h6"
@@ -191,7 +191,7 @@ const Registrations = () => {
           borderRadius="0.5rem"
           cursor="pointer"
           className="registrations_list__hover"
-          onClick={() => navigate('/registrations/test')}
+          onClick={() => navigate('/registrations/applicant-type')}
         >
           <Text
             as="h6"
@@ -201,7 +201,7 @@ const Registrations = () => {
             }}
             fontWeight="bolder"
           >
-            Tipo do Requerente
+            Tipos de Requerente
           </Text>
           <Img src="/images/arrow_icon.svg" cursor="pointer" />
         </Flex>
@@ -226,7 +226,7 @@ const Registrations = () => {
           borderRadius="0.5rem"
           cursor="pointer"
           className="registrations_list__hover"
-          onClick={() => navigate('/registrations/test')}
+          onClick={() => navigate('/registrations/license-type')}
         >
           <Text
             as="h6"
