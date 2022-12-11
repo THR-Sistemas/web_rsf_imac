@@ -1,6 +1,6 @@
 import React from 'react';
-import Input from '../../styled/Inputs/Input';
-import Text from '../../styled/Texts/Text';
+import Input from 'components/styled/Inputs/Input';
+import Text from 'components/styled/Texts/Text';
 
 interface Props {
   label: string;

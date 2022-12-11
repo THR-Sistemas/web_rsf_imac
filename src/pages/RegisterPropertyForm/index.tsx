@@ -1,15 +1,15 @@
 import React, { useEffect, useReducer } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { FormProvider, useForm } from 'react-hook-form';
-import { IpageCustom, reducer } from '../../reducers/page';
+import { IpageCustom, reducer } from 'reducers/page';
 import steps from './steps';
-import Header from '../../components/Forms/MultiStep/Header';
-import Footer from '../../components/Forms/MultiStep/Footer';
-import Flex from '../../components/styled/Containers/Flex';
-import Text from '../../components/styled/Texts/Text';
-import Div from '../../components/styled/Containers/Div';
+import Header from 'components/Forms/MultiStep/Header';
+import Footer from 'components/Forms/MultiStep/Footer';
+import Flex from 'components/styled/Containers/Flex';
+import Text from 'components/styled/Texts/Text';
+import Div from 'components/styled/Containers/Div';
 import { yupResolver } from '@hookform/resolvers/yup';
-import { mergeValidationSchemas } from '../../utils/yup';
+import { mergeValidationSchemas } from 'utils/yup';
 
 const RegisterPropertyForm = () => {
   const { state } = useLocation();
