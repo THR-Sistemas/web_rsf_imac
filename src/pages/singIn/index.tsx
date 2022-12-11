@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef, useContext } from 'react';
 import { SmallBold, H6Bold, InputLogin } from 'assets/styles';
 import './index.css';
+import axios from 'axios';
 import Ellipse from 'images/ellipse/Ellipse.png';
 import ImacLogo from 'components/IMAC/imacLogo';
 import { Link, useNavigate } from 'react-router-dom';
@@ -23,6 +24,12 @@ function SingIn() {
   const [initialBack, setInitialBack] = useState(true);
   const [principal, setPrincipal] = useState(false);
   const [cpfRecuperacao, setcpfRecuperacao] = useState('');
+  const [password, setpassword] = useState('');
+  const [envioAutorizado, setEnvioAutorizado] = useState(false);
+
+  useEffect(() => {
+    localStorage.setItem('cpfRecuperacao', cpfRecuperacao);
+  }, [cpfRecuperacao]);
 
   const [showInvalidCredentialsMessage, setShowInvalidCredentialsMessage] =
     useState<boolean>(false);
@@ -37,11 +44,12 @@ function SingIn() {
     setShowModal((prev) => !prev);
   };
 
-  const openModal2 = () => {
+  const enviarCpfRecupercao = () => {
     const tamanhoCpfRecuperacao = cpfRecuperacao.length;
     if (tamanhoCpfRecuperacao === 11 || tamanhoCpfRecuperacao === 14) {
       setShowModal2((prev) => !prev);
       setShowModal((prev) => !prev);
+      setEnvioAutorizado(true);
     }
   };
 
@@ -69,6 +77,21 @@ function SingIn() {
   };
 
   useEffect(() => {
+    const cpfRecuperacaoTosend = localStorage.getItem('cpfRecuperacao');
+    if (envioAutorizado) {
+      axios
+        .get(
+          'https://crm.justutorial.com.br/api/users/' +
+            cpfRecuperacaoTosend +
+            '/',
+        )
+        .then((response) => {
+          console.log(response.data);
+        });
+    }
+  }, [envioAutorizado]);
+
+  React.useEffect(() => {
     const id = setTimeout(() => {
       setInitialBack(false);
       setPrincipal(true);
@@ -84,7 +107,7 @@ function SingIn() {
           <header className="App-header">
             {showModal ? (
               <Modal>
-                <Div padding="10px" position="absolute" right="3%" top="3%">
+                <Div padding="5px" position="absolute" right="3%" top="0%">
                   <Link
                     style={{
                       top: '10%',
@@ -94,22 +117,27 @@ function SingIn() {
                     to="/login"
                     onClick={openModal}
                   >
-                    <img src={x} height="10px" alt="ok" />
+                    <img src={x} height="10px" alt="close" />
                   </Link>
                 </Div>
                 <Div>
-                  <H3 color="#232932" fontWeight="900">
+                  <Text
+                    as="h1"
+                    fontSize="28px"
+                    color="#232932"
+                    fontWeight="bolder"
+                  >
                     Seja Bem-vindo!
-                  </H3>
+                  </Text>
                 </Div>
-                <Div width="80%">
-                  <SmallBold fontSize="12px" color="#232932">
+                <Div width="80%" marginTop="0.3em">
+                  <Text as="h1" fontSize="12px" color="black">
                     Preencha seu CPF abaixo para que possamos
-                  </SmallBold>
-                  <Div marginTop="-5%">
-                    <SmallBold fontSize="12px" color="black">
+                  </Text>
+                  <Div>
+                    <Text as="h1" fontSize="12px" color="black">
                       localizar o seu cadastro
-                    </SmallBold>
+                    </Text>
                   </Div>
                 </Div>
                 <Div
@@ -118,7 +146,14 @@ function SingIn() {
                   marginBottom="10px"
                   width="90%"
                 >
-                  <H5 fontWeight="bolder">CPF</H5>
+                  <Text
+                    as="h1"
+                    fontSize="20px"
+                    color="#232932"
+                    fontWeight="bolder"
+                  >
+                    CPF
+                  </Text>
                   <InputLogin
                     onChange={(e) => setcpfRecuperacao(e.target.value)}
                     value={cpfRecuperacao}
@@ -131,7 +166,7 @@ function SingIn() {
                   width="150px"
                   backgroundColor="green-primary-700"
                   type="submit"
-                  onClick={openModal2}
+                  onClick={enviarCpfRecupercao}
                 >
                   Enviar
                 </Button>

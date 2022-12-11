@@ -1,4 +1,4 @@
-import { PBold } from '../../assets/styles';
+import Text from '../../components/styled/Texts/Text';
 import profileDataBackgroud from '../../images/Icons/halfProfile.png';
 import picProfile from '../../images/Icons/picProfileGreen.png';
 import './index.css';
@@ -97,7 +97,9 @@ function SingUp() {
             <form>
               <Div>
                 <Label>
-                  <PBold color="#353D49">Nome Completo:</PBold>
+                  <Text fontSize="15px" as="h1" color="#353D49">
+                    Nome Completo:
+                  </Text>
                   <Input
                     onChange={(e) => setNomeCompleto(e.target.value)}
                     type="text"
@@ -109,7 +111,9 @@ function SingUp() {
               </Div>
               <Grid gridTemplateColumns="255px 255px">
                 <Label>
-                  <PBold color="#353D49">RG/SSP:</PBold>
+                  <Text fontSize="15px" as="h1" color="#353D49">
+                    RG/SSP:
+                  </Text>
                   <Input
                     onChange={(e) => setRgSSP(e.target.value)}
                     type="number"
@@ -119,7 +123,9 @@ function SingUp() {
                   />
                 </Label>
                 <Label>
-                  <PBold color="#353D49">CNPJ/CPF:</PBold>
+                  <Text fontSize="15px" as="h1" color="#353D49">
+                    CNPJ/CPF:
+                  </Text>
                   <Input
                     onChange={(e) => setCNPJCPF(e.target.value)}
                     type="number"
@@ -131,7 +137,9 @@ function SingUp() {
               </Grid>
               <Grid gridTemplateColumns="255px 255px">
                 <Label>
-                  <PBold color="#353D49">Data de Nascimento:</PBold>
+                  <Text fontSize="15px" as="h1" color="#353D49">
+                    Data de Nascimento:
+                  </Text>
                   <Input
                     onChange={(e) => setDataDeNascimento(e.target.value)}
                     type="date"
@@ -141,7 +149,9 @@ function SingUp() {
                   />
                 </Label>
                 <Label>
-                  <PBold color="#353D49">Celular:</PBold>
+                  <Text fontSize="15px" as="h1" color="#353D49">
+                    Celular:
+                  </Text>
                   <Input
                     onChange={(e) => setcelular(e.target.value)}
                     type="number"
@@ -153,7 +163,9 @@ function SingUp() {
               </Grid>
               <Div>
                 <Label>
-                  <PBold color="#353D49">E-mail</PBold>
+                  <Text fontSize="15px" as="h1" color="#353D49">
+                    E-mail
+                  </Text>
                   <Input
                     onChange={(e) => setEmail(e.target.value)}
                     type="text"

@@ -7,6 +7,11 @@ import Navbar from './components/Navbar';
 import Properties from './pages/Properties';
 import RegisterProperty from './pages/RegisterProperty';
 import RegisterPropertyForm from './pages/RegisterPropertyForm';
+import Cadastros from './pages/Cadastros';
+import DetalhesUsuario from './pages/DetalhesDeUsuario';
+import EditarUsuario from './pages/DetalhesDeUsuario/EditarUsuario';
+import CadastrarUsuario from './pages/DetalhesDeUsuario/CadastrarUsuario';
+import UsuariosCadastrados from './pages/UsuariosCadastrados';
 import Profile from './pages/Profile';
 import Visao from './pages/Vision';
 import PropertyLicenses from './pages/PropertyLicenses';
@@ -34,7 +39,6 @@ function Routing() {
       <Route path="/login" element={<SingIn />} />
       <Route path="/singUP2" element={<SingUP2 />} />
       <Route path="/visao" element={<Visao />} />
-
       <Route element={<ProtectedRoute />}>
         <Route element={<Navbar />}>
           <Route path="/" element={<Home />} />
@@ -43,6 +47,12 @@ function Routing() {
           <Route path="/licenses" element={<Licenses />} />
           <Route path="/task-center" element={<TaskCenter />} />
           <Route path="/notifications" element={<Notifications />} />
+
+          <Route path="/cadastros" element={<Cadastros />} />
+        <Route path="/UsuariosCadastrados" element={<UsuariosCadastrados />} />
+        <Route path="/DetalhesUsuario" element={<DetalhesUsuario />} />
+        <Route path="/EditarUsuario" element={<EditarUsuario />} />
+        <Route path="/CadastrarUsuario" element={<CadastrarUsuario />} />
 
           <Route path="/registrations">
             <Route path="" element={<Registrations />} />
