@@ -3,8 +3,8 @@
 body {
   margin: 0;
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
-    'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue','Montserrat',
-    sans-serif;
+    'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue',
+    'Montserrat', sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
@@ -120,4 +120,90 @@ code {
 
 .home_card__transition:hover path {
   fill: white;
+}
+
+.scroll_list {
+  scroll-behavior: smooth;
+}
+
+.scroll_list::-webkit-scrollbar {
+  background-image: linear-gradient(to right, white 50%, grey 50%, white 51%);
+}
+
+.scroll_list::-webkit-scrollbar-thumb {
+  background-color: #353d49;
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+.scroll_list::-webkit-scrollbar {
+  width: 8px;
+}
+
+.ellipsed_text {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.pulse {
+  border-radius: 50%;
+  background: #8cbe29;
+  cursor: pointer;
+  box-shadow: 0 0 0 rgba(0, 0, 0, 0.4);
+  animation: pulse_2 1s ease-in-out;
+  animation-direction: alternate;
+}
+
+@keyframes pulse {
+  0% {
+    -moz-box-shadow: 0 0 0 0 rgba(204, 169, 44, 0.4);
+    box-shadow: 0 0 0 0 rgba(204, 169, 44, 0.4);
+  }
+  70% {
+    -moz-box-shadow: 0 0 0 10px rgba(204, 169, 44, 0);
+    box-shadow: 0 0 0 10px rgba(204, 169, 44, 0);
+  }
+  100% {
+    -moz-box-shadow: 0 0 0 0 rgba(204, 169, 44, 0);
+    box-shadow: 0 0 0 0 rgba(204, 169, 44, 0);
+  }
+}
+
+@media screen and (min-width: 48rem) {
+  .notification_area {
+    animation: notification_area__slide_desktop 2s !important;
+    animation-fill-mode: forwards !important;
+  }
+}
+
+@keyframes notification_area__slide_desktop {
+  from {
+    width: 0%;
+    z-index: 1000;
+  }
+
+  to {
+    width: 60% !important;
+  }
+}
+
+@media screen and (min-width: 22.5rem) {
+  .notification_area {
+    background-color: white;
+    animation: notification_area__slide 2s;
+    animation-fill-mode: forwards;
+  }
+}
+
+@keyframes notification_area__slide {
+  from {
+    width: 0%;
+    z-index: 1000;
+  }
+
+  to {
+    width: 100%;
+  }
 }

@@ -1,0 +1,295 @@
+import React from 'react';
+import Div from 'components/styled/Containers/Div';
+import Text from 'components/styled/Texts/Text';
+import Flex from 'components/styled/Containers/Flex';
+import Img from 'components/styled/Images/Img';
+
+import './style.css';
+import { useNavigate } from 'react-router-dom';
+
+const Registrations = () => {
+  const navigate = useNavigate();
+
+  return (
+    <Div mt="1rem">
+      <Text
+        as="h1"
+        mt={{
+          xsm: '1rem',
+          sm: '2rem',
+          md: '3rem',
+          '2xl': '6.5rem',
+        }}
+        textAlign="center"
+        fontSize="28px"
+        fontWeight="700"
+        lineHeight="34px"
+        color="green-primary-700"
+      >
+        Cadastros
+      </Text>
+
+      <Flex as="main" flexDirection="column" alignItems="center">
+        <Flex
+          width={{
+            xsm: '90%',
+            md: '70%',
+          }}
+          height="3rem"
+          justifyContent="space-between"
+          alignItems="center"
+          mt={{
+            xsm: '1.4rem',
+            md: '1rem',
+          }}
+          px="1.2rem"
+          py={{
+            xsm: '0.3rem',
+            md: '0rem',
+          }}
+          bg="dark-primary-50"
+          borderRadius="0.5rem"
+          cursor="pointer"
+          className="registrations_list__hover"
+          onClick={() => navigate('/registrations/area')}
+        >
+          <Text
+            as="h6"
+            fontSize={{
+              xsm: '1.1rem',
+              md: '1.25rem',
+            }}
+            fontWeight="bolder"
+          >
+            Área (Divisão de Atendimento)
+          </Text>
+          <Img src="/images/arrow_icon.svg" cursor="pointer" />
+        </Flex>
+        <Flex
+          width={{
+            xsm: '90%',
+            md: '70%',
+          }}
+          height="3rem"
+          justifyContent="space-between"
+          alignItems="center"
+          mt={{
+            xsm: '1.4rem',
+            md: '1rem',
+          }}
+          px="1.2rem"
+          py={{
+            xsm: '0.3rem',
+            md: '0rem',
+          }}
+          bg="dark-primary-50"
+          borderRadius="0.5rem"
+          cursor="pointer"
+          className="registrations_list__hover"
+          onClick={() => navigate('/registrations/document-types')}
+        >
+          <Text
+            as="h6"
+            fontSize={{
+              xsm: '1.1rem',
+              md: '1.25rem',
+            }}
+            fontWeight="bolder"
+          >
+            Documentos
+          </Text>
+          <Img src="/images/arrow_icon.svg" cursor="pointer" />
+        </Flex>
+        <Flex
+          width={{
+            xsm: '90%',
+            md: '70%',
+          }}
+          height="3rem"
+          justifyContent="space-between"
+          alignItems="center"
+          mt={{
+            xsm: '1.4rem',
+            md: '1rem',
+          }}
+          px="1.2rem"
+          py={{
+            xsm: '0.3rem',
+            md: '0rem',
+          }}
+          bg="dark-primary-50"
+          borderRadius="0.5rem"
+          cursor="pointer"
+          className="registrations_list__hover"
+          onClick={() => navigate('/registrations/divisions')}
+        >
+          <Text
+            as="h6"
+            fontSize={{
+              xsm: '1.1rem',
+              md: '1.25rem',
+            }}
+            fontWeight="bolder"
+          >
+            Enquadramento de Atividades
+          </Text>
+          <Img src="/images/arrow_icon.svg" cursor="pointer" />
+        </Flex>
+        <Flex
+          width={{
+            xsm: '90%',
+            md: '70%',
+          }}
+          height="3rem"
+          justifyContent="space-between"
+          alignItems="center"
+          mt={{
+            xsm: '1.4rem',
+            md: '1rem',
+          }}
+          px="1.2rem"
+          py={{
+            xsm: '0.3rem',
+            md: '0rem',
+          }}
+          bg="dark-primary-50"
+          borderRadius="0.5rem"
+          cursor="pointer"
+          className="registrations_list__hover"
+          onClick={() => navigate('/registrations/instituition')}
+        >
+          <Text
+            as="h6"
+            fontSize={{
+              xsm: '1.1rem',
+              md: '1.25rem',
+            }}
+            fontWeight="bolder"
+          >
+            Instituição
+          </Text>
+          <Img src="/images/arrow_icon.svg" cursor="pointer" />
+        </Flex>
+        <Flex
+          width={{
+            xsm: '90%',
+            md: '70%',
+          }}
+          height="3rem"
+          justifyContent="space-between"
+          alignItems="center"
+          mt={{
+            xsm: '1.4rem',
+            md: '1rem',
+          }}
+          px="1.2rem"
+          py={{
+            xsm: '0.3rem',
+            md: '0rem',
+          }}
+          bg="dark-primary-50"
+          borderRadius="0.5rem"
+          cursor="pointer"
+          className="registrations_list__hover"
+          onClick={() => navigate('/registrations/applicant-type')}
+        >
+          <Text
+            as="h6"
+            fontSize={{
+              xsm: '1.1rem',
+              md: '1.25rem',
+            }}
+            fontWeight="bolder"
+          >
+            Tipos de Requerente
+          </Text>
+          <Img src="/images/arrow_icon.svg" cursor="pointer" />
+        </Flex>
+        <Flex
+          width={{
+            xsm: '90%',
+            md: '70%',
+          }}
+          height="3rem"
+          justifyContent="space-between"
+          alignItems="center"
+          mt={{
+            xsm: '1.4rem',
+            md: '1rem',
+          }}
+          px="1.2rem"
+          py={{
+            xsm: '0.3rem',
+            md: '0rem',
+          }}
+          bg="dark-primary-50"
+          borderRadius="0.5rem"
+          cursor="pointer"
+          className="registrations_list__hover"
+          onClick={() => navigate('/registrations/license-type')}
+        >
+          <Text
+            as="h6"
+            fontSize={{
+              xsm: '1.1rem',
+              md: '1.25rem',
+            }}
+            fontWeight="bolder"
+          >
+            Tipologia da Licença
+          </Text>
+          <Img src="/images/arrow_icon.svg" cursor="pointer" />
+        </Flex>
+        <Flex
+          width={{
+            xsm: '90%',
+            md: '70%',
+          }}
+          height="3rem"
+          justifyContent="space-between"
+          alignItems="center"
+          mt={{
+            xsm: '1.4rem',
+            md: '1rem',
+          }}
+          px="1.2rem"
+          py={{
+            xsm: '0.3rem',
+            md: '0rem',
+          }}
+          bg="dark-primary-50"
+          borderRadius="0.5rem"
+          cursor="pointer"
+          className="registrations_list__hover"
+          onClick={() => navigate('/registrations/test')}
+        >
+          <Text
+            as="h6"
+            fontSize={{
+              xsm: '1.1rem',
+              md: '1.25rem',
+            }}
+            fontWeight="bolder"
+          >
+            Usuários
+          </Text>
+          <Img src="/images/arrow_icon.svg" cursor="pointer" />
+        </Flex>
+      </Flex>
+
+      <Div
+        display={{
+          xsm: 'none',
+          md: 'block',
+        }}
+        position="absolute"
+        right="1.3rem"
+        bottom="1.3rem"
+      >
+        <Img src="/images/brasil_icon.svg" />
+      </Div>
+    </Div>
+  );
+};
+
+export default Registrations;
