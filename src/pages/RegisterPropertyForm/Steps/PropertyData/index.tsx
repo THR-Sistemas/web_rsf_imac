@@ -1,9 +1,10 @@
 import React from 'react';
 import { useFormContext } from 'react-hook-form';
-import FormInput from '../../../../components/Inputs/FormInput';
-import FormSelect from '../../../../components/Selects/FormSelect';
-import Div from '../../../../components/styled/Containers/Div';
-import Grid from '../../../../components/styled/Containers/Grid';
+import Div from 'components/styled/Containers/Div';
+import Grid from 'components/styled/Containers/Grid';
+import FormInput from 'components/Inputs/FormInput';
+import FormSelect from 'components/Selects/FormSelect';
+import MaskedInput from 'components/Inputs/MaskedInput';
 
 interface Props {
   methods: any;
@@ -28,10 +29,11 @@ const PropertyData = ({ methods }: Props) => {
         }}
         gridColumn="1 / span 4"
       >
-        <FormInput
+        <MaskedInput
           label="CAR"
           register={register}
           validationName="propertyData.car"
+          mask={Number}
           errors={methods.formState.errors?.propertyData?.car}
         />
       </Div>
@@ -75,6 +77,9 @@ const PropertyData = ({ methods }: Props) => {
             { id: 12, label: 'Test12' },
             { id: 13, label: 'Test13' },
           ]}
+          validationName="propertyData.type"
+          formContext={methods}
+          errors={methods.formState.errors?.propertyData?.type}
         />
       </Div>
       <Div

@@ -1,31 +1,25 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import SearchBar from '../../components/SearchBar';
-import DefaultButton from '../../components/styled/Buttons/DefaultButton';
-import Div from '../../components/styled/Containers/Div';
-import Flex from '../../components/styled/Containers/Flex';
-import Img from '../../components/styled/Images/Img';
-import Text from '../../components/styled/Texts/Text';
-import DataTable from '../../components/Tables/DataTable';
-import {
-  Pagination,
-  TableHeader,
-} from '../../components/Tables/DataTable/types';
+import SearchBar from 'components/SearchBar';
+import Div from 'components/styled/Containers/Div';
+import Flex from 'components/styled/Containers/Flex';
+import Img from 'components/styled/Images/Img';
+import Text from 'components/styled/Texts/Text';
+import DataTable from 'components/Tables/DataTable';
+import { Pagination, TableHeader } from 'components/Tables/DataTable/types';
 import useViewport from '../../hooks/useViewPort';
 
 interface PropertiesDataTable {
   id: number;
-  requestDate: string;
+  issueDate: string;
   proccessNumber: string;
-  proccess: string;
-  status: string;
-  request: (row: PropertiesDataTable) => JSX.Element;
-  protocol: (row: PropertiesDataTable) => JSX.Element;
+  dueDate: string;
   license: (row: PropertiesDataTable) => JSX.Element;
-  statusColumn: (row: PropertiesDataTable) => JSX.Element;
+  status: string;
+  requestRenewal: (row: PropertiesDataTable) => JSX.Element;
 }
 
-const Requests = () => {
+const PersonalLicenses = () => {
   const [showSearchBarInMobile, setShowSearchBarInMobile] =
     useState<boolean>(false);
   const { isMobile } = useViewport();
@@ -37,13 +31,12 @@ const Requests = () => {
   const navigate = useNavigate();
 
   const tableHeader: Array<TableHeader> = [
-    { label: 'Data da solicitação' },
+    { label: 'Data da emissão' },
     { label: 'Número do Processo' },
-    { label: 'Processo' },
-    { label: 'Solicitação' },
-    { label: 'Protocolo' },
+    { label: 'Data de vencimento' },
     { label: 'Licença' },
     { label: 'Status' },
+    { label: 'Solicitar Renovação' },
   ];
 
   const handleSearchTerm = async (searchTerm: string) => {
@@ -76,19 +69,20 @@ const Requests = () => {
     );
   };
 
-  const displyStatusColumn = (row: PropertiesDataTable) => {
+  const displayRequestRenewalColumn = () => {
     return (
-      <DefaultButton
-        bg="green-check"
-        width="100%"
-        height="1.5rem"
+      <Flex
+        justifyContent="center"
+        alignItems="center"
+        width="50%"
+        height="100%"
+        bg="dark-primary-100"
         border="0px"
-        borderRadius="0.5rem"
+        borderRadius="1rem"
+        cursor="pointer"
       >
-        <Text color="white" fontWeight="bolder">
-          {row.status}
-        </Text>
-      </DefaultButton>
+        <Img src="/images/update_icon.svg" cursor="pointer" />
+      </Flex>
     );
   };
 
@@ -101,14 +95,12 @@ const Requests = () => {
       for (let index = 0; index < 10; index++) {
         const temp = {
           id: Math.round(Math.random() * 10000),
-          requestDate: '10/10/2022',
+          issueDate: '10/10/2022',
           proccessNumber: '000000000000',
-          proccess: 'Case de nome mocado ' + Math.round(Math.random() * 100),
-          status: 'Enviado para aprovação',
-          request: displayLinkColumn,
-          protocol: displayLinkColumn,
+          dueDate: '10/10/2022',
           license: displayLinkColumn,
-          statusColumn: displyStatusColumn,
+          status: 'Vigente',
+          requestRenewal: displayRequestRenewalColumn,
         };
 
         data.push(temp);
@@ -162,7 +154,7 @@ const Requests = () => {
             }}
             textAlign="center"
           >
-            MINHAS SOLICITAÇÕES
+            MINHAS LICENÇAS
           </Text>
 
           <Flex alignItems="center" mt={{ xsm: '1rem', md: '0rem' }}>
@@ -180,13 +172,12 @@ const Requests = () => {
           tableHeader={tableHeader}
           tableData={properties}
           columns={[
-            'requestDate',
+            'issueDate',
             'proccessNumber',
-            'proccess',
-            'request',
-            'protocol',
+            'dueDate',
             'license',
-            'statusColumn',
+            'status',
+            'requestRenewal',
           ]}
           fetchData={fetchData}
           pagination={pages}
@@ -217,4 +208,4 @@ const Requests = () => {
   );
 };
 
-export default Requests;
+export default PersonalLicenses;

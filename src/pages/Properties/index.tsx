@@ -13,9 +13,10 @@ import {
   TableHeader,
 } from '../../components/Tables/DataTable/types';
 import useViewport from '../../hooks/useViewPort';
+import { format } from 'date-fns';
 
 interface PropertiesDataTable {
-  id: number;
+  id: string;
   registerDate: string;
   car: string;
   name: string;
@@ -29,7 +30,7 @@ const Properties = () => {
   const [showSearchBarInMobile, setShowSearchBarInMobile] =
     useState<boolean>(false);
   const { isMobile } = useViewport();
-  const [properties, setPropertires] = useState<Array<PropertiesDataTable>>([]);
+  const [properties, setProperties] = useState<Array<PropertiesDataTable>>([]);
   const [pages, setPages] = useState<Pagination>({
     currentPage: 0,
     totalPages: 1,
@@ -62,7 +63,10 @@ const Properties = () => {
     if (!isMobile) {
       return (
         <Link to={`/${row.id}`}>
-          <img src="/images/document_download_icon.svg"></img>
+          <img
+            src="/images/document_download_icon.svg"
+            alt="Download Icon"
+          ></img>
         </Link>
       );
     }
@@ -121,22 +125,24 @@ const Properties = () => {
       });
       const data: Array<PropertiesDataTable> = [];
 
-      response?.results.forEach((res: any) => {
-        const temp = {
-          id: res?.id,
-          registerDate: '10/10/2022',
-          car: '000000000000',
-          name: res?.name,
-          type: res?.type,
-          city: res?.city,
-          register,
-          requestLicense,
-        };
+      response?.results.forEach(
+        ({ id, creation_date, car_number, name, type, city }) => {
+          const temp = {
+            id,
+            registerDate: format(new Date(creation_date), 'dd/MM/yyyy'),
+            car: car_number,
+            name,
+            type,
+            city,
+            register,
+            requestLicense,
+          };
 
-        data.push(temp);
-      });
+          data.push(temp);
+        },
+      );
 
-      setPropertires((previous) => [...previous, ...data]);
+      setProperties((previous) => [...previous, ...data]);
 
       const pagination = {
         currentPage: pages.currentPage + 1,
@@ -145,9 +151,9 @@ const Properties = () => {
       console.log(orderBy);
 
       // if (orderBy) {
-      //   setPropertires(data)
+      //   setProperties(data)
       // } else {
-      //   setPropertires(prevState => [...prevState, ...data])
+      //   setProperties(prevState => [...prevState, ...data])
       // }
 
       setPages({

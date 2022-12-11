@@ -1,25 +1,65 @@
-import { PBold } from '../../../assets/styles';
+import Text from '../../../components/styled/Texts/Text';
 import profileDataBackgroud from '../../../images/Icons/halfProfile.png';
 import Button from '../../../components/Buttons/DefaultButton';
 import Div from '../../../components/styled/Containers/Div';
 import Input from '../../../components/styled/Inputs/InputText/Input';
 import Label from '../../../components/styled/Containers/Labels/index';
 import H2 from '../../../components/styled/Texts/H2';
-import React, { useState } from 'react';
 import Modal from '../../../components/styled/Containers/Modal';
 import Background from '../../../components/styled/Containers/Background';
 import Ok from '../../../images/Icons/Ok.png';
 import x from '../../../images/Icons/x.png';
 import { Link } from 'react-router-dom';
+import React, { useEffect, useState } from 'react';
+import axios from 'axios';
 
-function SingUp() {
+function SingUp2() {
   const [showModal, setShowModal] = useState(false);
   const [password, setPassword] = useState('');
-  const [validaSenha, setValidaSenha] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
+  const [creationAuthorized, setCreationAuthorized] = useState(false);
 
-  const cadastrarSenha = (senha: any, senhaconfirma: any) => {
-    if (senha === senhaconfirma) {
-      localStorage.setItem('password', senha);
+  const validarSenha = () => {
+    if (password === confirmPassword && confirmPassword.length >= 8) {
+      localStorage.setItem('password', password);
+      return true;
+    }
+
+    return false;
+  };
+
+  useEffect(() => {
+    const cnpjCpf = localStorage.getItem('cnpjcpf');
+    const nomeCompleto = localStorage.getItem('nomecompleto');
+    const rgSsp = localStorage.getItem('rgssp');
+    const dataDeNascimento = localStorage.getItem('datadenascimento');
+    const celular = localStorage.getItem('telefone');
+    const email = localStorage.getItem('email');
+    const senha = localStorage.getItem('password');
+
+    const dataCreation = {
+      username: cnpjCpf,
+      password: senha,
+      name: nomeCompleto,
+      email: email,
+      identity_document: rgSsp,
+      ssp: '',
+      birthday: dataDeNascimento,
+      mobile_number: celular,
+      is_superuser: true,
+    };
+
+    console.log(dataCreation);
+    axios
+      .post('https://crm.justutorial.com.br/api/users/', dataCreation)
+      .then((response) => {
+        console.log(response.data);
+      });
+  }, [creationAuthorized]);
+
+  const cadastrarSenha = () => {
+    if (validarSenha()) {
+      setCreationAuthorized(true);
       setShowModal((prev) => !prev);
     }
   };
@@ -69,7 +109,9 @@ function SingUp() {
               <form>
                 <Div marginTop="30px">
                   <Label>
-                    <PBold color="#353D49">Senha:</PBold>
+                    <Text fontSize="15px" as="h1" color="#353D49">
+                      Senha:
+                    </Text>
                     <Input
                       width="100%"
                       type="text"
@@ -81,13 +123,15 @@ function SingUp() {
                 </Div>
                 <Div marginTop="30px">
                   <Label>
-                    <PBold color="#353D49">Confirme sua senha:</PBold>
+                    <Text fontSize="15px" as="h1" color="#353D49">
+                      Confirme sua senha:
+                    </Text>
                     <Input
                       width="100%"
                       type="text"
                       name="validaSenha"
-                      onChange={(e) => setValidaSenha(e.target.value)}
-                      value={validaSenha}
+                      onChange={(e) => setConfirmPassword(e.target.value)}
+                      value={confirmPassword}
                     />
                   </Label>
                 </Div>
@@ -100,7 +144,7 @@ function SingUp() {
                 width="150px"
                 marginLeft="35%"
                 marginTop="30px"
-                onClick={() => cadastrarSenha(password, validaSenha)}
+                onClick={() => cadastrarSenha()}
               >
                 CONCLUIR
               </Button>
@@ -112,4 +156,4 @@ function SingUp() {
   );
 }
 
-export default SingUp;
+export default SingUp2;

@@ -3,13 +3,10 @@ import { AuthContext } from 'contexts/Auth/AuthContext';
 import { Navigate, Outlet } from 'react-router-dom';
 
 const ProtectedRoute = () => {
-  const { user } = useContext(AuthContext);
-  const token: string | null = localStorage.getItem('accessToken');
+  //Verify only if token exits, because route to verify token has a CORS problem
+  const { getToken } = useContext(AuthContext);
 
-  console.log('user');
-  console.log(user);
-
-  return user && token ? <Outlet /> : <Navigate to="/login" />;
+  return !!getToken() ? <Outlet /> : <Navigate to="/login" />;
 };
 
 export default ProtectedRoute;
