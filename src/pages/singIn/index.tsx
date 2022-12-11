@@ -1,16 +1,10 @@
 import { SmallBold, H6Bold, InputLogin } from '../../assets/styles';
 import './index.css';
 import Ellipse from '../../images/ellipse/Ellipse.png';
-// import linha1 from '../../images/lines/linha-1.png';
-// import linha2 from '../../images/lines/linha-2.png';
-// import linha3 from '../../images/lines/linha-3.png';
-// import GreenButton from '../../components/Buttons/greenButton';
 import ImacLogo from '../../components/IMAC/imacLogo';
 import { Link } from 'react-router-dom';
 import Div from '../../components/styled/Containers/Div';
 import Small from '../../components/styled/Texts/Small';
-// import H3 from '../../components/styled/Texts/H3';
-// import H5 from '../../components/styled/Texts/H5';
 import Text from '../../components/styled/Texts/Text';
 import React, { useState, useEffect } from 'react';
 import x from '../../images/Icons/x.png';
@@ -19,6 +13,7 @@ import ButtonLogin from '../../components/Buttons/ButtonLogin';
 import Button from '../../components/Buttons/DefaultButton';
 import ConfirmEmail from '../../images/Icons/confirmaEmail.png';
 import axios from 'axios';
+import Flex from '../../components/styled/Containers/Flex';
 
 function SingIn() {
   const [showModal, setShowModal] = useState(false);
@@ -90,7 +85,16 @@ function SingIn() {
   return (
     <>
       <div className="AppImac">
-        {initialBack && <Div className="startBackground"></Div>}
+        {initialBack && (
+          <Div
+            display={{
+              xsm: 'none',
+              sm: 'none',
+              lg: 'flex',
+            }}
+            className="startBackground"
+          ></Div>
+        )}
         {principal && (
           <header className="App-header">
             {showModal ? (
@@ -180,17 +184,20 @@ function SingIn() {
               </Modal>
             ) : null}
             <img src={Ellipse} className="App-ellipse" alt="Ellipse" />
-            {/* <div className="backgroundLines">
-          <img src={linha1} className="linha1" alt="linha1" />
-          <img src={linha2} className="linha2" alt="linha2" />
-          <img src={linha3} className="linha3" alt="linha3" />
-        </div> */}
-            <div className="login">
-              <div>
-                <div id="imacLogo">
+            <Div
+              width={{
+                xsm: '80%',
+                sm: '45%',
+                lg: '30%',
+              }}
+              height="68%"
+              className="login"
+            >
+              <Div marginTop="50px">
+                <Div>
                   <ImacLogo footerLogo="true" />
-                </div>
-                <div className="loginData">
+                </Div>
+                <Div className="loginData">
                   <H6Bold>CPF</H6Bold>
                   <InputLogin
                     onChange={(e) => setcpf(e.target.value)}
@@ -205,17 +212,34 @@ function SingIn() {
                     type="text"
                     name="senha"
                   />
-                </div>
-                <div className="cpfSelection">
-                  <input className="checkbox" type="checkbox" />
-                  <Small>Lembrar CPF</Small>
-                </div>
-                <a onClick={openModal}>
-                  <SmallBold color="#D6DF24" className="forgotPassword">
-                    Esqueci minha senha
-                  </SmallBold>
-                </a>
-              </div>
+                </Div>
+                <Flex
+                  alignSelf="center"
+                  alignItems="center"
+                  justifyContent="center"
+                >
+                  <Div
+                    width={{
+                      xsm: '45%',
+                      sm: '45%',
+                      lg: '30%',
+                    }}
+                    mr={{
+                      xsm: '0%',
+                      lg: '60px',
+                    }}
+                    ml={{
+                      xsm: '0%',
+                    }}
+                  >
+                    <input className="checkbox" type="checkbox" />
+                    <Small>Lembrar CPF</Small>
+                  </Div>
+                  <a onClick={openModal}>
+                    <SmallBold color="#D6DF24">Esqueci minha senha</SmallBold>
+                  </a>
+                </Flex>
+              </Div>
               <Div position="relative" marginTop="30px">
                 <ButtonLogin
                   onClick={() => entrar(cpf, password)}
@@ -224,7 +248,7 @@ function SingIn() {
                   ENTRAR
                 </ButtonLogin>
               </Div>
-              <div>
+              <Div>
                 <Link
                   style={{
                     top: '10%',
@@ -235,16 +259,28 @@ function SingIn() {
                 >
                   <SmallBold color="#D6DF24">Cadastre-se</SmallBold>
                 </Link>
-              </div>
-            </div>
-            <div className="aviso">
+              </Div>
+            </Div>
+            <Div
+              width={{
+                xsm: '85%',
+                sm: '35%',
+                lg: '30%',
+              }}
+              height={{
+                xsm: '35%',
+                sm: '15%',
+                lg: '20%',
+              }}
+              className="aviso"
+            >
               <SmallBold>
                 O Instituto de Meio Ambiente do Acre – IMAC, Autarquia Estadual,
                 foi criada através da lei nº 851,de 23 de outubro de 1986 e tem
                 como princípio básico ser o executor da política ambiental do
                 Estado, dentro dos preceitos estabelecidos pela Lei nº 1117/94.
               </SmallBold>
-            </div>
+            </Div>
           </header>
         )}
       </div>

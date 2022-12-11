@@ -11,7 +11,7 @@ import Input from '../../../components/styled/Inputs/InputText/Input';
 import { Link } from 'react-router-dom';
 import InputSelect from '../../../components/styled/Inputs/InputSelect/InputSelect';
 import bordaPerfil from '../../../images/lines/retanguloPerfil.png';
-import picIcon from '../../../images/Icons/pickIcon.png';
+// import picIcon from '../../../images/Icons/pickIcon.png';
 import axios from 'axios';
 
 const CadastrarUsuario = () => {
@@ -122,13 +122,16 @@ const CadastrarUsuario = () => {
             >
               Cadastro de Usuário
             </Text>
-            <Flex alignItems="center" mt={{ xsm: '1rem', md: '0rem' }}>
+            <Div
+              display={{ lg: 'flex', xsm: 'none', sm: 'none' }}
+              mt={{ xsm: '1rem', md: '0rem' }}
+            >
               <SearchBar
                 handleSearch={handleSearchTerm}
                 activeOnMobile={setShowSearchBarInMobile}
                 isActiveOnMobile={showSearchBarInMobile}
               />
-            </Flex>
+            </Div>
           </Grid>
         </Flex>
         <Flex width="100%">
@@ -136,7 +139,11 @@ const CadastrarUsuario = () => {
             <form>
               <Div>
                 <Label>
-                  <Text fontSize="13px" as="h1" color="#353D49">
+                  <Text
+                    fontSize={{ lg: '13px', xsm: '9px' }}
+                    as="h1"
+                    color="#353D49"
+                  >
                     Nome Completo:
                   </Text>
                   <Input
@@ -149,13 +156,17 @@ const CadastrarUsuario = () => {
                   />
                 </Label>
               </Div>
-              <Grid gridTemplateColumns="45% 50%">
+              <Grid gridTemplateColumns={{ lg: '45% 50%', xsm: '50% 50%' }}>
                 <Label>
-                  <Text fontSize="13px" as="h1" color="#353D49">
+                  <Text
+                    fontSize={{ lg: '13px', xsm: '9px' }}
+                    as="h1"
+                    color="#353D49"
+                  >
                     RG/SSP:
                   </Text>
                   <Input
-                    type="number"
+                    type="text"
                     name="rgSsp"
                     value={rgEditado}
                     width="100%"
@@ -164,7 +175,11 @@ const CadastrarUsuario = () => {
                   />
                 </Label>
                 <Label>
-                  <Text fontSize="13px" as="h1" color="#353D49">
+                  <Text
+                    fontSize={{ lg: '13px', xsm: '9px' }}
+                    as="h1"
+                    color="#353D49"
+                  >
                     CNPJ/CPF:
                   </Text>
                   <Input
@@ -179,20 +194,29 @@ const CadastrarUsuario = () => {
               </Grid>
               <Grid gridTemplateColumns="45% 50%">
                 <Label>
-                  <Text fontSize="13px" as="h1" color="#353D49">
+                  <Text
+                    fontSize={{ lg: '13px', xsm: '9px' }}
+                    as="h1"
+                    color="#353D49"
+                  >
                     Data de Nascimento:
                   </Text>
                   <Input
                     type="date"
                     name="dataDeNascimento"
                     value={dataDeNacimentoEditado}
+                    fontSize={{ xsm: '7px', lg: '10px' }}
                     width="100%"
                     backgroundColor="dark-primary-100"
                     onChange={(e) => setdataDeNacimentoEditado(e.target.value)}
                   />
                 </Label>
                 <Label>
-                  <Text fontSize="13px" as="h1" color="#353D49">
+                  <Text
+                    fontSize={{ lg: '13px', xsm: '9px' }}
+                    as="h1"
+                    color="#353D49"
+                  >
                     Celular:
                   </Text>
                   <Input
@@ -207,7 +231,11 @@ const CadastrarUsuario = () => {
               </Grid>
               <Div>
                 <Label>
-                  <Text fontSize="13px" as="h1" color="#353D49">
+                  <Text
+                    fontSize={{ lg: '13px', xsm: '9px' }}
+                    as="h1"
+                    color="#353D49"
+                  >
                     E-mail
                   </Text>
                   <Input
@@ -220,7 +248,7 @@ const CadastrarUsuario = () => {
                   />
                 </Label>
               </Div>
-              <Grid gridTemplateColumns="45% 50%">
+              <Div>
                 <Label>
                   <Text fontSize="13px" as="h1" color="#353D49">
                     Senha
@@ -234,7 +262,7 @@ const CadastrarUsuario = () => {
                     onChange={(e) => setsenhaEditado(e.target.value)}
                   />
                 </Label>
-                <Grid marginTop="7%" gridTemplateColumns="15% 100%">
+                {/* <Grid marginTop="7%" gridTemplateColumns="15% 100%">
                   <Link
                     style={{
                       top: '10%',
@@ -266,11 +294,15 @@ const CadastrarUsuario = () => {
                       Adicionar Foto de Perfil
                     </Text>
                   </Link>
-                </Grid>
-              </Grid>
+                </Grid> */}
+              </Div>
               <Div>
                 <Label>
-                  <Text fontSize="13px" as="h1" color="#353D49">
+                  <Text
+                    fontSize={{ lg: '13px', xsm: '9px' }}
+                    as="h1"
+                    color="#353D49"
+                  >
                     Usuário
                   </Text>
                   <Input
@@ -286,7 +318,11 @@ const CadastrarUsuario = () => {
           </Div>
           <Div width="37%" display="inline-block">
             <form>
-              <Div position="absolute" top="14%">
+              <Div
+                display={{ lg: 'block', xsm: 'none' }}
+                position="absolute"
+                top="14%"
+              >
                 <img
                   src={bordaPerfil}
                   width="120%"
@@ -295,7 +331,11 @@ const CadastrarUsuario = () => {
                 />
               </Div>
               <Div marginLeft="4%" marginTop="0%">
-                <Text as="h1" fontSize="13px" color="#353D49">
+                <Text
+                  as="h1"
+                  fontSize={{ lg: '13px', xsm: '9px' }}
+                  color="#353D49"
+                >
                   Perfil do usuario
                 </Text>
               </Div>
@@ -306,6 +346,7 @@ const CadastrarUsuario = () => {
                       id="DivdetalhestPerfil"
                       type="button"
                       textAlign="left"
+                      fontSize={{ lg: '20px', xsm: '9px' }}
                       name="Administrador"
                       value="Administrador"
                       width="91%"
@@ -315,7 +356,7 @@ const CadastrarUsuario = () => {
                 <Div>
                   <Label>
                     <InputSelect
-                      id="DivdetalhestPerfil"
+                      id="DivSelectPerfil"
                       type="button"
                       textAlign="left"
                       name="Atendente"
@@ -352,12 +393,12 @@ const CadastrarUsuario = () => {
             </form>
           </Div>
         </Flex>
-        <Div marginTop="1%">
+        <Div marginTop="1%" ml={{ lg: '0px', xsm: '20px' }}>
           <Link to="/UsuariosCadastrados">
             <Button
               backgroundColor="dark-primary-100"
               type="submit"
-              width="250px"
+              width="200px"
               name="cadastrarUsuario"
               color="dark-primary-900"
             >
@@ -366,10 +407,11 @@ const CadastrarUsuario = () => {
           </Link>
           <Link to="/CadastrarUsuario" onClick={() => verifiedDta()}>
             <Button
-              marginLeft="10px"
+              ml={{ lg: '10px', xsm: '0px' }}
+              mt={{ lg: '0px', xsm: '5px' }}
               backgroundColor="green-primary-300"
               type="submit"
-              width="250px"
+              width="200px"
               name="cadastrarUsuario"
               color="dark-primary-900"
             >

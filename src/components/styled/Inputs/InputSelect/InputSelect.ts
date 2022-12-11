@@ -8,7 +8,6 @@ box-sizing: border-box;
 border: 1px solid #DCDCDC;
 height: 85px;
 font-weight: 700;
-font-size: 20px;
 line-height: 24px;
 color: #CED4DB
 

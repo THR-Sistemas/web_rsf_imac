@@ -56,30 +56,51 @@ const Usuario = (props: any) => {
           <Text
             as="h1"
             fontSize={{
-              xsm: '1.3rem',
-              sm: '1.5rem',
+              xsm: '0.8rem',
+              sm: '0.9rem',
               lg: '0.8rem',
             }}
-            marginTop="4px"
+            ml={{
+              xsm: '18px',
+              lg: '0px',
+            }}
+            mt={{
+              xsm: '7px',
+              lg: '4px',
+            }}
           >
             {name}
           </Text>
-          <Link to="/DetalhesUsuario" onClick={visualizarCadastro}>
-            <img
-              id="downloadIcon"
-              src="./images/document_download_icon.svg"
-              height="20px"
-              alt="download"
-            />
-          </Link>
-          <Link to="/EditarUsuario" onClick={visualizarCadastro}>
-            <img
-              id="editarIcon"
-              src={EditarIcon}
-              height="17px"
-              alt="download"
-            />
-          </Link>
+          <Flex
+            ml={{
+              xsm: '-30px',
+              lg: '30px',
+              sm: '5px',
+            }}
+            mt={{
+              xsm: '10px',
+              lg: '0px',
+              sm: '5px',
+            }}
+          >
+            <Link to="/DetalhesUsuario" onClick={visualizarCadastro}>
+              <img
+                id="downloadIcon"
+                src="./images/document_download_icon.svg"
+                height="20px"
+                alt="download"
+              />
+            </Link>
+
+            <Link to="/EditarUsuario" onClick={visualizarCadastro}>
+              <img
+                id="editarIcon"
+                src={EditarIcon}
+                height="17px"
+                alt="download"
+              />
+            </Link>
+          </Flex>
         </Grid>
       </Div>
     </Flex>
