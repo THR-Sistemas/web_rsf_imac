@@ -1,7 +1,8 @@
 import React from 'react';
-import Input from '../../styled/Inputs/Input';
-import Text from '../../styled/Texts/Text';
 import InputMask from 'react-input-mask';
+import Input from 'components/styled/Inputs/Input';
+import Text from 'components/styled/Texts/Text';
+
 interface Props {
   label: string;
   register: any;
@@ -9,7 +10,7 @@ interface Props {
   errors?: any;
   disabled?: boolean;
   type?: string;
-  mask?: string;
+  mask?: string | RegExp;
 }
 
 const FormInput = ({

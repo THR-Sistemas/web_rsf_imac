@@ -1,31 +1,50 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import axios from 'axios';
 import User from 'types/User';
 import { AuthContext } from './AuthContext';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 
 export const AuthProvider = ({ children }: { children: JSX.Element }) => {
-  const [user, setUser] = useState<User | null>(null);
+  const [user, setUser] = useState<Pick<
+    User,
+    'id' | 'name' | 'isAdmin'
+  > | null>(null);
   const navigate = useNavigate();
-  const location = useLocation();
 
   const setToken = (accessToken: string): void => {
     localStorage.setItem('accessToken', accessToken);
   };
 
-  const login = async (cpfCnpj: string, password: string) => {
-    console.log(cpfCnpj);
-    console.log(password);
+  const getToken = () => {
+    return localStorage.getItem('accessToken');
+  };
 
+  const login = async (cpfCnpj: string, password: string) => {
     try {
-      // const { status, data } = await axios.post(
-      //   `${process.env.REACT_APP_BACKEND_URL}auth-token/`,
-      //   {
-      //     username: cpfCnpj,
-      //     password: password,
-      //   },
-      // );
-      const status = 200;
+      const { data, status } = await axios.post(
+        `${process.env.REACT_APP_BACKEND_URL}token/`,
+        {
+          username: cpfCnpj,
+          password: password,
+        },
+      );
+
+      if (status !== 200) return false;
+
+      // User mockado para teste
+      if (cpfCnpj === '72319177043') {
+        setUser({
+          id: 1,
+          name: 'User Admin',
+          isAdmin: true,
+        });
+      } else {
+        setUser({
+          id: 1,
+          name: 'User Comum',
+          isAdmin: false,
+        });
+      }
 
       //!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
       //                              IMPORTANT
@@ -47,7 +66,7 @@ export const AuthProvider = ({ children }: { children: JSX.Element }) => {
         },
       );
 
-      const data: User = {
+      const userData: User = {
         id: 0,
         name: '',
         cpfCnpj: '',
@@ -58,43 +77,23 @@ export const AuthProvider = ({ children }: { children: JSX.Element }) => {
 
       if (status !== 200 || !data) return false;
 
-      setUser(data);
-      setToken(data.token);
-
-      return true;
+      setUser(userData);
+      setToken(userData?.token);
     } catch (error) {
       return false;
     }
+
+    return true;
   };
 
   const logout = (): void => {
-    axios.get('logout');
-
+    localStorage.removeItem('accessToken');
     setUser(null);
+    navigate('/login', { replace: true });
   };
 
-  useEffect(() => {
-    if (!location.pathname.includes('login')) {
-      const validateToken = async () => {
-        const token: string | null = localStorage.getItem('accessToken');
-
-        try {
-          if (!token) throw Error('Token not found');
-
-          // const { data } = await axios.post<User>('validate-token', { token });
-
-          // if (!data) throw Error('Token not found');
-        } catch (error) {
-          navigate('/login');
-        }
-      };
-
-      validateToken();
-    }
-  }, []);
-
   return (
-    <AuthContext.Provider value={{ user, login, logout }}>
+    <AuthContext.Provider value={{ user, getToken, login, logout }}>
       {children}
     </AuthContext.Provider>
   );

@@ -11,6 +11,7 @@ import { CELLPHONE_MASK, CPF_MASK } from 'utils/constants';
 import { unmaskValue } from 'utils/mask';
 import { IUserPut } from 'services/http/user';
 import User from 'types/User';
+import { useEffect } from 'react';
 
 export interface UserData {
   name: string;
@@ -28,6 +29,7 @@ interface Props {
 }
 
 const UserForm = ({ userData, onSubmit }: Props) => {
+  console.log('username: ', userData?.username);
   const rules = yup.object().shape({
     name: yup.string().required('Campo obrigatorio.'),
     cpf: yup.string().required('Campo obrigatorio.'),
@@ -52,6 +54,10 @@ const UserForm = ({ userData, onSubmit }: Props) => {
       mobile_number: userData?.mobile_number,
     },
   });
+
+  useEffect(() => {
+    methods.reset();
+  }, [methods]);
 
   const { handleSubmit } = methods;
 

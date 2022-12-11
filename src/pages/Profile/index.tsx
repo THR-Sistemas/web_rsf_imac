@@ -9,15 +9,13 @@ import UserForm from './Form';
 import Modal from 'components/Modal';
 import { IUserPut, putUser } from 'services/http/user';
 import { AuthContext } from 'contexts/Auth/AuthContext';
+import User from 'types/User';
 
 const Profile = () => {
   const { user } = useContext(AuthContext);
-  console.log('USE CONTEXT USER', user);
-
   const [showModal, setShowModal] = useState(false);
   const onSubmit = async (cpf: string, userPutData: IUserPut) => {
     try {
-      console.log('userPutData', userPutData);
       await putUser(cpf, userPutData);
 
       setShowModal(true);
@@ -119,7 +117,7 @@ const Profile = () => {
             </Flex>
           </Flex>
 
-          <UserForm onSubmit={onSubmit} userData={user!} />
+          <UserForm onSubmit={onSubmit} userData={user as User} />
         </Flex>
         <Div
           display={{

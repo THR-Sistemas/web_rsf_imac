@@ -4,7 +4,10 @@ export const PropertyDataRules = yup.object().shape({
   propertyData: yup.object().shape({
     car: yup.string().required('Campo obrigatorio.'),
     postage: yup.string().required('Campo obrigatorio.'),
-    type: yup.string().required('Campo obrigatorio.'),
+    type: yup.object().test({
+      message: 'Ao menos uma opção precosa ser escolhida',
+      test: (value) => !!value,
+    }),
     name: yup.string().required('Campo obrigatorio.'),
     cellphone: yup.string().required('Campo obrigatorio.'),
     instituition: yup.string().required('Campo obrigatorio.'),
