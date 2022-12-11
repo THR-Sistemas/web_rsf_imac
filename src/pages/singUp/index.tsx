@@ -185,7 +185,7 @@ function SingUp() {
                   onChange={(e) => setSSP(e.target.value)}
                   type="text"
                   name="cnpjCpf"
-                  value={cnpjCpf}
+                  value={ssp}
                   width="60%"
                 />
               </Div>
