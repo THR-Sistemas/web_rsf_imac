@@ -19,7 +19,11 @@ const Footer = ({ pagination, setPagination, fetchData }: Props) => {
     let pagesProgress = [];
 
     if (pagination.currentPage < 5) {
-      pagesProgress = [1, 2, 3, 4, 5];
+      if (pagination.totalPages < 5) {
+        pagesProgress = [1, 2, 3, 4, 5].slice(0, pagination.totalPages);
+      } else {
+        pagesProgress = [1, 2, 3, 4, 5];
+      }
     } else {
       pagesProgress = [
         pagination.currentPage - 3,

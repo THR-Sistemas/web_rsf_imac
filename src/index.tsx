@@ -7,20 +7,24 @@ import { BrowserRouter } from 'react-router-dom';
 import { ThemeProvider } from 'styled-components';
 import './styles/global.css';
 import theme from './themes/default.theme';
+import NotificationsProvider from 'contexts/Notifications/NotificationsProvider';
+import { AuthProvider } from 'contexts/Auth/AuthProvider';
 
 const root = ReactDOM.createRoot(
   document.getElementById('root') as HTMLElement,
 );
 
 root.render(
-  <React.StrictMode>
-    <BrowserRouter>
-      <ThemeProvider theme={theme}>
-        <GlobalStyle />
-        <App />
-      </ThemeProvider>
-    </BrowserRouter>
-  </React.StrictMode>,
+  <BrowserRouter>
+    <AuthProvider>
+      <NotificationsProvider>
+        <ThemeProvider theme={theme}>
+          <GlobalStyle />
+          <App />
+        </ThemeProvider>
+      </NotificationsProvider>
+    </AuthProvider>
+  </BrowserRouter>,
 );
 
 // If you want to start measuring performance in your app, pass a function

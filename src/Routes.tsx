@@ -16,6 +16,21 @@ import Profile from './pages/Profile';
 import Visao from './pages/Vision';
 import PropertyLicenses from './pages/PropertyLicenses';
 import PropertyRegisterLicense from './pages/PropertyRegisterLicense';
+import PersonalLicenses from 'pages/PersonalLicenses';
+import Notifications from 'pages/Notifications';
+import ProtectedRoute from 'Routes/ProtectedRoute';
+import Registrations from 'pages/Registrations';
+import Instituition from 'pages/Registrations/Pages/Instituition';
+import ApplicantType from 'pages/Registrations/Pages/ApplicantType';
+import Licenses from 'pages/Licenses';
+import TaskCenter from 'pages/TaskCenter';
+import LicenseType from 'pages/Registrations/Pages/LicenseType';
+import DocumentTypes from 'pages/Registrations/Pages/DocumentTypes';
+import Documents from 'pages/Registrations/Pages/Documents';
+import Area from 'pages/Registrations/Pages/Area';
+import Divisions from 'pages/Registrations/Pages/Divisions';
+import Groups from 'pages/Registrations/Pages/Groups';
+import Activities from 'pages/Registrations/Pages/Activities';
 
 function Routing() {
   return (
@@ -24,25 +39,55 @@ function Routing() {
       <Route path="/login" element={<SingIn />} />
       <Route path="/singUP2" element={<SingUP2 />} />
       <Route path="/visao" element={<Visao />} />
-      <Route element={<Navbar />}>
-        <Route path="/" element={<Home />} />
-        <Route path="/properties" element={<Properties />} />
-        <Route path="/properties/:id/licenses" element={<PropertyLicenses />} />
-        <Route
-          path="/properties/:id/licenses/register"
-          element={<PropertyRegisterLicense />}
-        />
-        <Route path="/register/property" element={<RegisterProperty />} />
-        <Route
-          path="/register/property/form"
-          element={<RegisterPropertyForm />}
-        />
-        <Route path="/profile" element={<Profile />} />
-        <Route path="/cadastros" element={<Cadastros />} />
-        <Route path="/UsuariosCadastrados" element={<UsuariosCadastrados />} />
-        <Route path="/DetalhesUsuario" element={<DetalhesUsuario />} />
-        <Route path="/EditarUsuario" element={<EditarUsuario />} />
-        <Route path="/CadastrarUsuario" element={<CadastrarUsuario />} />
+      <Route element={<ProtectedRoute />}>
+        <Route element={<Navbar />}>
+          <Route path="/" element={<Home />} />
+          <Route path="/properties" element={<Properties />} />
+          <Route path="/personal-licenses" element={<PersonalLicenses />} />
+          <Route path="/licenses" element={<Licenses />} />
+          <Route path="/task-center" element={<TaskCenter />} />
+          <Route path="/notifications" element={<Notifications />} />
+
+          <Route path="/cadastros" element={<Cadastros />} />
+          <Route
+            path="/UsuariosCadastrados"
+            element={<UsuariosCadastrados />}
+          />
+          <Route path="/DetalhesUsuario" element={<DetalhesUsuario />} />
+          <Route path="/EditarUsuario" element={<EditarUsuario />} />
+          <Route path="/CadastrarUsuario" element={<CadastrarUsuario />} />
+
+          <Route path="/registrations">
+            <Route path="" element={<Registrations />} />
+            <Route path="area" element={<Area />} />
+            <Route path="document-types" element={<DocumentTypes />} />
+            <Route path="document-types/:id" element={<Documents />} />
+            <Route path="divisions" element={<Divisions />} />
+            <Route path="divisions/:id/groups" element={<Groups />} />
+            <Route
+              path="divisions/:id/groups/:groupId/activities"
+              element={<Activities />}
+            />
+            <Route path="instituition" element={<Instituition />} />
+            <Route path="applicant-type" element={<ApplicantType />} />
+            <Route path="license-type" element={<LicenseType />} />
+          </Route>
+
+          <Route
+            path="/properties/:id/licenses"
+            element={<PropertyLicenses />}
+          />
+          <Route
+            path="/properties/:id/licenses/register"
+            element={<PropertyRegisterLicense />}
+          />
+          <Route path="/register/property" element={<RegisterProperty />} />
+          <Route
+            path="/register/property/form"
+            element={<RegisterPropertyForm />}
+          />
+          <Route path="/profile" element={<Profile />} />
+        </Route>
       </Route>
     </Routes>
   );

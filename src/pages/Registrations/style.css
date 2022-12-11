@@ -1,0 +1,8 @@
+.registrations_list__hover {
+  transition: all 0.3s ease-in-out;
+}
+
+.registrations_list__hover:hover {
+  color: white;
+  background-color: #afb7c2;
+}

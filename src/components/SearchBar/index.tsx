@@ -79,9 +79,10 @@ const SearchBar = ({
               width="1.25rem"
               height="1.25rem"
               position="relative"
-              right="4px"
               border="2px solid black"
               borderRadius="50%"
+              borderRightColor="transparent"
+              borderBottomColor="transparent"
             />
             {isActiveOnMobile && (
               <Input

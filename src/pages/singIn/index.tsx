@@ -1,33 +1,42 @@
-import { SmallBold, H6Bold, InputLogin } from '../../assets/styles';
+import React, { useState, useEffect, useRef, useContext } from 'react';
+import { SmallBold, H6Bold, InputLogin } from 'assets/styles';
 import './index.css';
-import Ellipse from '../../images/ellipse/Ellipse.png';
-import ImacLogo from '../../components/IMAC/imacLogo';
-import { Link } from 'react-router-dom';
-import Div from '../../components/styled/Containers/Div';
-import Small from '../../components/styled/Texts/Small';
-import Text from '../../components/styled/Texts/Text';
-import React, { useState, useEffect } from 'react';
-import x from '../../images/Icons/x.png';
-import Modal from '../../components/styled/Containers/Modal';
-import ButtonLogin from '../../components/Buttons/ButtonLogin';
-import Button from '../../components/Buttons/DefaultButton';
-import ConfirmEmail from '../../images/Icons/confirmaEmail.png';
 import axios from 'axios';
-import Flex from '../../components/styled/Containers/Flex';
+import Ellipse from 'images/ellipse/Ellipse.png';
+import ImacLogo from 'components/IMAC/imacLogo';
+import { Link, useNavigate } from 'react-router-dom';
+import Div from 'components/styled/Containers/Div';
+import Small from 'components/styled/Texts/Small';
+import x from 'images/Icons/x.png';
+import Modal from 'components/styled/Containers/Modal';
+import ButtonLogin from 'components/Buttons/ButtonLogin';
+import Button from 'components/Buttons/DefaultButton';
+import ConfirmEmail from 'images/Icons/confirmaEmail.png';
+import Input from 'components/styled/Inputs/Input';
+import { AuthContext } from 'contexts/Auth/AuthContext';
+import Text from 'components/styled/Texts/Text';
+import Flex from 'components/styled/Containers/Flex';
 
 function SingIn() {
   const [showModal, setShowModal] = useState(false);
   const [showModal2, setShowModal2] = useState(false);
   const [initialBack, setInitialBack] = useState(true);
   const [principal, setPrincipal] = useState(false);
-  const [cpf, setcpf] = useState('');
   const [cpfRecuperacao, setcpfRecuperacao] = useState('');
-  const [password, setpassword] = useState('');
   const [envioAutorizado, setEnvioAutorizado] = useState(false);
 
   useEffect(() => {
     localStorage.setItem('cpfRecuperacao', cpfRecuperacao);
   }, [cpfRecuperacao]);
+
+  const [showInvalidCredentialsMessage, setShowInvalidCredentialsMessage] =
+    useState<boolean>(false);
+
+  const cpfCnpjInput = useRef<HTMLInputElement | null>(null);
+  const passwordInput = useRef<HTMLInputElement | null>(null);
+
+  const { login } = useContext(AuthContext);
+  const navigate = useNavigate();
 
   const openModal = () => {
     setShowModal((prev) => !prev);
@@ -46,17 +55,22 @@ function SingIn() {
     setShowModal2((prev) => !prev);
   };
 
-  const entrar = (valorcpf: any, valorPassword: any) => {
-    var dBcpf = localStorage.getItem('cnpjcpf');
-    var dBpassword = localStorage.getItem('password');
+  const handleLogin = async () => {
+    if (cpfCnpjInput.current?.value && passwordInput.current?.value) {
+      try {
+        const isLoggedIn = await login(
+          cpfCnpjInput.current.value,
+          passwordInput.current.value,
+        );
 
-    if (
-      dBcpf === valorcpf &&
-      dBpassword === valorPassword &&
-      valorPassword &&
-      valorcpf
-    ) {
-      window.location.replace('/');
+        if (isLoggedIn) {
+          navigate('/');
+          return;
+        }
+        setShowInvalidCredentialsMessage(true);
+      } catch (error) {
+        console.log(error);
+      }
     }
   };
 
@@ -82,6 +96,7 @@ function SingIn() {
     }, 8000);
     return () => clearTimeout(id);
   }, []);
+
   return (
     <>
       <div className="AppImac">
@@ -199,19 +214,45 @@ function SingIn() {
                 </Div>
                 <Div className="loginData">
                   <H6Bold>CPF</H6Bold>
-                  <InputLogin
-                    onChange={(e) => setcpf(e.target.value)}
-                    type="number"
+                  <Input
                     name="cpf"
-                    value={cpf}
+                    type="text"
+                    ref={cpfCnpjInput}
+                    width="80%"
+                    height="2.5rem"
+                    pl="1rem"
+                    border="none"
+                    borderRadius="0.5rem"
+                    bg="dark-primary-50"
+                    fontSize="1.2rem"
                   />
                   <H6Bold>SENHA</H6Bold>
-                  <InputLogin
-                    onChange={(e) => setpassword(e.target.value)}
-                    value={password}
-                    type="text"
-                    name="senha"
+                  <Input
+                    name="password"
+                    type="password"
+                    ref={passwordInput}
+                    width="80%"
+                    height="2.5rem"
+                    pl="1rem"
+                    border="none"
+                    borderRadius="0.5rem"
+                    bg="dark-primary-50"
+                    fontSize="1.2rem"
                   />
+                  {showInvalidCredentialsMessage && (
+                    <>
+                      <br />
+                      <Text
+                        as="small"
+                        mt="1rem"
+                        fontSize="1rem"
+                        fontWeight="bolder"
+                        color="red-negative"
+                      >
+                        As credênciais informadas estão incorretas.
+                      </Text>
+                    </>
+                  )}
                 </Div>
                 <Flex
                   alignSelf="center"
@@ -241,10 +282,7 @@ function SingIn() {
                 </Flex>
               </Div>
               <Div position="relative" marginTop="30px">
-                <ButtonLogin
-                  onClick={() => entrar(cpf, password)}
-                  name="ENTRAR"
-                >
+                <ButtonLogin name="ENTRAR" onClick={handleLogin}>
                   ENTRAR
                 </ButtonLogin>
               </Div>

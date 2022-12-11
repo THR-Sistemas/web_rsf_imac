@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { getProperties } from 'services/http/properties';
 import SearchBar from '../../components/SearchBar';
 import DefaultButton from '../../components/styled/Buttons/DefaultButton';
 import Div from '../../components/styled/Containers/Div';
@@ -12,9 +13,10 @@ import {
   TableHeader,
 } from '../../components/Tables/DataTable/types';
 import useViewport from '../../hooks/useViewPort';
+import { format } from 'date-fns';
 
 interface PropertiesDataTable {
-  id: number;
+  id: string;
   registerDate: string;
   car: string;
   name: string;
@@ -28,12 +30,13 @@ const Properties = () => {
   const [showSearchBarInMobile, setShowSearchBarInMobile] =
     useState<boolean>(false);
   const { isMobile } = useViewport();
-  const [properties, setPropertires] = useState<Array<PropertiesDataTable>>([]);
+  const [properties, setProperties] = useState<Array<PropertiesDataTable>>([]);
   const [pages, setPages] = useState<Pagination>({
     currentPage: 0,
     totalPages: 1,
   });
   const navigate = useNavigate();
+  const maxRowNumber = 10;
 
   const tableHeader: Array<TableHeader> = [
     { label: 'Data de registro' },
@@ -60,7 +63,10 @@ const Properties = () => {
     if (!isMobile) {
       return (
         <Link to={`/${row.id}`}>
-          <img src="/images/document_download_icon.svg"></img>
+          <img
+            src="/images/document_download_icon.svg"
+            alt="Download Icon"
+          ></img>
         </Link>
       );
     }
@@ -113,33 +119,41 @@ const Properties = () => {
   const fetchData = async (orderBy?: string) => {
     try {
       // const response = await axios.get(`approval-panel${orderBy ? `?order${orderBy}` : ''}`)
-
+      const response = await getProperties({
+        limit: maxRowNumber,
+        offset: pages.currentPage * maxRowNumber,
+      });
       const data: Array<PropertiesDataTable> = [];
 
-      for (let index = 0; index < 10; index++) {
-        const temp = {
-          id: Math.round(Math.random() * 10000),
-          registerDate: '10/10/2022',
-          car: '000000000000',
-          name: 'Case de nome mocado ' + Math.round(Math.random() * 100),
-          type: 'Tipo mocado ' + Math.round(Math.random() * 100),
-          city: 'Cidade dos Mocks ' + Math.round(Math.random() * 100),
-          register,
-          requestLicense,
-        };
+      response?.results.forEach(
+        ({ id, creation_date, car_number, name, type, city }) => {
+          const temp = {
+            id,
+            registerDate: format(new Date(creation_date), 'dd/MM/yyyy'),
+            car: car_number,
+            name,
+            type,
+            city,
+            register,
+            requestLicense,
+          };
 
-        data.push(temp);
-      }
+          data.push(temp);
+        },
+      );
 
-      setPropertires((previous) => [...previous, ...data]);
+      setProperties((previous) => [...previous, ...data]);
 
-      const pagination = { currentPage: pages.currentPage + 1, totalPages: 10 };
+      const pagination = {
+        currentPage: pages.currentPage + 1,
+        totalPages: +response?.count / maxRowNumber,
+      };
       console.log(orderBy);
 
       // if (orderBy) {
-      //   setPropertires(data)
+      //   setProperties(data)
       // } else {
-      //   setPropertires(prevState => [...prevState, ...data])
+      //   setProperties(prevState => [...prevState, ...data])
       // }
 
       setPages({
@@ -165,8 +179,6 @@ const Properties = () => {
           alignItems="center"
         >
           <Div />
-          {/* 1.17 */}
-          {/* 2 */}
           <Text
             as="h1"
             color="green-primary-700"
@@ -193,7 +205,7 @@ const Properties = () => {
           </Flex>
         </Flex>
       </Div>
-      <Div as="td"></Div>
+      <Div as="div"></Div>
       <Div width="100%" px={`${showSearchBarInMobile ? '1.25rem' : '2rem'}`}>
         <DataTable
           tableHeader={tableHeader}
@@ -229,7 +241,7 @@ const Properties = () => {
             md: '23rem',
           }}
           height="2.75rem"
-          bg="green-primary-300"
+          bg="green-primary-700"
           color="white"
           border="0px"
           borderRadius="100px"
@@ -247,7 +259,7 @@ const Properties = () => {
           src="/images/brasil_icon.svg"
           position="absolute"
           right="2rem"
-          bottom="-0.75rem"
+          bottom="1rem"
           display={{
             xsm: 'none',
             md: 'inline',
