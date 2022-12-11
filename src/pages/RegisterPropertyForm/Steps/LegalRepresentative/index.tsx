@@ -1,4 +1,6 @@
+import MaskedInput from 'components/Inputs/MaskedInput';
 import React, { useEffect, useState } from 'react';
+import { CELLPHONE_MASK, CEP_MASK, CPF_MASK } from 'utils/constants';
 import FormInput from '../../../../components/Inputs/FormInput';
 import Div from '../../../../components/styled/Containers/Div';
 import Flex from '../../../../components/styled/Containers/Flex';
@@ -35,11 +37,12 @@ const LegalRepresentative = ({ methods }: Props) => {
         }}
         gridColumn="1 / span 2"
       >
-        <FormInput
+        <MaskedInput
           label="Nome do Representante Legal"
           register={register}
           validationName="legalRepresentative.name"
           errors={methods.formState.errors?.legalRepresentative?.name}
+          mask={/^[A-Za-z]+$/}
         />
       </Div>
       <Div
@@ -55,6 +58,7 @@ const LegalRepresentative = ({ methods }: Props) => {
           register={register}
           validationName="legalRepresentative.cpf"
           errors={methods.formState.errors?.legalRepresentative?.cpf}
+          mask={CPF_MASK}
         />
       </Div>
       <Div
@@ -100,6 +104,7 @@ const LegalRepresentative = ({ methods }: Props) => {
           register={register}
           validationName="legalRepresentative.cellphone"
           errors={methods.formState.errors?.legalRepresentative?.cellphone}
+          mask={CELLPHONE_MASK}
         />
       </Div>
 
@@ -131,6 +136,7 @@ const LegalRepresentative = ({ methods }: Props) => {
           register={register}
           validationName="legalRepresentative.zipCode"
           errors={methods.formState.errors?.legalRepresentative?.zipCode}
+          mask={CEP_MASK}
         />
       </Div>
       <Div

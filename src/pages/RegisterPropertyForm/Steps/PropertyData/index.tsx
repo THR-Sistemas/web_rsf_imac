@@ -5,6 +5,7 @@ import Grid from 'components/styled/Containers/Grid';
 import FormInput from 'components/Inputs/FormInput';
 import FormSelect from 'components/Selects/FormSelect';
 import MaskedInput from 'components/Inputs/MaskedInput';
+import { CELLPHONE_MASK, CEP_MASK } from 'utils/constants';
 
 interface Props {
   methods: any;
@@ -35,6 +36,7 @@ const PropertyData = ({ methods }: Props) => {
           validationName="propertyData.car"
           mask={Number}
           errors={methods.formState.errors?.propertyData?.car}
+          disabled={true}
         />
       </Div>
       <Div
@@ -110,6 +112,7 @@ const PropertyData = ({ methods }: Props) => {
           register={register}
           validationName="propertyData.cellphone"
           errors={methods.formState.errors?.propertyData?.cellphone}
+          mask={CELLPHONE_MASK}
         />
       </Div>
       <Div
@@ -121,7 +124,7 @@ const PropertyData = ({ methods }: Props) => {
         gridColumn="4 / span 1"
       >
         <FormInput
-          label="Intituição"
+          label="Instituição"
           register={register}
           validationName="propertyData.instituition"
           errors={methods.formState.errors?.propertyData?.instituition}
@@ -141,6 +144,7 @@ const PropertyData = ({ methods }: Props) => {
           register={register}
           validationName="propertyData.zipCode"
           errors={methods.formState.errors?.propertyData?.zipCode}
+          mask={CEP_MASK}
         />
       </Div>
       <Div
