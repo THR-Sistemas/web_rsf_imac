@@ -10,7 +10,7 @@ interface Props {
   errors?: any;
   disabled?: boolean;
   type?: string;
-  mask?: string | RegExp;
+  mask?: string;
 }
 
 const FormInput = ({
