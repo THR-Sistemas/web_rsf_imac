@@ -54,17 +54,12 @@ export const AuthProvider = ({ children }: { children: JSX.Element }) => {
       // CHANGE TOKEN THAT IS RETRIEVING VALUE
       // FROM A FIXED USER
       //!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-      const token = await axios.post(
-        'https://crm.justutorial.com.br/api/token/',
-        { username: '72319177043', password: '123456789' },
-      );
-      console.log('VERIFICAR ESSE ARQUIVO QUANDO LOGIN FOR DESENVOLVIDO');
 
       const response = await axios.get(
         `${process.env.REACT_APP_BACKEND_URL}users/me/`,
         {
           headers: {
-            Authorization: `Bearer ${token.data?.access}`,
+            Authorization: `Bearer ${data?.access}`,
           },
         },
       );
@@ -75,7 +70,7 @@ export const AuthProvider = ({ children }: { children: JSX.Element }) => {
         cpfCnpj: '',
         isAdmin: false,
         ...response?.data,
-        token: token?.data?.access,
+        token: data?.access,
       };
 
       if (status !== 200 || !data) return false;
