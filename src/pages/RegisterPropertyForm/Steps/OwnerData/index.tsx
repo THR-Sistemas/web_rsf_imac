@@ -1,5 +1,4 @@
 import MaskedInput from 'components/Inputs/MaskedInput';
-import { CELLPHONE_MASK, CEP_MASK, CNPJ_MASK, CPF_MASK } from 'utils/constants';
 import React, { useEffect, useRef, useState } from 'react';
 import FormInput from 'components/Inputs/FormInput';
 import Div from 'components/styled/Containers/Div';
@@ -25,16 +24,16 @@ const OwnerData = ({ methods }: Props) => {
 
   const [files, setFiles] = useState<Array<IFile>>([]);
   const applicantTypes = useRef<Array<FormSelectOption>>([]);
-  const zipCodeLastSearch = useRef<string>('');
+  const postalCodeLastSearch = useRef<string>('');
 
-  const zipCode = watch('ownerData.zipCode');
+  const postalCode = watch('ownerData.postal_code');
 
   const token = localStorage.getItem('accessToken');
 
-  const searchAddressByZipCode = (zipCodeSearch: string) => {
+  const searchAddressBypostalCode = (postalCodeSearch: string) => {
     try {
       axios
-        .get(`https://viacep.com.br/ws/${zipCodeSearch}/json/`)
+        .get(`https://viacep.com.br/ws/${postalCodeSearch}/json/`)
         .then(({ status, data }) => {
           if (status !== 200) return;
 
@@ -42,7 +41,7 @@ const OwnerData = ({ methods }: Props) => {
 
           setValue('ownerData.address', logradouro);
           setValue('ownerData.complement', complemento);
-          setValue('ownerData.district', bairro);
+          setValue('ownerData.neighborhood', bairro);
           setValue('ownerData.city', localidade);
           setValue('ownerData.state', uf);
         });
@@ -50,13 +49,15 @@ const OwnerData = ({ methods }: Props) => {
   };
 
   useEffect(() => {
-    if (zipCode && zipCode.length === 9) {
-      if (zipCode !== zipCodeLastSearch.current) {
-        zipCodeLastSearch.current = zipCode;
-        searchAddressByZipCode(zipCodeLastSearch.current.replace('-', ''));
+    if (postalCode && postalCode.length === 9) {
+      if (postalCode !== postalCodeLastSearch.current) {
+        postalCodeLastSearch.current = postalCode;
+        searchAddressBypostalCode(
+          postalCodeLastSearch.current.replace('-', ''),
+        );
       }
     }
-  }, [zipCode]);
+  }, [postalCode]);
 
   useEffect(() => {
     register('ownerData.files');
@@ -125,9 +126,9 @@ const OwnerData = ({ methods }: Props) => {
         <FormSelect
           label="Requerente"
           options={applicantTypes.current}
-          validationName="ownerData.requester"
+          validationName="ownerData.application_type"
           formContext={methods}
-          errors={methods.formState.errors?.ownerData?.requester}
+          errors={methods.formState.errors?.ownerData?.application_type}
         />
       </Div>
       <Div
@@ -141,9 +142,9 @@ const OwnerData = ({ methods }: Props) => {
         <MaskedInput
           label="CPF/CNPJ"
           register={register}
-          validationName="ownerData.cpfCnpj"
-          errors={methods.formState.errors?.ownerData?.cpfCnpj}
-          mask={methods.watch('cpfCnpj')?.lenght > 14 ? CNPJ_MASK : CPF_MASK}
+          validationName="ownerData.document_number"
+          errors={methods.formState.errors?.ownerData?.document_number}
+          mask={[{ mask: '000.000.000-00' }, { mask: '00.000.000/0000-00' }]}
         />
       </Div>
       <Div
@@ -157,8 +158,8 @@ const OwnerData = ({ methods }: Props) => {
         <FormInput
           label="RG/SSP"
           register={register}
-          validationName="ownerData.rg"
-          errors={methods.formState.errors?.ownerData?.rg}
+          validationName="ownerData.identity_document"
+          errors={methods.formState.errors?.ownerData?.identity_document}
         />
       </Div>
       <Div
@@ -188,9 +189,9 @@ const OwnerData = ({ methods }: Props) => {
         <MaskedInput
           label="Data de Nascimento"
           register={register}
-          validationName="ownerData.birthDate"
+          validationName="ownerData.birth_date"
           mask={'00/00/0000'}
-          errors={methods.formState.errors?.ownerData?.birthDate}
+          errors={methods.formState.errors?.ownerData?.birth_date}
         />
       </Div>
       <Div
@@ -204,8 +205,8 @@ const OwnerData = ({ methods }: Props) => {
         <MaskedInput
           label="Naturalidade"
           register={register}
-          validationName="ownerData.naturalness"
-          errors={methods.formState.errors?.ownerData?.naturalness}
+          validationName="ownerData.nativity"
+          errors={methods.formState.errors?.ownerData?.nativity}
           mask={/^[A-Za-z]+$/}
         />
       </Div>
@@ -243,9 +244,9 @@ const OwnerData = ({ methods }: Props) => {
             { id: 4, label: 'Divorciado(a)' },
             { id: 5, label: 'Viúvo(a)' },
           ]}
-          validationName="ownerData.maritalStatus"
+          validationName="ownerData.marital_status"
           formContext={methods}
-          errors={methods.formState.errors?.ownerData?.maritalStatus}
+          errors={methods.formState.errors?.ownerData?.marital_status}
         />
       </Div>
       <Div
@@ -259,9 +260,9 @@ const OwnerData = ({ methods }: Props) => {
         <MaskedInput
           label="Celular"
           register={register}
-          validationName="ownerData.cellphone"
-          errors={methods.formState.errors?.ownerData?.cellphone}
-          mask={CELLPHONE_MASK}
+          validationName="ownerData.mobile_number"
+          errors={methods.formState.errors?.ownerData?.mobile_number}
+          mask={'(00) 00000-0000'}
         />
       </Div>
       <Div
@@ -287,11 +288,29 @@ const OwnerData = ({ methods }: Props) => {
         }}
         gridColumn="1 / span 4"
       >
-        <FormInput
+        <FormSelect
           label="Logradouro"
-          register={register}
-          validationName="ownerData.patio"
-          errors={methods.formState.errors?.ownerData?.patio}
+          options={[
+            { id: 1, label: 'Alameda' },
+            { id: 2, label: 'Avenida' },
+            { id: 3, label: 'Chacara' },
+            { id: 4, label: 'Colonia' },
+            { id: 5, label: 'Conjunto' },
+            { id: 6, label: 'Distrito' },
+            { id: 7, label: 'Industrial' },
+            { id: 8, label: 'Estrada' },
+            { id: 9, label: 'Fazenda' },
+            { id: 10, label: 'Loteamento' },
+            { id: 11, label: 'Rio' },
+            { id: 12, label: 'Rodovia' },
+            { id: 13, label: 'Rua' },
+            { id: 14, label: 'Sitio' },
+            { id: 15, label: 'Travessa' },
+            { id: 16, label: 'Vila' },
+          ]}
+          validationName="ownerData.address_type"
+          formContext={methods}
+          errors={methods.formState.errors?.ownerData?.address_type}
         />
       </Div>
       <Div
@@ -305,9 +324,9 @@ const OwnerData = ({ methods }: Props) => {
         <MaskedInput
           label="CEP"
           register={register}
-          validationName="ownerData.zipCode"
-          errors={methods.formState.errors?.ownerData?.zipCode}
-          mask={CEP_MASK}
+          validationName="ownerData.postal_code"
+          errors={methods.formState.errors?.ownerData?.postal_code}
+          mask={'00000-000'}
         />
       </Div>
       <Div
@@ -336,8 +355,8 @@ const OwnerData = ({ methods }: Props) => {
         <FormInput
           label="Número"
           register={register}
-          validationName="ownerData.addressNumber"
-          errors={methods.formState.errors?.ownerData?.addressNumber}
+          validationName="ownerData.number"
+          errors={methods.formState.errors?.ownerData?.number}
         />
       </Div>
       <Div
@@ -351,8 +370,8 @@ const OwnerData = ({ methods }: Props) => {
         <FormInput
           label="Bairro"
           register={register}
-          validationName="ownerData.district"
-          errors={methods.formState.errors?.ownerData?.district}
+          validationName="ownerData.neighborhood"
+          errors={methods.formState.errors?.ownerData?.neighborhood}
         />
       </Div>
       <Div

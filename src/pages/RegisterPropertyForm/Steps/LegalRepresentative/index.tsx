@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import MaskedInput from 'components/Inputs/MaskedInput';
-import { CELLPHONE_MASK, CEP_MASK, CPF_MASK } from 'utils/constants';
+import { CELLPHONE_MASK } from 'utils/constants';
 import FormInput from 'components/Inputs/FormInput';
 import Div from 'components/styled/Containers/Div';
 import Flex from 'components/styled/Containers/Flex';
@@ -23,24 +23,24 @@ const LegalRepresentative = ({ methods }: Props) => {
   const { register, setValue, watch, getValues } = methods;
 
   const [files, setFiles] = useState<Array<IFile>>([]);
-  const zipCodeLastSearch = useRef<string>('');
+  const postalCodeLastSearch = useRef<string>('');
 
-  const zipCode = watch('legalRepresentative.zipCode');
+  const postalCode = watch('legalRepresentative.postal_code');
 
   const token = localStorage.getItem('accessToken');
 
-  const searchAddressByZipCode = (zipCodeSearch: string) => {
+  const searchAddressBypostalCode = (postalCodeSearch: string) => {
     try {
       axios
-        .get(`https://viacep.com.br/ws/${zipCodeSearch}/json/`)
+        .get(`https://viacep.com.br/ws/${postalCodeSearch}/json/`)
         .then(({ status, data }) => {
           if (status !== 200) return;
 
           const { logradouro, complemento, bairro, localidade, uf } = data;
-
+          console.log({ logradouro, complemento, bairro, localidade, uf });
           setValue('legalRepresentative.address', logradouro);
           setValue('legalRepresentative.complement', complemento);
-          setValue('legalRepresentative.district', bairro);
+          setValue('legalRepresentative.neighborhood', bairro);
           setValue('legalRepresentative.city', localidade);
           setValue('legalRepresentative.state', uf);
         });
@@ -48,13 +48,15 @@ const LegalRepresentative = ({ methods }: Props) => {
   };
 
   useEffect(() => {
-    if (zipCode && zipCode.length === 9) {
-      if (zipCode !== zipCodeLastSearch.current) {
-        zipCodeLastSearch.current = zipCode;
-        searchAddressByZipCode(zipCodeLastSearch.current.replace('-', ''));
+    if (postalCode && postalCode.length === 9) {
+      if (postalCode !== postalCodeLastSearch.current) {
+        postalCodeLastSearch.current = postalCode;
+        searchAddressBypostalCode(
+          postalCodeLastSearch.current.replace('-', ''),
+        );
       }
     }
-  }, [zipCode]);
+  }, [postalCode]);
 
   useEffect(() => {
     register('legalRepresentative.files');
@@ -124,9 +126,11 @@ const LegalRepresentative = ({ methods }: Props) => {
         <MaskedInput
           label="CPF"
           register={register}
-          validationName="legalRepresentative.cpf"
-          errors={methods.formState.errors?.legalRepresentative?.cpf}
-          mask={CPF_MASK}
+          validationName="legalRepresentative.document_number"
+          errors={
+            methods.formState.errors?.legalRepresentative?.document_number
+          }
+          mask={'000.000.000-00'}
         />
       </Div>
       <Div
@@ -140,8 +144,10 @@ const LegalRepresentative = ({ methods }: Props) => {
         <FormInput
           label="RG"
           register={register}
-          validationName="legalRepresentative.rg"
-          errors={methods.formState.errors?.legalRepresentative?.rg}
+          validationName="legalRepresentative.identity_document"
+          errors={
+            methods.formState.errors?.legalRepresentative?.identity_document
+          }
         />
       </Div>
       <Div
@@ -155,8 +161,11 @@ const LegalRepresentative = ({ methods }: Props) => {
         <FormInput
           label="Função"
           register={register}
-          validationName="legalRepresentative.function"
-          errors={methods.formState.errors?.legalRepresentative?.function}
+          validationName="legalRepresentative.representation_function"
+          errors={
+            methods.formState.errors?.legalRepresentative
+              ?.representation_function
+          }
         />
       </Div>
       <Div
@@ -170,8 +179,8 @@ const LegalRepresentative = ({ methods }: Props) => {
         <FormInput
           label="Celular"
           register={register}
-          validationName="legalRepresentative.cellphone"
-          errors={methods.formState.errors?.legalRepresentative?.cellphone}
+          validationName="legalRepresentative.mobile_number"
+          errors={methods.formState.errors?.legalRepresentative?.mobile_number}
           mask={CELLPHONE_MASK}
         />
       </Div>
@@ -202,9 +211,9 @@ const LegalRepresentative = ({ methods }: Props) => {
         <MaskedInput
           label="CEP"
           register={register}
-          validationName="legalRepresentative.zipCode"
-          errors={methods.formState.errors?.legalRepresentative?.zipCode}
-          mask={CEP_MASK}
+          validationName="legalRepresentative.postal_code"
+          errors={methods.formState.errors?.legalRepresentative?.postal_code}
+          mask={'00000-000'}
         />
       </Div>
       <Div
@@ -234,8 +243,8 @@ const LegalRepresentative = ({ methods }: Props) => {
         <FormInput
           label="Número"
           register={register}
-          validationName="legalRepresentative.addressNumber"
-          errors={methods.formState.errors?.legalRepresentative?.addressNumber}
+          validationName="legalRepresentative.number"
+          errors={methods.formState.errors?.legalRepresentative?.number}
         />
       </Div>
       <Div
@@ -249,8 +258,8 @@ const LegalRepresentative = ({ methods }: Props) => {
         <FormInput
           label="Bairro"
           register={register}
-          validationName="legalRepresentative.district"
-          errors={methods.formState.errors?.legalRepresentative?.district}
+          validationName="legalRepresentative.neighborhood"
+          errors={methods.formState.errors?.legalRepresentative?.neighborhood}
         />
       </Div>
       <Div
