@@ -10,38 +10,54 @@ import Text from 'components/styled/Texts/Text';
 import axios from 'axios';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 
+// CORS ERROR!!!
+
 interface ActivityListItem {
-  id?: number;
-  label?: string;
-  isActive?: boolean;
+  id?: string;
+  name?: string;
+  active?: boolean;
+  groups?: Array<string>;
+  creation_date?: string;
+  modified_date?: string;
 }
 
 const Activities = () => {
-  const [activity, setActivity] = useState<Array<ActivityListItem>>([]);
+  const [activities, setActivities] = useState<Array<ActivityListItem>>([]);
 
   const [selectedActivity, setSelectedActivity] =
     useState<ActivityListItem | null>(null);
 
+  const [showModal, setShowModal] = useState<boolean>(false);
+
   const navigate = useNavigate();
   const params = useParams();
-  console.log(params);
+
+  const token = localStorage.getItem('accessToken');
 
   const createActivity = async (newActivity: ActivityListItem) => {
     try {
-      const { data, status } = await axios.put(
-        `${process.env.REACT_APP_BACKEND_URL}temp/`,
+      const { data, status } = await axios.post(
+        `${process.env.REACT_APP_BACKEND_URL}activity/activity/`,
         {
-          label: newActivity.label,
+          name: newActivity.name,
+          active: true,
+          group: params.id,
+        },
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
         },
       );
 
-      if (status !== 200) {
+      if (status > 300) {
         throw Error('Ocorreu um erro ao tentar salvar a Atividade');
       }
 
-      setActivity([...activity, data.activity]);
+      setActivities([...activities, data]);
 
       setSelectedActivity(null);
+      setShowModal(false);
     } catch (error) {
       console.log(error);
     }
@@ -49,69 +65,88 @@ const Activities = () => {
 
   const updateActivity = async (editedActivity: ActivityListItem) => {
     try {
-      const { status } = await axios.put(
-        `${process.env.REACT_APP_BACKEND_URL}temp/${editedActivity.id}`,
+      const { status } = await axios.patch(
+        `${process.env.REACT_APP_BACKEND_URL}activity/activity/${editedActivity.id}/`,
         {
-          label: editedActivity.label,
+          name: editedActivity.name,
+        },
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
         },
       );
 
-      if (status !== 200) {
+      if (status > 300) {
         throw Error('Ocorreu um erro ao tentar editar a Atividade');
       }
 
-      const changedActivity = [...activity];
+      const changedActivity = [...activities];
 
-      const index = activity.findIndex((a) => a.id === editedActivity.id);
+      const index = activities.findIndex((a) => a.id === editedActivity.id);
 
       changedActivity.splice(index, 1, editedActivity);
 
-      setActivity(changedActivity);
+      setActivities(changedActivity);
 
       setSelectedActivity(null);
+      setShowModal(false);
     } catch (error) {
       console.log(error);
     }
   };
 
-  const updatedActivityStatus = async (id: number, index: number) => {
+  const updatedActivityStatus = async (id: string, index: number) => {
     try {
+      const updatedActivity = { ...activities[index] };
+
       const { status } = await axios.patch(
-        `${process.env.REACT_APP_BACKEND_URL}temp/${id}`,
+        `${process.env.REACT_APP_BACKEND_URL}activity/activity/${id}/`,
+        {
+          active: !updatedActivity.active,
+        },
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        },
       );
 
-      if (status !== 200) {
+      if (status > 300) {
         throw Error('Ocorreu um erro ao tentar editar a Atividade');
       }
 
-      const changedActivity = [...activity];
-      const updatedActivity = { ...activity[index] };
+      const changedActivity = [...activities];
 
-      updatedActivity.isActive = !updatedActivity.isActive;
+      updatedActivity.active = !updatedActivity.active;
       changedActivity.splice(index, 1, updatedActivity);
 
-      setActivity(changedActivity);
+      setActivities(changedActivity);
     } catch (error) {}
   };
 
   useEffect(() => {
-    setActivity([
-      { id: 11, label: 'Test', isActive: false },
-      { id: 12, label: 'Test', isActive: true },
-      { id: 13, label: 'Test', isActive: false },
-      { id: 14, label: 'Test', isActive: false },
-      { id: 15, label: 'Test', isActive: true },
-      { id: 16, label: 'Test', isActive: false },
-      { id: 17, label: 'Test', isActive: true },
-      { id: 18, label: 'Test', isActive: false },
-      { id: 19, label: 'Test', isActive: true },
-      { id: 10, label: 'Test', isActive: false },
-    ]);
+    const getActivities = async () => {
+      try {
+        const { data } = await axios.get(
+          `${process.env.REACT_APP_BACKEND_URL}activity/activity/?offset=100`,
+          {
+            headers: {
+              Authorization: `Bearer ${token}`,
+            },
+          },
+        );
+
+        setActivities(data);
+      } catch (error) {}
+    };
+
+    getActivities();
   }, []);
 
   return (
     <Div mt="1rem">
-      <Modal show={!!selectedActivity} width="400px" height="400px">
+      <Modal show={showModal} width="400px" height="400px">
         <Flex
           width="100%"
           height="100%"
@@ -129,11 +164,11 @@ const Activities = () => {
           </Text>
           <Input
             type="text"
-            defaultValue={selectedActivity?.label ?? ''}
+            value={selectedActivity?.name ?? ''}
             onChange={(e) =>
               setSelectedActivity({
                 ...selectedActivity,
-                label: e.target.value,
+                name: e.target.value,
               })
             }
             width="20rem"
@@ -154,7 +189,10 @@ const Activities = () => {
               bg="dark-primary-100"
               fontSize="1.1rem"
               color="black"
-              onClick={() => setSelectedActivity(null)}
+              onClick={() => {
+                setSelectedActivity(null);
+                setShowModal(false);
+              }}
             >
               Cancelar
             </DefaultButton>
@@ -249,7 +287,7 @@ const Activities = () => {
               </Div>
               <Div as="td">
                 <Link
-                  to="/registrations/divisions"
+                  to={`/registrations/divisions/${params.id}/groups`}
                   style={{
                     textDecoration: 'none',
                     color: '#909AAA',
@@ -296,7 +334,7 @@ const Activities = () => {
             mt="0.5rem"
             className="scroll_table"
           >
-            {activity.map((activityItem, index) => {
+            {activities.map((activityItem, index) => {
               return (
                 <Grid
                   key={activityItem.id}
@@ -324,7 +362,7 @@ const Activities = () => {
                 >
                   <Div as="td" justifySelf="start">
                     <Text fontWeight="bolder" fontSize="1.2rem">
-                      {activityItem.label}
+                      {activityItem.name}
                     </Text>
                   </Div>
                   <Div
@@ -338,7 +376,7 @@ const Activities = () => {
                       width="8rem"
                       height="2rem"
                       bg={
-                        activityItem?.isActive
+                        activityItem?.active
                           ? 'blue-positive'
                           : 'dark-primary-200'
                       }
@@ -350,7 +388,7 @@ const Activities = () => {
                       }
                     >
                       <Text color="white" fontSize="1.1rem">
-                        {activityItem?.isActive ? 'Ativo' : 'Inativo'}
+                        {activityItem?.active ? 'Ativo' : 'Inativo'}
                       </Text>
                     </DefaultButton>
                   </Div>
@@ -360,7 +398,10 @@ const Activities = () => {
                       xsm: 'start',
                       md: 'end',
                     }}
-                    onClick={() => setSelectedActivity(activityItem)}
+                    onClick={() => {
+                      setSelectedActivity(activityItem);
+                      setShowModal(true);
+                    }}
                   >
                     <Img src="/images/black_edit_icon.svg" cursor="pointer" />
                   </Div>
@@ -372,7 +413,7 @@ const Activities = () => {
                     }}
                     onClick={() =>
                       navigate(
-                        `/registrations/document-types/${activityItem.id}`,
+                        `/registrations/divisions/${params.id}/groups/${params.groupId}/activities/${activityItem.id}/documents`,
                       )
                     }
                   >
@@ -387,7 +428,10 @@ const Activities = () => {
           <Div
             width="fit-content"
             cursor="pointer"
-            onClick={() => setSelectedActivity({})}
+            onClick={() => {
+              setSelectedActivity({});
+              setShowModal(true);
+            }}
           >
             <Text textAlign="right" color="blue-positive" fontWeight="bolder">
               + Adicionar novo item

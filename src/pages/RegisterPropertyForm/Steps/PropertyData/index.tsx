@@ -1,17 +1,75 @@
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
 import { useFormContext } from 'react-hook-form';
 import Div from 'components/styled/Containers/Div';
 import Grid from 'components/styled/Containers/Grid';
 import FormInput from 'components/Inputs/FormInput';
-import FormSelect from 'components/Selects/FormSelect';
+import FormSelect, { FormSelectOption } from 'components/Selects/FormSelect';
 import MaskedInput from 'components/Inputs/MaskedInput';
+import axios from 'axios';
 
 interface Props {
   methods: any;
 }
 
 const PropertyData = ({ methods }: Props) => {
-  const { register } = useFormContext();
+  const { register, watch, setValue, getValues } = useFormContext();
+  const zipCodeLastSearch = useRef<string>('');
+
+  const instituitions = useRef<Array<FormSelectOption>>([]);
+
+  const zipCode = watch('propertyData.zipCode');
+
+  const token = localStorage.getItem('accessToken');
+
+  const searchAddressByZipCode = (zipCodeSearch: string) => {
+    try {
+      axios
+        .get(`https://viacep.com.br/ws/${zipCodeSearch}/json/`)
+        .then(({ status, data }) => {
+          if (status !== 200) return;
+
+          const { logradouro, complemento, bairro, localidade, uf } = data;
+          setValue('propertyData.address', logradouro);
+          setValue('propertyData.complement', complemento);
+          setValue('propertyData.district', bairro);
+          setValue('propertyData.city', localidade);
+          setValue('propertyData.state', uf);
+        });
+    } catch (error) {}
+  };
+
+  useEffect(() => {
+    if (zipCode && zipCode.length === 9) {
+      if (zipCode !== zipCodeLastSearch.current) {
+        zipCodeLastSearch.current = zipCode;
+        searchAddressByZipCode(zipCodeLastSearch.current.replace('-', ''));
+      }
+    }
+  }, [zipCode]);
+
+  useEffect(() => {
+    const getInstituitionType = async () => {
+      try {
+        const { data } = await axios.get(
+          `${process.env.REACT_APP_BACKEND_URL}support-table/?type=10`,
+          {
+            headers: {
+              Authorization: `Bearer ${token}`,
+            },
+          },
+        );
+
+        data.forEach((instituition: any) => {
+          instituitions.current.push({
+            id: instituition.id,
+            label: instituition.name,
+          });
+        });
+      } catch (error) {}
+    };
+
+    getInstituitionType();
+  }, []);
 
   return (
     <Grid
@@ -63,19 +121,8 @@ const PropertyData = ({ methods }: Props) => {
         <FormSelect
           label="Tipo"
           options={[
-            { id: 1, label: 'Matheus' },
-            { id: 2, label: 'Test2' },
-            { id: 3, label: 'Test3' },
-            { id: 4, label: 'Test4' },
-            { id: 5, label: 'Test5' },
-            { id: 6, label: 'Test6' },
-            { id: 7, label: 'Test7' },
-            { id: 8, label: 'Test8' },
-            { id: 9, label: 'Test9' },
-            { id: 10, label: 'Test10' },
-            { id: 11, label: 'Test11' },
-            { id: 12, label: 'Test12' },
-            { id: 13, label: 'Test13' },
+            { id: 1, label: 'Rural' },
+            { id: 1, label: 'Urbana' },
           ]}
           validationName="propertyData.type"
           formContext={methods}
@@ -105,10 +152,11 @@ const PropertyData = ({ methods }: Props) => {
         }}
         gridColumn="3 / span 1"
       >
-        <FormInput
+        <MaskedInput
           label="Celular"
           register={register}
           validationName="propertyData.cellphone"
+          mask="(00) 00000-0000"
           errors={methods.formState.errors?.propertyData?.cellphone}
         />
       </Div>
@@ -120,10 +168,11 @@ const PropertyData = ({ methods }: Props) => {
         }}
         gridColumn="4 / span 1"
       >
-        <FormInput
+        <FormSelect
           label="Intituição"
-          register={register}
+          options={instituitions.current}
           validationName="propertyData.instituition"
+          formContext={methods}
           errors={methods.formState.errors?.propertyData?.instituition}
         />
       </Div>
@@ -136,10 +185,11 @@ const PropertyData = ({ methods }: Props) => {
         }}
         gridColumn="1 / span 1"
       >
-        <FormInput
+        <MaskedInput
           label="CEP"
           register={register}
           validationName="propertyData.zipCode"
+          mask="00000-000"
           errors={methods.formState.errors?.propertyData?.zipCode}
         />
       </Div>

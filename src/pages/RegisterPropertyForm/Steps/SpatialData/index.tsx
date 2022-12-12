@@ -75,40 +75,43 @@ const SpatialData = () => {
           )}
         </Flex>
       </Flex>
+      {file && (
+        <>
+          <Flex
+            as="label"
+            mt={{
+              xsm: '1rem',
+              md: '0rem',
+            }}
+            ml={{
+              xsm: '0rem',
+              md: '1rem',
+            }}
+            flexDirection="column"
+            position="relative"
+            top="4rem"
+            right="8rem"
+          >
+            <Input
+              type="text"
+              width="20rem"
+              height="2.5rem"
+              border="2px solid #DCDCDC"
+              borderRadius="0.6rem"
+              pl="1rem"
+              fontSize="1rem"
+              opacity="0.8"
+            />
+          </Flex>
 
-      <Flex
-        as="label"
-        mt={{
-          xsm: '1rem',
-          md: '0rem',
-        }}
-        ml={{
-          xsm: '0rem',
-          md: '1rem',
-        }}
-        flexDirection="column"
-        position="relative"
-        top="4rem"
-        right="8rem"
-      >
-        <Input
-          type="text"
-          width="20rem"
-          height="2.5rem"
-          border="2px solid #DCDCDC"
-          borderRadius="0.6rem"
-          pl="1rem"
-          fontSize="1rem"
-          opacity="0.8"
-        />
-      </Flex>
-
-      <Img
-        src="/images/map_background.jpg"
-        height="225px"
-        width="600px"
-        borderRadius="0.75rem"
-      />
+          <Img
+            src="/images/map_background.jpg"
+            height="225px"
+            width="600px"
+            borderRadius="0.75rem"
+          />
+        </>
+      )}
     </Flex>
   );
 };

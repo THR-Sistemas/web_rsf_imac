@@ -11,9 +11,13 @@ import axios from 'axios';
 import { Link } from 'react-router-dom';
 
 interface ApplicantTypeListItem {
-  id?: number;
-  label?: string;
-  isActive?: boolean;
+  id?: string;
+  name?: string;
+  active?: boolean;
+  creation_date?: string;
+  modified_date?: string;
+  type?: number;
+  validity?: number;
 }
 
 const ApplicantType = () => {
@@ -24,24 +28,36 @@ const ApplicantType = () => {
   const [selectedApplicantType, setSelectedApplicantType] =
     useState<ApplicantTypeListItem | null>(null);
 
+  const token = localStorage.getItem('accessToken');
+  const [showModal, setShowModal] = useState<boolean>(false);
+
   const createApplicantType = async (
     newApplicantType: ApplicantTypeListItem,
   ) => {
     try {
-      const { data, status } = await axios.put(
-        `${process.env.REACT_APP_BACKEND_URL}temp/`,
+      const { data, status } = await axios.post(
+        `${process.env.REACT_APP_BACKEND_URL}support-table/`,
         {
-          label: newApplicantType.label,
+          name: newApplicantType.name,
+          type: 11,
+          validity: 11,
+          active: true,
+        },
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
         },
       );
 
-      if (status !== 200) {
+      if (status > 300) {
         throw Error('Ocorreu um erro tentar salvar o tipo de requerente');
       }
 
-      setApplicantTypes([...applicantTypes, data.applicantType]);
+      setApplicantTypes([...applicantTypes, data]);
 
       setSelectedApplicantType(null);
+      setShowModal(false);
     } catch (error) {
       console.log(error);
     }
@@ -51,14 +67,19 @@ const ApplicantType = () => {
     edittedApplicantType: ApplicantTypeListItem,
   ) => {
     try {
-      const { status } = await axios.put(
-        `${process.env.REACT_APP_BACKEND_URL}temp/${edittedApplicantType.id}`,
+      const { status } = await axios.patch(
+        `${process.env.REACT_APP_BACKEND_URL}support-table/${edittedApplicantType.id}/`,
         {
-          label: edittedApplicantType.label,
+          name: edittedApplicantType.name,
+        },
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
         },
       );
 
-      if (status !== 200) {
+      if (status > 300) {
         throw Error('Ocorreu um erro ao tentar editar a instituição');
       }
 
@@ -73,25 +94,35 @@ const ApplicantType = () => {
       setApplicantTypes(changedApplicantTypes);
 
       setSelectedApplicantType(null);
+      setShowModal(false);
     } catch (error) {
       console.log(error);
     }
   };
 
-  const updatedApplicantTypeStatus = async (id: number, index: number) => {
+  const updatedApplicantTypeStatus = async (id: string, index: number) => {
     try {
+      const updatedApplicantTypes = { ...applicantTypes[index] };
+
       const { status } = await axios.patch(
-        `${process.env.REACT_APP_BACKEND_URL}temp/${id}`,
+        `${process.env.REACT_APP_BACKEND_URL}support-table/${id}/`,
+        {
+          active: !updatedApplicantTypes.active,
+        },
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        },
       );
 
-      if (status !== 200) {
+      if (status > 300) {
         throw Error('Ocorreu um erro ao tentar editar o tipo de requerente');
       }
 
       const changedApplicantTypes = [...applicantTypes];
-      const updatedApplicantTypes = { ...applicantTypes[index] };
 
-      updatedApplicantTypes.isActive = !updatedApplicantTypes.isActive;
+      updatedApplicantTypes.active = !updatedApplicantTypes.active;
       changedApplicantTypes.splice(index, 1, updatedApplicantTypes);
 
       setApplicantTypes(changedApplicantTypes);
@@ -99,23 +130,27 @@ const ApplicantType = () => {
   };
 
   useEffect(() => {
-    setApplicantTypes([
-      { id: 11, label: 'Test', isActive: false },
-      { id: 12, label: 'Test', isActive: true },
-      { id: 13, label: 'Test', isActive: false },
-      { id: 14, label: 'Test', isActive: false },
-      { id: 15, label: 'Test', isActive: true },
-      { id: 16, label: 'Test', isActive: false },
-      { id: 17, label: 'Test', isActive: true },
-      { id: 18, label: 'Test', isActive: false },
-      { id: 19, label: 'Test', isActive: true },
-      { id: 10, label: 'Test', isActive: false },
-    ]);
+    const getApplicantType = async () => {
+      try {
+        const { data } = await axios.get(
+          `${process.env.REACT_APP_BACKEND_URL}support-table/?type=11`,
+          {
+            headers: {
+              Authorization: `Bearer ${token}`,
+            },
+          },
+        );
+
+        setApplicantTypes(data);
+      } catch (error) {}
+    };
+
+    getApplicantType();
   }, []);
 
   return (
     <Div mt="1rem">
-      <Modal show={!!selectedApplicantType} width="400px" height="400px">
+      <Modal show={showModal} width="400px" height="400px">
         <Flex
           width="100%"
           height="100%"
@@ -134,11 +169,11 @@ const ApplicantType = () => {
           </Text>
           <Input
             type="text"
-            defaultValue={selectedApplicantType?.label ?? ''}
+            value={selectedApplicantType?.name ?? ''}
             onChange={(e) =>
               setSelectedApplicantType({
                 ...selectedApplicantType,
-                label: e.target.value,
+                name: e.target.value,
               })
             }
             width="20rem"
@@ -159,7 +194,10 @@ const ApplicantType = () => {
               bg="dark-primary-100"
               fontSize="1.1rem"
               color="black"
-              onClick={() => setSelectedApplicantType(null)}
+              onClick={() => {
+                setSelectedApplicantType(null);
+                setShowModal(false);
+              }}
             >
               Cancelar
             </DefaultButton>
@@ -287,7 +325,7 @@ const ApplicantType = () => {
                 >
                   <Div as="td" justifySelf="start">
                     <Text fontWeight="bolder" fontSize="1.2rem">
-                      {applicantType.label}
+                      {applicantType.name}
                     </Text>
                   </Div>
                   <Div
@@ -301,7 +339,7 @@ const ApplicantType = () => {
                       width="8rem"
                       height="2rem"
                       bg={
-                        applicantType?.isActive
+                        applicantType?.active
                           ? 'blue-positive'
                           : 'dark-primary-200'
                       }
@@ -313,7 +351,7 @@ const ApplicantType = () => {
                       }
                     >
                       <Text color="white" fontSize="1.1rem">
-                        {applicantType?.isActive ? 'Ativo' : 'Inativo'}
+                        {applicantType?.active ? 'Ativo' : 'Inativo'}
                       </Text>
                     </DefaultButton>
                   </Div>
@@ -323,7 +361,10 @@ const ApplicantType = () => {
                       xsm: 'start',
                       md: 'end',
                     }}
-                    onClick={() => setSelectedApplicantType(applicantType)}
+                    onClick={() => {
+                      setSelectedApplicantType(applicantType);
+                      setShowModal(true);
+                    }}
                   >
                     <Img src="/images/black_edit_icon.svg" cursor="pointer" />
                   </Div>
@@ -336,7 +377,10 @@ const ApplicantType = () => {
           <Div
             width="fit-content"
             cursor="pointer"
-            onClick={() => setSelectedApplicantType({})}
+            onClick={() => {
+              setShowModal(true);
+              setSelectedApplicantType({});
+            }}
           >
             <Text textAlign="right" color="blue-positive" fontWeight="bolder">
               + Adicionar novo item
