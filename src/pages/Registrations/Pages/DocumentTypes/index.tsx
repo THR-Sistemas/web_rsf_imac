@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import DefaultButton from 'components/styled/Buttons/DefaultButton';
+import React from 'react';
+// import DefaultButton from 'components/styled/Buttons/DefaultButton';
 import Div from 'components/styled/Containers/Div';
 import Flex from 'components/styled/Containers/Flex';
 import Grid from 'components/styled/Containers/Grid';
@@ -10,17 +10,27 @@ import { Link, useNavigate } from 'react-router-dom';
 //TODO: DISCUSS ABOUT THIS VALUES, THEY HAVE BIG IMPACT IN OTHER PROCESS OF THE APPLICATION, THIS ENTITY CANNOT BE ADDED OR REMOVED
 //PENDING: bACKEND INTEGRATION, DOES NOT EXISTS A PLACE FOR SAVE THESE FILES
 
-interface DocumentTypeListItem {
-  id?: number;
-  type?: number;
-  name?: string;
-  active?: boolean;
-}
+// interface DocumentTypeListItem {
+//   id?: number;
+//   type?: number;
+//   name?: string;
+//   active?: boolean;
+// }
 
 const DocumentTypes = () => {
-  const [documentTypes, setDocumentTypes] = useState<
-    Array<DocumentTypeListItem>
-  >([
+  // const [documentTypes, setDocumentTypes] = useState<
+  //   Array<DocumentTypeListItem>
+  // >([
+  //   { id: 1, type: 1, name: 'Processo', active: true },
+  //   { id: 2, type: 2, name: 'Proprietário', active: true },
+  //   { id: 3, type: 3, name: 'CAE', active: true },
+  //   { id: 4, type: 4, name: 'CAPR', active: true },
+  //   { id: 5, type: 5, name: 'Oficio', active: true },
+  //   { id: 6, type: 6, name: 'Parecer Técnico', active: true },
+  //   { id: 7, type: 7, name: 'Posse', active: true },
+  // ]);
+
+  const documentTypes = [
     { id: 1, type: 1, name: 'Processo', active: true },
     { id: 2, type: 2, name: 'Proprietário', active: true },
     { id: 3, type: 3, name: 'CAE', active: true },
@@ -28,29 +38,29 @@ const DocumentTypes = () => {
     { id: 5, type: 5, name: 'Oficio', active: true },
     { id: 6, type: 6, name: 'Parecer Técnico', active: true },
     { id: 7, type: 7, name: 'Posse', active: true },
-  ]);
+  ];
 
   const navigate = useNavigate();
 
-  const updateDocumentTypeStatus = async (id: number, index: number) => {
-    try {
-      // const { status } = await axios.patch(
-      //   `${process.env.REACT_APP_BACKEND_URL}temp/${id}`,
-      // );
+  // const updateDocumentTypeStatus = async (id: number, index: number) => {
+  //   try {
+  //     // const { status } = await axios.patch(
+  //     //   `${process.env.REACT_APP_BACKEND_URL}temp/${id}`,
+  //     // );
 
-      // if (status !== 200) {
-      //   throw Error('Ocorreu um erro ao tentar editar o Tipo de Documento');
-      // }
+  //     // if (status !== 200) {
+  //     //   throw Error('Ocorreu um erro ao tentar editar o Tipo de Documento');
+  //     // }
 
-      const changedDocumentTypes = [...documentTypes];
-      const updatedDocumentType = { ...documentTypes[index] };
+  //     const changedDocumentTypes = [...documentTypes];
+  //     const updatedDocumentType = { ...documentTypes[index] };
 
-      updatedDocumentType.active = !updatedDocumentType.active;
-      changedDocumentTypes.splice(index, 1, updatedDocumentType);
+  //     updatedDocumentType.active = !updatedDocumentType.active;
+  //     changedDocumentTypes.splice(index, 1, updatedDocumentType);
 
-      setDocumentTypes(changedDocumentTypes);
-    } catch (error) {}
-  };
+  //     setDocumentTypes(changedDocumentTypes);
+  //   } catch (error) {}
+  // };
 
   return (
     <Div mt="1rem">
@@ -111,7 +121,7 @@ const DocumentTypes = () => {
                 Tipo do Documento
               </Div>
               <Div as="th" justifySelf="end" mr="2.5rem">
-                Status
+                {/* Status */}
               </Div>
               <Div as="th" justifySelf="end" mr="1.5rem">
                 Acesso
@@ -127,7 +137,7 @@ const DocumentTypes = () => {
             mt="0.5rem"
             className="scroll_table"
           >
-            {documentTypes.map((documentType, index) => {
+            {documentTypes.map((documentType) => {
               return (
                 <Grid
                   key={documentType.id}
@@ -165,7 +175,7 @@ const DocumentTypes = () => {
                       md: 'end',
                     }}
                   >
-                    <DefaultButton
+                    {/* <DefaultButton
                       width="8rem"
                       height="2rem"
                       bg={
@@ -183,7 +193,7 @@ const DocumentTypes = () => {
                       <Text color="white" fontSize="1.1rem">
                         {documentType?.active ? 'Ativo' : 'Inativo'}
                       </Text>
-                    </DefaultButton>
+                    </DefaultButton> */}
                   </Div>
                   <Div
                     as="td"
