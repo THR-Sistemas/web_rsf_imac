@@ -15,6 +15,7 @@ import ConfirmEmail from 'images/Icons/confirmaEmail.png';
 import Input from 'components/styled/Inputs/Input';
 import { AuthContext } from 'contexts/Auth/AuthContext';
 import Text from 'components/styled/Texts/Text';
+import Flex from 'components/styled/Containers/Flex';
 
 function SingIn() {
   const [showModal, setShowModal] = useState(false);
@@ -100,7 +101,16 @@ function SingIn() {
   return (
     <>
       <div className="AppImac">
-        {initialBack && <Div className="startBackground"></Div>}
+        {initialBack && (
+          <Div
+            display={{
+              xsm: 'none',
+              sm: 'none',
+              lg: 'flex',
+            }}
+            className="startBackground"
+          ></Div>
+        )}
         {principal && (
           <header className="App-header">
             {showModal ? (
@@ -190,12 +200,20 @@ function SingIn() {
               </Modal>
             ) : null}
             <img src={Ellipse} className="App-ellipse" alt="Ellipse" />
-            <div className="login">
-              <div>
-                <div id="imacLogo">
+            <Div
+              width={{
+                xsm: '80%',
+                sm: '45%',
+                lg: '30%',
+              }}
+              height="68%"
+              className="login"
+            >
+              <Div marginTop="50px">
+                <Div>
                   <ImacLogo footerLogo="true" />
-                </div>
-                <div className="loginData">
+                </Div>
+                <Div className="loginData">
                   <H6Bold>CPF</H6Bold>
                   <Input
                     name="cpf"
@@ -236,23 +254,40 @@ function SingIn() {
                       </Text>
                     </>
                   )}
-                </div>
-                <div className="cpfSelection">
-                  <input className="checkbox" type="checkbox" />
-                  <Small>Lembrar CPF</Small>
-                </div>
-                <a onClick={openModal}>
-                  <SmallBold color="#D6DF24" className="forgotPassword">
-                    Esqueci minha senha
-                  </SmallBold>
-                </a>
-              </div>
+                </Div>
+                <Flex
+                  alignSelf="center"
+                  alignItems="center"
+                  justifyContent="center"
+                >
+                  <Div
+                    width={{
+                      xsm: '45%',
+                      sm: '45%',
+                      lg: '30%',
+                    }}
+                    mr={{
+                      xsm: '0%',
+                      lg: '60px',
+                    }}
+                    ml={{
+                      xsm: '0%',
+                    }}
+                  >
+                    <input className="checkbox" type="checkbox" />
+                    <Small>Lembrar CPF</Small>
+                  </Div>
+                  <a onClick={openModal}>
+                    <SmallBold color="#D6DF24">Esqueci minha senha</SmallBold>
+                  </a>
+                </Flex>
+              </Div>
               <Div position="relative" marginTop="30px">
                 <ButtonLogin name="ENTRAR" onClick={handleLogin}>
                   ENTRAR
                 </ButtonLogin>
               </Div>
-              <div>
+              <Div>
                 <Link
                   style={{
                     top: '10%',
@@ -263,16 +298,28 @@ function SingIn() {
                 >
                   <SmallBold color="#D6DF24">Cadastre-se</SmallBold>
                 </Link>
-              </div>
-            </div>
-            <div className="aviso">
+              </Div>
+            </Div>
+            <Div
+              width={{
+                xsm: '85%',
+                sm: '35%',
+                lg: '30%',
+              }}
+              height={{
+                xsm: '35%',
+                sm: '15%',
+                lg: '20%',
+              }}
+              className="aviso"
+            >
               <SmallBold>
                 O Instituto de Meio Ambiente do Acre – IMAC, Autarquia Estadual,
                 foi criada através da lei nº 851,de 23 de outubro de 1986 e tem
                 como princípio básico ser o executor da política ambiental do
                 Estado, dentro dos preceitos estabelecidos pela Lei nº 1117/94.
               </SmallBold>
-            </div>
+            </Div>
           </header>
         )}
       </div>

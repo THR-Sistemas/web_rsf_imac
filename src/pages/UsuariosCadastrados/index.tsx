@@ -71,17 +71,23 @@ const UsuariosCadastrados = () => {
               sm: '1.7rem',
               lg: '2rem',
             }}
+            mr={{
+              xsm: '-48px',
+            }}
             textAlign="center"
           >
             Cadastro de Usuário
           </Text>
-          <Flex alignItems="center" mt={{ xsm: '1rem', md: '0rem' }}>
+          <Div
+            mt={{ xsm: '1rem', md: '0rem' }}
+            display={{ lg: 'flex', xsm: 'none', sm: 'none' }}
+          >
             <SearchBar
               handleSearch={handleSearchTerm}
               activeOnMobile={setShowSearchBarInMobile}
               isActiveOnMobile={showSearchBarInMobile}
             />
-          </Flex>
+          </Div>
         </Grid>
       </Flex>
       {users.map((i) => (

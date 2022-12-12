@@ -147,7 +147,7 @@ const Footer = ({ currentPage, pages, pageReducer }: Props) => {
                 console.log('Congratulations');
               }}
             >
-              CADASTRAR PROPIEDADE
+              CADASTRAR PROPRIEDADE
             </DefaultButton>
           )}
         </Flex>
