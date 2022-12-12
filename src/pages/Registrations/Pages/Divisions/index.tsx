@@ -11,9 +11,12 @@ import axios from 'axios';
 import { Link, useNavigate } from 'react-router-dom';
 
 interface DivisionListItem {
-  id?: number;
-  label?: string;
-  isActive?: boolean;
+  id?: string;
+  name?: string;
+  active?: boolean;
+  groups?: Array<string>;
+  creation_date?: string;
+  modified_date?: string;
 }
 
 const Divisions = () => {
@@ -22,24 +25,35 @@ const Divisions = () => {
   const [selectedDivision, setSelectedDivision] =
     useState<DivisionListItem | null>(null);
 
+  const [showModal, setShowModal] = useState<boolean>(false);
+
   const navigate = useNavigate();
+
+  const token = localStorage.getItem('accessToken');
 
   const createDivision = async (newDivision: DivisionListItem) => {
     try {
-      const { data, status } = await axios.put(
-        `${process.env.REACT_APP_BACKEND_URL}temp/`,
+      const { data, status } = await axios.post(
+        `${process.env.REACT_APP_BACKEND_URL}activity/division/`,
         {
-          label: newDivision.label,
+          name: newDivision.name,
+          active: true,
+        },
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
         },
       );
 
-      if (status !== 200) {
+      if (status > 300) {
         throw Error('Ocorreu um erro tentar salvar a Divisão');
       }
 
-      setDivisions([...divisions, data.divisions]);
+      setDivisions([...divisions, data]);
 
       setSelectedDivision(null);
+      setShowModal(false);
     } catch (error) {
       console.log(error);
     }
@@ -47,14 +61,19 @@ const Divisions = () => {
 
   const updateDivisions = async (editedDivision: DivisionListItem) => {
     try {
-      const { status } = await axios.put(
-        `${process.env.REACT_APP_BACKEND_URL}temp/${editedDivision.id}`,
+      const { status } = await axios.patch(
+        `${process.env.REACT_APP_BACKEND_URL}activity/division/${editedDivision.id}/`,
         {
-          label: editedDivision.label,
+          name: editedDivision.name,
+        },
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
         },
       );
 
-      if (status !== 200) {
+      if (status > 300) {
         throw Error('Ocorreu um erro ao tentar editar a Divisão');
       }
 
@@ -67,25 +86,35 @@ const Divisions = () => {
       setDivisions(changedDivisions);
 
       setSelectedDivision(null);
+      setShowModal(false);
     } catch (error) {
       console.log(error);
     }
   };
 
-  const updateDivisionStatus = async (id: number, index: number) => {
+  const updateDivisionStatus = async (id: string, index: number) => {
     try {
+      const updatedDivisions = { ...divisions[index] };
+
       const { status } = await axios.patch(
-        `${process.env.REACT_APP_BACKEND_URL}temp/${id}`,
+        `${process.env.REACT_APP_BACKEND_URL}activity/division/${id}/`,
+        {
+          active: !updatedDivisions.active,
+        },
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        },
       );
 
-      if (status !== 200) {
+      if (status > 300) {
         throw Error('Ocorreu um erro ao tentar editar a Divisão');
       }
 
       const changedDivisions = [...divisions];
-      const updatedDivisions = { ...divisions[index] };
 
-      updatedDivisions.isActive = !updatedDivisions.isActive;
+      updatedDivisions.active = !updatedDivisions.active;
       changedDivisions.splice(index, 1, updatedDivisions);
 
       setDivisions(changedDivisions);
@@ -93,23 +122,27 @@ const Divisions = () => {
   };
 
   useEffect(() => {
-    setDivisions([
-      { id: 11, label: 'Test', isActive: false },
-      { id: 12, label: 'Test', isActive: true },
-      { id: 13, label: 'Test', isActive: false },
-      { id: 14, label: 'Test', isActive: false },
-      { id: 15, label: 'Test', isActive: true },
-      { id: 16, label: 'Test', isActive: false },
-      { id: 17, label: 'Test', isActive: true },
-      { id: 18, label: 'Test', isActive: false },
-      { id: 19, label: 'Test', isActive: true },
-      { id: 10, label: 'Test', isActive: false },
-    ]);
+    const getDivisions = async () => {
+      try {
+        const { data } = await axios.get(
+          `${process.env.REACT_APP_BACKEND_URL}activity/division/?offset=100`,
+          {
+            headers: {
+              Authorization: `Bearer ${token}`,
+            },
+          },
+        );
+
+        setDivisions(data);
+      } catch (error) {}
+    };
+
+    getDivisions();
   }, []);
 
   return (
     <Div mt="1rem">
-      <Modal show={!!selectedDivision} width="400px" height="400px">
+      <Modal show={showModal} width="400px" height="400px">
         <Flex
           width="100%"
           height="100%"
@@ -127,11 +160,11 @@ const Divisions = () => {
           </Text>
           <Input
             type="text"
-            defaultValue={selectedDivision?.label ?? ''}
+            value={selectedDivision?.name ?? ''}
             onChange={(e) =>
               setSelectedDivision({
                 ...selectedDivision,
-                label: e.target.value,
+                name: e.target.value,
               })
             }
             width="20rem"
@@ -152,7 +185,10 @@ const Divisions = () => {
               bg="dark-primary-100"
               fontSize="1.1rem"
               color="black"
-              onClick={() => setSelectedDivision(null)}
+              onClick={() => {
+                setShowModal(false);
+                setSelectedDivision(null);
+              }}
             >
               Cancelar
             </DefaultButton>
@@ -283,7 +319,7 @@ const Divisions = () => {
                 >
                   <Div as="td" justifySelf="start">
                     <Text fontWeight="bolder" fontSize="1.2rem">
-                      {divisionItem.label}
+                      {divisionItem.name}
                     </Text>
                   </Div>
                   <Div
@@ -297,7 +333,7 @@ const Divisions = () => {
                       width="8rem"
                       height="2rem"
                       bg={
-                        divisionItem?.isActive
+                        divisionItem?.active
                           ? 'blue-positive'
                           : 'dark-primary-200'
                       }
@@ -309,7 +345,7 @@ const Divisions = () => {
                       }
                     >
                       <Text color="white" fontSize="1.1rem">
-                        {divisionItem?.isActive ? 'Ativo' : 'Inativo'}
+                        {divisionItem?.active ? 'Ativo' : 'Inativo'}
                       </Text>
                     </DefaultButton>
                   </Div>
@@ -319,7 +355,10 @@ const Divisions = () => {
                       xsm: 'start',
                       md: 'end',
                     }}
-                    onClick={() => setSelectedDivision(divisionItem)}
+                    onClick={() => {
+                      setSelectedDivision(divisionItem);
+                      setShowModal(true);
+                    }}
                   >
                     <Img src="/images/black_edit_icon.svg" cursor="pointer" />
                   </Div>
@@ -346,7 +385,10 @@ const Divisions = () => {
           <Div
             width="fit-content"
             cursor="pointer"
-            onClick={() => setSelectedDivision({})}
+            onClick={() => {
+              setSelectedDivision({});
+              setShowModal(true);
+            }}
           >
             <Text textAlign="right" color="blue-positive" fontWeight="bolder">
               + Adicionar novo item

@@ -8,12 +8,16 @@ import Img from 'components/styled/Images/Img';
 import Input from 'components/styled/Inputs/Input';
 import Text from 'components/styled/Texts/Text';
 import axios from 'axios';
-import { Link } from 'react-router-dom';
+import { Link, useParams } from 'react-router-dom';
 
 interface DocumentListItem {
-  id?: number;
-  label?: string;
-  isActive?: boolean;
+  id?: string;
+  name?: string;
+  active?: boolean;
+  creation_date?: string;
+  modified_date?: string;
+  type?: number;
+  validity?: number;
 }
 
 const Documents = () => {
@@ -22,20 +26,32 @@ const Documents = () => {
   const [selectedDocument, setSelectedDocument] =
     useState<DocumentListItem | null>(null);
 
+  const token = localStorage.getItem('accessToken');
+
+  const params = useParams();
+
   const createDocument = async (newDocument: DocumentListItem) => {
     try {
-      const { data, status } = await axios.put(
-        `${process.env.REACT_APP_BACKEND_URL}temp/`,
+      const { data, status } = await axios.post(
+        `${process.env.REACT_APP_BACKEND_URL}support-table/`,
         {
-          label: newDocument.label,
+          name: newDocument.name,
+          type: params.id,
+          validity: 11,
+          active: true,
+        },
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
         },
       );
 
-      if (status !== 200) {
+      if (status > 300) {
         throw Error('Ocorreu um erro tentar salvar o novo Documento');
       }
 
-      setDocuments([...documents, data.document]);
+      setDocuments([...documents, data]);
 
       setSelectedDocument(null);
     } catch (error) {
@@ -43,49 +59,29 @@ const Documents = () => {
     }
   };
 
-  const updateDocument = async (editedDocument: DocumentListItem) => {
+  const updateDocumentStatus = async (id: string, index: number) => {
     try {
-      const { status } = await axios.put(
-        `${process.env.REACT_APP_BACKEND_URL}temp/${editedDocument.id}`,
+      const updatedDocument = { ...documents[index] };
+
+      const { status } = await axios.patch(
+        `${process.env.REACT_APP_BACKEND_URL}support-table/${id}/`,
         {
-          label: editedDocument.label,
+          active: !updatedDocument.active,
+        },
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
         },
       );
 
-      if (status !== 200) {
+      if (status > 300) {
         throw Error('Ocorreu um erro ao tentar editar o novo Documento');
       }
 
       const changedDocuments = [...documents];
 
-      const index = documents.findIndex(
-        (document) => document.id === editedDocument.id,
-      );
-
-      changedDocuments.splice(index, 1, editedDocument);
-
-      setDocuments(changedDocuments);
-
-      setSelectedDocument(null);
-    } catch (error) {
-      console.log(error);
-    }
-  };
-
-  const updateDocumentStatus = async (id: number, index: number) => {
-    try {
-      const { status } = await axios.patch(
-        `${process.env.REACT_APP_BACKEND_URL}temp/${id}`,
-      );
-
-      if (status !== 200) {
-        throw Error('Ocorreu um erro ao tentar editar o novo Documento');
-      }
-
-      const changedDocuments = [...documents];
-      const updatedDocument = { ...documents[index] };
-
-      updatedDocument.isActive = !updatedDocument.isActive;
+      updatedDocument.active = !updatedDocument.active;
       changedDocuments.splice(index, 1, updatedDocument);
 
       setDocuments(changedDocuments);
@@ -93,58 +89,22 @@ const Documents = () => {
   };
 
   useEffect(() => {
-    setDocuments([
-      {
-        id: 11,
-        label: 'Test',
-        isActive: false,
-      },
-      {
-        id: 12,
-        label: 'Test',
-        isActive: true,
-      },
-      {
-        id: 13,
-        label: 'Test',
-        isActive: false,
-      },
-      {
-        id: 14,
-        label: 'Test',
-        isActive: false,
-      },
-      {
-        id: 15,
-        label: 'Test',
-        isActive: true,
-      },
-      {
-        id: 16,
-        label: 'Test',
-        isActive: false,
-      },
-      {
-        id: 17,
-        label: 'Test',
-        isActive: true,
-      },
-      {
-        id: 18,
-        label: 'Test',
-        isActive: false,
-      },
-      {
-        id: 19,
-        label: 'Test',
-        isActive: true,
-      },
-      {
-        id: 10,
-        label: 'Test',
-        isActive: false,
-      },
-    ]);
+    const getDocumentsByType = async () => {
+      try {
+        const { data } = await axios.get(
+          `${process.env.REACT_APP_BACKEND_URL}support-table/?type=${params.id}`,
+          {
+            headers: {
+              Authorization: `Bearer ${token}`,
+            },
+          },
+        );
+
+        setDocuments(data);
+      } catch (error) {}
+    };
+
+    getDocumentsByType();
   }, []);
 
   return (
@@ -168,11 +128,11 @@ const Documents = () => {
             </Text>
             <Input
               type="text"
-              defaultValue={selectedDocument?.label || ''}
+              value={selectedDocument?.name || ''}
               onChange={(e) =>
                 setSelectedDocument({
                   ...selectedDocument,
-                  label: e.target.value,
+                  name: e.target.value,
                 })
               }
               width="20rem"
@@ -208,11 +168,7 @@ const Documents = () => {
               bg="green-primary-600"
               fontSize="1.1rem"
               color="white"
-              onClick={() =>
-                selectedDocument?.id
-                  ? updateDocument(selectedDocument!)
-                  : createDocument(selectedDocument!)
-              }
+              onClick={() => createDocument(selectedDocument!)}
             >
               Salvar
             </DefaultButton>
@@ -258,6 +214,26 @@ const Documents = () => {
                   }}
                 >
                   Cadastros
+                </Link>
+              </Div>
+              <Div as="td">
+                <Img
+                  src="/images/chevron_left.svg"
+                  style={{
+                    transform: 'rotate(180deg)',
+                  }}
+                />
+              </Div>
+              <Div as="td">
+                <Link
+                  to="/registrations/document-types"
+                  style={{
+                    textDecoration: 'none',
+                    color: '#909AAA',
+                    fontWeight: 'bolder',
+                  }}
+                >
+                  Tipos de Documentos
                 </Link>
               </Div>
               <Div as="td">
@@ -318,7 +294,7 @@ const Documents = () => {
                 >
                   <Div as="td" justifySelf="start">
                     <Text fontWeight="bolder" fontSize="1.2rem">
-                      {document.label}
+                      {document.name}
                     </Text>
                   </Div>
                   <Div
@@ -332,9 +308,7 @@ const Documents = () => {
                       width="8rem"
                       height="2rem"
                       bg={
-                        document?.isActive
-                          ? 'blue-positive'
-                          : 'dark-primary-200'
+                        document?.active ? 'blue-positive' : 'dark-primary-200'
                       }
                       border="0px"
                       borderRadius="1rem"
@@ -342,7 +316,7 @@ const Documents = () => {
                       onClick={() => updateDocumentStatus(document.id!, index)}
                     >
                       <Text color="white" fontSize="1.1rem">
-                        {document?.isActive ? 'Ativo' : 'Inativo'}
+                        {document?.active ? 'Ativo' : 'Inativo'}
                       </Text>
                     </DefaultButton>
                   </Div>

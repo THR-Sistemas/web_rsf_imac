@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import Flex from '../../../../components/styled/Containers/Flex';
 import Img from '../../../../components/styled/Images/Img';
+import Input from '../../../../components/styled/Inputs/Input';
 import Text from '../../../../components/styled/Texts/Text';
 
 const SpatialData = () => {
@@ -68,37 +69,48 @@ const SpatialData = () => {
                 Clique aqui
               </Text>
               <Text textAlign="center">
-                ou arraste o arquivo <br /> shapefile .shp
+                ou arraste o arquivo do <br /> documento
               </Text>
             </>
           )}
         </Flex>
       </Flex>
-
-      <Flex
-        as="label"
-        mt={{
-          xsm: '1rem',
-          md: '0rem',
-        }}
-        ml={{
-          xsm: '0rem',
-          md: '1rem',
-        }}
-        flexDirection="column"
-        position="relative"
-        top="4rem"
-        right="8rem"
-      ></Flex>
-
       {file && (
-        <Img
-          src="/images/map_background.jpg"
-          height="225px"
-          width="600px"
-          borderRadius="0.75rem"
-          marginTop="2rem"
-        />
+        <>
+          <Flex
+            as="label"
+            mt={{
+              xsm: '1rem',
+              md: '0rem',
+            }}
+            ml={{
+              xsm: '0rem',
+              md: '1rem',
+            }}
+            flexDirection="column"
+            position="relative"
+            top="4rem"
+            right="8rem"
+          >
+            <Input
+              type="text"
+              width="20rem"
+              height="2.5rem"
+              border="2px solid #DCDCDC"
+              borderRadius="0.6rem"
+              pl="1rem"
+              fontSize="1rem"
+              opacity="0.8"
+            />
+          </Flex>
+
+          <Img
+            src="/images/map_background.jpg"
+            height="225px"
+            width="600px"
+            borderRadius="0.75rem"
+          />
+        </>
       )}
     </Flex>
   );
