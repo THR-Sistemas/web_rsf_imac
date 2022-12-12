@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import Modal from 'components/Modal';
 import DefaultButton from 'components/styled/Buttons/DefaultButton';
 import Div from 'components/styled/Containers/Div';
@@ -11,32 +11,52 @@ import axios from 'axios';
 import { Link } from 'react-router-dom';
 
 interface AreaListItem {
-  id?: number;
-  label?: string;
-  isActive?: boolean;
+  id?: string;
+  name?: string;
+  active?: boolean;
+  creation_date?: string;
+  modified_date?: string;
+  type?: number;
+  validity?: number;
 }
 
 const Area = () => {
   const [areas, setAreas] = useState<Array<AreaListItem>>([]);
 
-  const [selectedArea, setSelectedArea] = useState<AreaListItem | null>(null);
+  const [selectedArea, setSelectedArea] = useState<AreaListItem>({ name: '' });
+
+  const token = localStorage.getItem('accessToken');
+  const [showModal, setShowModal] = useState<boolean>(false);
+
+  const inputRef = useRef<HTMLInputElement>(null);
 
   const createArea = async (newArea: AreaListItem) => {
     try {
-      const { data, status } = await axios.put(
-        `${process.env.REACT_APP_BACKEND_URL}temp/`,
+      const { data, status } = await axios.post(
+        `${process.env.REACT_APP_BACKEND_URL}support-table/`,
         {
-          label: newArea.label,
+          name: newArea.name,
+          type: 9,
+          validity: 11,
+          active: true,
+        },
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
         },
       );
 
-      if (status !== 200) {
+      if (status > 300) {
         throw Error('Ocorreu um erro tentar salvar a Divisão de Atendimento');
       }
 
-      setAreas([...areas, data.area]);
+      setAreas([...areas, data]);
 
-      setSelectedArea(null);
+      setSelectedArea((previous) => {
+        return { ...previous, name: '', id: '' };
+      });
+      setShowModal(false);
     } catch (error) {
       console.log(error);
     }
@@ -44,14 +64,19 @@ const Area = () => {
 
   const updatedArea = async (editedArea: AreaListItem) => {
     try {
-      const { status } = await axios.put(
-        `${process.env.REACT_APP_BACKEND_URL}temp/${editedArea.id}`,
+      const { status } = await axios.patch(
+        `${process.env.REACT_APP_BACKEND_URL}support-table/${editedArea.id}/`,
         {
-          label: editedArea.label,
+          name: editedArea.name,
+        },
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
         },
       );
 
-      if (status !== 200) {
+      if (status > 300) {
         throw Error(
           'Ocorreu um erro ao tentar editar a Divisão de Atendimento',
         );
@@ -65,28 +90,40 @@ const Area = () => {
 
       setAreas(changedAreas);
 
-      setSelectedArea(null);
+      setSelectedArea((previous) => {
+        return { ...previous, name: '', id: '' };
+      });
+      setShowModal(false);
     } catch (error) {
       console.log(error);
     }
   };
 
-  const updatedAreaStatus = async (id: number, index: number) => {
+  const updatedAreaStatus = async (id: string, index: number) => {
     try {
+      const updatedAreas = { ...areas[index] };
+
       const { status } = await axios.patch(
-        `${process.env.REACT_APP_BACKEND_URL}temp/${id}`,
+        `${process.env.REACT_APP_BACKEND_URL}support-table/${id}/`,
+        {
+          active: !updatedAreas.active,
+        },
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        },
       );
 
-      if (status !== 200) {
+      if (status > 300) {
         throw Error(
           'Ocorreu um erro ao tentar editar a Divisão de Atendimento',
         );
       }
 
       const changedAreas = [...areas];
-      const updatedAreas = { ...areas[index] };
 
-      updatedAreas.isActive = !updatedAreas.isActive;
+      updatedAreas.active = !updatedAreas.active;
       changedAreas.splice(index, 1, updatedAreas);
 
       setAreas(changedAreas);
@@ -94,23 +131,27 @@ const Area = () => {
   };
 
   useEffect(() => {
-    setAreas([
-      { id: 11, label: 'Test', isActive: false },
-      { id: 12, label: 'Test', isActive: true },
-      { id: 13, label: 'Test', isActive: false },
-      { id: 14, label: 'Test', isActive: false },
-      { id: 15, label: 'Test', isActive: true },
-      { id: 16, label: 'Test', isActive: false },
-      { id: 17, label: 'Test', isActive: true },
-      { id: 18, label: 'Test', isActive: false },
-      { id: 19, label: 'Test', isActive: true },
-      { id: 10, label: 'Test', isActive: false },
-    ]);
+    const getAreas = async () => {
+      try {
+        const { data } = await axios.get(
+          `${process.env.REACT_APP_BACKEND_URL}support-table/?type=9`,
+          {
+            headers: {
+              Authorization: `Bearer ${token}`,
+            },
+          },
+        );
+
+        setAreas(data);
+      } catch (error) {}
+    };
+
+    getAreas();
   }, []);
 
   return (
     <Div mt="1rem">
-      <Modal show={!!selectedArea} width="400px" height="400px">
+      <Modal show={showModal} width="400px" height="400px">
         <Flex
           width="100%"
           height="100%"
@@ -128,11 +169,12 @@ const Area = () => {
           </Text>
           <Input
             type="text"
-            defaultValue={selectedArea?.label ?? ''}
+            value={selectedArea!.name}
+            ref={inputRef}
             onChange={(e) =>
               setSelectedArea({
                 ...selectedArea,
-                label: e.target.value,
+                name: e.target.value,
               })
             }
             width="20rem"
@@ -153,7 +195,12 @@ const Area = () => {
               bg="dark-primary-100"
               fontSize="1.1rem"
               color="black"
-              onClick={() => setSelectedArea(null)}
+              onClick={() => {
+                setShowModal(false);
+                setSelectedArea((previous) => {
+                  return { ...previous, name: '' };
+                });
+              }}
             >
               Cancelar
             </DefaultButton>
@@ -281,7 +328,7 @@ const Area = () => {
                 >
                   <Div as="td" justifySelf="start">
                     <Text fontWeight="bolder" fontSize="1.2rem">
-                      {area.label}
+                      {area.name}
                     </Text>
                   </Div>
                   <Div
@@ -294,14 +341,14 @@ const Area = () => {
                     <DefaultButton
                       width="8rem"
                       height="2rem"
-                      bg={area?.isActive ? 'blue-positive' : 'dark-primary-200'}
+                      bg={area?.active ? 'blue-positive' : 'dark-primary-200'}
                       border="0px"
                       borderRadius="1rem"
                       cursor="pointer"
                       onClick={() => updatedAreaStatus(area.id!, index)}
                     >
                       <Text color="white" fontSize="1.1rem">
-                        {area?.isActive ? 'Ativo' : 'Inativo'}
+                        {area?.active ? 'Ativo' : 'Inativo'}
                       </Text>
                     </DefaultButton>
                   </Div>
@@ -311,7 +358,10 @@ const Area = () => {
                       xsm: 'start',
                       md: 'end',
                     }}
-                    onClick={() => setSelectedArea(area)}
+                    onClick={() => {
+                      setSelectedArea(area);
+                      setShowModal(true);
+                    }}
                   >
                     <Img src="/images/black_edit_icon.svg" cursor="pointer" />
                   </Div>
@@ -324,7 +374,12 @@ const Area = () => {
           <Div
             width="fit-content"
             cursor="pointer"
-            onClick={() => setSelectedArea({})}
+            onClick={() => {
+              setSelectedArea((previous) => {
+                return { ...previous };
+              });
+              setShowModal(true);
+            }}
           >
             <Text textAlign="right" color="blue-positive" fontWeight="bolder">
               + Adicionar novo item

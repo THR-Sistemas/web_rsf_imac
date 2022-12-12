@@ -11,10 +11,13 @@ import axios from 'axios';
 import { Link } from 'react-router-dom';
 
 interface LicenseTypeListItem {
-  id?: number;
-  label?: string;
-  effectiveDateInDays?: number;
-  isActive?: boolean;
+  id?: string;
+  name?: string;
+  active?: boolean;
+  creation_date?: string;
+  modified_date?: string;
+  type?: number;
+  validity?: number;
 }
 
 const LicenseType = () => {
@@ -25,24 +28,37 @@ const LicenseType = () => {
   const [selectedLicenseType, setSelectedLicenseType] =
     useState<LicenseTypeListItem | null>(null);
 
+  const token = localStorage.getItem('accessToken');
+
+  const [showModal, setShowModal] = useState<boolean>(false);
+
   const createLicenseType = async (newLicenseType: LicenseTypeListItem) => {
     try {
-      const { data, status } = await axios.put(
-        `${process.env.REACT_APP_BACKEND_URL}temp/`,
+      const { data, status } = await axios.post(
+        `${process.env.REACT_APP_BACKEND_URL}support-table/`,
         {
-          label: newLicenseType.label,
+          name: newLicenseType.name,
+          type: 12,
+          validity: newLicenseType.validity,
+          active: true,
+        },
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
         },
       );
 
-      if (status !== 200) {
+      if (status > 300) {
         throw Error(
           'Ocorreu um erro tentar salvar a nova Tipologia de Licença',
         );
       }
 
-      setLicenseTypes([...licenseTypes, data.licenseType]);
+      setLicenseTypes([...licenseTypes, data]);
 
       setSelectedLicenseType(null);
+      setShowModal(false);
     } catch (error) {
       console.log(error);
     }
@@ -52,15 +68,20 @@ const LicenseType = () => {
     edittedLicenseType: LicenseTypeListItem,
   ) => {
     try {
-      console.log(edittedLicenseType);
-      const { status } = await axios.put(
-        `${process.env.REACT_APP_BACKEND_URL}temp/${edittedLicenseType.id}`,
+      const { status } = await axios.patch(
+        `${process.env.REACT_APP_BACKEND_URL}support-table/${edittedLicenseType.id}/`,
         {
-          label: edittedLicenseType.label,
+          name: edittedLicenseType.name,
+          validity: edittedLicenseType.validity,
+        },
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
         },
       );
 
-      if (status !== 200) {
+      if (status > 300) {
         throw Error('Ocorreu um erro ao tentar editar a Tipologia de Licença');
       }
 
@@ -75,25 +96,35 @@ const LicenseType = () => {
       setLicenseTypes(changedlicenseTypes);
 
       setSelectedLicenseType(null);
+      setShowModal(false);
     } catch (error) {
       console.log(error);
     }
   };
 
-  const updatedLicenseTypeStatus = async (id: number, index: number) => {
+  const updatedLicenseTypeStatus = async (id: string, index: number) => {
     try {
+      const updatedlicenseTypes = { ...licenseTypes[index] };
+
       const { status } = await axios.patch(
-        `${process.env.REACT_APP_BACKEND_URL}temp/${id}`,
+        `${process.env.REACT_APP_BACKEND_URL}support-table/${id}/`,
+        {
+          active: !updatedlicenseTypes.active,
+        },
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        },
       );
 
-      if (status !== 200) {
+      if (status > 300) {
         throw Error('Ocorreu um erro ao tentar editar a Tipologia da Licença');
       }
 
       const changedlicenseTypes = [...licenseTypes];
-      const updatedlicenseTypes = { ...licenseTypes[index] };
 
-      updatedlicenseTypes.isActive = !updatedlicenseTypes.isActive;
+      updatedlicenseTypes.active = !updatedlicenseTypes.active;
       changedlicenseTypes.splice(index, 1, updatedlicenseTypes);
 
       setLicenseTypes(changedlicenseTypes);
@@ -101,73 +132,27 @@ const LicenseType = () => {
   };
 
   useEffect(() => {
-    setLicenseTypes([
-      {
-        id: 11,
-        label: 'Test',
-        effectiveDateInDays: Math.round(Math.random() * 1000),
-        isActive: false,
-      },
-      {
-        id: 12,
-        label: 'Test',
-        effectiveDateInDays: Math.round(Math.random() * 1000),
-        isActive: true,
-      },
-      {
-        id: 13,
-        label: 'Test',
-        effectiveDateInDays: Math.round(Math.random() * 1000),
-        isActive: false,
-      },
-      {
-        id: 14,
-        label: 'Test',
-        effectiveDateInDays: Math.round(Math.random() * 1000),
-        isActive: false,
-      },
-      {
-        id: 15,
-        label: 'Test',
-        effectiveDateInDays: Math.round(Math.random() * 1000),
-        isActive: true,
-      },
-      {
-        id: 16,
-        label: 'Test',
-        effectiveDateInDays: Math.round(Math.random() * 1000),
-        isActive: false,
-      },
-      {
-        id: 17,
-        label: 'Test',
-        effectiveDateInDays: Math.round(Math.random() * 1000),
-        isActive: true,
-      },
-      {
-        id: 18,
-        label: 'Test',
-        effectiveDateInDays: Math.round(Math.random() * 1000),
-        isActive: false,
-      },
-      {
-        id: 19,
-        label: 'Test',
-        effectiveDateInDays: Math.round(Math.random() * 1000),
-        isActive: true,
-      },
-      {
-        id: 10,
-        label: 'Test',
-        effectiveDateInDays: Math.round(Math.random() * 1000),
-        isActive: false,
-      },
-    ]);
+    const getLicenseTypes = async () => {
+      try {
+        const { data } = await axios.get(
+          `${process.env.REACT_APP_BACKEND_URL}support-table/?type=12`,
+          {
+            headers: {
+              Authorization: `Bearer ${token}`,
+            },
+          },
+        );
+
+        setLicenseTypes(data);
+      } catch (error) {}
+    };
+
+    getLicenseTypes();
   }, []);
 
   return (
     <Div mt="1rem">
-      <Modal show={!!selectedLicenseType} width="400px" height="400px">
+      <Modal show={!!showModal} width="400px" height="400px">
         <Flex
           width="100%"
           height="100%"
@@ -187,13 +172,13 @@ const LicenseType = () => {
             </Text>
             <Input
               type="text"
-              defaultValue={selectedLicenseType?.label || ''}
-              onChange={(e) =>
+              value={selectedLicenseType?.name || ''}
+              onChange={(e) => {
                 setSelectedLicenseType({
                   ...selectedLicenseType,
-                  label: e.target.value,
-                })
-              }
+                  name: e.target.value,
+                });
+              }}
               width="20rem"
               height="2.5rem"
               pl="1rem"
@@ -206,15 +191,15 @@ const LicenseType = () => {
 
           <Div mt="1.5rem">
             <Text as="label" mt="1.5rem" fontWeight="bolder">
-              Valor
+              Vigência (em dias)
             </Text>
             <Input
               type="number"
-              defaultValue={selectedLicenseType?.effectiveDateInDays}
+              value={selectedLicenseType?.validity || ''}
               onChange={(e) =>
                 setSelectedLicenseType({
                   ...selectedLicenseType,
-                  effectiveDateInDays: +e.target.value,
+                  validity: +e.target.value,
                 })
               }
               width="20rem"
@@ -236,7 +221,10 @@ const LicenseType = () => {
               bg="dark-primary-100"
               fontSize="1.1rem"
               color="black"
-              onClick={() => setSelectedLicenseType(null)}
+              onClick={() => {
+                setSelectedLicenseType(null);
+                setShowModal(false);
+              }}
             >
               Cancelar
             </DefaultButton>
@@ -365,7 +353,7 @@ const LicenseType = () => {
                 >
                   <Div as="td" justifySelf="start">
                     <Text fontWeight="bolder" fontSize="1.2rem">
-                      {licenseType.label}
+                      {licenseType.name}
                     </Text>
                   </Div>
                   <Div
@@ -380,7 +368,7 @@ const LicenseType = () => {
                     }}
                   >
                     <Text fontWeight="bolder" fontSize="1.2rem">
-                      {licenseType.effectiveDateInDays} Dias
+                      {licenseType.validity} Dias
                     </Text>
                   </Div>
                   <Div
@@ -394,7 +382,7 @@ const LicenseType = () => {
                       width="8rem"
                       height="2rem"
                       bg={
-                        licenseType?.isActive
+                        licenseType?.active
                           ? 'blue-positive'
                           : 'dark-primary-200'
                       }
@@ -406,7 +394,7 @@ const LicenseType = () => {
                       }
                     >
                       <Text color="white" fontSize="1.1rem">
-                        {licenseType?.isActive ? 'Ativo' : 'Inativo'}
+                        {licenseType?.active ? 'Ativo' : 'Inativo'}
                       </Text>
                     </DefaultButton>
                   </Div>
@@ -416,7 +404,10 @@ const LicenseType = () => {
                       xsm: 'start',
                       md: 'end',
                     }}
-                    onClick={() => setSelectedLicenseType(licenseType)}
+                    onClick={() => {
+                      setSelectedLicenseType(licenseType);
+                      setShowModal(true);
+                    }}
                   >
                     <Img src="/images/black_edit_icon.svg" cursor="pointer" />
                   </Div>
@@ -429,7 +420,10 @@ const LicenseType = () => {
           <Div
             width="fit-content"
             cursor="pointer"
-            onClick={() => setSelectedLicenseType({})}
+            onClick={() => {
+              setShowModal(true);
+              setSelectedLicenseType({});
+            }}
           >
             <Text textAlign="right" color="blue-positive" fontWeight="bolder">
               + Adicionar novo item

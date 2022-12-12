@@ -44,7 +44,13 @@ const FormSelect = ({
   };
 
   useEffect(() => {
-    formContext.register(validationName);
+    if (formContext) {
+      formContext.register(validationName);
+
+      const value = formContext.getValues(validationName);
+
+      if (value) setSelectedOption(value);
+    }
   }, []);
 
   return (

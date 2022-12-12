@@ -31,6 +31,7 @@ import Area from 'pages/Registrations/Pages/Area';
 import Divisions from 'pages/Registrations/Pages/Divisions';
 import Groups from 'pages/Registrations/Pages/Groups';
 import Activities from 'pages/Registrations/Pages/Activities';
+import ActivityDocuments from 'pages/Registrations/Pages/ActivityDocuments';
 
 function Routing() {
   return (
@@ -68,6 +69,11 @@ function Routing() {
               path="divisions/:id/groups/:groupId/activities"
               element={<Activities />}
             />
+            <Route
+              path="divisions/:id/groups/:groupId/activities/:activityId/documents"
+              element={<ActivityDocuments />}
+            />
+
             <Route path="instituition" element={<Instituition />} />
             <Route path="applicant-type" element={<ApplicantType />} />
             <Route path="license-type" element={<LicenseType />} />
