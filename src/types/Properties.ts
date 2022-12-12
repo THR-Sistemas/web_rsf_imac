@@ -1,4 +1,8 @@
+import { IActivity } from './Activity';
+import { IDivision } from './Division';
+import { IGroup } from './Group';
 import { IPaginate } from './Pagination';
+import { ITypology } from './Typology';
 
 export interface IProperties {
   id: string;
@@ -19,6 +23,22 @@ export interface IProperties {
   file: string;
 }
 
+export interface IPropertyLicenses {
+  id: string;
+  property: IProperties;
+  division: IDivision;
+  group: IGroup;
+  activity: IActivity;
+  typology: ITypology;
+  creation_date: string;
+  modified_date: string;
+}
+
 export interface IPropertiesPaginate extends IPaginate<IProperties> {
   results: IProperties[];
+}
+
+export interface IPropertyLicensesPaginate
+  extends IPaginate<IPropertyLicenses> {
+  results: IPropertyLicenses[];
 }

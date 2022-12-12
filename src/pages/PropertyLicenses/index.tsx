@@ -1,5 +1,6 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
+import { getPropertyLicenses } from 'services/http/properties';
 import SearchBar from '../../components/SearchBar';
 import DefaultButton from '../../components/styled/Buttons/DefaultButton';
 import Div from '../../components/styled/Containers/Div';
@@ -11,14 +12,14 @@ import {
   Pagination,
   TableHeader,
 } from '../../components/Tables/DataTable/types';
+import { format } from 'date-fns';
 
 interface PropertyLicenseDataTable {
-  id: number;
+  id: string;
   requestDate: string;
-  licenseType: string;
+  licenseTypology: string;
   activity: string;
   dueDate: string;
-  city: string;
   status: string;
 }
 
@@ -33,7 +34,8 @@ const PropertyLicenses = () => {
     totalPages: 1,
   });
   const navigate = useNavigate();
-  const params = useParams();
+  const { id } = useParams();
+  const maxRowNumber = 10;
 
   const tableHeader: Array<TableHeader> = [
     { label: 'Data da Solicitação' },
@@ -56,26 +58,41 @@ const PropertyLicenses = () => {
 
   const fetchData = async (orderBy?: string) => {
     try {
-      // const response = await axios.get(`approval-panel${orderBy ? `?order${orderBy}` : ''}`)
+      const response = await getPropertyLicenses({
+        property: id,
+        limit: maxRowNumber,
+        offset: pages.currentPage * maxRowNumber,
+      });
 
       const data: Array<PropertyLicenseDataTable> = [];
 
-      for (let index = 0; index < 10; index++) {
-        const temp = {
-          id: Math.round(Math.random() * 10000),
-          requestDate: '10/10/1999',
-          licenseType: '10/10/2022',
-          activity: '000000000000',
-          dueDate: 'Case de nome mocado ' + Math.round(Math.random() * 100),
-          status: 'Tipo mocado ' + Math.round(Math.random() * 100),
-        } as PropertyLicenseDataTable;
+      response?.results.forEach(
+        ({
+          id: responseId,
+          creation_date,
+          modified_date,
+          typology,
+          activity,
+        }) => {
+          const temp: PropertyLicenseDataTable = {
+            id: responseId,
+            requestDate: format(new Date(creation_date), 'dd/MM/yyyy'),
+            licenseTypology: typology?.name,
+            activity: activity?.name,
+            dueDate: format(new Date(modified_date), 'dd/MM/yyyy'),
+            status: 'Pendente',
+          };
 
-        data.push(temp);
-      }
+          data.push(temp);
+        },
+      );
 
       setPropertires((previous) => [...previous, ...data]);
 
-      const pagination = { currentPage: pages.currentPage + 1, totalPages: 10 };
+      const pagination = {
+        currentPage: pages.currentPage + 1,
+        totalPages: +response?.count / maxRowNumber,
+      };
       console.log(orderBy);
 
       // if (orderBy) {
@@ -140,7 +157,7 @@ const PropertyLicenses = () => {
           tableData={properties}
           columns={[
             'requestDate',
-            'licenseType',
+            'licenseTypology',
             'activity',
             'dueDate',
             'status',
@@ -177,7 +194,7 @@ const PropertyLicenses = () => {
             md: '1.25rem',
           }}
           cursor="pointer"
-          onClick={() => navigate(`/properties/${params.id}/licenses/register`)}
+          onClick={() => navigate(`/properties/${id}/licenses/register`)}
         >
           SOLICITAR NOVA LICENÇA
         </DefaultButton>
