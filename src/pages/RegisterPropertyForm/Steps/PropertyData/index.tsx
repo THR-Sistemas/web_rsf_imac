@@ -5,6 +5,7 @@ import Grid from 'components/styled/Containers/Grid';
 import FormInput from 'components/Inputs/FormInput';
 import FormSelect, { FormSelectOption } from 'components/Selects/FormSelect';
 import MaskedInput from 'components/Inputs/MaskedInput';
+import { CELLPHONE_MASK, CEP_MASK } from 'utils/constants';
 import axios from 'axios';
 
 interface Props {
@@ -12,7 +13,7 @@ interface Props {
 }
 
 const PropertyData = ({ methods }: Props) => {
-  const { register, watch, setValue, getValues } = useFormContext();
+  const { register, watch, setValue } = useFormContext();
   const zipCodeLastSearch = useRef<string>('');
 
   const instituitions = useRef<Array<FormSelectOption>>([]);
@@ -93,6 +94,7 @@ const PropertyData = ({ methods }: Props) => {
           validationName="propertyData.car"
           mask={Number}
           errors={methods.formState.errors?.propertyData?.car}
+          disabled={true}
         />
       </Div>
       <Div
@@ -156,8 +158,8 @@ const PropertyData = ({ methods }: Props) => {
           label="Celular"
           register={register}
           validationName="propertyData.cellphone"
-          mask="(00) 00000-0000"
           errors={methods.formState.errors?.propertyData?.cellphone}
+          mask={CELLPHONE_MASK}
         />
       </Div>
       <Div
@@ -189,8 +191,8 @@ const PropertyData = ({ methods }: Props) => {
           label="CEP"
           register={register}
           validationName="propertyData.zipCode"
-          mask="00000-000"
           errors={methods.formState.errors?.propertyData?.zipCode}
+          mask={CEP_MASK}
         />
       </Div>
       <Div

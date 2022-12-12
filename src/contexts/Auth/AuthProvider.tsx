@@ -33,7 +33,7 @@ export const AuthProvider = ({ children }: { children: JSX.Element }) => {
       if (status !== 200) return false;
 
       // User mockado para teste
-      if (cpfCnpj === '723.191.770-43') {
+      if (cpfCnpj === '72319177043') {
         setUser({
           id: 1,
           name: 'User Admin',
@@ -49,39 +49,39 @@ export const AuthProvider = ({ children }: { children: JSX.Element }) => {
         });
       }
 
-      // ERRO DE CORS AO ENVIAR O HEADER Authorization
-      // const response = await axios.get(
-      //   `${process.env.REACT_APP_BACKEND_URL}users/me/`,
-      //   {
-      //     headers: {
-      //       Authorization: `Bearer ${data.access}`,
-      //     },
-      //   },
-      // );
-
       //!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
       //                              IMPORTANT
       // CHANGE TOKEN THAT IS RETRIEVING VALUE
       // FROM A FIXED USER
       //!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-      // const token = await axios.post(
-      //   'https://crm.justutorial.com.br/api/token/',
-      //   { username: '723.191.770-43', password: '123456789' },
-      // );
-      // console.log('VERIFICAR ESSE ARQUIVO QUANDO LOGIN FOR DESENVOLVIDO');
+      const token = await axios.post(
+        'https://crm.justutorial.com.br/api/token/',
+        { username: '72319177043', password: '123456789' },
+      );
+      console.log('VERIFICAR ESSE ARQUIVO QUANDO LOGIN FOR DESENVOLVIDO');
 
-      // const data: User = {
-      //   id: 1,
-      //   name: 'Matheus',
-      //   cpfCnpj: '15426859885',
-      //   token: token.data?.access,
-      //   isAdmin: true,
-      // };
+      const response = await axios.get(
+        `${process.env.REACT_APP_BACKEND_URL}users/me/`,
+        {
+          headers: {
+            Authorization: `Bearer ${token.data?.access}`,
+          },
+        },
+      );
+
+      const userData: User = {
+        id: 0,
+        name: '',
+        cpfCnpj: '',
+        isAdmin: false,
+        ...response?.data,
+        token: token?.data?.access,
+      };
 
       if (status !== 200 || !data) return false;
 
-      // setUser(data);
-      setToken(data.access);
+      setUser(userData);
+      setToken(userData?.token);
     } catch (error) {
       return false;
     }

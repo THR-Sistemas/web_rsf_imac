@@ -1,11 +1,12 @@
 import React, { useEffect, useRef, useState } from 'react';
+import MaskedInput from 'components/Inputs/MaskedInput';
+import { CELLPHONE_MASK, CEP_MASK, CPF_MASK } from 'utils/constants';
 import FormInput from 'components/Inputs/FormInput';
 import Div from 'components/styled/Containers/Div';
 import Flex from 'components/styled/Containers/Flex';
 import Grid from 'components/styled/Containers/Grid';
 import Img from 'components/styled/Images/Img';
 import Text from 'components/styled/Texts/Text';
-import MaskedInput from 'components/Inputs/MaskedInput';
 import axios from 'axios';
 
 interface Props {
@@ -104,11 +105,12 @@ const LegalRepresentative = ({ methods }: Props) => {
         }}
         gridColumn="1 / span 2"
       >
-        <FormInput
+        <MaskedInput
           label="Nome do Representante Legal"
           register={register}
           validationName="legalRepresentative.name"
           errors={methods.formState.errors?.legalRepresentative?.name}
+          mask={/^[A-Za-z]+$/}
         />
       </Div>
       <Div
@@ -123,8 +125,8 @@ const LegalRepresentative = ({ methods }: Props) => {
           label="CPF"
           register={register}
           validationName="legalRepresentative.cpf"
-          mask={'000.000.000-00'}
           errors={methods.formState.errors?.legalRepresentative?.cpf}
+          mask={CPF_MASK}
         />
       </Div>
       <Div
@@ -170,6 +172,7 @@ const LegalRepresentative = ({ methods }: Props) => {
           register={register}
           validationName="legalRepresentative.cellphone"
           errors={methods.formState.errors?.legalRepresentative?.cellphone}
+          mask={CELLPHONE_MASK}
         />
       </Div>
 
@@ -200,8 +203,8 @@ const LegalRepresentative = ({ methods }: Props) => {
           label="CEP"
           register={register}
           validationName="legalRepresentative.zipCode"
-          mask="00000-000"
           errors={methods.formState.errors?.legalRepresentative?.zipCode}
+          mask={CEP_MASK}
         />
       </Div>
       <Div

@@ -2,7 +2,7 @@ import * as yup from 'yup';
 
 export const PropertyDataRules = yup.object().shape({
   propertyData: yup.object().shape({
-    car: yup.string().required('Campo obrigatorio.'),
+    car: yup.string(),
     postage: yup.string().required('Campo obrigatorio.'),
     type: yup.object().test({
       message: 'Ao menos uma opção precisa ser escolhida',
@@ -18,7 +18,7 @@ export const PropertyDataRules = yup.object().shape({
     address: yup.string().required('Campo obrigatorio.'),
     number: yup.string().required('Campo obrigatorio.'),
     district: yup.string().required('Campo obrigatorio.'),
-    complement: yup.string().required('Campo obrigatorio.'),
+    complement: yup.string(),
     state: yup.string().required('Campo obrigatorio.'),
     city: yup.string().required('Campo obrigatorio.'),
   }),
@@ -47,7 +47,7 @@ export const OwnerDataRules = yup.object().shape({
     address: yup.string().required('Campo obrigatorio.'),
     addressNumber: yup.string().required('Campo obrigatorio.'),
     district: yup.string().required('Campo obrigatorio.'),
-    complement: yup.string().required('Campo obrigatorio.'),
+    complement: yup.string(),
     state: yup.string().required('Campo obrigatorio.'),
     city: yup.string().required('Campo obrigatorio.'),
     files: yup.array().test({
@@ -71,7 +71,7 @@ export const LegalRepresentativeRules = yup.object().shape({
     address: yup.string().required('Campo obrigatorio.'),
     addressNumber: yup.string().required('Campo obrigatorio.'),
     district: yup.string().required('Campo obrigatorio.'),
-    complement: yup.string().required('Campo obrigatorio.'),
+    complement: yup.string(),
     state: yup.string().required('Campo obrigatorio.'),
     city: yup.string().required('Campo obrigatorio.'),
     files: yup.array().test({

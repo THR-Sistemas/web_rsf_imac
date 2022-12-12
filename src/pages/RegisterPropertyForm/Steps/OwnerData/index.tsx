@@ -1,3 +1,5 @@
+import MaskedInput from 'components/Inputs/MaskedInput';
+import { CELLPHONE_MASK, CEP_MASK, CNPJ_MASK, CPF_MASK } from 'utils/constants';
 import React, { useEffect, useRef, useState } from 'react';
 import FormInput from 'components/Inputs/FormInput';
 import Div from 'components/styled/Containers/Div';
@@ -7,9 +9,6 @@ import Img from 'components/styled/Images/Img';
 import Text from 'components/styled/Texts/Text';
 import FormSelect, { FormSelectOption } from 'components/Selects/FormSelect';
 import axios from 'axios';
-import MaskedInput from 'components/Inputs/MaskedInput';
-
-//TODO: ADD DATE INPUT FOR BIRTH DAY
 
 interface Props {
   methods: any;
@@ -143,8 +142,8 @@ const OwnerData = ({ methods }: Props) => {
           label="CPF/CNPJ"
           register={register}
           validationName="ownerData.cpfCnpj"
-          mask={[{ mask: '000.000.000-00' }, { mask: '00.000.000/0000-00' }]}
           errors={methods.formState.errors?.ownerData?.cpfCnpj}
+          mask={methods.watch('cpfCnpj')?.lenght > 14 ? CNPJ_MASK : CPF_MASK}
         />
       </Div>
       <Div
@@ -170,11 +169,12 @@ const OwnerData = ({ methods }: Props) => {
         }}
         gridColumn="1 / span 4"
       >
-        <FormInput
+        <MaskedInput
           label="Nome Completo"
           register={register}
           validationName="ownerData.name"
           errors={methods.formState.errors?.ownerData?.name}
+          mask={/^[A-Za-z]+$/}
         />
       </Div>
       <Div
@@ -201,11 +201,12 @@ const OwnerData = ({ methods }: Props) => {
         }}
         gridColumn="1 / span 2"
       >
-        <FormInput
+        <MaskedInput
           label="Naturalidade"
           register={register}
           validationName="ownerData.naturalness"
           errors={methods.formState.errors?.ownerData?.naturalness}
+          mask={/^[A-Za-z]+$/}
         />
       </Div>
 
@@ -217,11 +218,12 @@ const OwnerData = ({ methods }: Props) => {
         }}
         gridColumn="3 / span 2"
       >
-        <FormInput
+        <MaskedInput
           label="Nacionalidade"
           register={register}
           validationName="ownerData.nationality"
           errors={methods.formState.errors?.ownerData?.nationality}
+          mask={/^[A-Za-z]+$/}
         />
       </Div>
       <Div
@@ -258,8 +260,8 @@ const OwnerData = ({ methods }: Props) => {
           label="Celular"
           register={register}
           validationName="ownerData.cellphone"
-          mask="(00) 00000-0000"
           errors={methods.formState.errors?.ownerData?.cellphone}
+          mask={CELLPHONE_MASK}
         />
       </Div>
       <Div
@@ -304,8 +306,8 @@ const OwnerData = ({ methods }: Props) => {
           label="CEP"
           register={register}
           validationName="ownerData.zipCode"
-          mask="00000-000"
           errors={methods.formState.errors?.ownerData?.zipCode}
+          mask={CEP_MASK}
         />
       </Div>
       <Div

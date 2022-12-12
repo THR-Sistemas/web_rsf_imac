@@ -23,3 +23,18 @@ export const getProperties = async (queryParams?: IPropertyQuery) => {
 
   return response.data;
 };
+
+export const getPropertyLicenses = async (queryParams?: IPropertyQuery) => {
+  const propertiesApi = getAxios();
+
+  const response = await propertiesApi.get<IPropertiesPaginate>(
+    ENDPOINTS.properties,
+    {
+      params: {
+        ...queryParams,
+      },
+    },
+  );
+
+  return response.data;
+};
