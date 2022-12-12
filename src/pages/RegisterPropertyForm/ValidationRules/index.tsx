@@ -5,12 +5,15 @@ export const PropertyDataRules = yup.object().shape({
     car: yup.string(),
     postage: yup.string().required('Campo obrigatorio.'),
     type: yup.object().test({
-      message: 'Ao menos uma opção precosa ser escolhida',
+      message: 'Ao menos uma opção precisa ser escolhida',
       test: (value) => !!value,
     }),
     name: yup.string().required('Campo obrigatorio.'),
     cellphone: yup.string().required('Campo obrigatorio.'),
-    instituition: yup.string().required('Campo obrigatorio.'),
+    instituition: yup.object().test({
+      message: 'Ao menos uma opção precisa ser escolhida',
+      test: (value) => !!value,
+    }),
     zipCode: yup.string().required('Campo obrigatorio.'),
     address: yup.string().required('Campo obrigatorio.'),
     number: yup.string().required('Campo obrigatorio.'),
@@ -23,14 +26,20 @@ export const PropertyDataRules = yup.object().shape({
 
 export const OwnerDataRules = yup.object().shape({
   ownerData: yup.object().shape({
-    requester: yup.string().required('Campo obrigatorio.'),
+    requester: yup.object().test({
+      message: 'Ao menos uma opção precisa ser escolhida',
+      test: (value) => !!value,
+    }),
     cpfCnpj: yup.string().required('Campo obrigatorio.'),
     rg: yup.string().required('Campo obrigatorio.'),
     name: yup.string().required('Campo obrigatorio.'),
     birthDate: yup.string().required('Campo obrigatorio.'),
     naturalness: yup.string().required('Campo obrigatorio.'),
     nationality: yup.string().required('Campo obrigatorio.'),
-    maritalStatus: yup.string().required('Campo obrigatorio.'),
+    maritalStatus: yup.object().test({
+      message: 'Ao menos uma opção precisa ser escolhida',
+      test: (value) => !!value,
+    }),
     cellphone: yup.string().required('Campo obrigatorio.'),
     email: yup.string().required('Campo obrigatorio.'),
     patio: yup.string().required('Campo obrigatorio.'),
@@ -42,8 +51,10 @@ export const OwnerDataRules = yup.object().shape({
     state: yup.string().required('Campo obrigatorio.'),
     city: yup.string().required('Campo obrigatorio.'),
     files: yup.array().test({
-      message: 'Ao menos um único ao arquivo precisa ser fornecido',
-      test: (value) => !!(value && value.length > 0),
+      message: 'Todos os documentos obrigatórios precisam ser informados',
+      test: (value) => {
+        return !!(value && value.every((v: any) => v.wasUploaded));
+      },
     }),
   }),
 });
@@ -64,8 +75,10 @@ export const LegalRepresentativeRules = yup.object().shape({
     state: yup.string().required('Campo obrigatorio.'),
     city: yup.string().required('Campo obrigatorio.'),
     files: yup.array().test({
-      message: 'Ao menos um único ao arquivo precisa ser fornecido',
-      test: (value) => !!(value && value.length > 0),
+      message: 'Todos os documentos obrigatórios precisam ser informados',
+      test: (value) => {
+        return !!(value && value.every((v: any) => v.wasUploaded));
+      },
     }),
   }),
 });

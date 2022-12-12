@@ -1,24 +1,92 @@
+import React, { useEffect, useRef, useState } from 'react';
 import MaskedInput from 'components/Inputs/MaskedInput';
-import React, { useEffect, useState } from 'react';
 import { CELLPHONE_MASK, CEP_MASK, CPF_MASK } from 'utils/constants';
-import FormInput from '../../../../components/Inputs/FormInput';
-import Div from '../../../../components/styled/Containers/Div';
-import Flex from '../../../../components/styled/Containers/Flex';
-import Grid from '../../../../components/styled/Containers/Grid';
-import Img from '../../../../components/styled/Images/Img';
-import Text from '../../../../components/styled/Texts/Text';
+import FormInput from 'components/Inputs/FormInput';
+import Div from 'components/styled/Containers/Div';
+import Flex from 'components/styled/Containers/Flex';
+import Grid from 'components/styled/Containers/Grid';
+import Img from 'components/styled/Images/Img';
+import Text from 'components/styled/Texts/Text';
+import axios from 'axios';
 
 interface Props {
   methods: any;
 }
 
-const LegalRepresentative = ({ methods }: Props) => {
-  const { register, setValue } = methods;
+interface IFile {
+  file: File | null;
+  name: string;
+  wasUploaded: boolean;
+}
 
-  const [files, setFiles] = useState<Array<File>>([]);
+const LegalRepresentative = ({ methods }: Props) => {
+  const { register, setValue, watch, getValues } = methods;
+
+  const [files, setFiles] = useState<Array<IFile>>([]);
+  const zipCodeLastSearch = useRef<string>('');
+
+  const zipCode = watch('legalRepresentative.zipCode');
+
+  const token = localStorage.getItem('accessToken');
+
+  const searchAddressByZipCode = (zipCodeSearch: string) => {
+    try {
+      axios
+        .get(`https://viacep.com.br/ws/${zipCodeSearch}/json/`)
+        .then(({ status, data }) => {
+          if (status !== 200) return;
+
+          const { logradouro, complemento, bairro, localidade, uf } = data;
+
+          setValue('legalRepresentative.address', logradouro);
+          setValue('legalRepresentative.complement', complemento);
+          setValue('legalRepresentative.district', bairro);
+          setValue('legalRepresentative.city', localidade);
+          setValue('legalRepresentative.state', uf);
+        });
+    } catch (error) {}
+  };
+
+  useEffect(() => {
+    if (zipCode && zipCode.length === 9) {
+      if (zipCode !== zipCodeLastSearch.current) {
+        zipCodeLastSearch.current = zipCode;
+        searchAddressByZipCode(zipCodeLastSearch.current.replace('-', ''));
+      }
+    }
+  }, [zipCode]);
 
   useEffect(() => {
     register('legalRepresentative.files');
+
+    const getData = async () => {
+      try {
+        const { data } = await axios.get(
+          `${process.env.REACT_APP_BACKEND_URL}support-table/?type=2`,
+          {
+            headers: {
+              Authorization: `Bearer ${token}`,
+            },
+          },
+        );
+
+        const temp: Array<IFile> = [];
+
+        data.forEach((item: any) =>
+          temp.push({ wasUploaded: false, name: item.name, file: null }),
+        );
+
+        setFiles(temp);
+      } catch (error) {}
+    };
+
+    const values = getValues('legalRepresentative');
+
+    if (values.files) {
+      setFiles(values.files);
+    } else {
+      getData();
+    }
   }, []);
 
   return (
@@ -53,7 +121,7 @@ const LegalRepresentative = ({ methods }: Props) => {
         }}
         gridColumn="3 / span 1"
       >
-        <FormInput
+        <MaskedInput
           label="CPF"
           register={register}
           validationName="legalRepresentative.cpf"
@@ -131,7 +199,7 @@ const LegalRepresentative = ({ methods }: Props) => {
         }}
         gridColumn="2 / span 1"
       >
-        <FormInput
+        <MaskedInput
           label="CEP"
           register={register}
           validationName="legalRepresentative.zipCode"
@@ -251,110 +319,123 @@ const LegalRepresentative = ({ methods }: Props) => {
 
         <Flex flexDirection="column">
           {files.map((file, index) => {
+            if (file.wasUploaded) {
+              return (
+                <Flex key={index + file.name} width="100%" mt="1rem">
+                  <Flex
+                    width="90%"
+                    height="3.5rem"
+                    alignItems="center"
+                    bg="green-primary-200"
+                    opacity="0.5"
+                    borderRadius="0.75rem"
+                  >
+                    <Img
+                      src="/images/green_circle_check_icon.svg"
+                      height="50px"
+                      width="50px"
+                      ml="1rem"
+                      mr="1rem"
+                    />
+                    <Text fontSize="1.1rem" fontWeight="bolder">
+                      Tipo do Documento: {file.name}
+                    </Text>
+                    <Text fontSize="1.1rem" fontWeight="bolder" mr="1rem">
+                      Especificação do Documento: {file.file!.name}
+                    </Text>
+                  </Flex>
+                  <Img
+                    src="/images/eye_icon.svg"
+                    ml="1rem"
+                    cursor="pointer"
+                    onClick={() => {
+                      window.open(URL.createObjectURL(file.file!), '_blank');
+                    }}
+                  />
+                  <Img
+                    src="/images/trash_icon.svg"
+                    ml="1rem"
+                    cursor="pointer"
+                    onClick={() => {
+                      const changedFile = { ...files[index] };
+
+                      changedFile.wasUploaded = false;
+
+                      const changedFiles = [...files];
+
+                      changedFiles.splice(index, 1, changedFile);
+
+                      setValue('legalRepresentative.files', changedFiles);
+
+                      setFiles(changedFiles);
+                    }}
+                  />
+                </Flex>
+              );
+            }
+
             return (
-              <Flex key={index} width="100%" mt="1rem">
+              <Flex key={index + file.name} width="100%" mt="1rem">
                 <Flex
+                  alignItems="center"
                   width="90%"
                   height="3.5rem"
-                  alignItems="center"
-                  bg="green-primary-200"
+                  bg="dark-primary-50"
                   opacity="0.5"
                   borderRadius="0.75rem"
                 >
-                  <Img
-                    src="/images/green_circle_check_icon.svg"
-                    height="50px"
-                    width="50px"
-                    ml="1rem"
-                    mr="2rem"
-                  />
-                  <Text fontSize="1.1rem" fontWeight="bolder">
-                    Especificação do Documento: {file.name}
-                  </Text>
+                  <Grid width="100%" gridTemplateColumns={'1fr 1fr'}>
+                    <Flex flexDirection="row" alignItems="center" pl="1.5rem">
+                      <Img src="/images/file_rounded_blue_icon.svg" mr="1rem" />
+                      <Text fontWeight="bolder" fontSize="1.1rem">
+                        {' '}
+                        Documento: {file.name}
+                      </Text>
+                    </Flex>
+
+                    <Flex flexDirection="row" alignItems="center">
+                      <Text
+                        fontSize="1.1rem"
+                        fontWeight="bolder"
+                        color="blue-positive"
+                        mr="0.2rem"
+                        style={{
+                          cursor: 'pointer',
+                        }}
+                        onClick={async () => {
+                          const tempInput = document.createElement('input');
+                          tempInput.type = 'file';
+                          tempInput.onchange = () => {
+                            if (!tempInput.files) {
+                              return;
+                            }
+
+                            const newFile = tempInput.files[0];
+                            const changedFiles = [...files];
+
+                            changedFiles.splice(index, 1, {
+                              name: files[index].name!,
+                              file: newFile,
+                              wasUploaded: true,
+                            });
+                            setValue('legalRepresentative.files', changedFiles);
+
+                            setFiles(changedFiles);
+                          };
+                          tempInput.click();
+                        }}
+                      >
+                        Clique aqui
+                      </Text>
+                      <Text fontSize="1.1rem" fontWeight="bolder">
+                        para inserir o documento
+                      </Text>
+                    </Flex>
+                  </Grid>
                 </Flex>
-                <Img
-                  src="/images/eye_icon.svg"
-                  ml="1rem"
-                  cursor="pointer"
-                  onClick={() => {
-                    window.open(URL.createObjectURL(file), '_blank');
-                  }}
-                />
-                <Img
-                  src="/images/trash_icon.svg"
-                  ml="1rem"
-                  cursor="pointer"
-                  onClick={() => {
-                    const changedFiles = [...files];
-                    changedFiles.splice(index, 1);
-
-                    setValue('legalRepresentative.files', changedFiles);
-
-                    setFiles(changedFiles);
-                  }}
-                />
               </Flex>
             );
           })}
-          <Flex width="100%" mt="1rem">
-            <Flex
-              alignItems="center"
-              width="90%"
-              height="3.5rem"
-              bg="dark-primary-50"
-              opacity="0.5"
-              borderRadius="0.75rem"
-            >
-              <Flex
-                height="50px"
-                width="50px"
-                justifyContent="center"
-                alignItems="center"
-                ml="1rem"
-                bg="blue-positive"
-                opacity="0.5"
-                borderRadius="50%"
-              ></Flex>
-              <Img
-                src="/images/file_icon.svg"
-                height="30px"
-                width="30px"
-                position="relative"
-                right="2.4rem"
-              />
-              <Text
-                fontSize="1.1rem"
-                fontWeight="bolder"
-                color="blue-positive"
-                mr="0.2rem"
-                style={{
-                  cursor: 'pointer',
-                }}
-                onClick={async () => {
-                  const tempInput = document.createElement('input');
-                  tempInput.type = 'file';
-                  tempInput.onchange = () => {
-                    if (!tempInput.files) {
-                      return;
-                    }
-
-                    const newFile = tempInput.files[0];
-                    const changedFiles = [...files, newFile];
-
-                    setValue('legalRepresentative.files', changedFiles);
-
-                    setFiles(changedFiles);
-                  };
-                  tempInput.click();
-                }}
-              >
-                Clique aqui
-              </Text>
-              <Text fontSize="1.1rem" fontWeight="bolder">
-                para inserir o documento
-              </Text>
-            </Flex>
-          </Flex>
         </Flex>
       </Div>
     </Grid>

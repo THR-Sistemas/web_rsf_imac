@@ -7,13 +7,17 @@ import Grid from 'components/styled/Containers/Grid';
 import Img from 'components/styled/Images/Img';
 import Input from 'components/styled/Inputs/Input';
 import Text from 'components/styled/Texts/Text';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 
 interface InstituitionListItem {
-  id?: number;
-  label?: string;
-  isActive?: boolean;
+  id?: string;
+  name?: string;
+  active?: boolean;
+  creation_date?: string;
+  modified_date?: string;
+  type?: number;
+  validity?: number;
 }
 
 const Instituition = () => {
@@ -24,22 +28,38 @@ const Instituition = () => {
   const [selectedInstituition, setSelectedInstituition] =
     useState<InstituitionListItem | null>(null);
 
+  const [showModal, setShowModal] = useState<boolean>(false);
+  const token = localStorage.getItem('accessToken');
+
+  const inputRef = useRef<HTMLInputElement>(null);
+
   const createInstituition = async (newInstituition: InstituitionListItem) => {
     try {
-      const { data, status } = await axios.put(
-        `${process.env.REACT_APP_BACKEND_URL}temp/`,
+      const { data, status } = await axios.post(
+        `${process.env.REACT_APP_BACKEND_URL}support-table/`,
         {
-          label: newInstituition.label,
+          name: newInstituition.name,
+          type: 10,
+          validity: 11,
+          active: true,
+        },
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
         },
       );
 
-      if (status !== 200) {
+      if (status > 300) {
         throw Error('Ocorreu um erro tentar salvar a instituição');
       }
 
-      setInstituitions([...instituitions, data.instituition]);
+      setInstituitions([...instituitions, data]);
 
-      setSelectedInstituition(null);
+      setSelectedInstituition((previous) => {
+        return { ...previous, name: '', id: '' };
+      });
+      setShowModal(false);
     } catch (error) {
       console.log(error);
     }
@@ -49,14 +69,19 @@ const Instituition = () => {
     edittedInstituition: InstituitionListItem,
   ) => {
     try {
-      const { status } = await axios.put(
-        `${process.env.REACT_APP_BACKEND_URL}temp/${edittedInstituition.id}`,
+      const { status } = await axios.patch(
+        `${process.env.REACT_APP_BACKEND_URL}support-table/${edittedInstituition.id}/`,
         {
-          label: edittedInstituition.label,
+          name: edittedInstituition.name,
+        },
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
         },
       );
 
-      if (status !== 200) {
+      if (status > 300) {
         throw Error('Ocorreu um erro ao tentar editar a instituição');
       }
 
@@ -70,26 +95,38 @@ const Instituition = () => {
 
       setInstituitions(changedInstituitions);
 
-      setSelectedInstituition(null);
+      setSelectedInstituition((previous) => {
+        return { ...previous, name: '', id: '' };
+      });
+      setShowModal(false);
     } catch (error) {
       console.log(error);
     }
   };
 
-  const updateInstituitionStatus = async (id: number, index: number) => {
+  const updateInstituitionStatus = async (id: string, index: number) => {
     try {
+      const updatedInstituition = { ...instituitions[index] };
+
       const { status } = await axios.patch(
-        `${process.env.REACT_APP_BACKEND_URL}temp/${id}`,
+        `${process.env.REACT_APP_BACKEND_URL}support-table/${id}/`,
+        {
+          active: !updatedInstituition.active,
+        },
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        },
       );
 
-      if (status !== 200) {
+      if (status > 300) {
         throw Error('Ocorreu um erro ao tentar editar a instituição');
       }
 
       const changedInstituitions = [...instituitions];
-      const updatedInstituition = { ...instituitions[index] };
 
-      updatedInstituition.isActive = !updatedInstituition.isActive;
+      updatedInstituition.active = !updatedInstituition.active;
       changedInstituitions.splice(index, 1, updatedInstituition);
 
       setInstituitions(changedInstituitions);
@@ -97,23 +134,27 @@ const Instituition = () => {
   };
 
   useEffect(() => {
-    setInstituitions([
-      { id: 11, label: 'Test', isActive: false },
-      { id: 12, label: 'Test', isActive: true },
-      { id: 13, label: 'Test', isActive: false },
-      { id: 14, label: 'Test', isActive: false },
-      { id: 15, label: 'Test', isActive: true },
-      { id: 16, label: 'Test', isActive: false },
-      { id: 17, label: 'Test', isActive: true },
-      { id: 18, label: 'Test', isActive: false },
-      { id: 19, label: 'Test', isActive: true },
-      { id: 10, label: 'Test', isActive: false },
-    ]);
+    const getInstituitionType = async () => {
+      try {
+        const { data } = await axios.get(
+          `${process.env.REACT_APP_BACKEND_URL}support-table/?type=10`,
+          {
+            headers: {
+              Authorization: `Bearer ${token}`,
+            },
+          },
+        );
+
+        setInstituitions(data);
+      } catch (error) {}
+    };
+
+    getInstituitionType();
   }, []);
 
   return (
     <Div mt="1rem">
-      <Modal show={!!selectedInstituition} width="400px" height="400px">
+      <Modal show={showModal} width="400px" height="400px">
         <Flex
           width="100%"
           height="100%"
@@ -131,11 +172,12 @@ const Instituition = () => {
           </Text>
           <Input
             type="text"
-            defaultValue={selectedInstituition?.label ?? ''}
+            value={selectedInstituition?.name ?? ''}
+            ref={inputRef}
             onChange={(e) =>
               setSelectedInstituition({
                 ...selectedInstituition,
-                label: e.target.value,
+                name: e.target.value,
               })
             }
             width="20rem"
@@ -156,7 +198,12 @@ const Instituition = () => {
               bg="dark-primary-100"
               fontSize="1.1rem"
               color="black"
-              onClick={() => setSelectedInstituition(null)}
+              onClick={() => {
+                setSelectedInstituition((previous) => {
+                  return { ...previous, name: '', id: '' };
+                });
+                setShowModal(false);
+              }}
             >
               Cancelar
             </DefaultButton>
@@ -282,7 +329,7 @@ const Instituition = () => {
                 >
                   <Div as="td" justifySelf="start">
                     <Text fontWeight="bolder" fontSize="1.2rem">
-                      {instituition.label}
+                      {instituition.name}
                     </Text>
                   </Div>
                   <Div
@@ -296,7 +343,7 @@ const Instituition = () => {
                       width="8rem"
                       height="2rem"
                       bg={
-                        instituition?.isActive
+                        instituition?.active
                           ? 'blue-positive'
                           : 'dark-primary-200'
                       }
@@ -308,7 +355,7 @@ const Instituition = () => {
                       }
                     >
                       <Text color="white" fontSize="1.1rem">
-                        {instituition?.isActive ? 'Ativo' : 'Inativo'}
+                        {instituition?.active ? 'Ativo' : 'Inativo'}
                       </Text>
                     </DefaultButton>
                   </Div>
@@ -318,7 +365,10 @@ const Instituition = () => {
                       xsm: 'start',
                       md: 'end',
                     }}
-                    onClick={() => setSelectedInstituition(instituition)}
+                    onClick={() => {
+                      setSelectedInstituition(instituition);
+                      setShowModal(true);
+                    }}
                   >
                     <Img src="/images/black_edit_icon.svg" cursor="pointer" />
                   </Div>
@@ -331,7 +381,12 @@ const Instituition = () => {
           <Div
             width="fit-content"
             cursor="pointer"
-            onClick={() => setSelectedInstituition({})}
+            onClick={() => {
+              setSelectedInstituition((previous) => {
+                return { ...previous };
+              });
+              setShowModal(true);
+            }}
           >
             <Text textAlign="right" color="blue-positive" fontWeight="bolder">
               + Adicionar novo item

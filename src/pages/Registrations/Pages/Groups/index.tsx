@@ -10,10 +10,15 @@ import Text from 'components/styled/Texts/Text';
 import axios from 'axios';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 
+// PENDING: CREATE AN ENDPOINT THAT CAN GET A GROUP BY DIVISION ID
+
 interface GroupsListItem {
-  id?: number;
-  label?: string;
-  isActive?: boolean;
+  id?: string;
+  name?: string;
+  active?: boolean;
+  groups?: Array<string>;
+  creation_date?: string;
+  modified_date?: string;
 }
 
 const Groups = () => {
@@ -23,25 +28,36 @@ const Groups = () => {
     null,
   );
 
+  const [showModal, setShowModal] = useState<boolean>(false);
+
   const params = useParams();
   const navigate = useNavigate();
 
+  const token = localStorage.getItem('accessToken');
+
   const createGroup = async (newGroup: GroupsListItem) => {
     try {
-      const { data, status } = await axios.put(
-        `${process.env.REACT_APP_BACKEND_URL}temp/`,
+      const { data, status } = await axios.post(
+        `${process.env.REACT_APP_BACKEND_URL}activity/group/`,
         {
-          label: newGroup.label,
+          name: newGroup.name,
+          active: true,
+          division: params.id,
+        },
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
         },
       );
 
-      if (status !== 200) {
+      if (status > 300) {
         throw Error('Ocorreu um erro tentar salvar o novo Grupo');
       }
 
-      setGroups([...groups, data.groups]);
-
+      setGroups([...groups, data]);
       setSelectedGroup(null);
+      setShowModal(false);
     } catch (error) {
       console.log(error);
     }
@@ -49,14 +65,19 @@ const Groups = () => {
 
   const updateGroup = async (editedGroup: GroupsListItem) => {
     try {
-      const { status } = await axios.put(
-        `${process.env.REACT_APP_BACKEND_URL}temp/${editedGroup.id}`,
+      const { status } = await axios.patch(
+        `${process.env.REACT_APP_BACKEND_URL}activity/group/${editedGroup.id}/`,
         {
-          label: editedGroup.label,
+          name: editedGroup.name,
+        },
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
         },
       );
 
-      if (status !== 200) {
+      if (status > 300) {
         throw Error('Ocorreu um erro ao tentar editar o Grupo');
       }
 
@@ -67,27 +88,36 @@ const Groups = () => {
       changedGroups.splice(index, 1, editedGroup);
 
       setGroups(changedGroups);
-
       setSelectedGroup(null);
+      setShowModal(false);
     } catch (error) {
       console.log(error);
     }
   };
 
-  const updateGroupStatus = async (id: number, index: number) => {
+  const updateGroupStatus = async (id: string, index: number) => {
     try {
+      const updatedGroups = { ...groups[index] };
+
       const { status } = await axios.patch(
-        `${process.env.REACT_APP_BACKEND_URL}temp/${id}`,
+        `${process.env.REACT_APP_BACKEND_URL}activity/group/${id}/`,
+        {
+          active: !updatedGroups.active,
+        },
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        },
       );
 
-      if (status !== 200) {
+      if (status > 300) {
         throw Error('Ocorreu um erro ao tentar editar o Grupo');
       }
 
       const changedGroups = [...groups];
-      const updatedGroups = { ...groups[index] };
 
-      updatedGroups.isActive = !updatedGroups.isActive;
+      updatedGroups.active = !updatedGroups.active;
       changedGroups.splice(index, 1, updatedGroups);
 
       setGroups(changedGroups);
@@ -95,23 +125,27 @@ const Groups = () => {
   };
 
   useEffect(() => {
-    setGroups([
-      { id: 11, label: 'Test', isActive: false },
-      { id: 12, label: 'Test', isActive: true },
-      { id: 13, label: 'Test', isActive: false },
-      { id: 14, label: 'Test', isActive: false },
-      { id: 15, label: 'Test', isActive: true },
-      { id: 16, label: 'Test', isActive: false },
-      { id: 17, label: 'Test', isActive: true },
-      { id: 18, label: 'Test', isActive: false },
-      { id: 19, label: 'Test', isActive: true },
-      { id: 10, label: 'Test', isActive: false },
-    ]);
+    const getGroups = async () => {
+      try {
+        const { data } = await axios.get(
+          `${process.env.REACT_APP_BACKEND_URL}activity/group/?offset=100`,
+          {
+            headers: {
+              Authorization: `Bearer ${token}`,
+            },
+          },
+        );
+
+        setGroups(data);
+      } catch (error) {}
+    };
+
+    getGroups();
   }, []);
 
   return (
     <Div mt="1rem">
-      <Modal show={!!selectedGroup} width="400px" height="400px">
+      <Modal show={showModal} width="400px" height="400px">
         <Flex
           width="100%"
           height="100%"
@@ -129,11 +163,11 @@ const Groups = () => {
           </Text>
           <Input
             type="text"
-            defaultValue={selectedGroup?.label ?? ''}
+            value={selectedGroup?.name ?? ''}
             onChange={(e) =>
               setSelectedGroup({
                 ...selectedGroup,
-                label: e.target.value,
+                name: e.target.value,
               })
             }
             width="20rem"
@@ -154,7 +188,10 @@ const Groups = () => {
               bg="dark-primary-100"
               fontSize="1.1rem"
               color="black"
-              onClick={() => setSelectedGroup(null)}
+              onClick={() => {
+                setShowModal(false);
+                setSelectedGroup(null);
+              }}
             >
               Cancelar
             </DefaultButton>
@@ -229,7 +266,7 @@ const Groups = () => {
               </Div>
               <Div as="td">
                 <Link
-                  to="/registrations/divisions"
+                  to={`/registrations/divisions/`}
                   style={{
                     textDecoration: 'none',
                     color: '#909AAA',
@@ -304,7 +341,7 @@ const Groups = () => {
                 >
                   <Div as="td" justifySelf="start">
                     <Text fontWeight="bolder" fontSize="1.2rem">
-                      {groupItem.label}
+                      {groupItem.name}
                     </Text>
                   </Div>
                   <Div
@@ -318,9 +355,7 @@ const Groups = () => {
                       width="8rem"
                       height="2rem"
                       bg={
-                        groupItem?.isActive
-                          ? 'blue-positive'
-                          : 'dark-primary-200'
+                        groupItem?.active ? 'blue-positive' : 'dark-primary-200'
                       }
                       border="0px"
                       borderRadius="1rem"
@@ -328,7 +363,7 @@ const Groups = () => {
                       onClick={() => updateGroupStatus(groupItem.id!, index)}
                     >
                       <Text color="white" fontSize="1.1rem">
-                        {groupItem?.isActive ? 'Ativo' : 'Inativo'}
+                        {groupItem?.active ? 'Ativo' : 'Inativo'}
                       </Text>
                     </DefaultButton>
                   </Div>
@@ -338,7 +373,10 @@ const Groups = () => {
                       xsm: 'start',
                       md: 'end',
                     }}
-                    onClick={() => setSelectedGroup(groupItem)}
+                    onClick={() => {
+                      setSelectedGroup(groupItem);
+                      setShowModal(true);
+                    }}
                   >
                     <Img src="/images/black_edit_icon.svg" cursor="pointer" />
                   </Div>
@@ -365,7 +403,10 @@ const Groups = () => {
           <Div
             width="fit-content"
             cursor="pointer"
-            onClick={() => setSelectedGroup({})}
+            onClick={() => {
+              setSelectedGroup({});
+              setShowModal(true);
+            }}
           >
             <Text textAlign="right" color="blue-positive" fontWeight="bolder">
               + Adicionar novo item

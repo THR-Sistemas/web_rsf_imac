@@ -1,231 +1,59 @@
-import React, { useEffect, useState } from 'react';
-import Modal from 'components/Modal';
+import React, { useState } from 'react';
 import DefaultButton from 'components/styled/Buttons/DefaultButton';
 import Div from 'components/styled/Containers/Div';
 import Flex from 'components/styled/Containers/Flex';
 import Grid from 'components/styled/Containers/Grid';
 import Img from 'components/styled/Images/Img';
-import Input from 'components/styled/Inputs/Input';
 import Text from 'components/styled/Texts/Text';
-import axios from 'axios';
 import { Link, useNavigate } from 'react-router-dom';
+
+//TODO: DISCUSS ABOUT THIS VALUES, THEY HAVE BIG IMPACT IN OTHER PROCESS OF THE APPLICATION, THIS ENTITY CANNOT BE ADDED OR REMOVED
+//PENDING: bACKEND INTEGRATION, DOES NOT EXISTS A PLACE FOR SAVE THESE FILES
 
 interface DocumentTypeListItem {
   id?: number;
-  label?: string;
-  isActive?: boolean;
+  type?: number;
+  name?: string;
+  active?: boolean;
 }
 
 const DocumentTypes = () => {
   const [documentTypes, setDocumentTypes] = useState<
     Array<DocumentTypeListItem>
-  >([]);
-
-  const [selectedDocumentType, setSelectedDocumentType] =
-    useState<DocumentTypeListItem | null>(null);
+  >([
+    { id: 1, type: 1, name: 'Processo', active: true },
+    { id: 2, type: 2, name: 'Proprietário', active: true },
+    { id: 3, type: 3, name: 'CAE', active: true },
+    { id: 4, type: 4, name: 'CAPR', active: true },
+    { id: 5, type: 5, name: 'Oficio', active: true },
+    { id: 6, type: 6, name: 'Parecer Técnico', active: true },
+    { id: 7, type: 7, name: 'Posse', active: true },
+  ]);
 
   const navigate = useNavigate();
 
-  const createDocumentType = async (newDocumentType: DocumentTypeListItem) => {
-    try {
-      const { data, status } = await axios.put(
-        `${process.env.REACT_APP_BACKEND_URL}temp/`,
-        {
-          label: newDocumentType.label,
-        },
-      );
-
-      if (status !== 200) {
-        throw Error('Ocorreu um erro tentar salvar o novo Tipo de Documento');
-      }
-
-      setDocumentTypes([...documentTypes, data.documentType]);
-
-      setSelectedDocumentType(null);
-    } catch (error) {
-      console.log(error);
-    }
-  };
-
-  const updateDocumentType = async (
-    editedDocumentType: DocumentTypeListItem,
-  ) => {
-    try {
-      const { status } = await axios.put(
-        `${process.env.REACT_APP_BACKEND_URL}temp/${editedDocumentType.id}`,
-        {
-          label: editedDocumentType.label,
-        },
-      );
-
-      if (status !== 200) {
-        throw Error('Ocorreu um erro ao tentar editar o Tipo de Documento');
-      }
-
-      const changedDocumentTypes = [...documentTypes];
-
-      const index = documentTypes.findIndex(
-        (documentType) => documentType.id === editedDocumentType.id,
-      );
-
-      changedDocumentTypes.splice(index, 1, editedDocumentType);
-
-      setDocumentTypes(changedDocumentTypes);
-
-      setSelectedDocumentType(null);
-    } catch (error) {
-      console.log(error);
-    }
-  };
-
   const updateDocumentTypeStatus = async (id: number, index: number) => {
     try {
-      const { status } = await axios.patch(
-        `${process.env.REACT_APP_BACKEND_URL}temp/${id}`,
-      );
+      // const { status } = await axios.patch(
+      //   `${process.env.REACT_APP_BACKEND_URL}temp/${id}`,
+      // );
 
-      if (status !== 200) {
-        throw Error('Ocorreu um erro ao tentar editar o Tipo de Documento');
-      }
+      // if (status !== 200) {
+      //   throw Error('Ocorreu um erro ao tentar editar o Tipo de Documento');
+      // }
 
       const changedDocumentTypes = [...documentTypes];
       const updatedDocumentType = { ...documentTypes[index] };
 
-      updatedDocumentType.isActive = !updatedDocumentType.isActive;
+      updatedDocumentType.active = !updatedDocumentType.active;
       changedDocumentTypes.splice(index, 1, updatedDocumentType);
 
       setDocumentTypes(changedDocumentTypes);
     } catch (error) {}
   };
 
-  useEffect(() => {
-    setDocumentTypes([
-      {
-        id: 11,
-        label: 'Test',
-        isActive: false,
-      },
-      {
-        id: 12,
-        label: 'Test',
-        isActive: true,
-      },
-      {
-        id: 13,
-        label: 'Test',
-        isActive: false,
-      },
-      {
-        id: 14,
-        label: 'Test',
-        isActive: false,
-      },
-      {
-        id: 15,
-        label: 'Test',
-        isActive: true,
-      },
-      {
-        id: 16,
-        label: 'Test',
-        isActive: false,
-      },
-      {
-        id: 17,
-        label: 'Test',
-        isActive: true,
-      },
-      {
-        id: 18,
-        label: 'Test',
-        isActive: false,
-      },
-      {
-        id: 19,
-        label: 'Test',
-        isActive: true,
-      },
-      {
-        id: 10,
-        label: 'Test',
-        isActive: false,
-      },
-    ]);
-  }, []);
-
   return (
     <Div mt="1rem">
-      <Modal show={!!selectedDocumentType} width="400px" height="400px">
-        <Flex
-          width="100%"
-          height="100%"
-          p="2rem"
-          flexDirection="column"
-          justifyContent="center"
-          alignItems="center"
-        >
-          <Text fontSize="1.8rem" textAlign="center" fontWeight="900">
-            Tipo do Documento: {selectedDocumentType?.id ? 'Edição' : 'Criação'}
-          </Text>
-
-          <Div mt="1.5rem">
-            <Text as="label" mt="1.5rem" fontWeight="bolder">
-              Tipo do Documento
-            </Text>
-            <Input
-              type="text"
-              defaultValue={selectedDocumentType?.label || ''}
-              onChange={(e) =>
-                setSelectedDocumentType({
-                  ...selectedDocumentType,
-                  label: e.target.value,
-                })
-              }
-              width="20rem"
-              height="2.5rem"
-              pl="1rem"
-              bg="dark-primary-50"
-              border="1px solid #DCDCDC"
-              borderRadius="0.6rem"
-              fontSize="1rem"
-            />
-          </Div>
-
-          <Flex width="100%" mt="2rem" justifyContent="space-around">
-            <DefaultButton
-              width="8rem"
-              height="2rem"
-              cursor="pointer"
-              border="0"
-              borderRadius="0.6rem"
-              bg="dark-primary-100"
-              fontSize="1.1rem"
-              color="black"
-              onClick={() => setSelectedDocumentType(null)}
-            >
-              Cancelar
-            </DefaultButton>
-            <DefaultButton
-              width="8rem"
-              height="2rem"
-              cursor="pointer"
-              border="0"
-              borderRadius="0.6rem"
-              bg="green-primary-600"
-              fontSize="1.1rem"
-              color="white"
-              onClick={() =>
-                selectedDocumentType?.id
-                  ? updateDocumentType(selectedDocumentType!)
-                  : createDocumentType(selectedDocumentType!)
-              }
-            >
-              Salvar
-            </DefaultButton>
-          </Flex>
-        </Flex>
-      </Modal>
-
       <Text
         as="h1"
         mt={{
@@ -327,7 +155,7 @@ const DocumentTypes = () => {
                 >
                   <Div as="td" justifySelf="start">
                     <Text fontWeight="bolder" fontSize="1.2rem">
-                      {documentType.label}
+                      {documentType.name}
                     </Text>
                   </Div>
                   <Div
@@ -341,7 +169,7 @@ const DocumentTypes = () => {
                       width="8rem"
                       height="2rem"
                       bg={
-                        documentType?.isActive
+                        documentType?.active
                           ? 'blue-positive'
                           : 'dark-primary-200'
                       }
@@ -353,7 +181,7 @@ const DocumentTypes = () => {
                       }
                     >
                       <Text color="white" fontSize="1.1rem">
-                        {documentType?.isActive ? 'Ativo' : 'Inativo'}
+                        {documentType?.active ? 'Ativo' : 'Inativo'}
                       </Text>
                     </DefaultButton>
                   </Div>
@@ -376,17 +204,6 @@ const DocumentTypes = () => {
             })}
           </Div>
         </Div>
-        <Flex width="80%" mt="0.5rem" justifyContent="end">
-          <Div
-            width="fit-content"
-            cursor="pointer"
-            onClick={() => setSelectedDocumentType({})}
-          >
-            <Text textAlign="right" color="blue-positive" fontWeight="bolder">
-              + Adicionar novo item
-            </Text>
-          </Div>
-        </Flex>
       </Flex>
 
       <Div

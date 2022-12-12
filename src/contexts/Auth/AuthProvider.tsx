@@ -3,6 +3,7 @@ import axios from 'axios';
 import User from 'types/User';
 import { AuthContext } from './AuthContext';
 import { useNavigate } from 'react-router-dom';
+import { unmaskValue } from 'utils/mask';
 
 export const AuthProvider = ({ children }: { children: JSX.Element }) => {
   const [user, setUser] = useState<Pick<
@@ -24,7 +25,7 @@ export const AuthProvider = ({ children }: { children: JSX.Element }) => {
       const { data, status } = await axios.post(
         `${process.env.REACT_APP_BACKEND_URL}token/`,
         {
-          username: cpfCnpj,
+          username: unmaskValue(cpfCnpj),
           password: password,
         },
       );
