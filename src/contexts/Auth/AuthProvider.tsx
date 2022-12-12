@@ -8,7 +8,7 @@ import { unmaskValue } from 'utils/mask';
 export const AuthProvider = ({ children }: { children: JSX.Element }) => {
   const [user, setUser] = useState<Pick<
     User,
-    'id' | 'name' | 'isAdmin' | 'token'
+    'id' | 'name' | 'is_superuser' | 'token'
   > | null>(null);
   const navigate = useNavigate();
 
@@ -37,14 +37,14 @@ export const AuthProvider = ({ children }: { children: JSX.Element }) => {
         setUser({
           id: 1,
           name: 'User Admin',
-          isAdmin: true,
+          is_superuser: true,
           token: data.access,
         });
       } else {
         setUser({
           id: 1,
           name: 'User Comum',
-          isAdmin: false,
+          is_superuser: false,
           token: data.access,
         });
       }
@@ -54,17 +54,12 @@ export const AuthProvider = ({ children }: { children: JSX.Element }) => {
       // CHANGE TOKEN THAT IS RETRIEVING VALUE
       // FROM A FIXED USER
       //!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-      const token = await axios.post(
-        'https://crm.justutorial.com.br/api/token/',
-        { username: '72319177043', password: '123456789' },
-      );
-      console.log('VERIFICAR ESSE ARQUIVO QUANDO LOGIN FOR DESENVOLVIDO');
 
       const response = await axios.get(
         `${process.env.REACT_APP_BACKEND_URL}users/me/`,
         {
           headers: {
-            Authorization: `Bearer ${token.data?.access}`,
+            Authorization: `Bearer ${data?.access}`,
           },
         },
       );
@@ -73,9 +68,9 @@ export const AuthProvider = ({ children }: { children: JSX.Element }) => {
         id: 0,
         name: '',
         cpfCnpj: '',
-        isAdmin: false,
+        is_superuser: false,
         ...response?.data,
-        token: token?.data?.access,
+        token: data?.access,
       };
 
       if (status !== 200 || !data) return false;

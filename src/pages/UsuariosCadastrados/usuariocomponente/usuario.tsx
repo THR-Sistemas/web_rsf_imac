@@ -14,6 +14,7 @@ const Usuario = (props: any) => {
   const emailVisualizar = props.usuario.email;
   const dataDeNacimentoVisualizar = props.usuario.birth_date;
   const senhaVisualizar = props.usuario.password;
+  const isSuperUserVisualizar = props.usuario.is_superuser;
 
   const visualizarCadastro = () => {
     localStorage.setItem('nomeVisualizar', name);
@@ -26,6 +27,10 @@ const Usuario = (props: any) => {
       dataDeNacimentoVisualizar,
     );
     localStorage.setItem('senhaVisualizar', senhaVisualizar);
+    localStorage.setItem(
+      'isSuperUserVisualizar',
+      isSuperUserVisualizar ? 'superuser' : 'user',
+    );
   };
   return (
     <Flex
@@ -38,7 +43,7 @@ const Usuario = (props: any) => {
         md: 'row',
       }}
       alignItems="center"
-      marginBottom="-1%"
+      marginBottom="-5px"
     >
       <Div
         id="DivLink"
@@ -83,23 +88,27 @@ const Usuario = (props: any) => {
               sm: '5px',
             }}
           >
-            <Link to="/DetalhesUsuario" onClick={visualizarCadastro}>
-              <img
-                id="downloadIcon"
-                src="./images/document_download_icon.svg"
-                height="20px"
-                alt="download"
-              />
-            </Link>
+            <Div paddingRight="1rem">
+              <Link to="/DetalhesUsuario" onClick={visualizarCadastro}>
+                <img
+                  id="downloadIcon"
+                  src="./images/document_download_icon.svg"
+                  height="20px"
+                  alt="download"
+                />
+              </Link>
+            </Div>
 
-            <Link to="/EditarUsuario" onClick={visualizarCadastro}>
-              <img
-                id="editarIcon"
-                src={EditarIcon}
-                height="17px"
-                alt="download"
-              />
-            </Link>
+            <Div paddingRight="0rem">
+              <Link to="/EditarUsuario" onClick={visualizarCadastro}>
+                <img
+                  id="editarIcon"
+                  src={EditarIcon}
+                  height="17px"
+                  alt="download"
+                />
+              </Link>
+            </Div>
           </Flex>
         </Grid>
       </Div>

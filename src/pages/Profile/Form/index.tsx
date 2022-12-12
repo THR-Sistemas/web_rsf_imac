@@ -29,7 +29,6 @@ interface Props {
 }
 
 const UserForm = ({ userData, onSubmit }: Props) => {
-  console.log('username: ', userData?.username);
   const rules = yup.object().shape({
     name: yup.string().required('Campo obrigatorio.'),
     cpf: yup.string().required('Campo obrigatorio.'),

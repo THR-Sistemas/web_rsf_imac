@@ -13,6 +13,7 @@ import './style.css';
 const SideBarMenu = () => {
   const navigate = useNavigate();
 
+  const { user } = useContext(AuthContext);
   const { notificationsNumber } = useContext(NotificationContext);
   const { logout } = useContext(AuthContext);
 
@@ -78,107 +79,195 @@ const SideBarMenu = () => {
           Home
         </Text>
       </Flex>
-      <Flex
-        alignItems="center"
-        flexWrap="wrap"
-        height="100%"
-        width="100%"
-        pl="1rem"
-        cursor="pointer"
-        className="sidebar_item__lateral_bar sidebar_item_underline"
-        onClick={() => navigate('/notifications')}
-      >
-        <Img
-          src="/images/gray_bell_icon.svg"
-          width="2rem"
-          height="2rem"
-          cursor="pointer"
-        />
-        {notificationsNumber !== 0 && (
+
+      {user?.is_superuser ? (
+        <>
           <Flex
-            justifyContent="center"
             alignItems="center"
-            height="1.2rem"
-            width="1.2rem"
-            position="absolute"
-            zIndex="100"
-            left="2.5rem"
-            bg="#D0342C"
-            borderRadius="50%"
-            color="white"
-            style={{
-              fontWeight: 'bolder',
-              fontSize: '1rem',
-            }}
+            flexWrap="wrap"
+            height="100%"
+            width="100%"
+            pl="1rem"
+            cursor="pointer"
+            className="sidebar_item__lateral_bar sidebar_item_underline"
+            onClick={() => navigate('/properties')}
           >
-            {notificationsNumber}
+            <Img
+              src="/images/gray_location_icon.svg"
+              width="2rem"
+              height="2rem"
+              cursor="pointer"
+            />
+            <Text as="p" fontWeight="bolder" ml="1rem" color="dark-primary-400">
+              Propriedades
+            </Text>
           </Flex>
-        )}
-        <Text as="p" fontWeight="bolder" ml="1rem" color="dark-primary-400">
-          Caixa de Entrada
-        </Text>
-      </Flex>
-      <Flex
-        alignItems="center"
-        flexWrap="wrap"
-        height="100%"
-        width="100%"
-        pl="1rem"
-        cursor="pointer"
-        className="sidebar_item__lateral_bar sidebar_item_underline"
-        onClick={() => navigate('/properties')}
-      >
-        <Img
-          src="/images/gray_location_icon.svg"
-          width="2rem"
-          height="2rem"
-          cursor="pointer"
-        />
-        <Text as="p" fontWeight="bolder" ml="1rem" color="dark-primary-400">
-          Minhas Propriedades
-        </Text>
-      </Flex>
-      <Flex
-        alignItems="center"
-        flexWrap="wrap"
-        height="100%"
-        width="100%"
-        pl="1rem"
-        cursor="pointer"
-        className="sidebar_item__lateral_bar sidebar_item_underline"
-        onClick={() => navigate('/requests')}
-      >
-        <Img
-          src="/images/gray_file_list_icon.svg"
-          width="2rem"
-          height="2rem"
-          cursor="pointer"
-        />
-        <Text as="p" fontWeight="bolder" ml="1rem" color="dark-primary-400">
-          Minhas Solicitações
-        </Text>
-      </Flex>
-      <Flex
-        alignItems="center"
-        flexWrap="wrap"
-        height="100%"
-        width="100%"
-        pl="1rem"
-        pt="1rem"
-        cursor="pointer"
-        className="sidebar_item__lateral_bar sidebar_item_underline"
-        onClick={() => navigate('/personal-licenses')}
-      >
-        <Img
-          src="/images/gray_certificate_icon.svg"
-          width="2rem"
-          height="2rem"
-          cursor="pointer"
-        />
-        <Text as="p" fontWeight="bolder" ml="1rem" color="dark-primary-400">
-          Minhas Licenças
-        </Text>
-      </Flex>
+          <Flex
+            alignItems="center"
+            flexWrap="wrap"
+            height="100%"
+            width="100%"
+            pl="1rem"
+            cursor="pointer"
+            className="sidebar_item__lateral_bar sidebar_item_underline"
+            onClick={() => navigate('/task-center')}
+          >
+            <Img
+              src="/images/gray_clipboard_icon.svg"
+              width="2rem"
+              height="2rem"
+              cursor="pointer"
+            />
+            <Text as="p" fontWeight="bolder" ml="1rem" color="dark-primary-400">
+              Central de Tarefas
+            </Text>
+          </Flex>
+          <Flex
+            alignItems="center"
+            flexWrap="wrap"
+            height="100%"
+            width="100%"
+            pl="1rem"
+            cursor="pointer"
+            className="sidebar_item__lateral_bar sidebar_item_underline"
+            onClick={() => navigate('/licenses')}
+          >
+            <Img
+              src="/images/gray_file_icon.svg"
+              width="2rem"
+              height="2rem"
+              cursor="pointer"
+            />
+            <Text as="p" fontWeight="bolder" ml="1rem" color="dark-primary-400">
+              Licenças
+            </Text>
+          </Flex>
+          <Flex
+            alignItems="center"
+            flexWrap="wrap"
+            height="100%"
+            width="100%"
+            pl="1rem"
+            cursor="pointer"
+            className="sidebar_item__lateral_bar sidebar_item_underline"
+            onClick={() => navigate('/registrations')}
+          >
+            <Img
+              src="/images/gray_registration_icon.svg"
+              width="2rem"
+              height="2rem"
+              cursor="pointer"
+            />
+            <Text as="p" fontWeight="bolder" ml="1rem" color="dark-primary-400">
+              Cadastros
+            </Text>
+          </Flex>
+        </>
+      ) : (
+        <>
+          <Flex
+            alignItems="center"
+            flexWrap="wrap"
+            height="100%"
+            width="100%"
+            pl="1rem"
+            cursor="pointer"
+            className="sidebar_item__lateral_bar sidebar_item_underline"
+            onClick={() => navigate('/notifications')}
+          >
+            <Img
+              src="/images/gray_bell_icon.svg"
+              width="2rem"
+              height="2rem"
+              cursor="pointer"
+            />
+            {notificationsNumber !== 0 && (
+              <Flex
+                justifyContent="center"
+                alignItems="center"
+                height="1.2rem"
+                width="1.2rem"
+                position="absolute"
+                zIndex="100"
+                left="2.5rem"
+                bg="#D0342C"
+                borderRadius="50%"
+                color="white"
+                style={{
+                  fontWeight: 'bolder',
+                  fontSize: '1rem',
+                }}
+              >
+                {notificationsNumber}
+              </Flex>
+            )}
+            <Text as="p" fontWeight="bolder" ml="1rem" color="dark-primary-400">
+              Caixa de Entrada
+            </Text>
+          </Flex>
+          <Flex
+            alignItems="center"
+            flexWrap="wrap"
+            height="100%"
+            width="100%"
+            pl="1rem"
+            cursor="pointer"
+            className="sidebar_item__lateral_bar sidebar_item_underline"
+            onClick={() => navigate('/properties')}
+          >
+            <Img
+              src="/images/gray_location_icon.svg"
+              width="2rem"
+              height="2rem"
+              cursor="pointer"
+            />
+            <Text as="p" fontWeight="bolder" ml="1rem" color="dark-primary-400">
+              Minhas Propriedades
+            </Text>
+          </Flex>
+          <Flex
+            alignItems="center"
+            flexWrap="wrap"
+            height="100%"
+            width="100%"
+            pl="1rem"
+            cursor="pointer"
+            className="sidebar_item__lateral_bar sidebar_item_underline"
+            onClick={() => navigate('/requests')}
+          >
+            <Img
+              src="/images/gray_file_list_icon.svg"
+              width="2rem"
+              height="2rem"
+              cursor="pointer"
+            />
+            <Text as="p" fontWeight="bolder" ml="1rem" color="dark-primary-400">
+              Minhas Solicitações
+            </Text>
+          </Flex>
+          <Flex
+            alignItems="center"
+            flexWrap="wrap"
+            height="100%"
+            width="100%"
+            pl="1rem"
+            pt="1rem"
+            cursor="pointer"
+            className="sidebar_item__lateral_bar sidebar_item_underline"
+            onClick={() => navigate('/personal-licenses')}
+          >
+            <Img
+              src="/images/gray_certificate_icon.svg"
+              width="2rem"
+              height="2rem"
+              cursor="pointer"
+            />
+            <Text as="p" fontWeight="bolder" ml="1rem" color="dark-primary-400">
+              Minhas Licenças
+            </Text>
+          </Flex>
+        </>
+      )}
       <Flex
         alignItems={{
           xsm: 'start',

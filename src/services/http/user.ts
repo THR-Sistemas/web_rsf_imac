@@ -32,3 +32,11 @@ export const putUser = async (username: string, dataToChange: IUserPut) => {
 
   return response.data;
 };
+
+export const newUser = async (userBody: any) => {
+  const usersApi = getAxios();
+
+  const response = await usersApi.post<any>(ENDPOINTS.users, userBody);
+
+  return response.data;
+};

@@ -94,7 +94,7 @@ function SingIn() {
     const id = setTimeout(() => {
       setInitialBack(false);
       setPrincipal(true);
-    }, 8000);
+    }, 4000);
     return () => clearTimeout(id);
   }, []);
 
