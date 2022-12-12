@@ -3,12 +3,12 @@
 }
 
 .startBackground {
-  z-index:10;
+  z-index: 10;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  height:100vh;
-  width:100vw;
+  height: 100vh;
+  width: 100vw;
 
   position: relative;
   align-self: center;
@@ -19,18 +19,18 @@
   background-position: center;
   transition: all 3s;
   animation: channgeeeee 10s ease-in-out alternate;
-  background-image: url(../../images/backgroundgreenImac.png);
+  background-color: #006424;
+  background-image: url(../../images/imacLogo.png);
 }
 
 @keyframes channgeeeee {
-
   0% {
     background-size: 100%;
     transition-delay: 30s;
     background-position: left;
     background-image: url(../../images/backgroungGreen.png);
   }
-  50%  {
+  50% {
     background-size: 100%;
     transition-delay: 30s;
     background-position: left;
@@ -65,18 +65,17 @@
 }
 
 @keyframes slides1 {
-  
   0% {
     background-size: 110%;
     background-position: left;
     background-image: url(../../images/backgroundLogin.png);
   }
-  34%  {
+  34% {
     background-size: 110%;
     background-position: left;
     background-image: url(../../images/backgroundLogin.png);
   }
-  34%  {
+  34% {
     background-size: 100%;
     background-position: left;
     animation-delay: 160s;
@@ -91,7 +90,7 @@
 }
 
 .App-ellipse {
-  top:0.3%;
+  top: 0.3%;
   align-self: flex-end;
   max-width: 100%;
   max-height: 100%;
@@ -144,18 +143,17 @@
   font-size: 13px;
   line-height: 17px;
   text-align: center;
-  color: #FFFFFF;
+  color: #ffffff;
 }
 
 .buttonEntrar {
   position: relative;
-  left:10%;
+  left: 10%;
   margin-top: 30px;
 }
 
-.cpfSelection { 
+.cpfSelection {
   margin-right: 50px;
-
 }
 #imacLogo {
   margin-bottom: 20px;
@@ -172,7 +170,8 @@ a {
   cursor: pointer;
 }
 
-input:focus, input:focus {
+input:focus,
+input:focus {
   box-shadow: 0 0 0 0;
   outline: 0;
 }
@@ -180,11 +179,11 @@ input:focus, input:focus {
 input {
   padding-left: 1em;
   padding-right: 1em;
-  color:#737a85;
-} 
+  color: #737a85;
+}
 
-input[type=number]::-webkit-inner-spin-button,
-    input[type=number]::-webkit-outer-spin-button {
-        -webkit-appearance: none;
-        margin: 0;
-    }
+input[type='number']::-webkit-inner-spin-button,
+input[type='number']::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
