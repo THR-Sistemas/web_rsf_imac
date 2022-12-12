@@ -3,4 +3,5 @@ export const ENDPOINTS = {
   myUser: 'users/me/',
   users: 'users/',
   putUser: (username: string) => `users/${username}/`,
+  frameworkSolicitation: 'framework-solicitation/solicitation/',
 };
