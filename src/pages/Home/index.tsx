@@ -8,6 +8,8 @@ import HomeRequester from './HomeRequester';
 const Home = () => {
   const { user } = useContext(AuthContext);
 
+  console.log(user);
+
   return (
     <Div px="1rem">
       <Text
@@ -28,7 +30,7 @@ const Home = () => {
         Bem-Vindo à IMAC
       </Text>
 
-      {user?.isAdmin ? (
+      {user?.is_superuser ? (
         <HomeAdmin></HomeAdmin>
       ) : (
         <HomeRequester></HomeRequester>

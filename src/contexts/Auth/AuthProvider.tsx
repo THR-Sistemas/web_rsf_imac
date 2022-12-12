@@ -8,7 +8,7 @@ import { unmaskValue } from 'utils/mask';
 export const AuthProvider = ({ children }: { children: JSX.Element }) => {
   const [user, setUser] = useState<Pick<
     User,
-    'id' | 'name' | 'isAdmin' | 'token'
+    'id' | 'name' | 'is_superuser' | 'token'
   > | null>(null);
   const navigate = useNavigate();
 
@@ -37,14 +37,14 @@ export const AuthProvider = ({ children }: { children: JSX.Element }) => {
         setUser({
           id: 1,
           name: 'User Admin',
-          isAdmin: true,
+          is_superuser: true,
           token: data.access,
         });
       } else {
         setUser({
           id: 1,
           name: 'User Comum',
-          isAdmin: false,
+          is_superuser: false,
           token: data.access,
         });
       }
@@ -68,7 +68,7 @@ export const AuthProvider = ({ children }: { children: JSX.Element }) => {
         id: 0,
         name: '',
         cpfCnpj: '',
-        isAdmin: false,
+        is_superuser: false,
         ...response?.data,
         token: data?.access,
       };
