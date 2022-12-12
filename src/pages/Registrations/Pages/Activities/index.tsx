@@ -41,7 +41,7 @@ const Activities = () => {
         {
           name: newActivity.name,
           active: true,
-          group: params.id,
+          group: params.groupId,
         },
         {
           headers: {
@@ -129,7 +129,7 @@ const Activities = () => {
     const getActivities = async () => {
       try {
         const { data } = await axios.get(
-          `${process.env.REACT_APP_BACKEND_URL}activity/activity/?offset=100`,
+          `${process.env.REACT_APP_BACKEND_URL}activity/activity/?group=${params.groupId}`,
           {
             headers: {
               Authorization: `Bearer ${token}`,

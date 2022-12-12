@@ -41,9 +41,9 @@ const ActivityDocuments = () => {
         `${process.env.REACT_APP_BACKEND_URL}activity/document/`,
         {
           name: newDocument.name,
-          format: '',
+          format: 'none',
           active: true,
-          activity: params.id,
+          activity: params.activityId,
         },
         {
           headers: {
@@ -98,7 +98,7 @@ const ActivityDocuments = () => {
     const getActivityDocumentsByType = async () => {
       try {
         const { data } = await axios.get(
-          `${process.env.REACT_APP_BACKEND_URL}activity/document/`,
+          `${process.env.REACT_APP_BACKEND_URL}activity/document/?activity=${params.activityId}`,
           {
             headers: {
               Authorization: `Bearer ${token}`,
@@ -161,7 +161,10 @@ const ActivityDocuments = () => {
               bg="dark-primary-100"
               fontSize="1.1rem"
               color="black"
-              onClick={() => setSelectedDocument(null)}
+              onClick={() => {
+                setSelectedDocument(null);
+                setShowModal(false);
+              }}
             >
               Cancelar
             </DefaultButton>
