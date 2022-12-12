@@ -9,11 +9,11 @@ import Background from '../../../components/styled/Containers/Background';
 import Ok from '../../../images/Icons/Ok.png';
 import x from '../../../images/Icons/x.png';
 import { Link } from 'react-router-dom';
-import React, { useEffect, useState } from 'react';
-import axios from 'axios';
+import { useCallback, useEffect, useState } from 'react';
 import Flex from '../../../components/styled/Containers/Flex';
 import Grid from '../../../components/styled/Containers/Grid';
 import Picture from '../../../components/Picture/ index';
+import { newUser } from 'services/http/user';
 
 function SingUp2() {
   const [showModal, setShowModal] = useState(false);
@@ -29,6 +29,10 @@ function SingUp2() {
 
     return false;
   };
+
+  const postToApi = useCallback(async (dataForApi: any) => {
+    await newUser(dataForApi);
+  }, []);
 
   useEffect(() => {
     const cnpjCpf = localStorage.getItem('cnpjcpf');
@@ -53,13 +57,9 @@ function SingUp2() {
     };
 
     if (creationAuthorized) {
-      axios
-        .post('https://crm.justutorial.com.br/api/users/', dataCreation)
-        .then((response) => {
-          console.log(response.data);
-        });
+      postToApi(dataCreation);
     }
-  }, [creationAuthorized]);
+  }, [creationAuthorized, postToApi]);
 
   const cadastrarSenha = () => {
     if (validarSenha()) {
