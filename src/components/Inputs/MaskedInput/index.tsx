@@ -10,6 +10,8 @@ interface Props {
   mask: any;
   errors?: any;
   disabled?: boolean;
+  type?: string;
+  [key: string]: any;
 }
 
 const MaskedInput = ({
@@ -19,6 +21,8 @@ const MaskedInput = ({
   disabled,
   mask,
   errors,
+  type,
+  ...props
 }: Props) => {
   const ref = register(validationName, {
     onChange: (e: any) => {
@@ -34,7 +38,7 @@ const MaskedInput = ({
         {label}
       </Text>
       <Input
-        type="text"
+        type={type || 'text'}
         width="100%"
         height="2.5rem"
         border="2px solid #DCDCDC"
@@ -43,6 +47,7 @@ const MaskedInput = ({
         fontSize="1rem"
         disabled={disabled}
         {...ref}
+        {...props}
       />
       {errors?.type && <Text color="red-negative">{errors.message}</Text>}
     </>
