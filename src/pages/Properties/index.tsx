@@ -131,7 +131,7 @@ const Properties = () => {
             registerDate: format(new Date(creation_date), 'dd/MM/yyyy'),
             car: car_number,
             name,
-            type,
+            type: type === 'U' ? 'Urbana' : 'Rural',
             city,
             register,
             requestLicense,
