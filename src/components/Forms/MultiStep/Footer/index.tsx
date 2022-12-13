@@ -127,9 +127,7 @@ const Footer = ({ currentPage, pages, pageReducer }: Props) => {
 
         console.log(owner);
 
-        const { status: ownerStatus } = await postOwner(owner);
-
-        console.log('2', ownerStatus);
+        await postOwner(owner);
 
         ownerData.files.map((file: any) => {
           return console.log('a', file);
@@ -168,7 +166,7 @@ const Footer = ({ currentPage, pages, pageReducer }: Props) => {
         // setTimeout(() => {
         //   setShowSubmitedModal(false);
 
-        // navigate('/properties');
+        //   navigate('/properties');
         // }, 1900);
       } else {
         movePage(action);

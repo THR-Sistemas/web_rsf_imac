@@ -24,7 +24,7 @@ function SingUp2() {
   const [creationAuthorized, setCreationAuthorized] = useState(false);
 
   const validarSenha = () => {
-    if (password === confirmPassword && confirmPassword.length >= 8) {
+    if (password === confirmPassword) {
       localStorage.setItem('password', password);
       return true;
     }
@@ -59,13 +59,14 @@ function SingUp2() {
     };
 
     if (creationAuthorized) {
+      console.log(dataCreation);
       postToApi(dataCreation);
       setShowModal(true);
 
       setTimeout(() => {
         setShowModal(false);
 
-        navigate(`/`);
+        navigate(`/login`);
       }, 1900);
     }
   }, [creationAuthorized, navigate, postToApi]);
@@ -194,9 +195,9 @@ function SingUp2() {
                 </Div>
                 <Button
                   backgroundColor="green-primary-700"
-                  type="submit"
+                  type="button"
                   width="150px"
-                  onClick={() => cadastrarSenha()}
+                  onClick={cadastrarSenha}
                   marginLeft="60%"
                 >
                   CONCLUIR

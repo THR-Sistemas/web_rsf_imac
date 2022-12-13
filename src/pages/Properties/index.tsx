@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useContext, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { getProperties } from 'services/http/properties';
 import SearchBar from '../../components/SearchBar';
@@ -14,6 +14,7 @@ import {
 } from '../../components/Tables/DataTable/types';
 import useViewport from '../../hooks/useViewPort';
 import { format } from 'date-fns';
+import { AuthContext } from 'contexts/Auth/AuthContext';
 
 interface PropertiesDataTable {
   id: string;
@@ -37,6 +38,7 @@ const Properties = () => {
   });
   const navigate = useNavigate();
   const maxRowNumber = 10;
+  const { user } = useContext(AuthContext);
 
   const tableHeader: Array<TableHeader> = [
     { label: 'Data de registro' },
@@ -192,7 +194,7 @@ const Properties = () => {
             }}
             textAlign="center"
           >
-            MINHAS PROPRIEDADES
+            {user?.is_superuser ? 'PROPRIEDADES' : 'MINHAS PROPRIEDADES'}
           </Text>
 
           <Flex alignItems="center" mt={{ xsm: '1rem', md: '0rem' }}>
