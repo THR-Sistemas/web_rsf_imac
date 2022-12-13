@@ -77,6 +77,9 @@ const PropertyData = ({ methods }: Props) => {
             headers: {
               Authorization: `Bearer ${token}`,
             },
+            params: {
+              active: true,
+            },
           },
         );
 
@@ -140,15 +143,15 @@ const PropertyData = ({ methods }: Props) => {
         gridColumn="1 / span 3"
       >
         <FormSelect
-          label="Tipo"
+          label="Porte"
           options={[
             { id: 'P', label: 'Pequeno' },
             { id: 'M', label: 'Médio' },
             { id: 'G', label: 'Grande' },
           ]}
-          validationName="propertyData.postage"
+          validationName="propertyData.size"
           formContext={methods}
-          errors={methods.formState.errors?.propertyData?.postage}
+          errors={methods.formState.errors?.propertyData?.size}
         />
       </Div>
       <Div
@@ -196,8 +199,8 @@ const PropertyData = ({ methods }: Props) => {
         <MaskedInput
           label="Celular"
           register={register}
-          validationName="propertyData.telephone"
-          errors={methods.formState.errors?.propertyData?.telephone}
+          validationName="propertyData.mobile_number"
+          errors={methods.formState.errors?.propertyData?.mobile_number}
           mask={'(00) 00000-0000'}
         />
       </Div>
@@ -307,6 +310,7 @@ const PropertyData = ({ methods }: Props) => {
           register={register}
           validationName="propertyData.state"
           errors={methods.formState.errors?.propertyData?.state}
+          disabled={true}
         />
       </Div>
       <Div

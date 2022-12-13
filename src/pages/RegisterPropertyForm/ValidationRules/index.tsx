@@ -3,7 +3,7 @@ import * as yup from 'yup';
 export const PropertyDataRules = yup.object().shape({
   propertyData: yup.object().shape({
     car_number: yup.string(),
-    postage: yup.object().test({
+    size: yup.object().test({
       message: 'Ao menos uma opção precisa ser escolhida',
       test: (value) => !!value,
     }),
@@ -12,7 +12,7 @@ export const PropertyDataRules = yup.object().shape({
       test: (value) => !!value,
     }),
     name: yup.string().required('Campo obrigatorio.'),
-    telephone: yup.string().required('Campo obrigatorio.'),
+    mobile_number: yup.string().required('Campo obrigatorio.'),
     institution: yup.object().test({
       message: 'Ao menos uma opção precisa ser escolhida',
       test: (value) => !!value,

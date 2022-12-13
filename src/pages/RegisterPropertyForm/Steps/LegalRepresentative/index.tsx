@@ -69,6 +69,9 @@ const LegalRepresentative = ({ methods }: Props) => {
             headers: {
               Authorization: `Bearer ${token}`,
             },
+            params: {
+              active: true,
+            },
           },
         );
 
@@ -107,12 +110,12 @@ const LegalRepresentative = ({ methods }: Props) => {
         }}
         gridColumn="1 / span 2"
       >
-        <MaskedInput
+        <FormInput
           label="Nome do Representante Legal"
           register={register}
           validationName="legalRepresentative.name"
           errors={methods.formState.errors?.legalRepresentative?.name}
-          mask={/^[A-Za-z]+$/}
+          // mask={/^[A-Za-z]+$/}
         />
       </Div>
       <Div
@@ -290,6 +293,7 @@ const LegalRepresentative = ({ methods }: Props) => {
           register={register}
           validationName="legalRepresentative.state"
           errors={methods.formState.errors?.legalRepresentative?.state}
+          disabled={true}
         />
       </Div>
       <Div

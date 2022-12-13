@@ -70,6 +70,9 @@ const OwnerData = ({ methods }: Props) => {
             headers: {
               Authorization: `Bearer ${token}`,
             },
+            params: {
+              active: true,
+            },
           },
         );
 
@@ -78,6 +81,9 @@ const OwnerData = ({ methods }: Props) => {
           {
             headers: {
               Authorization: `Bearer ${token}`,
+            },
+            params: {
+              active: true,
             },
           },
         );
@@ -170,12 +176,12 @@ const OwnerData = ({ methods }: Props) => {
         }}
         gridColumn="1 / span 4"
       >
-        <MaskedInput
+        <FormInput
           label="Nome Completo"
           register={register}
           validationName="ownerData.name"
           errors={methods.formState.errors?.ownerData?.name}
-          mask={/^[A-Za-z]+$/}
+          // mask={/^[A-Za-z]+$/}
         />
       </Div>
       <Div
@@ -202,12 +208,12 @@ const OwnerData = ({ methods }: Props) => {
         }}
         gridColumn="1 / span 2"
       >
-        <MaskedInput
+        <FormInput
           label="Naturalidade"
           register={register}
           validationName="ownerData.nativity"
           errors={methods.formState.errors?.ownerData?.nativity}
-          mask={/^[A-Za-z]+$/}
+          // mask={/^[A-Za-z]+$/}
         />
       </Div>
 
@@ -219,12 +225,12 @@ const OwnerData = ({ methods }: Props) => {
         }}
         gridColumn="3 / span 2"
       >
-        <MaskedInput
+        <FormInput
           label="Nacionalidade"
           register={register}
           validationName="ownerData.nationality"
           errors={methods.formState.errors?.ownerData?.nationality}
-          mask={/^[A-Za-z]+$/}
+          // mask={/^[A-Za-z]+$/}
         />
       </Div>
       <Div
@@ -238,11 +244,11 @@ const OwnerData = ({ methods }: Props) => {
         <FormSelect
           label="Estado Civil"
           options={[
-            { id: 1, label: 'Solteiro(a)' },
-            { id: 2, label: 'Casado(a)' },
-            { id: 3, label: 'Separado(a)' },
-            { id: 4, label: 'Divorciado(a)' },
-            { id: 5, label: 'Viúvo(a)' },
+            { id: 'solteiro', label: 'Solteiro(a)' },
+            { id: 'casado', label: 'Casado(a)' },
+            { id: 'separado', label: 'Separado(a)' },
+            { id: 'divorciado', label: 'Divorciado(a)' },
+            { id: 'viuvo', label: 'Viúvo(a)' },
           ]}
           validationName="ownerData.marital_status"
           formContext={methods}
@@ -402,6 +408,7 @@ const OwnerData = ({ methods }: Props) => {
           register={register}
           validationName="ownerData.state"
           errors={methods.formState.errors?.ownerData?.state}
+          disabled={true}
         />
       </Div>
       <Div

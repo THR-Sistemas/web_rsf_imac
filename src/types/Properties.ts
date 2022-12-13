@@ -4,6 +4,24 @@ import { IGroup } from './Group';
 import { IPaginate } from './Pagination';
 import { ITypology } from './Typology';
 
+export interface IPropertiesRegister {
+  id?: string;
+  type: string;
+  name: string;
+  car_number: string;
+  size: string;
+  institution: string;
+  mobile_number: string;
+  postal_code: string;
+  address: string;
+  number: string;
+  neighborhood: string;
+  complement: string;
+  state: string;
+  city: string;
+  file?: string;
+}
+
 export interface IProperties {
   id: string;
   owners: string[];
@@ -12,7 +30,9 @@ export interface IProperties {
   type: string;
   name: string;
   car_number: string;
+  size: string;
   institution: string;
+  mobile_number: string;
   postal_code: string;
   address: string;
   number: string;
