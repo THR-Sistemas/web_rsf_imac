@@ -1,11 +1,22 @@
 import React, { useState } from 'react';
 import Flex from '../../../../components/styled/Containers/Flex';
 import Img from '../../../../components/styled/Images/Img';
-import Input from '../../../../components/styled/Inputs/Input';
 import Text from '../../../../components/styled/Texts/Text';
 
 const SpatialData = () => {
   const [file, setFile] = useState<File | null>(null);
+  const [imageHeight, setImageHeight] = useState('30%');
+  const [imageWidth, setImageWidth] = useState('40%');
+
+  const changeWidth = () => {
+    if (imageWidth === '75%') {
+      setImageWidth('40%');
+      setImageHeight('30%');
+      return;
+    }
+    setImageWidth('75%');
+    setImageHeight('80%');
+  };
 
   return (
     <Flex width="100%" height="100%" flexDirection="column" alignItems="center">
@@ -92,7 +103,7 @@ const SpatialData = () => {
             top="4rem"
             right="8rem"
           >
-            <Input
+            {/* <Input
               type="text"
               width="20rem"
               height="2.5rem"
@@ -101,15 +112,25 @@ const SpatialData = () => {
               pl="1rem"
               fontSize="1rem"
               opacity="0.8"
+            /> */}
+          </Flex>
+          <Flex
+            width="100%"
+            marginTop="2rem"
+            position="relative"
+            onClick={() => changeWidth()}
+          >
+            <Img src="/images/map_background.png" height="552px" width="100%" />
+            <Img
+              src="/images/map_desc.png"
+              height={imageHeight}
+              width={imageWidth}
+              borderRadius="0.75rem"
+              position="absolute"
+              bottom="0"
+              right="0"
             />
           </Flex>
-
-          <Img
-            src="/images/map_background.jpg"
-            height="225px"
-            width="600px"
-            borderRadius="0.75rem"
-          />
         </>
       )}
     </Flex>
