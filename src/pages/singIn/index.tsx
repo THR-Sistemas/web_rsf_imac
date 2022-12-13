@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef, useContext } from 'react';
+import React, { useState, useEffect, useContext } from 'react';
 import { SmallBold, H6Bold, InputLogin } from 'assets/styles';
 import './index.css';
 import axios from 'axios';
@@ -16,6 +16,14 @@ import Input from 'components/styled/Inputs/Input';
 import { AuthContext } from 'contexts/Auth/AuthContext';
 import Text from 'components/styled/Texts/Text';
 import Flex from 'components/styled/Containers/Flex';
+import MaskedInput from 'components/Inputs/MaskedInput';
+import { useForm } from 'react-hook-form';
+import { unmaskValue } from 'utils/mask';
+
+interface ILogin {
+  cpfCnpj: string;
+  password: string;
+}
 
 function SingIn() {
   const [showModal, setShowModal] = useState(false);
@@ -33,8 +41,7 @@ function SingIn() {
   const [showInvalidCredentialsMessage, setShowInvalidCredentialsMessage] =
     useState<boolean>(false);
 
-  const cpfCnpjInput = useRef<HTMLInputElement | null>(null);
-  const passwordInput = useRef<HTMLInputElement | null>(null);
+  const methods = useForm<ILogin>();
 
   const { login } = useContext(AuthContext);
   const navigate = useNavigate();
@@ -57,12 +64,12 @@ function SingIn() {
   };
 
   const handleLogin = async () => {
-    if (cpfCnpjInput.current?.value && passwordInput.current?.value) {
+    const cnpj = unmaskValue(methods.getValues('cpfCnpj'));
+    const password = methods.getValues('password');
+
+    if (cnpj && password) {
       try {
-        const isLoggedIn = await login(
-          cpfCnpjInput.current.value,
-          passwordInput.current.value,
-        );
+        const isLoggedIn = await login(cnpj, password);
 
         if (isLoggedIn) {
           navigate('/');
@@ -215,10 +222,16 @@ function SingIn() {
                 </Div>
                 <Div className="loginData">
                   <H6Bold>CPF</H6Bold>
-                  <Input
-                    name="cpf"
+                  <MaskedInput
+                    label=""
                     type="text"
-                    ref={cpfCnpjInput}
+                    register={methods.register}
+                    validationName="cpfCnpj"
+                    errors={methods.formState.errors?.cpfCnpj}
+                    mask={[
+                      { mask: '000.000.000-00' },
+                      { mask: '00.000.000/0000-00' },
+                    ]}
                     width="80%"
                     height="2.5rem"
                     pl="1rem"
@@ -229,9 +242,8 @@ function SingIn() {
                   />
                   <H6Bold>SENHA</H6Bold>
                   <Input
-                    name="password"
                     type="password"
-                    ref={passwordInput}
+                    {...methods.register('password')}
                     width="80%"
                     height="2.5rem"
                     pl="1rem"
