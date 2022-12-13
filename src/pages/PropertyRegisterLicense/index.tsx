@@ -1,7 +1,7 @@
-import React, { useEffect, useRef, useState } from 'react';
+/* eslint-disable @typescript-eslint/no-unused-vars */
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import Modal from 'components/Modal';
-import FormSelect, { FormSelectOption } from 'components/Selects/FormSelect';
 import DefaultButton from 'components/styled/Buttons/DefaultButton';
 import Div from 'components/styled/Containers/Div';
 import Flex from 'components/styled/Containers/Flex';
@@ -10,37 +10,53 @@ import Img from 'components/styled/Images/Img';
 import Text from 'components/styled/Texts/Text';
 import Load from 'components/styled/Utils/Load';
 import Toast from 'components/Toast';
+import { getDivisionList } from 'services/http/division';
+import { getGroupList } from 'services/http/group';
+import { IDivision } from 'types/Division';
+import { IGroup } from 'types/Group';
+import { getActivityList } from 'services/http/activity';
+import { IActivity } from 'types/Activity';
+import { ITypology } from 'types/Typology';
+import { getTypologyList } from 'services/http/typology';
+import { useForm } from 'react-hook-form';
+import SelectField from 'components/Selects/SelectField';
+import { getDocumentList, postDocument } from 'services/http/document';
+import { toBase64 } from 'utils/file';
+import { postPropertyLicenses } from 'services/http/properties';
+import { IPropertyLicenses } from 'types/Properties';
 
 interface RequiredFile {
-  id: number;
+  id: string;
   name: string;
   fileUploaded?: File;
 }
 
-const PropertyRegisterLicense = () => {
-  const options = [
-    { id: 1, label: 'Matheus' },
-    { id: 2, label: 'Test2' },
-    { id: 3, label: 'Test3' },
-    { id: 4, label: 'Test4' },
-    { id: 5, label: 'Test5' },
-    { id: 6, label: 'Test6' },
-    { id: 7, label: 'Test7' },
-    { id: 8, label: 'Test8' },
-    { id: 9, label: 'Test9' },
-    { id: 10, label: 'Test10' },
-    { id: 11, label: 'Test11' },
-    { id: 12, label: 'Test12' },
-    { id: 13, label: 'Test13' },
-  ];
+interface IForm {
+  division?: string;
+  group?: string;
+  activity?: string;
+  licenseType?: string;
+  requiredFiles?: string;
+}
 
+const PropertyRegisterLicense = () => {
   const navigate = useNavigate();
   const params = useParams();
 
-  const [division, setDivision] = useState<FormSelectOption | null>(null);
-  const [group, setGroup] = useState<FormSelectOption | null>(null);
-  const [activity, setActivity] = useState<FormSelectOption | null>(null);
-  const [licenseType, setLicenseType] = useState<FormSelectOption | null>(null);
+  const { register, getValues, setValue, watch } = useForm<IForm>({
+    defaultValues: {
+      division: undefined,
+      group: undefined,
+      activity: undefined,
+      licenseType: undefined,
+      requiredFiles: undefined,
+    },
+  });
+
+  const [divisionOptions, setDivisionOptions] = useState<any[]>([]);
+  const [groupOptions, setGroupOptions] = useState<any[]>([]);
+  const [activityOptions, setActivityOptions] = useState<any[]>([]);
+  const [licenseTypeOptions, setLicenseTypeOptions] = useState<any[]>([]);
   const [requiredFiles, setRequiredFiles] = useState<Array<RequiredFile>>([]);
 
   const [showToast, setShowToast] = useState(false);
@@ -48,6 +64,47 @@ const PropertyRegisterLicense = () => {
 
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const canDisplayRequiredFiles = useRef<boolean>(false);
+  const [disabledFields, setDisabledFields] = useState({
+    group: true,
+    activity: true,
+    licenseType: true,
+  });
+
+  const loadDivisionList = useCallback(async () => {
+    const divisionList = await getDivisionList();
+    return setDivisionOptions(
+      divisionList.map((res: IDivision) => {
+        return { id: res.id, label: res.name };
+      }),
+    );
+  }, []);
+
+  const loadGroupList = useCallback(async () => {
+    const groupList = await getGroupList({ division: getValues('division') });
+    return setGroupOptions(
+      groupList.map((res: IGroup) => {
+        return { id: res.id, label: res.name };
+      }),
+    );
+  }, [getValues]);
+
+  const loadActivityList = useCallback(async () => {
+    const activityList = await getActivityList({ group: getValues('group') });
+    return setActivityOptions(
+      activityList.map((res: IActivity) => {
+        return { id: res.id, label: res.name };
+      }),
+    );
+  }, [getValues]);
+
+  const loadTypologyList = useCallback(async () => {
+    const typologyList = await getTypologyList();
+    return setLicenseTypeOptions(
+      typologyList.map((res: ITypology) => {
+        return { id: res.id, label: res.name };
+      }),
+    );
+  }, []);
 
   const canSubmitLicense =
     !!requiredFiles.length &&
@@ -95,13 +152,18 @@ const PropertyRegisterLicense = () => {
     setIsLoading(true);
 
     try {
-      setTimeout(() => {
-        const files: Array<RequiredFile> = [
-          { id: 1, name: 'Certidão de nascimento' },
-          { id: 2, name: 'Certidão de obito' },
-          { id: 3, name: 'Certidão de casamento' },
-          { id: 4, name: 'RG' },
-        ];
+      setTimeout(async () => {
+        const documents = await getDocumentList({
+          activity: getValues('activity'),
+        });
+
+        const files: Array<RequiredFile> = documents.map((document) => {
+          return {
+            id: document.id,
+            name: document.name,
+            fileUploaded: undefined,
+          } as RequiredFile;
+        });
 
         setRequiredFiles(files);
 
@@ -111,15 +173,35 @@ const PropertyRegisterLicense = () => {
     } catch (error) {}
   };
 
-  useEffect(() => {
-    if (!!division && !!group && !!activity && !!licenseType) {
-      fetchFiles();
-    }
-  }, [division, group, activity, licenseType]);
-
-  const handleSubmit = () => {
+  const handleSubmit = async () => {
     try {
-      //
+      const formattedDataForApi = {
+        property: params.id,
+        division: getValues('division'),
+        group: getValues('group'),
+        activity: getValues('activity'),
+        typology: getValues('licenseType'),
+      };
+
+      try {
+        const response = await postPropertyLicenses(
+          formattedDataForApi as Partial<IPropertyLicenses>,
+        );
+        console.log('response property', response);
+        requiredFiles.forEach(async ({ id, name, fileUploaded }) => {
+          const base64File = await toBase64(fileUploaded);
+
+          await postDocument({
+            name,
+            solicitation: id,
+            file: base64File as string,
+            type: 'PDF',
+          });
+        });
+      } catch (error) {
+        console.log(error);
+      }
+
       setShowModal(true);
 
       setTimeout(() => {
@@ -130,6 +212,38 @@ const PropertyRegisterLicense = () => {
     } catch (error) {
       //
     }
+  };
+
+  useEffect(() => {
+    loadDivisionList();
+  }, [loadDivisionList]);
+
+  const onDivisionChange = () => {
+    loadGroupList();
+    setDisabledFields({
+      group: false,
+      activity: true,
+      licenseType: true,
+    });
+  };
+
+  const onGroupChange = () => {
+    loadActivityList();
+    setDisabledFields({
+      group: false,
+      activity: false,
+      licenseType: true,
+    });
+  };
+
+  const onActivityChange = () => {
+    loadTypologyList();
+    setDisabledFields({
+      group: false,
+      activity: false,
+      licenseType: false,
+    });
+    fetchFiles();
   };
 
   return (
@@ -219,10 +333,13 @@ const PropertyRegisterLicense = () => {
                 xl: 'auto',
               }}
             >
-              <FormSelect
+              <SelectField
                 label="Divisão"
-                options={options}
-                setValue={setDivision}
+                options={divisionOptions}
+                setValue={setValue}
+                register={register('division')}
+                validationName="division"
+                onChange={onDivisionChange}
               />
             </Div>{' '}
             <Div
@@ -238,7 +355,15 @@ const PropertyRegisterLicense = () => {
                 lg: '0rem',
               }}
             >
-              <FormSelect label="Grupo" options={options} setValue={setGroup} />
+              <SelectField
+                label="Grupo"
+                options={groupOptions}
+                setValue={setValue}
+                register={register('group')}
+                validationName="group"
+                disabled={disabledFields.group}
+                onChange={onGroupChange}
+              />
             </Div>{' '}
             <Div
               as="label"
@@ -253,10 +378,14 @@ const PropertyRegisterLicense = () => {
                 lg: '0rem',
               }}
             >
-              <FormSelect
+              <SelectField
                 label="Atividade"
-                options={options}
-                setValue={setActivity}
+                options={activityOptions}
+                setValue={setValue}
+                register={register('activity')}
+                validationName="activity"
+                disabled={disabledFields.activity}
+                onChange={onActivityChange}
               />
             </Div>
             <Div
@@ -272,10 +401,13 @@ const PropertyRegisterLicense = () => {
                 lg: '0rem',
               }}
             >
-              <FormSelect
+              <SelectField
                 label="Tipologia da Licença"
-                options={options}
-                setValue={setLicenseType}
+                options={licenseTypeOptions}
+                setValue={setValue}
+                register={register('licenseType')}
+                validationName="typology"
+                disabled={disabledFields.licenseType}
               />
             </Div>
           </Flex>

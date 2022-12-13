@@ -2,6 +2,7 @@ import { getAxios } from 'hooks/useAxios';
 import { ENDPOINTS } from 'services/endpoints';
 import {
   IPropertiesPaginate,
+  IPropertyLicenses,
   IPropertyLicensesPaginate,
 } from 'types/Properties';
 
@@ -49,6 +50,19 @@ export const getPropertyLicenses = async (
         ...queryParams,
       },
     },
+  );
+
+  return response.data;
+};
+
+export const postPropertyLicenses = async (
+  body: Partial<IPropertyLicenses>,
+) => {
+  const propertiesApi = getAxios();
+
+  const response = await propertiesApi.post<any>(
+    ENDPOINTS.frameworkSolicitation,
+    body,
   );
 
   return response.data;
