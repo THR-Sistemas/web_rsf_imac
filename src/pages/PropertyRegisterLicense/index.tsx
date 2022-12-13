@@ -212,7 +212,7 @@ const PropertyRegisterLicense = () => {
       setTimeout(() => {
         setShowModal(false);
 
-        // navigate(`/properties/${params.id}/licenses`);
+        navigate(`/properties/${params.id}/licenses`);
       }, 1900);
     } catch (error) {
       //

@@ -8,14 +8,16 @@ import Modal from '../../../components/styled/Containers/Modal';
 import Background from '../../../components/styled/Containers/Background';
 import Ok from '../../../images/Icons/Ok.png';
 import x from '../../../images/Icons/x.png';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { useCallback, useEffect, useState } from 'react';
 import Flex from '../../../components/styled/Containers/Flex';
 import Grid from '../../../components/styled/Containers/Grid';
 import Picture from '../../../components/Picture/ index';
 import { newUser } from 'services/http/user';
+import { unmaskValue } from 'utils/mask';
 
 function SingUp2() {
+  const navigate = useNavigate();
   const [showModal, setShowModal] = useState(false);
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
@@ -45,7 +47,7 @@ function SingUp2() {
     const ssptosend = localStorage.getItem('ssp');
 
     const dataCreation = {
-      username: cnpjCpf,
+      username: unmaskValue(cnpjCpf!),
       password: senha,
       name: nomeCompleto,
       email: email,
@@ -58,13 +60,19 @@ function SingUp2() {
 
     if (creationAuthorized) {
       postToApi(dataCreation);
+      setShowModal(true);
+
+      setTimeout(() => {
+        setShowModal(false);
+
+        navigate(`/`);
+      }, 1900);
     }
-  }, [creationAuthorized, postToApi]);
+  }, [creationAuthorized, navigate, postToApi]);
 
   const cadastrarSenha = () => {
     if (validarSenha()) {
       setCreationAuthorized(true);
-      setShowModal(true);
     }
   };
 
