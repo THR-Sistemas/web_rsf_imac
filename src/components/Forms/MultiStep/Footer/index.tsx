@@ -11,7 +11,6 @@ import Text from 'components/styled/Texts/Text';
 import { postProperties } from 'services/http/properties';
 import { postOwner } from 'services/http/owner';
 import { postLegalRepresentative } from 'services/http/legalRepresentative';
-import { format } from 'date-fns';
 
 interface Props {
   currentPage: IpageCustom;
@@ -62,6 +61,14 @@ const Footer = ({ currentPage, pages, pageReducer }: Props) => {
     pageReducer({ type: action, payload: pages });
   };
 
+  function FormatStringDate(date: string) {
+    var day = date.split('/')[0];
+    var month = date.split('/')[1];
+    var year = date.split('/')[2];
+
+    return year + '-' + ('0' + month).slice(-2) + '-' + ('0' + day).slice(-2);
+  }
+
   const applyActions = async (action: PageActionEnum) => {
     try {
       const { propertyData, ownerData, legalRepresentative } = getValues();
@@ -101,7 +108,7 @@ const Footer = ({ currentPage, pages, pageReducer }: Props) => {
           identity_document: ownerData.identity_document,
           ssp: 'string',
           email: ownerData.email,
-          birth_date: format(new Date(ownerData.birth_date), 'yyyy-MM-dd'),
+          birth_date: FormatStringDate(ownerData.birth_date),
           mobile_number: ownerData.mobile_number.replace(/\D/g, ''),
           // nationality: ownerData.nationality,
           nationality: 'BR',
