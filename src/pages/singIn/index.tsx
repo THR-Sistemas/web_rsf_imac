@@ -239,6 +239,7 @@ function SingIn() {
                     borderRadius="0.5rem"
                     bg="dark-primary-50"
                     fontSize="1.2rem"
+                    textAlign="center"
                   />
                   <H6Bold>SENHA</H6Bold>
                   <Input
@@ -251,6 +252,7 @@ function SingIn() {
                     borderRadius="0.5rem"
                     bg="dark-primary-50"
                     fontSize="1.2rem"
+                    textAlign="center"
                   />
                   {showInvalidCredentialsMessage && (
                     <>

@@ -119,8 +119,14 @@ const SpatialData = () => {
             marginTop="2rem"
             position="relative"
             onClick={() => changeWidth()}
+            maxWidth={977}
           >
-            <Img src="/images/map_background.png" height="552px" width="100%" />
+            <Img
+              src="/images/map_background.png"
+              height="100%"
+              width="100%"
+              maxWidth={977}
+            />
             <Img
               src="/images/map_desc.png"
               height={imageHeight}
