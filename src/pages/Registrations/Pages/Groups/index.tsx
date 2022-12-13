@@ -133,6 +133,9 @@ const Groups = () => {
             headers: {
               Authorization: `Bearer ${token}`,
             },
+            params: {
+              division: params.id,
+            },
           },
         );
 

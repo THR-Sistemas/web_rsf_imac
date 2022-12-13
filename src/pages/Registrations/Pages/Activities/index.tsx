@@ -134,6 +134,9 @@ const Activities = () => {
             headers: {
               Authorization: `Bearer ${token}`,
             },
+            params: {
+              group: params.groupId,
+            },
           },
         );
 
