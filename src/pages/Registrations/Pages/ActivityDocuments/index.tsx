@@ -35,15 +35,17 @@ const ActivityDocuments = () => {
 
   const params = useParams();
 
+  console.log(params);
+
   const createDocument = async (newDocument: ActivityDocument) => {
     try {
       const { data, status } = await axios.post(
         `${process.env.REACT_APP_BACKEND_URL}activity/document/`,
         {
           name: newDocument.name,
-          format: '',
+          format: 'image',
           active: true,
-          activity: params.id,
+          activity: params.activityId,
         },
         {
           headers: {
@@ -102,6 +104,9 @@ const ActivityDocuments = () => {
           {
             headers: {
               Authorization: `Bearer ${token}`,
+            },
+            params: {
+              activity: params.activityId,
             },
           },
         );

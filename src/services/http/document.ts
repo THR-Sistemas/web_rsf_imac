@@ -4,6 +4,7 @@ import { ITypology } from 'types/Typology';
 
 interface IDocumentQuery {
   activity?: string;
+  active?: boolean;
 }
 
 interface IDocument {

@@ -41,7 +41,7 @@ const Activities = () => {
         {
           name: newActivity.name,
           active: true,
-          group: params.id,
+          group: params.groupId,
         },
         {
           headers: {
@@ -133,6 +133,9 @@ const Activities = () => {
           {
             headers: {
               Authorization: `Bearer ${token}`,
+            },
+            params: {
+              group: params.groupId,
             },
           },
         );

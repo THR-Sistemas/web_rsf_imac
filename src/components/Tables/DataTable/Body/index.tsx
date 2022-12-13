@@ -46,6 +46,7 @@ const Body = ({ columns, tableData }: Props) => {
               style={{
                 wordWrap: 'break-word',
                 wordBreak: 'break-all',
+                fontWeight: 'bold',
               }}
             >
               {typeof value === 'function' ? value(row, index) : value}

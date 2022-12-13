@@ -19,7 +19,7 @@ interface Props {
   errors?: any;
   disabled?: boolean;
   register: UseFormRegisterReturn;
-  onChange?: () => void;
+  onChange?: (e: any) => void;
 }
 
 const SelectField = ({

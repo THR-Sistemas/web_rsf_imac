@@ -72,38 +72,42 @@ const PropertyRegisterLicense = () => {
 
   const loadDivisionList = useCallback(async () => {
     const divisionList = await getDivisionList();
-    return setDivisionOptions(
-      divisionList.map((res: IDivision) => {
+    setDivisionOptions([
+      divisionOptions,
+      ...divisionList.map((res: IDivision) => {
         return { id: res.id, label: res.name };
       }),
-    );
+    ]);
   }, []);
 
-  const loadGroupList = useCallback(async () => {
-    const groupList = await getGroupList({ division: getValues('division') });
-    return setGroupOptions(
-      groupList.map((res: IGroup) => {
+  const loadGroupList = useCallback(async (divisionId: string) => {
+    const groupList = await getGroupList({ division: divisionId });
+    return setGroupOptions([
+      groupOptions,
+      ...groupList.map((res: IGroup) => {
         return { id: res.id, label: res.name };
       }),
-    );
-  }, [getValues]);
+    ]);
+  }, []);
 
-  const loadActivityList = useCallback(async () => {
-    const activityList = await getActivityList({ group: getValues('group') });
-    return setActivityOptions(
-      activityList.map((res: IActivity) => {
+  const loadActivityList = useCallback(async (groupId: string) => {
+    const activityList = await getActivityList({ group: groupId });
+    return setActivityOptions([
+      activityOptions,
+      ...activityList.map((res: IActivity) => {
         return { id: res.id, label: res.name };
       }),
-    );
-  }, [getValues]);
+    ]);
+  }, []);
 
   const loadTypologyList = useCallback(async () => {
     const typologyList = await getTypologyList();
-    return setLicenseTypeOptions(
-      typologyList.map((res: ITypology) => {
+    return setLicenseTypeOptions([
+      licenseTypeOptions,
+      ...typologyList.map((res: ITypology) => {
         return { id: res.id, label: res.name };
       }),
-    );
+    ]);
   }, []);
 
   const canSubmitLicense =
@@ -148,28 +152,28 @@ const PropertyRegisterLicense = () => {
     tempInput.click();
   };
 
-  const fetchFiles = () => {
+  const fetchFiles = async (activityId: string) => {
     setIsLoading(true);
+    setRequiredFiles([]);
 
     try {
-      setTimeout(async () => {
-        const documents = await getDocumentList({
-          activity: getValues('activity'),
-        });
+      const documents = await getDocumentList({
+        activity: activityId,
+        active: true,
+      });
 
-        const files: Array<RequiredFile> = documents.map((document) => {
-          return {
-            id: document.id,
-            name: document.name,
-            fileUploaded: undefined,
-          } as RequiredFile;
-        });
+      const files: Array<RequiredFile> = documents.map((document) => {
+        return {
+          id: document.id,
+          name: document.name,
+          fileUploaded: undefined,
+        } as RequiredFile;
+      });
 
-        setRequiredFiles(files);
+      setRequiredFiles(files);
 
-        canDisplayRequiredFiles.current = true;
-        setIsLoading(false);
-      }, 3000);
+      canDisplayRequiredFiles.current = true;
+      setIsLoading(false);
     } catch (error) {}
   };
 
@@ -183,17 +187,18 @@ const PropertyRegisterLicense = () => {
         typology: getValues('licenseType'),
       };
 
+      console.log(formattedDataForApi);
       try {
         const response = await postPropertyLicenses(
           formattedDataForApi as Partial<IPropertyLicenses>,
         );
-        console.log('response property', response);
+
         requiredFiles.forEach(async ({ id, name, fileUploaded }) => {
           const base64File = await toBase64(fileUploaded);
 
           await postDocument({
             name,
-            solicitation: id,
+            solicitation: response.id,
             file: base64File as string,
             type: 'PDF',
           });
@@ -207,7 +212,7 @@ const PropertyRegisterLicense = () => {
       setTimeout(() => {
         setShowModal(false);
 
-        navigate(`/properties/${params.id}/licenses`);
+        // navigate(`/properties/${params.id}/licenses`);
       }, 1900);
     } catch (error) {
       //
@@ -218,8 +223,8 @@ const PropertyRegisterLicense = () => {
     loadDivisionList();
   }, [loadDivisionList]);
 
-  const onDivisionChange = () => {
-    loadGroupList();
+  const onDivisionChange = (divisionId: string) => {
+    loadGroupList(divisionId);
     setDisabledFields({
       group: false,
       activity: true,
@@ -227,8 +232,8 @@ const PropertyRegisterLicense = () => {
     });
   };
 
-  const onGroupChange = () => {
-    loadActivityList();
+  const onGroupChange = (groupId: string) => {
+    loadActivityList(groupId);
     setDisabledFields({
       group: false,
       activity: false,
@@ -236,14 +241,14 @@ const PropertyRegisterLicense = () => {
     });
   };
 
-  const onActivityChange = () => {
+  const onActivityChange = (activityId: string) => {
     loadTypologyList();
     setDisabledFields({
       group: false,
       activity: false,
       licenseType: false,
     });
-    fetchFiles();
+    fetchFiles(activityId);
   };
 
   return (
@@ -339,7 +344,7 @@ const PropertyRegisterLicense = () => {
                 setValue={setValue}
                 register={register('division')}
                 validationName="division"
-                onChange={onDivisionChange}
+                onChange={(e: any) => onDivisionChange(e.target.value)}
               />
             </Div>{' '}
             <Div
@@ -362,7 +367,7 @@ const PropertyRegisterLicense = () => {
                 register={register('group')}
                 validationName="group"
                 disabled={disabledFields.group}
-                onChange={onGroupChange}
+                onChange={(e: any) => onGroupChange(e.target.value)}
               />
             </Div>{' '}
             <Div
@@ -385,7 +390,7 @@ const PropertyRegisterLicense = () => {
                 register={register('activity')}
                 validationName="activity"
                 disabled={disabledFields.activity}
-                onChange={onActivityChange}
+                onChange={(e: any) => onActivityChange(e.target.value)}
               />
             </Div>
             <Div
