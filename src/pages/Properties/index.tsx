@@ -44,7 +44,6 @@ const Properties = () => {
     { label: 'Nome' },
     { label: 'Tipo' },
     { label: 'Cidade' },
-    { label: 'Cadastro' },
     { label: 'Solicitar Licença' },
   ];
 
@@ -216,7 +215,6 @@ const Properties = () => {
             'name',
             'type',
             'city',
-            'register',
             'requestLicense',
           ]}
           fetchData={fetchData}

@@ -128,7 +128,7 @@ const Groups = () => {
     const getGroups = async () => {
       try {
         const { data } = await axios.get(
-          `${process.env.REACT_APP_BACKEND_URL}activity/group/?offset=100`,
+          `${process.env.REACT_APP_BACKEND_URL}activity/group/?division=${params.id}`,
           {
             headers: {
               Authorization: `Bearer ${token}`,

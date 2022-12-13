@@ -125,7 +125,7 @@ const Divisions = () => {
     const getDivisions = async () => {
       try {
         const { data } = await axios.get(
-          `${process.env.REACT_APP_BACKEND_URL}activity/division/?offset=100`,
+          `${process.env.REACT_APP_BACKEND_URL}activity/division/?`,
           {
             headers: {
               Authorization: `Bearer ${token}`,

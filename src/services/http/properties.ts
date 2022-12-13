@@ -3,6 +3,7 @@ import { ENDPOINTS } from 'services/endpoints';
 import {
   IPropertiesPaginate,
   IPropertyLicenses,
+  IPropertiesRegister,
   IPropertyLicensesPaginate,
 } from 'types/Properties';
 
@@ -22,6 +23,17 @@ export interface IPropertyLicensesQuery {
   limit?: number;
   offset?: number;
 }
+
+export const postProperties = async (body: IPropertiesRegister) => {
+  const propertiesApi = getAxios();
+
+  const response = await propertiesApi.post<IPropertiesRegister>(
+    ENDPOINTS.properties,
+    body,
+  );
+
+  return response;
+};
 
 export const getProperties = async (queryParams?: IPropertyQuery) => {
   const propertiesApi = getAxios();

@@ -1,13 +1,17 @@
 import React, { useState } from 'react';
 import { useFormContext } from 'react-hook-form';
-// import { useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
+
 import { IPageAction, IpageCustom, PageActionEnum } from 'reducers/page';
 import Modal from 'components/Modal';
 import DefaultButton from 'components/styled/Buttons/DefaultButton';
 import Flex from 'components/styled/Containers/Flex';
 import Img from 'components/styled/Images/Img';
 import Text from 'components/styled/Texts/Text';
-import axios from 'axios';
+import { postProperties } from 'services/http/properties';
+import { postOwner } from 'services/http/owner';
+import { postLegalRepresentative } from 'services/http/legalRepresentative';
+import { format } from 'date-fns';
 
 interface Props {
   currentPage: IpageCustom;
@@ -18,9 +22,7 @@ interface Props {
 const Footer = ({ currentPage, pages, pageReducer }: Props) => {
   const { trigger, clearErrors, getValues } = useFormContext();
   const [showSubmitedModal, setShowSubmitedModal] = useState<boolean>(false);
-  // const navigate = useNavigate();
-
-  const token = localStorage.getItem('accessToken');
+  const navigate = useNavigate();
 
   const canSubmitForm = (
     action: PageActionEnum,
@@ -60,110 +62,107 @@ const Footer = ({ currentPage, pages, pageReducer }: Props) => {
     pageReducer({ type: action, payload: pages });
   };
 
-  const saveProperty = async (propertyData: any) => {
-    try {
-      const property = {
-        type: propertyData.postage,
-        name: propertyData.name,
-        car_number: propertyData.car,
-        institution: propertyData.instituition.id,
-        postal_code: propertyData.zipCode,
-        address: propertyData.address,
-        number: propertyData.number,
-        neighborhood: propertyData.district,
-        complement: propertyData.complement,
-        state: propertyData.state,
-        city: propertyData.city,
-      };
-
-      const { status, data } = await axios.post(
-        `${process.env.REACT_APP_BACKEND_URL}property/`,
-        property,
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        },
-      );
-
-      if (status < 300) return data;
-    } catch (error) {}
-  };
-
-  const saveLegalRepresentative = async (
-    legalRepresentativeData: any,
-    propertyId: string,
-  ) => {
-    try {
-      const legalRepresentative = {
-        name: legalRepresentativeData.name,
-        document_number: legalRepresentativeData.cpfCnpj,
-        identity_document: legalRepresentativeData.rg,
-        ssp: legalRepresentativeData.rg,
-        representation_function: legalRepresentativeData.function,
-        mobile_number: legalRepresentativeData.cellphone,
-        email: legalRepresentativeData.email,
-        postal_code: legalRepresentativeData.zipCode,
-        address: legalRepresentativeData.address,
-        number: legalRepresentativeData.addressNumber,
-        neighborhood: legalRepresentativeData.district,
-        complement: legalRepresentativeData.complement,
-        state: legalRepresentativeData.state,
-        city: legalRepresentativeData.city,
-        property: propertyId,
-      };
-
-      const { status, data } = await axios.post(
-        `${process.env.REACT_APP_BACKEND_URL}property/local`,
-        legalRepresentative,
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        },
-      );
-
-      if (status > 300) throw Error('Erro ao salvar representante legal');
-
-      // legalRepresentative.files.forEach((file: any) => {
-      //   const reader = new FileReader();
-      //   reader.onloadend = () => {
-      //     console.log(reader.result);
-      //     // Logs data:<type>;base64,wL2dvYWwgbW9yZ...
-      // };
-      //   const fileData = {
-      //     name: file.file.name,
-      //     format:
-      //   }
-
-      //   const { status, data } = await axios.post(
-      //     `${process.env.REACT_APP_BACKEND_URL}property/local`,
-      //     saveLegalRepresentative,
-      //     {
-      //       headers: {
-      //         Authorization: `Bearer ${token}`,
-      //       },
-      //     },
-      //   );
-      // })
-      return data;
-    } catch (error) {}
-  };
-
   const applyActions = async (action: PageActionEnum) => {
     try {
       const { propertyData, ownerData, legalRepresentative } = getValues();
+      console.log(propertyData);
       console.log(ownerData);
+      console.log(legalRepresentative);
 
       if (canSubmitForm(action)) {
-        const property = await saveProperty(propertyData);
-
-        await saveLegalRepresentative(legalRepresentative, property.id);
         setShowSubmitedModal(true);
-        setTimeout(() => {
-          setShowSubmitedModal(false);
-          // navigate('/properties');
-        }, 1900);
+
+        const { data: property, status } = await postProperties({
+          type: propertyData.type.id,
+          name: propertyData.name,
+          car_number: propertyData.car_number || 'Sem CAR',
+          size: propertyData.size.id,
+          institution: propertyData.institution.label,
+          mobile_number: propertyData.mobile_number.replace(/\D/g, ''),
+          postal_code: propertyData.postal_code.replace(/\D/g, ''),
+          address: propertyData.address,
+          number: propertyData.number,
+          neighborhood: propertyData.neighborhood,
+          complement: propertyData.complement || 'Sem complemento',
+          state: propertyData.state,
+          city: propertyData.city,
+        });
+
+        console.log('1', status);
+
+        if (status > 300) {
+          throw Error('Ocorreu um erro tentar salvar a Propriedade');
+        }
+
+        const owner = {
+          application_type: ownerData.application_type.label,
+          name: ownerData.name,
+          document_number: ownerData.document_number.replace(/\D/g, ''),
+          identity_document: ownerData.identity_document,
+          ssp: 'string',
+          email: ownerData.email,
+          birth_date: format(new Date(ownerData.birth_date), 'yyyy-MM-dd'),
+          mobile_number: ownerData.mobile_number.replace(/\D/g, ''),
+          // nationality: ownerData.nationality,
+          nationality: 'BR',
+          marital_status: ownerData.marital_status.id,
+          nativity: ownerData.nativity,
+          address_type: ownerData.address_type.label,
+          postal_code: ownerData.postal_code.replace(/\D/g, ''),
+          address: ownerData.address,
+          number: ownerData.number,
+          neighborhood: ownerData.neighborhood,
+          complement: ownerData.complement || 'Sem complemento',
+          state: ownerData.state,
+          city: ownerData.city,
+          property: property.id!,
+        };
+
+        console.log(owner);
+
+        const { status: ownerStatus } = await postOwner(owner);
+
+        console.log('2', ownerStatus);
+
+        ownerData.files.map((file: any) => {
+          return console.log('a', file);
+        });
+
+        const data = postLegalRepresentative({
+          name: legalRepresentative.name,
+          document_number: legalRepresentative.document_number.replace(
+            /\D/g,
+            '',
+          ),
+          identity_document: legalRepresentative.identity_document,
+          ssp: 'string',
+          representation_function: legalRepresentative.representation_function,
+          mobile_number: legalRepresentative.mobile_number.replace(/\D/g, ''),
+          email: legalRepresentative.email,
+          postal_code: legalRepresentative.postal_code.replace(/\D/g, ''),
+          address: legalRepresentative.address,
+          number: legalRepresentative.number,
+          neighborhood: legalRepresentative.neighborhood,
+          complement: legalRepresentative.complement || 'Sem complemento',
+          state: legalRepresentative.state,
+          city: legalRepresentative.city,
+          property: property.id!,
+        });
+
+        console.log('3', data);
+
+        legalRepresentative.files.map((file: any) => {
+          return console.log('b', file);
+        });
+
+        setShowSubmitedModal(false);
+        navigate('/properties');
+
+        // setTimeout(() => {
+        //   setShowSubmitedModal(false);
+
+        // navigate('/properties');
+        // }, 1900);
       } else {
         movePage(action);
       }

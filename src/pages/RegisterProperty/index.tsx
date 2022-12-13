@@ -179,7 +179,7 @@ const RegisterProperty = () => {
                 URBAN: !propertyType.URBAN,
               });
               navigate('/register/property/form', {
-                state: { propertyType },
+                state: { propertyType: { RURAL: false, URBAN: true } },
               });
             }}
           >

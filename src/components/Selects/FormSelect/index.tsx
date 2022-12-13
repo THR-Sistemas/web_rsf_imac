@@ -4,7 +4,7 @@ import Text from 'components/styled/Texts/Text';
 import Div from 'components/styled/Containers/Div';
 
 export interface FormSelectOption {
-  id: number;
+  id: number | string;
   label: string;
   [key: string]: unknown;
 }

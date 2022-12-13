@@ -1,12 +1,15 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useFormContext } from 'react-hook-form';
 import Div from 'components/styled/Containers/Div';
 import Grid from 'components/styled/Containers/Grid';
 import FormInput from 'components/Inputs/FormInput';
+import Toast from 'components/Toast';
 import FormSelect, { FormSelectOption } from 'components/Selects/FormSelect';
 import MaskedInput from 'components/Inputs/MaskedInput';
-import { CELLPHONE_MASK, CEP_MASK } from 'utils/constants';
 import axios from 'axios';
+import { useLocation } from 'react-router-dom';
+import Img from 'components/styled/Images/Img';
+import Text from 'components/styled/Texts/Text';
 
 interface Props {
   methods: any;
@@ -14,25 +17,30 @@ interface Props {
 
 const PropertyData = ({ methods }: Props) => {
   const { register, watch, setValue } = useFormContext();
-  const zipCodeLastSearch = useRef<string>('');
+  const postalCodeLastSearch = useRef<string>('');
+  const [showInvalidCar, setShowInvalidCar] = useState<boolean>(false);
 
   const instituitions = useRef<Array<FormSelectOption>>([]);
 
-  const zipCode = watch('propertyData.zipCode');
+  const location = useLocation();
+  const isUrban = location.state?.propertyType?.URBAN || false;
+
+  const postalCode = watch('propertyData.postal_code');
+  const car = watch('propertyData.car_number');
 
   const token = localStorage.getItem('accessToken');
 
-  const searchAddressByZipCode = (zipCodeSearch: string) => {
+  const searchAddressBypostalCode = (postalCodeSearch: string) => {
     try {
       axios
-        .get(`https://viacep.com.br/ws/${zipCodeSearch}/json/`)
+        .get(`https://viacep.com.br/ws/${postalCodeSearch}/json/`)
         .then(({ status, data }) => {
           if (status !== 200) return;
 
           const { logradouro, complemento, bairro, localidade, uf } = data;
           setValue('propertyData.address', logradouro);
           setValue('propertyData.complement', complemento);
-          setValue('propertyData.district', bairro);
+          setValue('propertyData.neighborhood', bairro);
           setValue('propertyData.city', localidade);
           setValue('propertyData.state', uf);
         });
@@ -40,13 +48,25 @@ const PropertyData = ({ methods }: Props) => {
   };
 
   useEffect(() => {
-    if (zipCode && zipCode.length === 9) {
-      if (zipCode !== zipCodeLastSearch.current) {
-        zipCodeLastSearch.current = zipCode;
-        searchAddressByZipCode(zipCodeLastSearch.current.replace('-', ''));
+    if (postalCode && postalCode.length === 9) {
+      if (postalCode !== postalCodeLastSearch.current) {
+        postalCodeLastSearch.current = postalCode;
+        searchAddressBypostalCode(
+          postalCodeLastSearch.current.replace('-', ''),
+        );
       }
     }
-  }, [zipCode]);
+  }, [postalCode]);
+
+  useEffect(() => {
+    if (car === '123456789') {
+      setShowInvalidCar(true);
+    }
+
+    if (showInvalidCar) {
+      setShowInvalidCar(false);
+    }
+  }, [car]);
 
   useEffect(() => {
     const getInstituitionType = async () => {
@@ -56,6 +76,9 @@ const PropertyData = ({ methods }: Props) => {
           {
             headers: {
               Authorization: `Bearer ${token}`,
+            },
+            params: {
+              active: true,
             },
           },
         );
@@ -80,6 +103,20 @@ const PropertyData = ({ methods }: Props) => {
       gridTemplateColumns="repeat(4, 1fr)"
       mt="1rem"
     >
+      <Toast show={showInvalidCar} duration="9s">
+        <Div
+          height="100%"
+          width="80px"
+          px="0.5rem"
+          bg="white"
+          borderTopLeftRadius="0.5rem"
+          borderBottomLeftRadius="0.5rem"
+        >
+          <Img src="/images/attention_icon.svg" width="100%" height="100%" />
+        </Div>
+        <Text px="0.5rem">O CAR informado não pôde ser validado</Text>
+      </Toast>
+
       <Div
         as="label"
         ml={{
@@ -91,10 +128,10 @@ const PropertyData = ({ methods }: Props) => {
         <MaskedInput
           label="CAR"
           register={register}
-          validationName="propertyData.car"
-          mask={Number}
-          errors={methods.formState.errors?.propertyData?.car}
-          disabled={true}
+          validationName="propertyData.car_number"
+          mask={/[0-9]/}
+          errors={methods.formState.errors?.propertyData?.car_number}
+          disabled={isUrban}
         />
       </Div>
       <Div
@@ -105,11 +142,16 @@ const PropertyData = ({ methods }: Props) => {
         }}
         gridColumn="1 / span 3"
       >
-        <FormInput
+        <FormSelect
           label="Porte"
-          register={register}
-          validationName="propertyData.postage"
-          errors={methods.formState.errors?.propertyData?.postage}
+          options={[
+            { id: 'P', label: 'Pequeno' },
+            { id: 'M', label: 'Médio' },
+            { id: 'G', label: 'Grande' },
+          ]}
+          validationName="propertyData.size"
+          formContext={methods}
+          errors={methods.formState.errors?.propertyData?.size}
         />
       </Div>
       <Div
@@ -123,8 +165,8 @@ const PropertyData = ({ methods }: Props) => {
         <FormSelect
           label="Tipo"
           options={[
-            { id: 1, label: 'Rural' },
-            { id: 1, label: 'Urbana' },
+            { id: 'R', label: 'Rural' },
+            { id: 'U', label: 'Urbana' },
           ]}
           validationName="propertyData.type"
           formContext={methods}
@@ -157,9 +199,9 @@ const PropertyData = ({ methods }: Props) => {
         <MaskedInput
           label="Celular"
           register={register}
-          validationName="propertyData.cellphone"
-          errors={methods.formState.errors?.propertyData?.cellphone}
-          mask={CELLPHONE_MASK}
+          validationName="propertyData.mobile_number"
+          errors={methods.formState.errors?.propertyData?.mobile_number}
+          mask={'(00) 00000-0000'}
         />
       </Div>
       <Div
@@ -173,9 +215,9 @@ const PropertyData = ({ methods }: Props) => {
         <FormSelect
           label="Intituição"
           options={instituitions.current}
-          validationName="propertyData.instituition"
+          validationName="propertyData.institution"
           formContext={methods}
-          errors={methods.formState.errors?.propertyData?.instituition}
+          errors={methods.formState.errors?.propertyData?.institution}
         />
       </Div>
 
@@ -190,9 +232,9 @@ const PropertyData = ({ methods }: Props) => {
         <MaskedInput
           label="CEP"
           register={register}
-          validationName="propertyData.zipCode"
-          errors={methods.formState.errors?.propertyData?.zipCode}
-          mask={CEP_MASK}
+          validationName="propertyData.postal_code"
+          errors={methods.formState.errors?.propertyData?.postal_code}
+          mask="00000-000"
         />
       </Div>
       <Div
@@ -236,8 +278,8 @@ const PropertyData = ({ methods }: Props) => {
         <FormInput
           label="Bairro"
           register={register}
-          validationName="propertyData.district"
-          errors={methods.formState.errors?.propertyData?.district}
+          validationName="propertyData.neighborhood"
+          errors={methods.formState.errors?.propertyData?.neighborhood}
         />
       </Div>
       <Div
@@ -268,6 +310,7 @@ const PropertyData = ({ methods }: Props) => {
           register={register}
           validationName="propertyData.state"
           errors={methods.formState.errors?.propertyData?.state}
+          disabled={true}
         />
       </Div>
       <Div
