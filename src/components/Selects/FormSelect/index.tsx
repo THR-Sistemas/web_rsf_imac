@@ -1,10 +1,10 @@
-import React, { Dispatch, useState } from 'react';
-import Input from '../../styled/Inputs/Input';
-import Text from '../../styled/Texts/Text';
-import Div from '../../styled/Containers/Div';
+import React, { Dispatch, useEffect, useState } from 'react';
+import Input from 'components/styled/Inputs/Input';
+import Text from 'components/styled/Texts/Text';
+import Div from 'components/styled/Containers/Div';
 
 export interface FormSelectOption {
-  id: number;
+  id: number | string;
   label: string;
   [key: string]: unknown;
 }
@@ -13,19 +13,45 @@ interface Props {
   label: string;
   options: Array<FormSelectOption>;
   setValue?: Dispatch<React.SetStateAction<FormSelectOption | null>>;
+  validationName?: string;
   formContext?: any;
+  errors?: any;
+  disabled?: boolean;
 }
 
-const FormSelect = ({ options, label, setValue }: Props) => {
+const FormSelect = ({
+  options,
+  label,
+  setValue,
+  validationName,
+  formContext,
+  errors,
+}: Props) => {
   const [isOptionsVisible, setIsOptionsVisible] = useState<boolean>(false);
   const [selectedOption, setSelectedOption] = useState<FormSelectOption | null>(
     null,
   );
-  const [filterText, setFilterText] = useState<string>('');
 
-  const filteredOptions = options.filter((opt) =>
-    opt.label.includes(filterText),
-  );
+  const markOptionAsSelected = (option: FormSelectOption) => {
+    setSelectedOption(option);
+
+    if (setValue) {
+      setValue(option);
+    }
+
+    setIsOptionsVisible(false);
+    formContext.setValue(validationName, option);
+  };
+
+  useEffect(() => {
+    if (formContext) {
+      formContext.register(validationName);
+
+      const value = formContext.getValues(validationName);
+
+      if (value) setSelectedOption(value);
+    }
+  }, []);
 
   return (
     <>
@@ -43,17 +69,11 @@ const FormSelect = ({ options, label, setValue }: Props) => {
         borderBottomRightRadius={isOptionsVisible ? '0rem' : '0.6rem'}
         pl="1rem"
         fontSize="1rem"
+        readOnly={true}
         defaultValue={selectedOption?.label ?? ''}
-        onFocus={() => {
-          if (selectedOption) {
-            setIsOptionsVisible(false);
-          } else {
-            setIsOptionsVisible(true);
-          }
-        }}
-        onChange={(e) => setFilterText(e.target.value)}
+        onClick={() => setIsOptionsVisible(true)}
       />
-
+      {errors?.message && <Text color="red-negative">{errors.message}</Text>}
       {isOptionsVisible && (
         <Div width="100%" position="relative" bottom="0.1rem">
           <Div
@@ -68,7 +88,7 @@ const FormSelect = ({ options, label, setValue }: Props) => {
             bg="white"
             className="shadow_md scroll_table"
           >
-            {filteredOptions.map((option) => (
+            {options.map((option) => (
               <Div
                 key={option.id}
                 height="2.75rem"
@@ -76,14 +96,9 @@ const FormSelect = ({ options, label, setValue }: Props) => {
                 pl="0.75rem"
                 cursor="pointer"
                 borderBottom="1px solid #DCDCDC"
-                onClick={() => {
-                  setSelectedOption(option);
-
-                  if (setValue) {
-                    setValue(option);
-                  }
-
-                  setIsOptionsVisible(false);
+                onClick={(e) => {
+                  e.preventDefault();
+                  markOptionAsSelected(option);
                 }}
               >
                 {option.label}

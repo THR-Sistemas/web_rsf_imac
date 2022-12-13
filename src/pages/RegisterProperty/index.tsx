@@ -173,12 +173,15 @@ const RegisterProperty = () => {
             cursor="pointer"
             borderRadius="0.75rem"
             overflow="hidden"
-            onClick={() =>
+            onClick={() => {
               setPropertyType({
                 RURAL: false,
                 URBAN: !propertyType.URBAN,
-              })
-            }
+              });
+              navigate('/register/property/form', {
+                state: { propertyType: { RURAL: false, URBAN: true } },
+              });
+            }}
           >
             <Flex
               className="transition_image_overlay image_holder image_holder__gray"
@@ -271,7 +274,7 @@ const RegisterProperty = () => {
               </>
             )}
 
-            {propertyType.URBAN && (
+            {/* {propertyType.URBAN && (
               <Flex
                 as="label"
                 ml={{
@@ -293,7 +296,7 @@ const RegisterProperty = () => {
                   fontSize="1rem"
                 />
               </Flex>
-            )}
+            )} */}
           </Flex>
           {(propertyType.URBAN || propertyType.RURAL) && (
             <Div mt="1.75rem">

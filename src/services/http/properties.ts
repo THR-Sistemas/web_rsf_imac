@@ -1,0 +1,67 @@
+import { getAxios } from 'hooks/useAxios';
+import { ENDPOINTS } from 'services/endpoints';
+import {
+  IPropertiesPaginate,
+  IPropertiesRegister,
+  IPropertyLicensesPaginate,
+} from 'types/Properties';
+
+export interface IPropertyQuery {
+  limit?: number;
+  name?: string;
+  offset?: number;
+  type?: string;
+}
+
+export interface IPropertyLicensesQuery {
+  activity?: string;
+  division?: string;
+  group?: string;
+  id?: string;
+  property?: string;
+  limit?: number;
+  offset?: number;
+}
+
+export const postProperties = async (body: IPropertiesRegister) => {
+  const propertiesApi = getAxios();
+
+  const response = await propertiesApi.post<IPropertiesRegister>(
+    ENDPOINTS.properties,
+    body,
+  );
+
+  return response;
+};
+
+export const getProperties = async (queryParams?: IPropertyQuery) => {
+  const propertiesApi = getAxios();
+
+  const response = await propertiesApi.get<IPropertiesPaginate>(
+    ENDPOINTS.properties,
+    {
+      params: {
+        ...queryParams,
+      },
+    },
+  );
+
+  return response.data;
+};
+
+export const getPropertyLicenses = async (
+  queryParams?: IPropertyLicensesQuery,
+) => {
+  const propertiesApi = getAxios();
+
+  const response = await propertiesApi.get<IPropertyLicensesPaginate>(
+    ENDPOINTS.frameworkSolicitation,
+    {
+      params: {
+        ...queryParams,
+      },
+    },
+  );
+
+  return response.data;
+};

@@ -1,0 +1,55 @@
+#DivLink:hover {
+  background-color: #c3c8cf;
+  transition: 0.5s;
+  opacity: 1;
+  color: rgb(255, 255, 255);
+}
+
+#DivSelectPerfil:hover {
+  transition: 0.5s;
+  opacity: 1;
+  font-weight: bolder;
+  color: #444f5e;
+  padding: 1rem;
+  background: url('../../images/Icons/usuarioSelect.png') no-repeat left / 3em;
+  background-color: #909aaa;
+  padding-left: 4.9em;
+}
+
+#DivSelectPerfil:active {
+  transition: 0.5s;
+  opacity: 1;
+  font-weight: bolder;
+  color: #006424;
+  padding: 1rem;
+  background: url('../../images/Icons/usuarioSelect.png') no-repeat left / 3em;
+  background-color: #909aaa;
+  padding-left: 4.9em;
+}
+
+#DivSelectPerfil {
+  background: url('../../images/Icons/usuarioSelect.png') no-repeat left / 3em;
+  padding-left: 4.9em;
+  background-color: #ecedf1;
+  color: #444f5e;
+}
+
+#DivdetalhestPerfil {
+  background: url('../../images/Icons/usuarioSelect.png') no-repeat left / 3em;
+  padding-left: 4.9em;
+  background-color: #ecedf1;
+}
+
+#DivdetalhestPerfilSelected {
+  background: url('../../images/Icons/UsuarioSelectGreeen.png') no-repeat left /
+    3em;
+  background-color: #d6df24;
+  padding-left: 4.9em;
+  color: #006424;
+}
+
+#DivPicIcon {
+  background: url('../../images/Icons/pickIcon.png') no-repeat left / 2.8em;
+  padding-left: 4.9em;
+  color: #353d49;
+}

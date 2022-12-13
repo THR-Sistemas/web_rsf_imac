@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useContext } from 'react';
 import Flex from '../styled/Containers/Flex';
 import { Outlet } from 'react-router-dom';
 import Div from '../styled/Containers/Div';
@@ -8,8 +8,10 @@ import Text from '../styled/Texts/Text';
 import Grid from '../styled/Containers/Grid';
 import SideBarMenu from '../SideBarMenu';
 import { Link } from 'react-router-dom';
+import { AuthContext } from 'contexts/Auth/AuthContext';
 
 const Navbar = () => {
+  const { user } = useContext(AuthContext);
   return (
     <>
       <Flex
@@ -64,7 +66,7 @@ const Navbar = () => {
           color="white"
           fontWeight="bolder"
         >
-          Nome do Usuário
+          {user?.name}
         </Text>
         <Link to="/profile">
           <Img
