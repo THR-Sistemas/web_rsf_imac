@@ -167,7 +167,7 @@ function SingIn() {
                     color="#232932"
                     fontWeight="bolder"
                   >
-                    CPF
+                    CPF / CNPJ
                   </Text>
                   <InputLogin
                     onChange={(e) => setcpfRecuperacao(e.target.value)}
@@ -221,7 +221,7 @@ function SingIn() {
                   <ImacLogo footerLogo="true" />
                 </Div>
                 <Div className="loginData">
-                  <H6Bold>CPF</H6Bold>
+                  <H6Bold>CPF / CNPJ</H6Bold>
                   <MaskedInput
                     label=""
                     type="text"
@@ -289,7 +289,7 @@ function SingIn() {
                     }}
                   >
                     <input className="checkbox" type="checkbox" />
-                    <Small>Lembrar CPF</Small>
+                    <Small> Lembrar dados</Small>
                   </Div>
                   <a onClick={openModal}>
                     <SmallBold color="#D6DF24">Esqueci minha senha</SmallBold>
