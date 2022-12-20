@@ -2,7 +2,7 @@ import { IActivity } from './Activity';
 import { IDivision } from './Division';
 import { IGroup } from './Group';
 import { IPaginate } from './Pagination';
-import { ITypology } from './Typology';
+import { ISupportTable } from './SupportTable';
 
 export interface IPropertiesRegister {
   id?: string;
@@ -49,7 +49,7 @@ export interface IPropertyLicenses {
   division: IDivision;
   group: IGroup;
   activity: IActivity;
-  typology: ITypology;
+  typology: ISupportTable;
   creation_date: string;
   modified_date: string;
 }

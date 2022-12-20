@@ -9,7 +9,7 @@ export const ENDPOINTS = {
   activityDivisionList: 'activity/division/',
   activityGroupList: 'activity/group/',
   activityList: 'activity/activity/',
-  activityTypologyList: 'support-table/',
+  supportTable: 'support-table/',
   activityDocumentList: 'activity/document/',
   postDocument: 'framework-solicitation/document/',
 };

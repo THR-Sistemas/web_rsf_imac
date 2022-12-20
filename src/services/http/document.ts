@@ -1,6 +1,6 @@
 import { getAxios } from 'hooks/useAxios';
 import { ENDPOINTS } from 'services/endpoints';
-import { ITypology } from 'types/Typology';
+import { ISupportTable } from 'types/SupportTable';
 
 interface IDocumentQuery {
   activity?: string;
@@ -17,7 +17,7 @@ interface IDocument {
 export const getDocumentList = async (queryParams?: IDocumentQuery) => {
   const documentApi = getAxios();
 
-  const response = await documentApi.get<ITypology[]>(
+  const response = await documentApi.get<ISupportTable[]>(
     ENDPOINTS.activityDocumentList,
     {
       params: {
@@ -32,7 +32,7 @@ export const getDocumentList = async (queryParams?: IDocumentQuery) => {
 export const postDocument = async (body?: IDocument) => {
   const documentApi = getAxios();
 
-  const response = await documentApi.post<ITypology[]>(
+  const response = await documentApi.post<ISupportTable[]>(
     ENDPOINTS.postDocument,
     body,
   );
