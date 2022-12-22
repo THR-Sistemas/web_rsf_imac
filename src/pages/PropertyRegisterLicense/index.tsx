@@ -28,6 +28,7 @@ import { SupportTableEnum } from 'utils/enums/supportTable.enum';
 import { useQuery } from '@tanstack/react-query';
 import { AxiosError } from 'axios';
 import { ResponseErrors } from 'utils/parseErrors';
+import { toast } from 'react-toastify';
 
 interface RequiredFile {
   id: string;
@@ -232,11 +233,7 @@ const PropertyRegisterLicense = () => {
           }),
         ]);
       },
-      // onError: (error) =>
-      //   addToast({
-      //     title: parseErrors(error?.response?.data?.errors),
-      //     status: 'error',
-      //   }),
+      onError: (error) => toast.error(error.message),
       refetchOnMount: 'always',
     },
   );

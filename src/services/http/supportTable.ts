@@ -3,7 +3,7 @@ import { ENDPOINTS } from 'services/endpoints';
 import { ISupportTable } from 'types/SupportTable';
 import { SupportTableEnum } from 'utils/enums/supportTable.enum';
 
-interface ISupportTableQuery {
+export interface ISupportTableQuery {
   type: SupportTableEnum;
   active: boolean;
 }

@@ -10,6 +10,8 @@ import theme from './themes/default.theme';
 import NotificationsProvider from 'contexts/Notifications/NotificationsProvider';
 import { AuthProvider } from 'contexts/Auth/AuthProvider';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { ToastContainer } from 'react-toastify';
+import 'react-toastify/dist/ReactToastify.css';
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -33,6 +35,18 @@ root.render(
           <ThemeProvider theme={theme}>
             <GlobalStyle />
             <App />
+            <ToastContainer
+              position="top-right"
+              autoClose={5000}
+              hideProgressBar={false}
+              newestOnTop={false}
+              closeOnClick
+              rtl={false}
+              pauseOnFocusLoss
+              draggable
+              pauseOnHover
+              theme="colored"
+            />
           </ThemeProvider>
         </NotificationsProvider>
       </QueryClientProvider>

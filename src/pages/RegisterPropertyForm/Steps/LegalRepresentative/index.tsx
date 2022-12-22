@@ -13,6 +13,7 @@ import { getSupportTable } from 'services/http/supportTable';
 import { useQuery } from '@tanstack/react-query';
 import { ISupportTable } from 'types/SupportTable';
 import { ResponseErrors } from 'utils/parseErrors';
+import { toast } from 'react-toastify';
 
 interface Props {
   methods: any;
@@ -86,11 +87,7 @@ const LegalRepresentative = ({ methods }: Props) => {
           setFiles(values.files);
         }
       },
-      // onError: (error) =>
-      //   addToast({
-      //     title: parseErrors(error?.response?.data?.errors),
-      //     status: 'error',
-      //   }),
+      onError: (error) => toast.error(error.message),
       refetchOnMount: 'always',
     },
   );
