@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import Modal from 'components/Modal';
 import DefaultButton from 'components/styled/Buttons/DefaultButton';
 import Div from 'components/styled/Containers/Div';
@@ -7,8 +7,17 @@ import Grid from 'components/styled/Containers/Grid';
 import Img from 'components/styled/Images/Img';
 import Input from 'components/styled/Inputs/Input';
 import Text from 'components/styled/Texts/Text';
-import axios from 'axios';
+import { AxiosError } from 'axios';
 import { Link, useNavigate, useParams } from 'react-router-dom';
+import {
+  getActivityList,
+  patchActivity,
+  postActivity,
+} from 'services/http/activity';
+import { toast } from 'react-toastify';
+import { useQuery } from '@tanstack/react-query';
+import { IActivity } from 'types/Activity';
+import { ResponseErrors } from 'utils/parseErrors';
 
 // CORS ERROR!!!
 
@@ -32,54 +41,28 @@ const Activities = () => {
   const navigate = useNavigate();
   const params = useParams();
 
-  const token = localStorage.getItem('accessToken');
-
   const createActivity = async (newActivity: ActivityListItem) => {
     try {
-      const { data, status } = await axios.post(
-        `${process.env.REACT_APP_BACKEND_URL}activity/activity/`,
-        {
-          name: newActivity.name,
-          active: true,
-          group: params.groupId,
-        },
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        },
-      );
+      const activity = {
+        name: newActivity.name!,
+        active: true,
+        group: params.groupId!,
+      };
 
-      if (status > 300) {
-        throw Error('Ocorreu um erro ao tentar salvar a Atividade');
-      }
+      const res = await postActivity(activity);
 
-      setActivities([...activities, data]);
+      setActivities([...activities, res]);
 
       setSelectedActivity(null);
       setShowModal(false);
-    } catch (error) {
-      console.log(error);
+    } catch (error: any) {
+      toast.error(error.message);
     }
   };
 
   const updateActivity = async (editedActivity: ActivityListItem) => {
     try {
-      const { status } = await axios.patch(
-        `${process.env.REACT_APP_BACKEND_URL}activity/activity/${editedActivity.id}/`,
-        {
-          name: editedActivity.name,
-        },
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        },
-      );
-
-      if (status > 300) {
-        throw Error('Ocorreu um erro ao tentar editar a Atividade');
-      }
+      await patchActivity({ name: editedActivity.name }, editedActivity.id!);
 
       const changedActivity = [...activities];
 
@@ -91,8 +74,8 @@ const Activities = () => {
 
       setSelectedActivity(null);
       setShowModal(false);
-    } catch (error) {
-      console.log(error);
+    } catch (error: any) {
+      toast.error(error.message);
     }
   };
 
@@ -100,52 +83,29 @@ const Activities = () => {
     try {
       const updatedActivity = { ...activities[index] };
 
-      const { status } = await axios.patch(
-        `${process.env.REACT_APP_BACKEND_URL}activity/activity/${id}/`,
-        {
-          active: !updatedActivity.active,
-        },
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        },
-      );
-
-      if (status > 300) {
-        throw Error('Ocorreu um erro ao tentar editar a Atividade');
-      }
-
+      await patchActivity({ active: !updatedActivity.active }, id);
       const changedActivity = [...activities];
 
       updatedActivity.active = !updatedActivity.active;
       changedActivity.splice(index, 1, updatedActivity);
 
       setActivities(changedActivity);
-    } catch (error) {}
+    } catch (error: any) {
+      toast.error(error.message);
+    }
   };
 
-  useEffect(() => {
-    const getActivities = async () => {
-      try {
-        const { data } = await axios.get(
-          `${process.env.REACT_APP_BACKEND_URL}activity/activity/?group=${params.groupId}`,
-          {
-            headers: {
-              Authorization: `Bearer ${token}`,
-            },
-            params: {
-              group: params.groupId,
-            },
-          },
-        );
+  //IDEAL ADICIONAR TODAS AS FUNÇÕES NESSE USEQUERY E REMOVER O USESTATE
 
-        setActivities(data);
-      } catch (error) {}
-    };
-
-    getActivities();
-  }, []);
+  useQuery<IActivity[], AxiosError<ResponseErrors>, IActivity[]>(
+    ['getActivities'],
+    () => getActivityList({ group: params.groupId }),
+    {
+      onSuccess: (res) => setActivities(res),
+      onError: (error) => toast.error(error.message),
+      refetchOnMount: 'always',
+    },
+  );
 
   return (
     <Div mt="1rem">

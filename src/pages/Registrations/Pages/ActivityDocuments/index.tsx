@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import Modal from 'components/Modal';
 import DefaultButton from 'components/styled/Buttons/DefaultButton';
 import Div from 'components/styled/Containers/Div';
@@ -7,8 +7,18 @@ import Grid from 'components/styled/Containers/Grid';
 import Img from 'components/styled/Images/Img';
 import Input from 'components/styled/Inputs/Input';
 import Text from 'components/styled/Texts/Text';
-import axios from 'axios';
+import { AxiosError } from 'axios';
 import { Link, useParams } from 'react-router-dom';
+import {
+  IActivityDocument,
+  patchActivityDocument,
+  postActivityDocument,
+} from 'services/http/activity';
+import { toast } from 'react-toastify';
+import { useQuery } from '@tanstack/react-query';
+import { getDocumentList } from 'services/http/document';
+import { ResponseErrors } from 'utils/parseErrors';
+import { ISupportTable } from 'types/SupportTable';
 
 // CORS ERROR
 
@@ -31,39 +41,27 @@ const ActivityDocuments = () => {
     useState<ActivityDocument | null>(null);
   const [showModal, setShowModal] = useState<boolean>(false);
 
-  const token = localStorage.getItem('accessToken');
-
   const params = useParams();
 
   console.log(params);
 
   const createDocument = async (newDocument: ActivityDocument) => {
     try {
-      const { data, status } = await axios.post(
-        `${process.env.REACT_APP_BACKEND_URL}activity/document/`,
-        {
-          name: newDocument.name,
-          format: 'image',
-          active: true,
-          activity: params.activityId,
-        },
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        },
-      );
+      const document: IActivityDocument = {
+        name: newDocument.name!,
+        format: 'image',
+        active: true,
+        activity: params.activityId!,
+      };
 
-      if (status > 300) {
-        throw Error('Ocorreu um erro tentar salvar o novo Documento');
-      }
+      const res = await postActivityDocument(document);
 
-      setActivityDocuments([...activityDocuments, data]);
+      setActivityDocuments([...activityDocuments, res]);
 
       setSelectedDocument(null);
       setShowModal(false);
-    } catch (error) {
-      console.log(error);
+    } catch (error: any) {
+      toast.error(error.message);
     }
   };
 
@@ -71,21 +69,7 @@ const ActivityDocuments = () => {
     try {
       const updatedDocument = { ...activityDocuments[index] };
 
-      const { status } = await axios.patch(
-        `${process.env.REACT_APP_BACKEND_URL}activity/document/${id}/`,
-        {
-          active: !updatedDocument.active,
-        },
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        },
-      );
-
-      if (status > 300) {
-        throw Error('Ocorreu um erro ao tentar editar o novo Documento');
-      }
+      await patchActivityDocument({ active: !updatedDocument.active }, id);
 
       const changedDocuments = [...activityDocuments];
 
@@ -93,30 +77,21 @@ const ActivityDocuments = () => {
       changedDocuments.splice(index, 1, updatedDocument);
 
       setActivityDocuments(changedDocuments);
-    } catch (error) {}
+    } catch (error: any) {
+      toast.error(error.message);
+    }
   };
 
-  useEffect(() => {
-    const getActivityDocumentsByType = async () => {
-      try {
-        const { data } = await axios.get(
-          `${process.env.REACT_APP_BACKEND_URL}activity/document/?activity=${params.activityId}`,
-          {
-            headers: {
-              Authorization: `Bearer ${token}`,
-            },
-            params: {
-              activity: params.activityId,
-            },
-          },
-        );
-
-        setActivityDocuments(data);
-      } catch (error) {}
-    };
-
-    getActivityDocumentsByType();
-  }, []);
+  //IDEAL ADICIONAR TODAS AS FUNÇÕES NESSE USEQUERY E REMOVER O USESTATE
+  useQuery<ISupportTable[], AxiosError<ResponseErrors>, ISupportTable[]>(
+    ['getActivityDocuments'],
+    () => getDocumentList({ activity: params.activityId }),
+    {
+      onSuccess: (res) => setActivityDocuments(res),
+      onError: (error) => toast.error(error.message),
+      refetchOnMount: 'always',
+    },
+  );
 
   return (
     <Div mt="1rem">
