@@ -7,7 +7,13 @@ import Flex from 'components/styled/Containers/Flex';
 import Grid from 'components/styled/Containers/Grid';
 import Img from 'components/styled/Images/Img';
 import Text from 'components/styled/Texts/Text';
-import axios from 'axios';
+import axios, { AxiosError } from 'axios';
+import { SupportTableEnum } from 'utils/enums/supportTable.enum';
+import { getSupportTable } from 'services/http/supportTable';
+import { useQuery } from '@tanstack/react-query';
+import { ISupportTable } from 'types/SupportTable';
+import { ResponseErrors } from 'utils/parseErrors';
+import { toast } from 'react-toastify';
 
 interface Props {
   methods: any;
@@ -26,8 +32,6 @@ const LegalRepresentative = ({ methods }: Props) => {
   const postalCodeLastSearch = useRef<string>('');
 
   const postalCode = watch('legalRepresentative.postal_code');
-
-  const token = localStorage.getItem('accessToken');
 
   const searchAddressBypostalCode = (postalCodeSearch: string) => {
     try {
@@ -58,41 +62,35 @@ const LegalRepresentative = ({ methods }: Props) => {
     }
   }, [postalCode]);
 
-  useEffect(() => {
-    register('legalRepresentative.files');
-
-    const getData = async () => {
-      try {
-        const { data } = await axios.get(
-          `${process.env.REACT_APP_BACKEND_URL}support-table/?type=2`,
-          {
-            headers: {
-              Authorization: `Bearer ${token}`,
-            },
-            params: {
-              active: true,
-            },
-          },
-        );
-
+  const { data } = useQuery<
+    ISupportTable[],
+    AxiosError<ResponseErrors>,
+    ISupportTable[]
+  >(
+    ['getLegalRepresentative'],
+    () =>
+      getSupportTable({
+        type: SupportTableEnum.Proprietario,
+        active: true,
+      }),
+    {
+      onSuccess: () => {
+        register('legalRepresentative.files');
         const temp: Array<IFile> = [];
-
-        data.forEach((item: any) =>
+        data?.forEach((item: any) =>
           temp.push({ wasUploaded: false, name: item.name, file: null }),
         );
-
         setFiles(temp);
-      } catch (error) {}
-    };
+        const values = getValues('legalRepresentative');
 
-    const values = getValues('legalRepresentative');
-
-    if (values.files) {
-      setFiles(values.files);
-    } else {
-      getData();
-    }
-  }, []);
+        if (values.files) {
+          setFiles(values.files);
+        }
+      },
+      onError: (error) => toast.error(error.message),
+      refetchOnMount: 'always',
+    },
+  );
 
   return (
     <Grid

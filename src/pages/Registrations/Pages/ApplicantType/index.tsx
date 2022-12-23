@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import Modal from 'components/Modal';
 import DefaultButton from 'components/styled/Buttons/DefaultButton';
 import Div from 'components/styled/Containers/Div';
@@ -7,8 +7,19 @@ import Grid from 'components/styled/Containers/Grid';
 import Img from 'components/styled/Images/Img';
 import Input from 'components/styled/Inputs/Input';
 import Text from 'components/styled/Texts/Text';
-import axios from 'axios';
+import { AxiosError } from 'axios';
 import { Link } from 'react-router-dom';
+import {
+  getSupportTable,
+  IPostSupportTable,
+  patchSupportTable,
+  postSupportTable,
+} from 'services/http/supportTable';
+import { toast } from 'react-toastify';
+import { SupportTableEnum } from 'utils/enums/supportTable.enum';
+import { useQuery } from '@tanstack/react-query';
+import { ISupportTable } from 'types/SupportTable';
+import { ResponseErrors } from 'utils/parseErrors';
 
 interface ApplicantTypeListItem {
   id?: string;
@@ -28,38 +39,27 @@ const ApplicantType = () => {
   const [selectedApplicantType, setSelectedApplicantType] =
     useState<ApplicantTypeListItem | null>(null);
 
-  const token = localStorage.getItem('accessToken');
   const [showModal, setShowModal] = useState<boolean>(false);
 
   const createApplicantType = async (
     newApplicantType: ApplicantTypeListItem,
   ) => {
     try {
-      const { data, status } = await axios.post(
-        `${process.env.REACT_APP_BACKEND_URL}support-table/`,
-        {
-          name: newApplicantType.name,
-          type: 11,
-          validity: 11,
-          active: true,
-        },
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        },
-      );
+      const supportTable: IPostSupportTable = {
+        name: newApplicantType.name!,
+        type: 11,
+        validity: 11,
+        active: true,
+      };
 
-      if (status > 300) {
-        throw Error('Ocorreu um erro tentar salvar o tipo de requerente');
-      }
+      const res = await postSupportTable(supportTable);
 
-      setApplicantTypes([...applicantTypes, data]);
+      setApplicantTypes([...applicantTypes, res]);
 
       setSelectedApplicantType(null);
       setShowModal(false);
-    } catch (error) {
-      console.log(error);
+    } catch (error: any) {
+      toast.error(error.message);
     }
   };
 
@@ -67,22 +67,10 @@ const ApplicantType = () => {
     edittedApplicantType: ApplicantTypeListItem,
   ) => {
     try {
-      const { status } = await axios.patch(
-        `${process.env.REACT_APP_BACKEND_URL}support-table/${edittedApplicantType.id}/`,
-        {
-          name: edittedApplicantType.name,
-        },
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        },
+      await patchSupportTable(
+        { name: edittedApplicantType.name },
+        edittedApplicantType.id!,
       );
-
-      if (status > 300) {
-        throw Error('Ocorreu um erro ao tentar editar a instituição');
-      }
-
       const changedApplicantTypes = [...applicantTypes];
 
       const index = applicantTypes.findIndex(
@@ -95,8 +83,8 @@ const ApplicantType = () => {
 
       setSelectedApplicantType(null);
       setShowModal(false);
-    } catch (error) {
-      console.log(error);
+    } catch (error: any) {
+      toast.error(error.message);
     }
   };
 
@@ -104,21 +92,7 @@ const ApplicantType = () => {
     try {
       const updatedApplicantTypes = { ...applicantTypes[index] };
 
-      const { status } = await axios.patch(
-        `${process.env.REACT_APP_BACKEND_URL}support-table/${id}/`,
-        {
-          active: !updatedApplicantTypes.active,
-        },
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        },
-      );
-
-      if (status > 300) {
-        throw Error('Ocorreu um erro ao tentar editar o tipo de requerente');
-      }
+      await patchSupportTable({ active: !updatedApplicantTypes.active }, id);
 
       const changedApplicantTypes = [...applicantTypes];
 
@@ -126,27 +100,21 @@ const ApplicantType = () => {
       changedApplicantTypes.splice(index, 1, updatedApplicantTypes);
 
       setApplicantTypes(changedApplicantTypes);
-    } catch (error) {}
+    } catch (error: any) {
+      toast.error(error.message);
+    }
   };
 
-  useEffect(() => {
-    const getApplicantType = async () => {
-      try {
-        const { data } = await axios.get(
-          `${process.env.REACT_APP_BACKEND_URL}support-table/?type=11`,
-          {
-            headers: {
-              Authorization: `Bearer ${token}`,
-            },
-          },
-        );
-
-        setApplicantTypes(data);
-      } catch (error) {}
-    };
-
-    getApplicantType();
-  }, []);
+  //IDEAL ADICIONAR TODAS AS FUNÇÕES NESSE USEQUERY E REMOVER O USESTATE
+  useQuery<ISupportTable[], AxiosError<ResponseErrors>, ISupportTable[]>(
+    ['getSupportTable'],
+    () => getSupportTable({ type: SupportTableEnum.TipoDoRequerente }),
+    {
+      onSuccess: (res) => setApplicantTypes(res),
+      onError: (error) => toast.error(error.message),
+      refetchOnMount: 'always',
+    },
+  );
 
   return (
     <Div mt="1rem">
