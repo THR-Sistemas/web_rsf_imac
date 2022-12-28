@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import Modal from 'components/Modal';
 import DefaultButton from 'components/styled/Buttons/DefaultButton';
 import Div from 'components/styled/Containers/Div';
@@ -7,8 +7,19 @@ import Grid from 'components/styled/Containers/Grid';
 import Img from 'components/styled/Images/Img';
 import Input from 'components/styled/Inputs/Input';
 import Text from 'components/styled/Texts/Text';
-import axios from 'axios';
+import { AxiosError } from 'axios';
 import { Link, useParams } from 'react-router-dom';
+import { useMutation, useQuery } from '@tanstack/react-query';
+import {
+  getSupportTable,
+  IPostSupportTable,
+  patchSupportTable,
+  postSupportTable,
+} from 'services/http/supportTable';
+import { toast } from 'react-toastify';
+import { ISupportTable } from 'types/SupportTable';
+import { ResponseErrors } from 'utils/parseErrors';
+import { SupportTableEnum } from 'utils/enums/supportTable.enum';
 
 interface DocumentListItem {
   id?: string;
@@ -21,91 +32,81 @@ interface DocumentListItem {
 }
 
 const Documents = () => {
-  const [documents, setDocuments] = useState<Array<DocumentListItem>>([]);
+  const [documents, setDocuments] = useState<Array<ISupportTable>>([]);
 
   const [selectedDocument, setSelectedDocument] =
-    useState<DocumentListItem | null>(null);
-
-  const token = localStorage.getItem('accessToken');
+    useState<ISupportTable | null>(null);
 
   const params = useParams();
 
-  const createDocument = async (newDocument: DocumentListItem) => {
-    try {
-      const { data, status } = await axios.post(
-        `${process.env.REACT_APP_BACKEND_URL}support-table/`,
-        {
-          name: newDocument.name,
-          type: params.id,
-          validity: 11,
-          active: true,
-        },
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        },
-      );
-
-      if (status > 300) {
-        throw Error('Ocorreu um erro tentar salvar o novo Documento');
-      }
-
-      setDocuments([...documents, data]);
-
+  const { mutate: createSupportTableMutation } = useMutation<
+    ISupportTable,
+    AxiosError<ResponseErrors>,
+    IPostSupportTable
+  >((supportTable) => postSupportTable(supportTable), {
+    onSuccess: (res) => {
+      setDocuments([...documents, res]);
       setSelectedDocument(null);
-    } catch (error) {
-      console.log(error);
-    }
+    },
+    onError: (error) => {
+      toast.error(error.message);
+    },
+  });
+
+  const { mutate: updateDocumentMutation } = useMutation<
+    ISupportTable,
+    AxiosError<ResponseErrors>,
+    { supportTable: Partial<IPostSupportTable>; id: string }
+  >((mutation) => patchSupportTable(mutation.supportTable, mutation.id), {
+    onSuccess: (res) => {
+      const changedDocuments = [...documents];
+
+      const index = documents.findIndex((d) => d.id === res.id);
+
+      changedDocuments.splice(index, 1, res);
+
+      setDocuments(changedDocuments);
+    },
+    onError: (error) => {
+      toast.error(error.message);
+    },
+  });
+
+  const createDocument = async (newDocument: DocumentListItem) => {
+    const document: IPostSupportTable = {
+      name: newDocument.name!,
+      type: +params.id!,
+      validity: 11,
+      active: true,
+    };
+
+    createSupportTableMutation(document);
   };
 
   const updateDocumentStatus = async (id: string, index: number) => {
-    try {
-      const updatedDocument = { ...documents[index] };
+    const updatedDocument = { ...documents[index] };
 
-      const { status } = await axios.patch(
-        `${process.env.REACT_APP_BACKEND_URL}support-table/${id}/`,
-        {
-          active: !updatedDocument.active,
-        },
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        },
-      );
-
-      if (status > 300) {
-        throw Error('Ocorreu um erro ao tentar editar o novo Documento');
-      }
-
-      const changedDocuments = [...documents];
-
-      updatedDocument.active = !updatedDocument.active;
-      changedDocuments.splice(index, 1, updatedDocument);
-
-      setDocuments(changedDocuments);
-    } catch (error) {}
+    updateDocumentMutation({
+      supportTable: { active: !updatedDocument.active },
+      id,
+    });
   };
 
-  useEffect(() => {
-    const getDocumentsByType = async () => {
-      try {
-        const { data } = await axios.get(
-          `${process.env.REACT_APP_BACKEND_URL}support-table/?type=${params.id}`,
-          {
-            headers: {
-              Authorization: `Bearer ${token}`,
-            },
-          },
-        );
-
-        setDocuments(data);
-      } catch (error) {}
-    };
-
-    getDocumentsByType();
-  }, []);
+  useQuery<ISupportTable[], AxiosError<ResponseErrors>, ISupportTable[]>(
+    ['getLegalRepresentative'],
+    () =>
+      getSupportTable({
+        type: params.id! as unknown as SupportTableEnum,
+        active: true,
+      }),
+    {
+      onSuccess: (res) => {
+        setDocuments(res);
+      },
+      onError: (error) => toast.error(error.message),
+      refetchOnMount: 'always',
+    },
+  );
 
   return (
     <Div mt="1rem">
@@ -131,7 +132,7 @@ const Documents = () => {
               value={selectedDocument?.name || ''}
               onChange={(e) =>
                 setSelectedDocument({
-                  ...selectedDocument,
+                  ...selectedDocument!,
                   name: e.target.value,
                 })
               }
@@ -329,7 +330,7 @@ const Documents = () => {
           <Div
             width="fit-content"
             cursor="pointer"
-            onClick={() => setSelectedDocument({})}
+            onClick={() => setSelectedDocument(null)}
           >
             <Text textAlign="right" color="blue-positive" fontWeight="bolder">
               + Adicionar novo item
