@@ -7,6 +7,7 @@ export const ENDPOINTS = {
   putUser: (username: string) => `users/${username}/`,
   frameworkSolicitation: 'framework-solicitation/solicitation/',
   activityDivisionList: 'activity/division/',
+  activityDivisionById: (id: string) => `activity/division/${id}/`,
   activityGroupList: 'activity/group/',
   activityList: 'activity/activity/',
   activityById: (id: string) => `activity/activity/${id}/`,
