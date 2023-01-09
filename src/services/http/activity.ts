@@ -13,6 +13,22 @@ export interface IActivityDocument {
   activity: string;
 }
 
+export interface IActivityGroupPost {
+  name: string;
+  active?: boolean;
+  division: string;
+}
+
+export interface IActivityGroupRes {
+  id: string;
+  activities: IActivity[];
+  creation_date: string;
+  modified_date: string;
+  name: string;
+  active: boolean;
+  division: string;
+}
+
 export const getActivityList = async (queryParams?: IActivityQuery) => {
   const activityApi = getAxios();
 
@@ -71,6 +87,31 @@ export const patchActivityDocument = async (
 
   const response = await activityApi.patch<IActivity>(
     ENDPOINTS.activityDocumentById(activityId),
+    activity,
+  );
+
+  return response.data;
+};
+
+export const postActivityGroup = async (activityGroup?: IActivityGroupPost) => {
+  const activityApi = getAxios();
+
+  const response = await activityApi.post<IActivityGroupRes>(
+    ENDPOINTS.activityGroupList,
+    activityGroup,
+  );
+
+  return response.data;
+};
+
+export const patchActivityGroup = async (
+  activity: Partial<IActivityGroupPost>,
+  activityId: string,
+) => {
+  const activityApi = getAxios();
+
+  const response = await activityApi.patch<IActivityGroupRes>(
+    ENDPOINTS.activityGroupById(activityId),
     activity,
   );
 
