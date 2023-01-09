@@ -7,3 +7,9 @@ export interface IActivity {
   active: boolean;
   group: string;
 }
+
+export interface IActivityPost {
+  name: string;
+  active?: boolean;
+  group: string;
+}

@@ -16,14 +16,19 @@ import { IDivision } from 'types/Division';
 import { IGroup } from 'types/Group';
 import { getActivityList } from 'services/http/activity';
 import { IActivity } from 'types/Activity';
-import { ITypology } from 'types/Typology';
-import { getTypologyList } from 'services/http/typology';
+import { ISupportTable } from 'types/SupportTable';
+import { getSupportTable } from 'services/http/supportTable';
 import { useForm } from 'react-hook-form';
 import SelectField from 'components/Selects/SelectField';
 import { getDocumentList, postDocument } from 'services/http/document';
 import { toBase64 } from 'utils/file';
 import { postPropertyLicenses } from 'services/http/properties';
 import { IPropertyLicenses } from 'types/Properties';
+import { SupportTableEnum } from 'utils/enums/supportTable.enum';
+import { useQuery } from '@tanstack/react-query';
+import { AxiosError } from 'axios';
+import { ResponseErrors } from 'utils/parseErrors';
+import { toast } from 'react-toastify';
 
 interface RequiredFile {
   id: string;
@@ -70,16 +75,6 @@ const PropertyRegisterLicense = () => {
     licenseType: true,
   });
 
-  const loadDivisionList = useCallback(async () => {
-    const divisionList = await getDivisionList();
-    setDivisionOptions([
-      divisionOptions,
-      ...divisionList.map((res: IDivision) => {
-        return { id: res.id, label: res.name };
-      }),
-    ]);
-  }, []);
-
   const loadGroupList = useCallback(async (divisionId: string) => {
     const groupList = await getGroupList({ division: divisionId });
     return setGroupOptions([
@@ -101,10 +96,13 @@ const PropertyRegisterLicense = () => {
   }, []);
 
   const loadTypologyList = useCallback(async () => {
-    const typologyList = await getTypologyList();
+    const typologyList = await getSupportTable({
+      type: SupportTableEnum.TipologiaDaLicenca,
+      active: true,
+    });
     return setLicenseTypeOptions([
       licenseTypeOptions,
-      ...typologyList.map((res: ITypology) => {
+      ...typologyList.map((res: ISupportTable) => {
         return { id: res.id, label: res.name };
       }),
     ]);
@@ -219,9 +217,26 @@ const PropertyRegisterLicense = () => {
     }
   };
 
-  useEffect(() => {
-    loadDivisionList();
-  }, [loadDivisionList]);
+  const {
+    data,
+    isLoading: divisionListLoading,
+    isRefetching,
+  } = useQuery<IDivision[], AxiosError<ResponseErrors>, IDivision[]>(
+    ['divisionList'],
+    () => getDivisionList(),
+    {
+      onSuccess: (divisionList) => {
+        setDivisionOptions([
+          divisionOptions,
+          ...divisionList.map((res: IDivision) => {
+            return { id: res.id, label: res.name };
+          }),
+        ]);
+      },
+      onError: (error) => toast.error(error.message),
+      refetchOnMount: 'always',
+    },
+  );
 
   const onDivisionChange = (divisionId: string) => {
     loadGroupList(divisionId);

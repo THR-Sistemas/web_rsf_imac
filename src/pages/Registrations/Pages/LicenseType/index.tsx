@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import Modal from 'components/Modal';
 import DefaultButton from 'components/styled/Buttons/DefaultButton';
 import Div from 'components/styled/Containers/Div';
@@ -7,8 +7,19 @@ import Grid from 'components/styled/Containers/Grid';
 import Img from 'components/styled/Images/Img';
 import Input from 'components/styled/Inputs/Input';
 import Text from 'components/styled/Texts/Text';
-import axios from 'axios';
+import { AxiosError } from 'axios';
 import { Link } from 'react-router-dom';
+import { useQuery, useMutation } from '@tanstack/react-query';
+import { toast } from 'react-toastify';
+import {
+  getSupportTable,
+  IPostSupportTable,
+  postSupportTable,
+  patchSupportTable,
+} from 'services/http/supportTable';
+import { ISupportTable } from 'types/SupportTable';
+import { SupportTableEnum } from 'utils/enums/supportTable.enum';
+import { ResponseErrors, parseErrors } from 'utils/parseErrors';
 
 interface LicenseTypeListItem {
   id?: string;
@@ -28,127 +39,108 @@ const LicenseType = () => {
   const [selectedLicenseType, setSelectedLicenseType] =
     useState<LicenseTypeListItem | null>(null);
 
-  const token = localStorage.getItem('accessToken');
-
   const [showModal, setShowModal] = useState<boolean>(false);
 
-  const createLicenseType = async (newLicenseType: LicenseTypeListItem) => {
-    try {
-      const { data, status } = await axios.post(
-        `${process.env.REACT_APP_BACKEND_URL}support-table/`,
-        {
-          name: newLicenseType.name,
-          type: 12,
-          validity: newLicenseType.validity,
-          active: true,
-        },
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        },
-      );
+  useQuery<ISupportTable[], AxiosError<ResponseErrors>, ISupportTable[]>(
+    ['getLicenseTypes'],
+    () =>
+      getSupportTable({
+        type: SupportTableEnum.TipologiaDaLicenca,
+        active: true,
+      }),
+    {
+      onSuccess: (res) => {
+        setLicenseTypes(res);
+      },
+      onError: (error) => toast.error(parseErrors(error)),
+      refetchOnMount: 'always',
+    },
+  );
 
-      if (status > 300) {
-        throw Error(
-          'Ocorreu um erro tentar salvar a nova Tipologia de Licença',
-        );
-      }
-
-      setLicenseTypes([...licenseTypes, data]);
+  const { mutate: createSupportTableMutation } = useMutation<
+    ISupportTable,
+    AxiosError<ResponseErrors>,
+    IPostSupportTable
+  >((supportTable) => postSupportTable(supportTable), {
+    onSuccess: (res) => {
+      setLicenseTypes([...licenseTypes, res]);
 
       setSelectedLicenseType(null);
       setShowModal(false);
-    } catch (error) {
-      console.log(error);
-    }
+    },
+    onError: (error) => {
+      toast.error(parseErrors(error));
+    },
+  });
+
+  const { mutate: updateLicenseTypeMutation } = useMutation<
+    ISupportTable,
+    AxiosError<ResponseErrors>,
+    { supportTable: Partial<IPostSupportTable>; id: string }
+  >((mutation) => patchSupportTable(mutation.supportTable, mutation.id), {
+    onError: (error) => {
+      toast.error(parseErrors(error));
+    },
+  });
+
+  const createLicenseType = async (newLicenseType: LicenseTypeListItem) => {
+    createSupportTableMutation({
+      name: newLicenseType.name!,
+      type: SupportTableEnum.TipologiaDaLicenca,
+      validity: newLicenseType.validity!,
+      active: true,
+    });
   };
 
   const updatedLicenseType = async (
     edittedLicenseType: LicenseTypeListItem,
   ) => {
-    try {
-      const { status } = await axios.patch(
-        `${process.env.REACT_APP_BACKEND_URL}support-table/${edittedLicenseType.id}/`,
-        {
-          name: edittedLicenseType.name,
-          validity: edittedLicenseType.validity,
+    updateLicenseTypeMutation(
+      {
+        supportTable: {
+          name: edittedLicenseType.name!,
+          validity: edittedLicenseType.validity!,
         },
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
+        id: edittedLicenseType.id!,
+      },
+      {
+        onSuccess: () => {
+          const changedlicenseTypes = [...licenseTypes];
+
+          const index = licenseTypes.findIndex(
+            (applicantType) => applicantType.id === edittedLicenseType.id,
+          );
+
+          changedlicenseTypes.splice(index, 1, edittedLicenseType);
+
+          setLicenseTypes(changedlicenseTypes);
+
+          setSelectedLicenseType(null);
+          setShowModal(false);
         },
-      );
-
-      if (status > 300) {
-        throw Error('Ocorreu um erro ao tentar editar a Tipologia de Licença');
-      }
-
-      const changedlicenseTypes = [...licenseTypes];
-
-      const index = licenseTypes.findIndex(
-        (applicantType) => applicantType.id === edittedLicenseType.id,
-      );
-
-      changedlicenseTypes.splice(index, 1, edittedLicenseType);
-
-      setLicenseTypes(changedlicenseTypes);
-
-      setSelectedLicenseType(null);
-      setShowModal(false);
-    } catch (error) {
-      console.log(error);
-    }
+      },
+    );
   };
 
   const updatedLicenseTypeStatus = async (id: string, index: number) => {
-    try {
-      const updatedlicenseTypes = { ...licenseTypes[index] };
+    const updatedlicenseTypes = { ...licenseTypes[index] };
+    updateLicenseTypeMutation(
+      {
+        supportTable: { active: !updatedlicenseTypes.active! },
+        id: id,
+      },
+      {
+        onSuccess: (res) => {
+          const changedlicenseTypes = [...licenseTypes];
 
-      const { status } = await axios.patch(
-        `${process.env.REACT_APP_BACKEND_URL}support-table/${id}/`,
-        {
-          active: !updatedlicenseTypes.active,
+          updatedlicenseTypes.active = res.active;
+          changedlicenseTypes.splice(index, 1, updatedlicenseTypes);
+
+          setLicenseTypes(changedlicenseTypes);
         },
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        },
-      );
-
-      if (status > 300) {
-        throw Error('Ocorreu um erro ao tentar editar a Tipologia da Licença');
-      }
-
-      const changedlicenseTypes = [...licenseTypes];
-
-      updatedlicenseTypes.active = !updatedlicenseTypes.active;
-      changedlicenseTypes.splice(index, 1, updatedlicenseTypes);
-
-      setLicenseTypes(changedlicenseTypes);
-    } catch (error) {}
+      },
+    );
   };
-
-  useEffect(() => {
-    const getLicenseTypes = async () => {
-      try {
-        const { data } = await axios.get(
-          `${process.env.REACT_APP_BACKEND_URL}support-table/?type=12`,
-          {
-            headers: {
-              Authorization: `Bearer ${token}`,
-            },
-          },
-        );
-
-        setLicenseTypes(data);
-      } catch (error) {}
-    };
-
-    getLicenseTypes();
-  }, []);
 
   return (
     <Div mt="1rem">

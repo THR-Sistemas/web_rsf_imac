@@ -9,6 +9,19 @@ import './styles/global.css';
 import theme from './themes/default.theme';
 import NotificationsProvider from 'contexts/Notifications/NotificationsProvider';
 import { AuthProvider } from 'contexts/Auth/AuthProvider';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { ToastContainer } from 'react-toastify';
+import 'react-toastify/dist/ReactToastify.css';
+
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      refetchOnWindowFocus: false,
+      retry: false,
+      staleTime: 0,
+    },
+  },
+});
 
 const root = ReactDOM.createRoot(
   document.getElementById('root') as HTMLElement,
@@ -17,12 +30,26 @@ const root = ReactDOM.createRoot(
 root.render(
   <BrowserRouter>
     <AuthProvider>
-      <NotificationsProvider>
-        <ThemeProvider theme={theme}>
-          <GlobalStyle />
-          <App />
-        </ThemeProvider>
-      </NotificationsProvider>
+      <QueryClientProvider client={queryClient}>
+        <NotificationsProvider>
+          <ThemeProvider theme={theme}>
+            <GlobalStyle />
+            <App />
+            <ToastContainer
+              position="top-right"
+              autoClose={5000}
+              hideProgressBar={false}
+              newestOnTop={false}
+              closeOnClick
+              rtl={false}
+              pauseOnFocusLoss
+              draggable
+              pauseOnHover
+              theme="colored"
+            />
+          </ThemeProvider>
+        </NotificationsProvider>
+      </QueryClientProvider>
     </AuthProvider>
   </BrowserRouter>,
 );

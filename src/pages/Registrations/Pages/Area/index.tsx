@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useRef, useState } from 'react';
 import Modal from 'components/Modal';
 import DefaultButton from 'components/styled/Buttons/DefaultButton';
 import Div from 'components/styled/Containers/Div';
@@ -7,8 +7,19 @@ import Grid from 'components/styled/Containers/Grid';
 import Img from 'components/styled/Images/Img';
 import Input from 'components/styled/Inputs/Input';
 import Text from 'components/styled/Texts/Text';
-import axios from 'axios';
+import { AxiosError } from 'axios';
 import { Link } from 'react-router-dom';
+import {
+  getSupportTable,
+  IPostSupportTable,
+  patchSupportTable,
+  postSupportTable,
+} from 'services/http/supportTable';
+import { toast } from 'react-toastify';
+import { ISupportTable } from 'types/SupportTable';
+import { useQuery } from '@tanstack/react-query';
+import { ResponseErrors } from 'utils/parseErrors';
+import { SupportTableEnum } from 'utils/enums/supportTable.enum';
 
 interface AreaListItem {
   id?: string;
@@ -25,62 +36,35 @@ const Area = () => {
 
   const [selectedArea, setSelectedArea] = useState<AreaListItem>({ name: '' });
 
-  const token = localStorage.getItem('accessToken');
   const [showModal, setShowModal] = useState<boolean>(false);
 
   const inputRef = useRef<HTMLInputElement>(null);
 
   const createArea = async (newArea: AreaListItem) => {
     try {
-      const { data, status } = await axios.post(
-        `${process.env.REACT_APP_BACKEND_URL}support-table/`,
-        {
-          name: newArea.name,
-          type: 9,
-          validity: 11,
-          active: true,
-        },
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        },
-      );
+      const supportTable: IPostSupportTable = {
+        name: newArea.name!,
+        type: 9,
+        validity: 11,
+        active: true,
+      };
 
-      if (status > 300) {
-        throw Error('Ocorreu um erro tentar salvar a Divisão de Atendimento');
-      }
+      const res = await postSupportTable(supportTable);
 
-      setAreas([...areas, data]);
+      setAreas([...areas, res]);
 
       setSelectedArea((previous) => {
         return { ...previous, name: '', id: '' };
       });
       setShowModal(false);
-    } catch (error) {
-      console.log(error);
+    } catch (error: any) {
+      toast.error(error.message);
     }
   };
 
   const updatedArea = async (editedArea: AreaListItem) => {
     try {
-      const { status } = await axios.patch(
-        `${process.env.REACT_APP_BACKEND_URL}support-table/${editedArea.id}/`,
-        {
-          name: editedArea.name,
-        },
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        },
-      );
-
-      if (status > 300) {
-        throw Error(
-          'Ocorreu um erro ao tentar editar a Divisão de Atendimento',
-        );
-      }
+      await patchSupportTable({ name: editedArea.name }, editedArea.id!);
 
       const changedAreas = [...areas];
 
@@ -94,32 +78,15 @@ const Area = () => {
         return { ...previous, name: '', id: '' };
       });
       setShowModal(false);
-    } catch (error) {
-      console.log(error);
+    } catch (error: any) {
+      toast.error(error.message);
     }
   };
 
   const updatedAreaStatus = async (id: string, index: number) => {
     try {
       const updatedAreas = { ...areas[index] };
-
-      const { status } = await axios.patch(
-        `${process.env.REACT_APP_BACKEND_URL}support-table/${id}/`,
-        {
-          active: !updatedAreas.active,
-        },
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        },
-      );
-
-      if (status > 300) {
-        throw Error(
-          'Ocorreu um erro ao tentar editar a Divisão de Atendimento',
-        );
-      }
+      await patchSupportTable({ active: !updatedAreas.active }, id);
 
       const changedAreas = [...areas];
 
@@ -127,27 +94,21 @@ const Area = () => {
       changedAreas.splice(index, 1, updatedAreas);
 
       setAreas(changedAreas);
-    } catch (error) {}
+    } catch (error: any) {
+      toast.error(error.message);
+    }
   };
 
-  useEffect(() => {
-    const getAreas = async () => {
-      try {
-        const { data } = await axios.get(
-          `${process.env.REACT_APP_BACKEND_URL}support-table/?type=9`,
-          {
-            headers: {
-              Authorization: `Bearer ${token}`,
-            },
-          },
-        );
-
-        setAreas(data);
-      } catch (error) {}
-    };
-
-    getAreas();
-  }, []);
+  //IDEAL ADICIONAR TODAS AS FUNÇÕES NESSE USEQUERY E REMOVER O USESTATE
+  useQuery<ISupportTable[], AxiosError<ResponseErrors>, ISupportTable[]>(
+    ['getSupportTable'],
+    () => getSupportTable({ type: SupportTableEnum.Area }),
+    {
+      onSuccess: (res) => setAreas(res),
+      onError: (error) => toast.error(error.message),
+      refetchOnMount: 'always',
+    },
+  );
 
   return (
     <Div mt="1rem">

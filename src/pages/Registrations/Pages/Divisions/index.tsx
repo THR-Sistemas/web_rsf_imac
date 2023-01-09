@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import Modal from 'components/Modal';
 import DefaultButton from 'components/styled/Buttons/DefaultButton';
 import Div from 'components/styled/Containers/Div';
@@ -7,138 +7,100 @@ import Grid from 'components/styled/Containers/Grid';
 import Img from 'components/styled/Images/Img';
 import Input from 'components/styled/Inputs/Input';
 import Text from 'components/styled/Texts/Text';
-import axios from 'axios';
+import { AxiosError } from 'axios';
 import { Link, useNavigate } from 'react-router-dom';
-
-interface DivisionListItem {
-  id?: string;
-  name?: string;
-  active?: boolean;
-  groups?: Array<string>;
-  creation_date?: string;
-  modified_date?: string;
-}
+import { useMutation, useQuery } from '@tanstack/react-query';
+import { ResponseErrors } from 'utils/parseErrors';
+import { IDivision } from 'types/Division';
+import {
+  getDivisionList,
+  IDivisionPost,
+  patchActivityDivision,
+  postActivityDivision,
+} from 'services/http/division';
+import { toast } from 'react-toastify';
 
 const Divisions = () => {
-  const [divisions, setDivisions] = useState<Array<DivisionListItem>>([]);
+  const [divisions, setDivisions] = useState<Array<IDivision>>([]);
 
-  const [selectedDivision, setSelectedDivision] =
-    useState<DivisionListItem | null>(null);
+  const [selectedDivision, setSelectedDivision] = useState<IDivision | null>(
+    null,
+  );
 
   const [showModal, setShowModal] = useState<boolean>(false);
 
   const navigate = useNavigate();
 
-  const token = localStorage.getItem('accessToken');
-
-  const createDivision = async (newDivision: DivisionListItem) => {
-    try {
-      const { data, status } = await axios.post(
-        `${process.env.REACT_APP_BACKEND_URL}activity/division/`,
-        {
-          name: newDivision.name,
-          active: true,
-        },
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        },
-      );
-
-      if (status > 300) {
-        throw Error('Ocorreu um erro tentar salvar a Divisão');
-      }
-
-      setDivisions([...divisions, data]);
-
+  const { mutate: createDivisionMutation } = useMutation<
+    IDivision,
+    AxiosError<ResponseErrors>,
+    IDivisionPost
+  >((division) => postActivityDivision(division), {
+    onSuccess: (res) => {
+      setDivisions([...divisions, res]);
       setSelectedDivision(null);
       setShowModal(false);
-    } catch (error) {
-      console.log(error);
+    },
+    onError: (error) => {
+      toast.error(error.message);
+    },
+  });
+
+  const { mutate: updateDivisionMutation } = useMutation<
+    IDivision,
+    AxiosError<ResponseErrors>,
+    IDivision
+  >(
+    (division) =>
+      patchActivityDivision(
+        { name: division.name, active: division.active },
+        division.id,
+      ),
+    {
+      onSuccess: (res) => {
+        const changedDivisions = [...divisions];
+
+        const index = divisions.findIndex((d) => d.id === res.id);
+
+        changedDivisions.splice(index, 1, res);
+
+        setDivisions(changedDivisions);
+
+        setSelectedDivision(null);
+        setShowModal(false);
+      },
+      onError: (error) => {
+        toast.error(error.message);
+      },
+    },
+  );
+
+  const createDivision = async (newDivision: IDivisionPost) => {
+    createDivisionMutation({ name: newDivision.name, active: true });
+  };
+
+  const updateDivisions = async (
+    editedDivision: IDivision,
+    status?: boolean,
+  ) => {
+    let divisionValues = editedDivision;
+    if (typeof status === 'boolean') {
+      divisionValues.active = !status;
     }
+    updateDivisionMutation(divisionValues);
   };
 
-  const updateDivisions = async (editedDivision: DivisionListItem) => {
-    try {
-      const { status } = await axios.patch(
-        `${process.env.REACT_APP_BACKEND_URL}activity/division/${editedDivision.id}/`,
-        {
-          name: editedDivision.name,
-        },
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        },
-      );
-
-      if (status > 300) {
-        throw Error('Ocorreu um erro ao tentar editar a Divisão');
-      }
-
-      const changedDivisions = [...divisions];
-
-      const index = divisions.findIndex((d) => d.id === editedDivision.id);
-
-      changedDivisions.splice(index, 1, editedDivision);
-
-      setDivisions(changedDivisions);
-
-      setSelectedDivision(null);
-      setShowModal(false);
-    } catch (error) {
-      console.log(error);
-    }
-  };
-
-  const updateDivisionStatus = async (id: string, index: number) => {
-    try {
-      const updatedDivisions = { ...divisions[index] };
-
-      const { status } = await axios.patch(
-        `${process.env.REACT_APP_BACKEND_URL}activity/division/${id}/`,
-        {
-          active: !updatedDivisions.active,
-        },
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        },
-      );
-
-      if (status > 300) {
-        throw Error('Ocorreu um erro ao tentar editar a Divisão');
-      }
-
-      const changedDivisions = [...divisions];
-
-      updatedDivisions.active = !updatedDivisions.active;
-      changedDivisions.splice(index, 1, updatedDivisions);
-
-      setDivisions(changedDivisions);
-    } catch (error) {}
-  };
-
-  useEffect(() => {
-    const getDivisions = async () => {
-      try {
-        const { data } = await axios.get(
-          `${process.env.REACT_APP_BACKEND_URL}activity/division/?`,
-          {
-            headers: {
-              Authorization: `Bearer ${token}`,
-            },
-          },
-        );
-
-        setDivisions(data);
-      } catch (error) {}
-    };
-
-    getDivisions();
-  }, []);
+  useQuery<IDivision[], AxiosError<ResponseErrors>, IDivision[]>(
+    ['divisionList'],
+    () => getDivisionList(),
+    {
+      onSuccess: (divisionList) => {
+        setDivisions(divisionList);
+      },
+      onError: (error) => toast.error(error.message),
+      refetchOnMount: 'always',
+    },
+  );
 
   return (
     <Div mt="1rem">
@@ -163,7 +125,7 @@ const Divisions = () => {
             value={selectedDivision?.name ?? ''}
             onChange={(e) =>
               setSelectedDivision({
-                ...selectedDivision,
+                ...selectedDivision!,
                 name: e.target.value,
               })
             }
@@ -293,7 +255,7 @@ const Divisions = () => {
             mt="0.5rem"
             className="scroll_table"
           >
-            {divisions.map((divisionItem, index) => {
+            {divisions.map((divisionItem) => {
               return (
                 <Grid
                   key={divisionItem.id}
@@ -364,7 +326,7 @@ const Divisions = () => {
                       borderRadius="1rem"
                       cursor="pointer"
                       onClick={() =>
-                        updateDivisionStatus(divisionItem.id!, index)
+                        updateDivisions(divisionItem, divisionItem.active)
                       }
                     >
                       <Text color="white" fontSize="0.9rem">
@@ -411,7 +373,7 @@ const Divisions = () => {
             width="fit-content"
             cursor="pointer"
             onClick={() => {
-              setSelectedDivision({});
+              setSelectedDivision(null);
               setShowModal(true);
             }}
           >

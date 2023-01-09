@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useFormContext } from 'react-hook-form';
 import Div from 'components/styled/Containers/Div';
 import Grid from 'components/styled/Containers/Grid';
@@ -6,10 +6,18 @@ import FormInput from 'components/Inputs/FormInput';
 import Toast from 'components/Toast';
 import FormSelect, { FormSelectOption } from 'components/Selects/FormSelect';
 import MaskedInput from 'components/Inputs/MaskedInput';
-import axios from 'axios';
+import axios, { AxiosError } from 'axios';
 import { useLocation } from 'react-router-dom';
 import Img from 'components/styled/Images/Img';
 import Text from 'components/styled/Texts/Text';
+import {
+  getSupportTable,
+  ISupportTableQuery,
+} from 'services/http/supportTable';
+import { useQuery } from '@tanstack/react-query';
+import { ISupportTable } from 'types/SupportTable';
+import { ResponseErrors } from 'utils/parseErrors';
+import { toast } from 'react-toastify';
 
 interface Props {
   methods: any;
@@ -28,7 +36,10 @@ const PropertyData = ({ methods }: Props) => {
   const postalCode = watch('propertyData.postal_code');
   const car = watch('propertyData.car_number');
 
-  const token = localStorage.getItem('accessToken');
+  const supportTableQuery: ISupportTableQuery = {
+    type: 10,
+    active: true,
+  };
 
   const searchAddressBypostalCode = (postalCodeSearch: string) => {
     try {
@@ -68,32 +79,23 @@ const PropertyData = ({ methods }: Props) => {
     }
   }, [car]);
 
-  useEffect(() => {
-    const getInstituitionType = async () => {
-      try {
-        const { data } = await axios.get(
-          `${process.env.REACT_APP_BACKEND_URL}support-table/?type=10`,
-          {
-            headers: {
-              Authorization: `Bearer ${token}`,
-            },
-            params: {
-              active: true,
-            },
-          },
-        );
-
+  // const { isLoading, isRefetching } =
+  useQuery<ISupportTable[], AxiosError<ResponseErrors>, ISupportTable[]>(
+    ['supportTable'],
+    () => getSupportTable(supportTableQuery),
+    {
+      onSuccess: (data) => {
         data.forEach((instituition: any) => {
           instituitions.current.push({
             id: instituition.id,
             label: instituition.name,
           });
         });
-      } catch (error) {}
-    };
-
-    getInstituitionType();
-  }, []);
+      },
+      onError: (error) => toast.error(error.message),
+      refetchOnMount: 'always',
+    },
+  );
 
   return (
     <Grid

@@ -1,4 +1,5 @@
-import axios from 'axios';
+import { useMutation, useQuery } from '@tanstack/react-query';
+import { AxiosError } from 'axios';
 import Modal from 'components/Modal';
 import DefaultButton from 'components/styled/Buttons/DefaultButton';
 import Div from 'components/styled/Containers/Div';
@@ -7,8 +8,18 @@ import Grid from 'components/styled/Containers/Grid';
 import Img from 'components/styled/Images/Img';
 import Input from 'components/styled/Inputs/Input';
 import Text from 'components/styled/Texts/Text';
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { toast } from 'react-toastify';
+import {
+  getSupportTable,
+  IPostSupportTable,
+  patchSupportTable,
+  postSupportTable,
+} from 'services/http/supportTable';
+import { ISupportTable } from 'types/SupportTable';
+import { SupportTableEnum } from 'utils/enums/supportTable.enum';
+import { parseErrors, ResponseErrors } from 'utils/parseErrors';
 
 interface InstituitionListItem {
   id?: string;
@@ -29,128 +40,111 @@ const Instituition = () => {
     useState<InstituitionListItem | null>(null);
 
   const [showModal, setShowModal] = useState<boolean>(false);
-  const token = localStorage.getItem('accessToken');
 
   const inputRef = useRef<HTMLInputElement>(null);
 
-  const createInstituition = async (newInstituition: InstituitionListItem) => {
-    try {
-      const { data, status } = await axios.post(
-        `${process.env.REACT_APP_BACKEND_URL}support-table/`,
-        {
-          name: newInstituition.name,
-          type: 10,
-          validity: 11,
-          active: true,
-        },
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        },
-      );
+  useQuery<ISupportTable[], AxiosError<ResponseErrors>, ISupportTable[]>(
+    ['getInstitutions'],
+    () =>
+      getSupportTable({
+        type: SupportTableEnum.Instituicao,
+        active: true,
+      }),
+    {
+      onSuccess: (res) => {
+        setInstituitions(res);
+      },
+      onError: (error) => toast.error(parseErrors(error)),
+      refetchOnMount: 'always',
+    },
+  );
 
-      if (status > 300) {
-        throw Error('Ocorreu um erro tentar salvar a instituição');
-      }
-
-      setInstituitions([...instituitions, data]);
+  const { mutate: createSupportTableMutation } = useMutation<
+    ISupportTable,
+    AxiosError<ResponseErrors>,
+    IPostSupportTable
+  >((supportTable) => postSupportTable(supportTable), {
+    onSuccess: (res) => {
+      setInstituitions([...instituitions, res]);
 
       setSelectedInstituition((previous) => {
         return { ...previous, name: '', id: '' };
       });
       setShowModal(false);
-    } catch (error) {
-      console.log(error);
-    }
+    },
+    onError: (error) => {
+      toast.error(parseErrors(error));
+    },
+  });
+
+  const { mutate: updateInstitutionMutation } = useMutation<
+    ISupportTable,
+    AxiosError<ResponseErrors>,
+    { supportTable: Partial<IPostSupportTable>; id: string }
+  >((mutation) => patchSupportTable(mutation.supportTable, mutation.id), {
+    onError: (error) => {
+      toast.error(parseErrors(error));
+    },
+  });
+
+  const createInstituition = async (newInstituition: InstituitionListItem) => {
+    createSupportTableMutation({
+      name: newInstituition.name!,
+      type: SupportTableEnum.Instituicao,
+      validity: 11,
+      active: true,
+    });
   };
 
-  const updateInstituition = async (
+  const updateInstitution = async (
     edittedInstituition: InstituitionListItem,
   ) => {
-    try {
-      const { status } = await axios.patch(
-        `${process.env.REACT_APP_BACKEND_URL}support-table/${edittedInstituition.id}/`,
-        {
-          name: edittedInstituition.name,
+    updateInstitutionMutation(
+      {
+        supportTable: { name: edittedInstituition.name },
+        id: edittedInstituition.id!,
+      },
+      {
+        onSuccess: () => {
+          const changedInstituitions = [...instituitions];
+
+          const index = instituitions.findIndex(
+            (instituition) => instituition.id === edittedInstituition.id,
+          );
+
+          changedInstituitions.splice(index, 1, edittedInstituition);
+
+          setInstituitions(changedInstituitions);
+
+          setSelectedInstituition((previous) => {
+            return { ...previous, name: '', id: '' };
+          });
+          setShowModal(false);
         },
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        },
-      );
-
-      if (status > 300) {
-        throw Error('Ocorreu um erro ao tentar editar a instituição');
-      }
-
-      const changedInstituitions = [...instituitions];
-
-      const index = instituitions.findIndex(
-        (instituition) => instituition.id === edittedInstituition.id,
-      );
-
-      changedInstituitions.splice(index, 1, edittedInstituition);
-
-      setInstituitions(changedInstituitions);
-
-      setSelectedInstituition((previous) => {
-        return { ...previous, name: '', id: '' };
-      });
-      setShowModal(false);
-    } catch (error) {
-      console.log(error);
-    }
+      },
+    );
   };
 
-  const updateInstituitionStatus = async (id: string, index: number) => {
-    try {
-      const updatedInstituition = { ...instituitions[index] };
+  const updateInstitutionStatus = async (id: string, index: number) => {
+    const updatedInstitution = { ...instituitions[index] };
 
-      const { status } = await axios.patch(
-        `${process.env.REACT_APP_BACKEND_URL}support-table/${id}/`,
-        {
-          active: !updatedInstituition.active,
+    updateInstitutionMutation(
+      {
+        supportTable: { active: !updatedInstitution.active },
+        id: id,
+      },
+      {
+        onSuccess: (res) => {
+          const changedInstituitions = [...instituitions];
+
+          updatedInstitution.active = res.active;
+          changedInstituitions.splice(index, 1, updatedInstitution);
+
+          setInstituitions(changedInstituitions);
         },
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        },
-      );
-
-      if (status > 300) {
-        throw Error('Ocorreu um erro ao tentar editar a instituição');
-      }
-
-      const changedInstituitions = [...instituitions];
-
-      updatedInstituition.active = !updatedInstituition.active;
-      changedInstituitions.splice(index, 1, updatedInstituition);
-
-      setInstituitions(changedInstituitions);
-    } catch (error) {}
+      },
+    );
   };
-
-  useEffect(() => {
-    const getInstituitionType = async () => {
-      try {
-        const { data } = await axios.get(
-          `${process.env.REACT_APP_BACKEND_URL}support-table/?type=10`,
-          {
-            headers: {
-              Authorization: `Bearer ${token}`,
-            },
-          },
-        );
-
-        setInstituitions(data);
-      } catch (error) {}
-    };
-
-    getInstituitionType();
-  }, []);
 
   return (
     <Div mt="1rem">
@@ -218,7 +212,7 @@ const Instituition = () => {
               color="white"
               onClick={() =>
                 selectedInstituition?.id
-                  ? updateInstituition(selectedInstituition!)
+                  ? updateInstitution(selectedInstituition!)
                   : createInstituition(selectedInstituition!)
               }
             >
@@ -351,7 +345,7 @@ const Instituition = () => {
                       borderRadius="1rem"
                       cursor="pointer"
                       onClick={() =>
-                        updateInstituitionStatus(instituition.id!, index)
+                        updateInstitutionStatus(instituition.id!, index)
                       }
                     >
                       <Text color="white" fontSize="1.1rem">

@@ -9,6 +9,8 @@ import Text from 'components/styled/Texts/Text';
 import FormSelect, { FormSelectOption } from 'components/Selects/FormSelect';
 import axios from 'axios';
 import GridOwner from 'components/styled/Containers/GridOwner';
+import { getSupportTable } from 'services/http/supportTable';
+import { SupportTableEnum } from 'utils/enums/supportTable.enum';
 
 interface Props {
   methods: any;
@@ -29,8 +31,6 @@ const OwnerData = ({ methods }: Props) => {
   const postalCodeLastSearch = useRef<string>('');
 
   const postalCode = watch('ownerData.postal_code');
-
-  const token = localStorage.getItem('accessToken');
 
   const searchAddressBypostalCode = (postalCodeSearch: string) => {
     try {
@@ -66,43 +66,26 @@ const OwnerData = ({ methods }: Props) => {
 
     const getData = async () => {
       try {
-        const applicantTypesRequest = axios.get(
-          `${process.env.REACT_APP_BACKEND_URL}support-table/?type=11`,
-          {
-            headers: {
-              Authorization: `Bearer ${token}`,
-            },
-            params: {
-              active: true,
-            },
-          },
-        );
-
-        const ownerDocuments = axios.get(
-          `${process.env.REACT_APP_BACKEND_URL}support-table/?type=2`,
-          {
-            headers: {
-              Authorization: `Bearer ${token}`,
-            },
-            params: {
-              active: true,
-            },
-          },
-        );
-
-        axios.all([applicantTypesRequest, ownerDocuments]).then((responses) => {
-          responses[0].data.forEach((item: any) =>
-            applicantTypes.current.push({ id: item.id, label: item.name }),
-          );
-
-          const temp: Array<IFile> = [];
-
-          responses[1].data.forEach((item: any) =>
-            temp.push({ wasUploaded: false, name: item.name, file: null }),
-          );
-
-          setFiles(temp);
+        const applicantTypesRequest = await getSupportTable({
+          type: SupportTableEnum.TipoDoRequerente,
+          active: true,
         });
+
+        const ownerDocuments = await getSupportTable({
+          type: SupportTableEnum.Proprietario,
+          active: true,
+        });
+        applicantTypesRequest.forEach((item: any) =>
+          applicantTypes.current.push({ id: item.id, label: item.name }),
+        );
+
+        const temp: Array<IFile> = [];
+
+        ownerDocuments.forEach((item: any) =>
+          temp.push({ wasUploaded: false, name: item.name, file: null }),
+        );
+
+        setFiles(temp);
       } catch (error) {}
     };
 
