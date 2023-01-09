@@ -1,88 +1,174 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import Div from '../../../components/styled/Containers/Div';
-import DivCenter from '../../../components/styled/Containers/CenterDiv';
+// import DivCenter from '../../../components/styled/Containers/CenterDiv';
 import Text from '../../../components/styled/Texts/Text';
 import Flex from '../../../components/styled/Containers/Flex';
 import Grid from '../../../components/styled/Containers/Grid';
 // import SearchBar from '../../../components/SearchBar';
 import Button from '../../../components/Buttons/DefaultButton';
 import Label from '../../../components/styled/Containers/Labels/index';
-import Input from '../../../components/styled/Inputs/InputText/Input';
+// import Input from '../../../components/styled/Inputs/InputText/Input';
 import { Link } from 'react-router-dom';
 import InputSelect from '../../../components/styled/Inputs/InputSelect/InputSelect';
-// import bordaPerfil from '../../../images/lines/retanguloPerfil.png';
-// import picIcon from '../../../images/Icons/pickIcon.png';
+// import bordaPerfil from '../../../images/lines/retanguloPerfil.svg';
+import picIcon from '../../../images/Icons/pickIcon.svg';
 
 import axios from 'axios';
+import DefaultButtonBlack from 'components/Buttons/DefaultButtonBlack';
+// import SearchBar from 'components/SearchBar';
+import Img from 'components/styled/Images/Img';
+import * as yup from 'yup';
+import { yupResolver } from '@hookform/resolvers/yup';
+import { useForm } from 'react-hook-form';
+import FormInput from 'components/Inputs/FormInput';
+import MaskedInput from 'components/Inputs/MaskedInput';
+import { unmaskValue } from 'utils/mask';
+import { useNavigate } from 'react-router-dom';
+import FlexGap from 'components/styled/Containers/FlexGap';
+import { formataDataBanco } from 'utils/data';
+
+interface UserData {
+  nomeCompleto: string;
+  rg: string;
+  cpfCnpj: string;
+  dataDeNascimento: string;
+  celular: string;
+  email: string;
+  password: string;
+  user: string;
+}
 
 const CadastrarUsuario = () => {
-  const [rgNovo, setrgNovo] = useState('');
-  const [cpfNovo, setcpfNovo] = useState('');
+  const navigate = useNavigate();
+
+  // const [rgNovo /*setrgNovo*/] = useState('');
+  // const [cpfNovo /*setcpfNovo*/] = useState('');
   const [userRole, setUserRole] = useState('user');
-  const [celularNovo, setcelularNovo] = useState('');
-  const [emailNovo, setemailNovo] = useState('');
-  const [dataDeNacimentoNovo, setdataDeNacimentoNovo] = useState('');
-  const [senhaNovo, setsenhaNovo] = useState('');
-  const [nomeNovo, setnomeNovo] = useState('');
-  const [ErrodadosInseridos, setErrodadosInseridos] = useState(false);
+  // const [celularNovo /*setcelularNovo*/] = useState('');
+  // const [emailNovo /*setemailNovo*/] = useState('');
+  // const [dataDeNacimentoNovo /*setdataDeNacimentoNovo*/] = useState('');
+  // const [senhaNovo /*setsenhaNovo*/] = useState('');
+  // const [nomeNovo /*setnomeNovo*/] = useState('');
+  // // const [ErrodadosInseridos, setErrodadosInseridos] = useState(false);
 
-  const [criacaoAutorizada, setcriacaoAutorizada] = useState(false);
+  // const [criacaoAutorizada, setcriacaoAutorizada] = useState(false);
 
-  const verifiedRg = rgNovo.length >= 7;
-  const verifiedcnpjcpf = cpfNovo.length === 11 || cpfNovo.length === 14;
-  const verifiedTelefone = celularNovo.length >= 9;
-  const verifiedEmail =
-    emailNovo.indexOf('@') > 0 && emailNovo.indexOf('.com') > 0;
-  const verifiedNome = nomeNovo.indexOf(' ') !== -1 && nomeNovo.length > 5;
-  const verifiedSenha = senhaNovo.length >= 8;
+  // const verifiedRg = rgNovo.length >= 7;
+  // const verifiedcnpjcpf = cpfNovo.length === 11 || cpfNovo.length === 14;
+  // const verifiedTelefone = celularNovo.length >= 9;
+  // const verifiedEmail =
+  //   emailNovo.indexOf('@') > 0 && emailNovo.indexOf('.com') > 0;
+  // const verifiedNome = nomeNovo.indexOf(' ') !== -1 && nomeNovo.length > 5;
+  // const verifiedSenha = senhaNovo.length >= 8;
 
-  const verifiedDta = () => {
-    if (
-      verifiedRg &&
-      verifiedcnpjcpf &&
-      verifiedTelefone &&
-      verifiedEmail &&
-      verifiedNome &&
-      dataDeNacimentoNovo &&
-      verifiedSenha
-    ) {
-      setcriacaoAutorizada(true);
-      window.location.replace('/UsuariosCadastrados');
-    }
-    setErrodadosInseridos(true);
-  };
+  // const verifiedDta = () => {
+  //   console.log('aqui');
+  //   if (
+  //     verifiedRg &&
+  //     verifiedcnpjcpf &&
+  //     verifiedTelefone &&
+  //     verifiedEmail &&
+  //     verifiedNome &&
+  //     dataDeNacimentoNovo &&
+  //     verifiedSenha
+  //   ) {
+  //     setcriacaoAutorizada(true);
+  //     navigate('/UsuariosCadastrados');
+  //   }
+  //   // setErrodadosInseridos(true);
+  // };
 
-  useEffect(() => {
-    if (criacaoAutorizada) {
+  const rules = yup.object().shape({
+    nomeCompleto: yup.string().required('Campo obrigatório.'),
+    rg: yup.string().required('Campo obrigatório.'),
+    cpfCnpj: yup.string().required('Campo obrigatório.'),
+    dataDeNascimento: yup.string().required('Campo obrigatório.'),
+    celular: yup.string().required('Campo obrigatório.'),
+    email: yup
+      .string()
+      .email('Digite um Email válido')
+      .required('Campo obrigatório.'),
+    password: yup.string().required('Campo obrigatório.'),
+    user: yup.string().required('Campo obrigatório.'),
+  });
+
+  const methods = useForm<UserData>({
+    resolver: yupResolver(rules),
+  });
+
+  const handleLogin: any = async (data: UserData) => {
+    const cnpjCpfMasked = unmaskValue(methods.getValues('cpfCnpj'));
+    const rgMasked = unmaskValue(methods.getValues('rg'));
+    const celularMasked = unmaskValue(methods.getValues('celular'));
+    const dataDeNascimentoMasked = formataDataBanco(
+      methods.getValues('dataDeNascimento'),
+    );
+
+    console.log(data);
+
+    try {
       const dataCreation = {
-        username: cpfNovo,
-        password: senhaNovo,
-        name: nomeNovo,
-        email: emailNovo,
-        identity_document: rgNovo,
-        ssp: '',
-        birth_date: dataDeNacimentoNovo,
-        mobile_number: celularNovo,
-        is_superuser: userRole === 'superuser',
+        username: cnpjCpfMasked,
+        password: data.password,
+        name: data.nomeCompleto,
+        email: data.email,
+        identity_document: rgMasked,
+        birth_date: dataDeNascimentoMasked,
+        mobile_number: celularMasked,
+        is_superuser: data.user === 'superuser',
       };
+
+      console.log(dataCreation);
 
       axios
         .post('https://crm.justutorial.com.br/api/users/', dataCreation)
         .then((response) => {
           console.log(response.data);
         });
+
+      navigate('/UsuariosCadastrados');
+
+      console.log('Aqui');
+      console.log(cnpjCpfMasked);
+      console.log(rgMasked);
+      console.log(celularMasked);
+      console.log(dataDeNascimentoMasked);
+    } catch (error) {
+      console.log(error);
     }
-  }, [
-    criacaoAutorizada,
-    emailNovo,
-    celularNovo,
-    dataDeNacimentoNovo,
-    rgNovo,
-    cpfNovo,
-    nomeNovo,
-    senhaNovo,
-    userRole,
-  ]);
+  };
+
+  // useEffect(() => {
+  //   if (criacaoAutorizada) {
+  //     const dataCreation = {
+  //       username: cpfNovo,
+  //       password: senhaNovo,
+  //       name: nomeNovo,
+  //       email: emailNovo,
+  //       identity_document: rgNovo,
+  //       ssp: '',
+  //       birth_date: dataDeNacimentoNovo,
+  //       mobile_number: celularNovo,
+  //       is_superuser: userRole === 'superuser',
+  //     };
+
+  //     axios
+  //       .post('https://crm.justutorial.com.br/api/users/', dataCreation)
+  //       .then((response) => {
+  //         console.log(response.data);
+  //       });
+  //   }
+  // }, [
+  //   criacaoAutorizada,
+  //   emailNovo,
+  //   celularNovo,
+  //   dataDeNacimentoNovo,
+  //   rgNovo,
+  //   cpfNovo,
+  //   nomeNovo,
+  //   senhaNovo,
+  //   userRole,
+  // ]);
 
   // const [showSearchBarInMobile, setShowSearchBarInMobile] =
   //   useState<boolean>(false);
@@ -90,7 +176,7 @@ const CadastrarUsuario = () => {
   // const handleSearchTerm = async (searchTerm: string) => {
   //   try {
   //     console.log(searchTerm);
-  //     console.log(userRole);
+  //     // console.log(userRole);
   //     // const response = await axios.get(`approval-panel?term${searchTerm}`)
 
   //     // approvalItems(response.data)
@@ -100,10 +186,17 @@ const CadastrarUsuario = () => {
   // };
 
   return (
-    <DivCenter width="100%" px="1.25rem">
+    <Flex
+      width="100%"
+      overflowX="hidden"
+      alignItems="center"
+      flexDirection="column"
+      justifyContent="center"
+    >
       <Flex
         width="100%"
-        my="1rem"
+        my="2rem"
+        mb="3rem"
         justifyContent="center"
         alignContent="center"
         alignSelf="center"
@@ -117,7 +210,8 @@ const CadastrarUsuario = () => {
           as="h1"
           color="green-primary-700"
           fontSize={{
-            xsm: '1.5rem',
+            xxsm: '1rem',
+            xsm: '1.2rem',
             sm: '1.7rem',
             lg: '2rem',
           }}
@@ -136,135 +230,203 @@ const CadastrarUsuario = () => {
             />
           </Div> */}
       </Flex>
-      <Flex width="100%" maxWidth="80rem">
-        <Div width="100%" display="inline-block">
-          <form>
+      <form onSubmit={methods.handleSubmit(handleLogin)} className="form">
+        <FlexGap
+          width="100%"
+          // width={{
+          //   xxsm: '100%',
+          //   md: '100%',
+          //   lg: '115%',
+          //   xl: '180%',
+          // }}
+          maxWidth="80rem"
+          flexWrap={{
+            xxsm: 'wrap',
+            xsm: 'wrap',
+            sm: 'wrap',
+            md: 'wrap',
+            lg: 'nowrap',
+          }}
+          justifyContent="space-between"
+          // pl="5rem"
+          // pr="5rem"
+        >
+          <Div width="100%" display="inline-block">
             <Div>
               <Label>
-                <Text
-                  fontSize={{ lg: '13px', xsm: '9px' }}
-                  as="h1"
-                  color="#353D49"
-                >
-                  Nome Completo:
+                <Text fontSize="0.9rem" fontWeight="600" color="#353D49">
+                  Nome Completo
                 </Text>
-                <Input
+                <FormInput
                   type="text"
-                  name="nomeCompleto"
-                  value={nomeNovo}
-                  width="95%"
-                  // backgroundColor="dark-primary-100"
-                  onChange={(e) => setnomeNovo(e.target.value)}
+                  // name="nomeCompleto"
+                  // value={nomeNovo}
+                  width="100%"
+                  // // backgroundColor="dark-primary-100"
+                  // onChange={(e) => setnomeNovo(e.target.value)}
+                  label=""
+                  register={methods.register}
+                  validationName="nomeCompleto"
+                  errors={methods.formState.errors?.nomeCompleto}
                 />
               </Label>
             </Div>
-            <Grid gridTemplateColumns={{ lg: '45% 50%', xsm: '50% 50%' }}>
+            <Grid gridTemplateColumns={{ lg: '50% 50%', xsm: '50% 50%' }}>
               <Label>
-                <Text
-                  fontSize={{ lg: '13px', xsm: '9px' }}
-                  as="h1"
-                  color="#353D49"
-                >
-                  RG/SSP:
+                <Text fontSize="0.9rem" fontWeight="600" color="#353D49">
+                  RG/SSP
                 </Text>
-                <Input
+                <MaskedInput
+                  label=""
+                  register={methods.register}
+                  validationName="rg"
+                  errors={methods.formState.errors?.rg}
+                  mask={'00.000.000-0'}
                   type="text"
-                  name="rgSsp"
-                  value={rgNovo}
+                  // name="rgSsp"
+                  // value={rgNovo}
                   width="100%"
-                  // backgroundColor="dark-primary-100"
-                  onChange={(e) => setrgNovo(e.target.value)}
+                  // // backgroundColor="dark-primary-100"
+                  // onChange={(e) => setrgNovo(e.target.value)}
                 />
               </Label>
               <Label>
-                <Text
-                  fontSize={{ lg: '13px', xsm: '9px' }}
-                  as="h1"
-                  color="#353D49"
-                >
-                  CNPJ/CPF:
+                <Text fontSize="0.9rem" fontWeight="600" color="#353D49">
+                  CNPJ/CPF
                 </Text>
-                <Input
-                  type="number"
-                  name="cnpjCpf"
-                  value={cpfNovo}
+                <MaskedInput
+                  type="text"
+                  // name="cnpjCpf"
+                  // value={cpfNovo}
                   width="100%"
-                  // backgroundColor="dark-primary-100"
-                  onChange={(e) => setcpfNovo(e.target.value)}
+                  // // backgroundColor="dark-primary-100"
+                  // onChange={(e) => setcpfNovo(e.target.value)}
+                  label={''}
+                  register={methods.register}
+                  validationName="cpfCnpj"
+                  errors={methods.formState.errors?.cpfCnpj}
+                  mask={[
+                    { mask: '000.000.000-00' },
+                    { mask: '00.000.000/0000-00' },
+                  ]}
                 />
               </Label>
             </Grid>
-            <Grid gridTemplateColumns="45% 50%">
+            <Grid gridTemplateColumns={{ lg: '50% 50%', xsm: '50% 50%' }}>
               <Label>
                 <Text
-                  fontSize={{ lg: '13px', xsm: '9px' }}
-                  as="h1"
+                  width={{ xsm: '5rem', sm: '11rem', md: '11rem' }}
+                  fontSize="0.9rem"
+                  fontWeight="600"
                   color="#353D49"
+                  // mt={{ xsm: '1.1rem', sm: '0', md: '0' }}
                 >
-                  Data de Nascimento:
+                  Data de Nascimento
                 </Text>
-                <Input
-                  type="date"
-                  name="dataDeNascimento"
-                  value={dataDeNacimentoNovo}
-                  fontSize={{ xsm: '7px', lg: '10px' }}
+                <MaskedInput
+                  type="text"
+                  // name="dataDeNascimento"
+                  // value={dataDeNacimentoNovo}
+                  fontSize={{ xsm: '1rem', lg: '1rem' }}
                   width="100%"
-                  // backgroundColor="dark-primary-100"
-                  onChange={(e) => setdataDeNacimentoNovo(e.target.value)}
+                  // // backgroundColor="dark-primary-100"
+                  // onChange={(e) => setdataDeNacimentoNovo(e.target.value)}
+                  label=""
+                  register={methods.register}
+                  validationName="dataDeNascimento"
+                  errors={methods.formState.errors?.dataDeNascimento}
+                  mask={'00/00/0000'}
                 />
               </Label>
               <Label>
                 <Text
-                  fontSize={{ lg: '13px', xsm: '9px' }}
-                  as="h1"
+                  fontSize="0.9rem"
+                  fontWeight="600"
                   color="#353D49"
+                  mt={{ xsm: '1.1rem', sm: '0', md: '0' }}
                 >
-                  Celular:
+                  Celular
                 </Text>
-                <Input
-                  type="number"
-                  name="celular"
-                  value={celularNovo}
+                <MaskedInput
+                  type="text"
+                  // name="celular"
+                  // value={celularNovo}
                   width="100%"
-                  // backgroundColor="dark-primary-100"
-                  onChange={(e) => setcelularNovo(e.target.value)}
+                  // // backgroundColor="dark-primary-100"
+                  // onChange={(e) => setcelularNovo(e.target.value)}
+                  label=""
+                  register={methods.register}
+                  validationName="celular"
+                  errors={methods.formState.errors?.celular}
+                  mask={'(00) 00000-0000'}
                 />
               </Label>
             </Grid>
             <Div>
               <Label>
-                <Text
-                  fontSize={{ lg: '13px', xsm: '9px' }}
-                  as="h1"
-                  color="#353D49"
-                >
+                <Text fontSize="0.9rem" fontWeight="600" color="#353D49">
                   E-mail
                 </Text>
-                <Input
+                <FormInput
                   type="text"
-                  name="email"
-                  value={emailNovo}
-                  width="95%"
-                  // backgroundColor="dark-primary-100"
-                  onChange={(e) => setemailNovo(e.target.value)}
+                  // name="email"
+                  // value={emailNovo}
+                  width="100%"
+                  // // backgroundColor="dark-primary-100"
+                  // onChange={(e) => setemailNovo(e.target.value)}
+                  label=""
+                  register={methods.register}
+                  validationName="email"
+                  errors={methods.formState.errors?.email}
                 />
               </Label>
             </Div>
             <Div>
-              <Label>
-                <Text fontSize="13px" as="h1" color="#353D49">
-                  Senha
-                </Text>
-                <Input
-                  type="text"
-                  name="senha"
-                  value={senhaNovo}
-                  width="95%"
-                  // backgroundColor="dark-primary-100"
-                  onChange={(e) => setsenhaNovo(e.target.value)}
-                />
-              </Label>
-              {/* <Grid marginTop="7%" gridTemplateColumns="15% 100%">
+              <Grid
+                marginTop="1rem"
+                gridTemplateColumns={{
+                  xxsm: '100%',
+                  xsm: '100%',
+                  sm: '100%',
+                  md: '100%',
+                  lg: '100%',
+                  xl: '45% 60%',
+                }}
+              >
+                <Label>
+                  <Text fontSize="0.9rem" fontWeight="600" color="#353D49">
+                    Senha
+                  </Text>
+                  <FormInput
+                    type="password"
+                    // name="senha"
+                    // value={senhaNovo}
+                    width="100%"
+                    // // backgroundColor="dark-primary-100"
+                    // onChange={(e) => setsenhaNovo(e.target.value)}
+                    label=""
+                    register={methods.register}
+                    validationName="password"
+                    errors={methods.formState.errors?.password}
+                  />
+                </Label>
+                <Grid
+                  marginTop={{
+                    xsm: '0.5rem',
+                    sm: '0.5rem',
+                    md: '0.5rem',
+                    lg: '0.5rem',
+                    xl: '1.5rem',
+                  }}
+                  gridTemplateColumns={{
+                    xxsm: '55% 35%',
+                    xsm: '25% 80%',
+                    sm: '25% 50%',
+                    md: '20% 75%',
+                    lg: '15% 75%',
+                    xl: '15% 70%',
+                  }}
+                >
                   <Link
                     style={{
                       top: '10%',
@@ -272,11 +434,16 @@ const CadastrarUsuario = () => {
                     }}
                     to="/DetalhesUsuario"
                   >
-                    <img
+                    <Img
                       src={picIcon}
                       alt="picIcon"
-                      height="35px"
-                      width="35px"
+                      height="2.5rem"
+                      width="2.5rem"
+                      marginLeft="0.5rem"
+                      marginTop={{
+                        xxsm: '1rem',
+                        xsm: '0rem',
+                      }}
                     />
                   </Link>
                   <Link
@@ -287,128 +454,182 @@ const CadastrarUsuario = () => {
                     to="/DetalhesUsuario"
                   >
                     <Text
-                      marginTop="8px"
-                      fontSize="15px"
+                      marginTop="0.75rem"
+                      fontSize="0.9rem"
+                      fontWeight="600"
                       textAlign="justify"
-                      as="h1"
-                      color="#353D49"
+                      color="dark-primary-900"
+                      marginLeft="0.5rem"
                     >
                       Adicionar Foto de Perfil
                     </Text>
                   </Link>
-                </Grid> */}
+                </Grid>
+              </Grid>
             </Div>
-            {/* <Div>
-                <Label>
-                  <Text
-                    fontSize={{ lg: '13px', xsm: '9px' }}
-                    as="h1"
-                    color="#353D49"
-                  >
-                    Usuário
-                  </Text>
-                  <Input
-                    type="text"
-                    name="email"
-                    value="User"
-                    width="95%"
-                    // backgroundColor="dark-primary-100"
-                  />
-                </Label>
-              </Div> */}
-          </form>
-        </Div>
-        <Div width="100%" maxWidth="25rem" display="inline-block">
-          <form>
-            <Div marginLeft="4%" marginTop="0%">
+            <Div mb={{ xxsm: '2rem', xsm: '4rem', lg: '0' }}>
+              <Label>
+                <Text fontSize="0.9rem" fontWeight="600" color="#353D49">
+                  Usuário
+                </Text>
+                <FormInput
+                  type="text"
+                  // name="email"
+                  // value="User"
+                  width="100%"
+                  // backgroundColor="dark-primary-100"
+                  label=""
+                  register={methods.register}
+                  validationName="user"
+                  errors={methods.formState.errors?.user}
+                />
+              </Label>
+            </Div>
+          </Div>
+          <Flex
+            width="100%"
+            maxWidth="45rem"
+            justifyContent="center"
+            alignItems="center"
+          >
+            <Div className="bordaPerfil">
+              {/* <Div
+              display={{ lg: 'block', xsm: 'none' }}
+              position="absolute"
+              top="14%"
+            >
+              <Img
+                src={bordaPerfil}
+                width="106%"
+                height="422px"
+                alt="bordaPerfil"
+                className="bordaPerfil"
+              />
+            </Div> */}
+              {/* <Div marginLeft="4%" marginTop="2%"> */}
               <Text
-                as="h1"
-                fontSize={{ lg: '13px', xsm: '9px' }}
+                as="span"
+                fontSize="0.9rem"
+                fontWeight="600"
                 color="#353D49"
+                marginLeft="4%"
+                marginTop="2%"
+                className="textPerfil"
               >
-                Perfil do usuario
+                Perfil do usuário
               </Text>
-            </Div>
-            <Grid gridTemplateColumns="100%">
-              <Div width="100%">
-                <Label>
-                  <InputSelect
-                    id={
-                      userRole === 'user'
-                        ? 'DivSelectPerfil'
-                        : 'DivdetalhestPerfilSelected'
-                    }
-                    type="button"
-                    textAlign="left"
-                    name="Atendente"
-                    value="Atendente"
-                    width="100%"
-                    maxWidth="25rem"
-                    onClick={() => setUserRole('superuser')}
-                  />
-                </Label>
-              </Div>
-              <Div>
-                <Label>
-                  <InputSelect
-                    id={
-                      userRole === 'superuser'
-                        ? 'DivSelectPerfil'
-                        : 'DivdetalhestPerfilSelected'
-                    }
-                    type="button"
-                    textAlign="left"
-                    name="Usuario"
-                    value="Usuario"
-                    width="100%"
-                    maxWidth="25rem"
-                    onClick={() => setUserRole('user')}
-                  />
-                </Label>
-              </Div>
-              {/* <Div>
+              {/* </Div> */}
+              <Grid gridTemplateColumns="130%">
+                <Div>
                   <Label>
                     <InputSelect
-                      id="DivdetalhestPerfil"
+                      id={
+                        userRole === 'user'
+                          ? 'DivSelectPerfil'
+                          : 'DivdetalhestPerfilSelected'
+                      }
                       type="button"
                       textAlign="left"
-                      name="Ténico"
-                      value="Ténico"
-                      width="91%"
+                      name="Atendente"
+                      value="Atendente"
+                      fontSize={{ lg: '16px', xsm: '11px', xxsm: '11px' }}
+                      width="76.5%"
+                      onClick={() => setUserRole('superuser')}
                     />
                   </Label>
-                </Div> */}
-            </Grid>
-          </form>
-        </Div>
-      </Flex>
-      <Div marginTop="1%" ml={{ lg: '0px', xsm: '20px' }}>
-        <Link to="/UsuariosCadastrados">
+                </Div>
+                <Div>
+                  <Label>
+                    <InputSelect
+                      id={
+                        userRole === 'superuser'
+                          ? 'DivSelectPerfil'
+                          : 'DivdetalhestPerfilSelected'
+                      }
+                      type="button"
+                      textAlign="left"
+                      name="usuario"
+                      value="Usuário"
+                      fontSize={{ lg: '16px', xsm: '11px', xxsm: '11px' }}
+                      width="76.5%"
+                      onClick={() => setUserRole('user')}
+                    />
+                  </Label>
+                </Div>
+              </Grid>
+            </Div>
+          </Flex>
+        </FlexGap>
+        <Flex
+          // width={{
+          //   xxsm: '100%',
+          //   xsm: '100%',
+          //   sm: '100%',
+          //   md: '100%',
+          //   lg: '150%',
+          //   xl: '150%',
+          // }}
+          width="100%"
+          alignItems="center"
+          justifyContent="center"
+          flexWrap={{
+            xxsm: 'wrap',
+            xsm: 'wrap',
+            sm: 'wrap',
+            md: 'wrap',
+            lg: 'nowrap',
+          }}
+          marginTop="1%"
+          // ml={{ xxsm: '1.5rem', xsm: '2rem', sm: '0', md: '0', lg: '0px' }}
+          mb="1rem"
+        >
+          <Link to="/UsuariosCadastrados">
+            <DefaultButtonBlack
+              // backgroundColor="dark-primary-100"
+              mt="2rem"
+              mb="1.5rem"
+              // ml={{
+              //   xxsm: '1.5rem',
+              //   xsm: '2rem',
+              //   sm: '5rem',
+              //   md: '5rem',
+              //   lg: '5rem',
+              // }}
+              type="button"
+              width={{
+                xxsm: '10rem',
+                xsm: '10rem',
+                sm: '10rem',
+                md: '12rem',
+                lg: '15rem',
+              }}
+              name="cadastrarUsuario"
+              color="dark-primary-900"
+            >
+              DESCARTAR
+            </DefaultButtonBlack>
+          </Link>
           <Button
-            backgroundColor="dark-primary-100"
             type="submit"
-            width="200px"
-            name="cadastrarUsuario"
-            color="dark-primary-900"
-          >
-            DESCARTAR
-          </Button>
-        </Link>
-        <Link to="/CadastrarUsuario" onClick={() => verifiedDta()}>
-          <Button
             ml={{ lg: '15px', xsm: '0px' }}
-            mt={{ lg: '10px', xsm: '10px' }}
-            backgroundColor="green-primary-300"
-            type="submit"
-            width="200px"
+            mt="2rem"
+            mb="1.5rem"
+            backgroundColor="blue-positive"
+            width={{
+              xxsm: '10rem',
+              xsm: '10rem',
+              sm: '10rem',
+              md: '12rem',
+              lg: '15rem',
+            }}
             name="cadastrarUsuario"
             color="dark-primary-900"
           >
-            CADASTRAR
+            SALVAR
           </Button>
-        </Link>
-      </Div>
-      {ErrodadosInseridos && (
+        </Flex>
+      </form>
+      {/* {ErrodadosInseridos && (
         <Div>
           <Text
             textAlign="left"
@@ -421,8 +642,8 @@ const CadastrarUsuario = () => {
             cpf/cnpj/email validos
           </Text>
         </Div>
-      )}
-    </DivCenter>
+      )} */}
+    </Flex>
   );
 };
 

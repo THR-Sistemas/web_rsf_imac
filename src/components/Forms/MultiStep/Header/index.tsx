@@ -45,7 +45,7 @@ export default function Header({ pages, currentPage }: Props) {
         <Text
           fontSize="1rem"
           color="dark-primary-300"
-          fontWeight="900"
+          fontWeight="700"
           key={page.number}
           style={{
             paddingBottom: '0.5rem',

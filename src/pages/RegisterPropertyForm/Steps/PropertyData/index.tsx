@@ -97,11 +97,10 @@ const PropertyData = ({ methods }: Props) => {
 
   return (
     <Grid
-      height="100%"
       width="100%"
       gridTemplateRows="repeat(5, 1fr)"
       gridTemplateColumns="repeat(4, 1fr)"
-      mt="1rem"
+      mt="2rem"
     >
       <Toast show={showInvalidCar} duration="9s">
         <Div
@@ -121,9 +120,10 @@ const PropertyData = ({ methods }: Props) => {
         as="label"
         ml={{
           xsm: '0rem',
-          md: '1rem',
+          md: '0rem',
         }}
         gridColumn="1 / span 4"
+        marginBottom="1rem"
       >
         <MaskedInput
           label="CAR"
@@ -138,7 +138,7 @@ const PropertyData = ({ methods }: Props) => {
         as="label"
         ml={{
           xsm: '0rem',
-          md: '1rem',
+          md: '0rem',
         }}
         gridColumn="1 / span 3"
       >
@@ -177,7 +177,7 @@ const PropertyData = ({ methods }: Props) => {
         as="label"
         ml={{
           xsm: '0rem',
-          md: '1rem',
+          md: '0rem',
         }}
         gridColumn="1 / span 2"
       >
@@ -213,7 +213,7 @@ const PropertyData = ({ methods }: Props) => {
         gridColumn="4 / span 1"
       >
         <FormSelect
-          label="Intituição"
+          label="Instituição"
           options={instituitions.current}
           validationName="propertyData.institution"
           formContext={methods}
@@ -225,7 +225,7 @@ const PropertyData = ({ methods }: Props) => {
         as="label"
         ml={{
           xsm: '0rem',
-          md: '1rem',
+          md: '0rem',
         }}
         gridColumn="1 / span 1"
       >
@@ -271,7 +271,7 @@ const PropertyData = ({ methods }: Props) => {
         as="label"
         ml={{
           xsm: '0rem',
-          md: '1rem',
+          md: '0rem',
         }}
         gridColumn="1 / span 1"
       >

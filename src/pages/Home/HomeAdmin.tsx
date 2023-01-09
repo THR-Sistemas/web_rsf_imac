@@ -84,7 +84,7 @@ const HomeAdmin = () => {
           as="h1"
           mt="1rem"
           textAlign="center"
-          fontWeight="bolder"
+          fontWeight="600"
           fontSize="1.75rem"
         >
           Cadastro de Propriedades
@@ -102,11 +102,11 @@ const HomeAdmin = () => {
           lg: '25rem',
           '2xl': '30rem',
         }}
-        mt={{
-          xsm: '2rem',
-          sm: '3rem',
-          lg: '0',
-        }}
+        // mt={{
+        //   xsm: '2rem',
+        //   sm: '3rem',
+        //   lg: '0',
+        // }}
         position="relative"
         flexDirection="column"
         justifyContent="center"
@@ -147,7 +147,7 @@ const HomeAdmin = () => {
           as="h1"
           mt="1rem"
           textAlign="center"
-          fontWeight="bolder"
+          fontWeight="600"
           fontSize="1.75rem"
         >
           Central de Tarefas
@@ -221,7 +221,7 @@ const HomeAdmin = () => {
           as="h1"
           mt="1rem"
           textAlign="center"
-          fontWeight="bolder"
+          fontWeight="600"
           fontSize="1.75rem"
         >
           Licenças
@@ -271,7 +271,7 @@ const HomeAdmin = () => {
           as="h1"
           mt="1rem"
           textAlign="center"
-          fontWeight="bolder"
+          fontWeight="600"
           fontSize="1.75rem"
         >
           Cadastros

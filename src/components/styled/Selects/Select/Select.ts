@@ -6,9 +6,9 @@ border-radius: 8px;
 box-sizing: border-box;
 border: 1px solid #DCDCDC;
 height: 2.5rem;
-font-weight: 700;
+font-weight: 400;
 line-height: 24px;
-color: #CED4DB
+color: #798597;
 
 `;
 

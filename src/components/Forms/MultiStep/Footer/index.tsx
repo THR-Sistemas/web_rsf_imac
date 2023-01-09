@@ -188,7 +188,7 @@ const Footer = ({ currentPage, pages, pageReducer }: Props) => {
           alignItems="center"
         >
           <Img src="/gifs/green_check.gif" width="20.5rem" height="15.6rem" />
-          <Text fontSize="2rem" textAlign="center" fontWeight="900">
+          <Text fontSize="2rem" textAlign="center" fontWeight="600">
             Cadastro enviado com sucesso!
           </Text>
         </Flex>
@@ -209,8 +209,13 @@ const Footer = ({ currentPage, pages, pageReducer }: Props) => {
               mr="0.25rem"
               cursor="pointer"
             />
-            <Text color="dark-primary-500" fontSize="1.5rem" fontWeight="900">
-              Voltar
+            <Text
+              color="dark-primary-300"
+              fontSize="1.5rem"
+              fontWeight="600"
+              letterSpacing="0.25rem"
+            >
+              VOLTAR
             </Text>
           </Flex>
         )}
@@ -222,8 +227,13 @@ const Footer = ({ currentPage, pages, pageReducer }: Props) => {
         >
           {currentPage.number !== pages.at(-1)?.number ? (
             <>
-              <Text color="dark-primary-500" fontSize="1.5rem" fontWeight="900">
-                Avançar
+              <Text
+                color="dark-primary-300"
+                fontSize="1.5rem"
+                fontWeight="600"
+                letterSpacing="0.25rem"
+              >
+                AVANÇAR
               </Text>
               <Img
                 src="/images/chevron_right.svg"
@@ -237,14 +247,21 @@ const Footer = ({ currentPage, pages, pageReducer }: Props) => {
           ) : (
             <DefaultButton
               type="button"
-              width="300px"
-              height="40px"
-              borderRadius="1rem"
-              bg="green-primary-700"
+              width="22.5rem"
+              height="2.5rem"
+              bg="green-primary-300"
+              borderRadius="2rem"
               border="0px"
               color="white"
-              fontSize="1.125rem"
+              fontSize={{
+                xsm: '0.75rem',
+                sm: '0.75rem',
+                md: '0.9rem',
+              }}
               cursor="pointer"
+              letterSpacing="0.25rem"
+              padding="0.5rem"
+              fontWeight="100"
               onClick={() => {
                 console.log('Congratulations');
               }}

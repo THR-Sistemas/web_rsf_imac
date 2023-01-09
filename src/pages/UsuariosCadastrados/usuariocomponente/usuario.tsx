@@ -5,6 +5,7 @@ import Text from '../../../components/styled/Texts/Text';
 import UsuarioIcon from '../../../images/Icons/UsuarioIcon.png';
 import { Link } from 'react-router-dom';
 import EditarIcon from '../../../images/Icons/editarIcon.png';
+import Img from 'components/styled/Images/Img';
 
 const Usuario = (props: any) => {
   const name = props.usuario.name;
@@ -34,11 +35,12 @@ const Usuario = (props: any) => {
   };
   return (
     <Flex
-      width="100%"
+      width="90%"
       my="1rem"
       justifyContent="center"
       alignContent="center"
       flexDirection={{
+        xxsm: 'column',
         xsm: 'column',
         md: 'row',
       }}
@@ -51,27 +53,59 @@ const Usuario = (props: any) => {
         background="#ECEDF1"
         height="2.5em"
         borderRadius="8px"
-        width="90%"
+        width="100%"
         paddingTop="0.8%"
         padding="0.8%"
         color="dark-primary-900"
       >
-        <Grid gridTemplateColumns="2.8% 90% 4% 10%">
-          <img id="setaGoLink" src={UsuarioIcon} height="20px" alt="ok" />
+        <Grid
+          gridTemplateColumns={{
+            xxsm: '20% 50% 20% 20%',
+            xsm: '8% 82% 10% 10%',
+            sm: '5% 82% 20% 20%',
+            md: '5% 86% 20% 20%',
+            lg: '4% 86% 20% 20%',
+            xl: '2.8% 86% 20% 20%',
+            '2xl': '2.8% 90% 20% 20%',
+          }}
+        >
+          <Img
+            id="setaGoLink"
+            src={UsuarioIcon}
+            height="20px"
+            alt="ok"
+            mt={{
+              xxsm: '0.5rem',
+              xsm: '0.5rem',
+              sm: '0.5em',
+              md: '0.4rem',
+              lg: '0rem',
+              xl: '0rem',
+            }}
+          />
           <Text
             as="h1"
             fontSize={{
+              xxsm: '0.9rem',
               xsm: '0.8rem',
               sm: '0.9rem',
               lg: '0.8rem',
             }}
             ml={{
-              xsm: '18px',
+              xsm: '0px',
               lg: '0px',
             }}
+            // mt={{
+            //   xsm: '7px',
+            //   lg: '4px',
+            // }}
             mt={{
-              xsm: '7px',
-              lg: '4px',
+              xxsm: '0.5rem',
+              xsm: '0.6rem',
+              sm: '0.5rem',
+              md: '0.4rem',
+              lg: '0.2rem',
+              xl: '0rem',
             }}
           >
             {name}
@@ -88,7 +122,17 @@ const Usuario = (props: any) => {
               sm: '5px',
             }}
           >
-            <Div paddingRight="1rem">
+            <Div
+              paddingRight="1rem"
+              mt={{
+                xxsm: '0.5rem',
+                xsm: '0rem',
+                sm: '0em',
+                md: '0rem',
+                lg: '0rem',
+                xl: '0rem',
+              }}
+            >
               <Link to="/DetalhesUsuario" onClick={visualizarCadastro}>
                 <img
                   id="downloadIcon"
@@ -99,7 +143,17 @@ const Usuario = (props: any) => {
               </Link>
             </Div>
 
-            <Div paddingRight="0rem">
+            <Div
+              paddingRight="0rem"
+              mt={{
+                xxsm: '0.5rem',
+                xsm: '0rem',
+                sm: '0em',
+                md: '0rem',
+                lg: '0rem',
+                xl: '0rem',
+              }}
+            >
               <Link to="/EditarUsuario" onClick={visualizarCadastro}>
                 <img
                   id="editarIcon"

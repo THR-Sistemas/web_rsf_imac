@@ -45,7 +45,7 @@ const Profile = () => {
             py="0.5rem"
           >
             <Img
-              src="/images/user_icon.svg"
+              src="/images/user_icon.jpg"
               alt="Ícone representando uma pessoa"
               height="2.5rem"
               width="2.5rem"
@@ -111,22 +111,22 @@ const Profile = () => {
             }}
             mt="1.5rem"
           >
-            <Div
+            {/* <Div
               borderRadius="50%"
               bg="green-primary-700"
               px="0.6rem"
               py="0.5rem"
-            >
-              <Img
-                src="/images/user_icon.svg"
-                alt="Ícone representando uma pessoa"
-                height="2.5rem"
-                width="2.5rem"
-              />
-            </Div>
+            > */}
+            <Img
+              src="/images/meu-perfil.jpg"
+              alt="Ícone representando uma pessoa"
+              height="4rem"
+              width="4rem"
+            />
+            {/* </Div> */}
             <Flex alignItems="center" cursor="pointer">
               <Img
-                src="/images/camera_icon.svg"
+                src="/images/camera_icon.jpg"
                 alt="Ícone verde de camêra"
                 ml="1rem"
                 cursor="pointer"

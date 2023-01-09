@@ -1,5 +1,6 @@
 const theme = {
   breakpoints: {
+    xxsm: '15rem',
     xsm: '22.5rem',
     sm: '40rem',
     md: '48rem',

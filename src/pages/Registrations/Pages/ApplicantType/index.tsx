@@ -159,12 +159,12 @@ const ApplicantType = () => {
           justifyContent="center"
           alignItems="center"
         >
-          <Text fontSize="1.8rem" textAlign="center" fontWeight="900">
+          <Text fontSize="1.8rem" textAlign="center" fontWeight="700">
             Tipo do requerente:{' '}
             {selectedApplicantType?.id ? 'Edição' : 'Criação'}
           </Text>
 
-          <Text as="label" mt="1.5rem" fontWeight="bolder">
+          <Text as="label" mt="1.5rem" fontWeight="600">
             Tipo do requerente
           </Text>
           <Input

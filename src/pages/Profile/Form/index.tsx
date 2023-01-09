@@ -6,12 +6,14 @@ import Text from 'components/styled/Texts/Text';
 import * as yup from 'yup';
 import { yupResolver } from '@hookform/resolvers/yup';
 import Flex from 'components/styled/Containers/Flex';
-import FormInput from 'components/Inputs/FormInput';
 import { CELLPHONE_MASK, CPF_MASK } from 'utils/constants';
 import { unmaskValue } from 'utils/mask';
 import { IUserPut } from 'services/http/user';
 import User from 'types/User';
 import { useEffect } from 'react';
+import FormInputProfile from 'components/Inputs/FormInputProfile';
+import MaskedInputProfile from 'components/Inputs/MaskedInputProfile';
+import { desformataDataBanco } from 'utils/data';
 
 export interface UserData {
   name: string;
@@ -30,16 +32,16 @@ interface Props {
 
 const UserForm = ({ userData, onSubmit }: Props) => {
   const rules = yup.object().shape({
-    name: yup.string().required('Campo obrigatorio.'),
-    cpf: yup.string().required('Campo obrigatorio.'),
-    identity_document: yup.string().required('Campo obrigatorio.'),
-    birth_date: yup.string().required('Campo obrigatorio.'),
-    mobile_number: yup.string().required('Campo obrigatorio.'),
+    name: yup.string().required('Campo obrigatório.'),
+    cpf: yup.string().required('Campo obrigatório.'),
+    identity_document: yup.string().required('Campo obrigatório.'),
+    birth_date: yup.string().required('Campo obrigatório.'),
+    mobile_number: yup.string().required('Campo obrigatório.'),
     email: yup
       .string()
       .email('Digite um Email válido')
-      .required('Campo obrigatorio.'),
-    password: yup.string().required('Campo obrigatorio.'),
+      .required('Campo obrigatório.'),
+    password: yup.string().required('Campo obrigatório.'),
   });
 
   const methods = useForm<UserData>({
@@ -48,7 +50,7 @@ const UserForm = ({ userData, onSubmit }: Props) => {
       name: userData?.name,
       cpf: userData?.username,
       identity_document: userData?.identity_document,
-      birth_date: userData?.birth_date,
+      birth_date: desformataDataBanco(userData?.birth_date),
       email: userData?.email,
       mobile_number: userData?.mobile_number,
     },
@@ -95,7 +97,7 @@ const UserForm = ({ userData, onSubmit }: Props) => {
               md: '1 / span 3',
             }}
           >
-            <FormInput
+            <FormInputProfile
               label="Nome"
               register={methods.register}
               validationName="name"
@@ -109,7 +111,7 @@ const UserForm = ({ userData, onSubmit }: Props) => {
               md: '1 / span 1',
             }}
           >
-            <FormInput
+            <FormInputProfile
               label="CPF"
               register={methods.register}
               validationName="cpf"
@@ -125,11 +127,12 @@ const UserForm = ({ userData, onSubmit }: Props) => {
               md: '2 / span 1',
             }}
           >
-            <FormInput
+            <MaskedInputProfile
               label="RG"
               register={methods.register}
               validationName="identity_document"
               errors={methods.formState.errors?.identity_document}
+              mask={'00.000.000-0'}
             />
           </Div>
           <Div
@@ -139,12 +142,13 @@ const UserForm = ({ userData, onSubmit }: Props) => {
               md: '3 / span 1',
             }}
           >
-            <FormInput
+            <MaskedInputProfile
               label="Data de Nascimento"
               register={methods.register}
               validationName="birth_date"
               errors={methods.formState.errors?.birth_date}
-              type="date"
+              mask={'00/00/0000'}
+              type="text"
             />
           </Div>
           <Div
@@ -154,7 +158,7 @@ const UserForm = ({ userData, onSubmit }: Props) => {
               md: '1 / span 1',
             }}
           >
-            <FormInput
+            <FormInputProfile
               label="Celular"
               register={methods.register}
               validationName="mobile_number"
@@ -169,8 +173,8 @@ const UserForm = ({ userData, onSubmit }: Props) => {
               md: '2 / span 2',
             }}
           >
-            <FormInput
-              label="Email"
+            <FormInputProfile
+              label="E-mail"
               register={methods.register}
               validationName="email"
               errors={methods.formState.errors?.email}
@@ -184,7 +188,7 @@ const UserForm = ({ userData, onSubmit }: Props) => {
               md: '1 / span 2',
             }}
           >
-            <FormInput
+            <FormInputProfile
               label="Senha"
               register={methods.register}
               validationName="password"
@@ -204,7 +208,7 @@ const UserForm = ({ userData, onSubmit }: Props) => {
             }}
             cursor="pointer"
           >
-            <Text fontWeight="bolder" color="green-primary-700">
+            <Text fontWeight="700" color="green-primary-400">
               Alterar Senha
             </Text>
           </Div>
@@ -217,17 +221,20 @@ const UserForm = ({ userData, onSubmit }: Props) => {
         >
           <DefaultButton
             width={{
-              xsm: '16rem',
-              md: '18.5rem',
+              xsm: '17rem',
+              md: '19rem',
             }}
             height="2.8rem"
-            mt="2rem"
+            mt="4rem"
             bg="green-primary-700"
             color="white"
             fontSize={{
-              xsm: '1rem',
-              md: '1.2rem',
+              xsm: '0.75rem',
+              sm: '0.75rem',
+              md: '0.9rem',
             }}
+            letterSpacing="0.25rem"
+            fontWeight="300"
             border="0px"
             borderRadius="100px"
             cursor="pointer"

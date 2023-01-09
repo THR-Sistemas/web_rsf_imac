@@ -1,8 +1,9 @@
 import Text from '../../../components/styled/Texts/Text';
-import profileDataBackgroud from '../../../images/Icons/halfProfile.png';
+// import profileDataBackgroud from '../../../images/Icons/halfProfile.png';
+import profileDataBackgroud from '../../../images/Icons/Frame.svg';
 import Button from '../../../components/Buttons/DefaultButton';
 import Div from '../../../components/styled/Containers/Div';
-import Input from '../../../components/styled/Inputs/InputText/Input';
+// import Input from '../../../components/styled/Inputs/InputText/Input';
 import H2 from '../../../components/styled/Texts/H2';
 import Modal from '../../../components/styled/Containers/Modal';
 import Background from '../../../components/styled/Containers/Background';
@@ -12,15 +13,30 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useCallback, useEffect, useState } from 'react';
 import Flex from '../../../components/styled/Containers/Flex';
 import Grid from '../../../components/styled/Containers/Grid';
-import Picture from '../../../components/Picture/ index';
+// import Picture from '../../../components/Picture/ index';
 import { newUser } from 'services/http/user';
 import { unmaskValue } from 'utils/mask';
+import ImgOpacity from 'components/styled/Images/ImgOpacity';
+import background from '../../../images/Icons/Group.png';
+import backgroundLightGreen from '../../../images/Icons/backgroundLightGreen.png';
+import '../index.css';
+import Img from 'components/styled/Images/Img';
+import FormInput from 'components/Inputs/FormInput';
+import * as yup from 'yup';
+import { useForm } from 'react-hook-form';
+import { yupResolver } from '@hookform/resolvers/yup';
+import { formataDataBanco } from 'utils/data';
+
+interface IForm {
+  senha: string;
+  validaSenha: string;
+}
 
 function SingUp2() {
   const navigate = useNavigate();
   const [showModal, setShowModal] = useState(false);
-  const [password, setPassword] = useState('');
-  const [confirmPassword, setConfirmPassword] = useState('');
+  const [password /*,setPassword*/] = useState('');
+  const [confirmPassword /*,setConfirmPassword*/] = useState('');
   const [creationAuthorized, setCreationAuthorized] = useState(false);
 
   const validarSenha = () => {
@@ -33,6 +49,7 @@ function SingUp2() {
   };
 
   const postToApi = useCallback(async (dataForApi: any) => {
+    console.log(dataForApi);
     await newUser(dataForApi);
   }, []);
 
@@ -44,17 +61,17 @@ function SingUp2() {
     const celular = localStorage.getItem('telefone');
     const email = localStorage.getItem('email');
     const senha = localStorage.getItem('password');
-    const ssptosend = localStorage.getItem('ssp');
+    // const ssptosend = localStorage.getItem('ssp');
 
     const dataCreation = {
       username: unmaskValue(cnpjCpf!),
       password: senha,
       name: nomeCompleto,
       email: email,
-      identity_document: rgSsp,
-      ssp: ssptosend,
-      birth_date: dataDeNascimento,
-      mobile_number: celular,
+      identity_document: unmaskValue(rgSsp!),
+      // ssp: ssptosend,
+      birth_date: formataDataBanco(dataDeNascimento!),
+      mobile_number: unmaskValue(celular!),
       is_superuser: false,
     };
 
@@ -71,11 +88,35 @@ function SingUp2() {
     }
   }, [creationAuthorized, navigate, postToApi]);
 
-  const cadastrarSenha = () => {
-    if (validarSenha()) {
-      setCreationAuthorized(true);
+  // const cadastrarSenha = () => {
+  //   if (validarSenha()) {
+  //     setCreationAuthorized(true);
+  //   }
+
+  //   // navigate(`/login`);
+  // };
+
+  const handleLogin: any = async (data: IForm) => {
+    try {
+      console.log(data);
+      // cadastrarSenha();
+      if (validarSenha()) {
+        setCreationAuthorized(true);
+      }
+      console.log('Aqui');
+    } catch (error) {
+      console.log(error);
     }
   };
+
+  const rules = yup.object().shape({
+    senha: yup.string().required('Campo obrigatório.'),
+    validaSenha: yup.string().required('Campo obrigatório.'),
+  });
+
+  const methods = useForm<IForm>({
+    resolver: yupResolver(rules),
+  });
 
   return (
     <>
@@ -103,49 +144,88 @@ function SingUp2() {
           </Modal>
         </Background>
       ) : null}
+      <ImgOpacity
+        src={background}
+        zIndex="5"
+        position="absolute"
+        top="0"
+        left="0"
+        className="main-background"
+      />
+      <ImgOpacity
+        src={backgroundLightGreen}
+        alt=""
+        className="background-green"
+      />
       <Grid
-        width="100%"
-        height="10px"
-        gridTemplateColumns={{
+        zIndex="10"
+        position="absolute"
+        top="0"
+        left="0"
+        width={{
+          xxsm: '0%',
           xsm: '100%',
+          sm: '100%',
+          md: '100%',
+        }}
+        height="100%"
+        gridTemplateColumns={{
+          xxsm: '90%',
+          xsm: '90%',
           lg: '60% 40%',
           xl: '50% 50%',
         }}
+        m="0.5rem"
       >
-        <Flex
-          as="main"
-          flexDirection="column"
-          pl={{
-            xsm: '1rem',
-            md: '5rem',
-            lg: '3rem',
-          }}
-          pr={{
-            xsm: '1rem',
-            md: '5rem',
-            lg: '0rem',
-          }}
-          pt={{
-            xsm: '1.5rem',
-            md: '3rem',
-          }}
-          marginTop="100px"
-          height="600px"
-        >
+        <form onSubmit={methods.handleSubmit(handleLogin)}>
           <Flex
-            alignItems="center"
-            justifyContent={{
-              xsm: 'start',
-              md: 'start',
+            as="main"
+            flexDirection="column"
+            pl={{
+              xxsm: '0rem',
+              xsm: '1rem',
+              md: '5rem',
+              lg: '3rem',
             }}
-            mt="1.5rem"
+            pr={{
+              xxsm: '0rem',
+              xsm: '1rem',
+              md: '5rem',
+              lg: '0rem',
+            }}
+            pt={{
+              xxsm: '0rem',
+              xsm: '1.5rem',
+              md: '3rem',
+              lg: '10rem',
+              xl: '15rem',
+            }}
+            // marginTop="100px"
+            // height="600px"
           >
+            <Flex
+              alignItems="center"
+              justifyContent={{
+                xsm: 'start',
+                md: 'start',
+              }}
+              mt="1.5rem"
+            >
+              <Div>
+                <H2
+                  color="green-primary-700"
+                  fontSize={{
+                    // xxsm: '0.9rem',
+                    // xsm: '0.9rem',
+                    sm: '1.5rem',
+                    md: '2rem',
+                  }}
+                >
+                  Preencha os campos
+                </H2>
+              </Div>
+            </Flex>
             <Div>
-              <H2 color="green-primary-700">Preencha os campos </H2>
-            </Div>
-          </Flex>
-          <Div>
-            <form>
               <Grid
                 gridTemplateColumns="repeat(2, 1fr)"
                 gridTemplateRows={{
@@ -153,76 +233,111 @@ function SingUp2() {
                   md: 'repeat(4, 1fr)',
                 }}
                 gridColumnGap="0.5rem"
-                mt="1.5rem"
+                mt="1rem"
               >
                 <Div
                   as="label"
                   gridColumn={{
+                    xxsm: '1 / span 3',
                     xsm: '1 / span 3',
                     md: '1 / span 3',
                   }}
                   margin="5px"
                 >
-                  <Text fontSize="15px" as="h1" color="#353D49">
-                    Senha:
+                  <Text
+                    fontSize="15px"
+                    as="h1"
+                    fontWeight="500"
+                    color="#353D49"
+                  >
+                    Senha
                   </Text>
-                  <Input
-                    width="100%"
+                  <FormInput
                     type="text"
-                    name="password"
-                    onChange={(e) => setPassword(e.target.value)}
-                    value={password}
+                    label=""
+                    width={{
+                      xxsm: '87%',
+                      xsm: '88%',
+                      md: '90%',
+                    }}
+                    register={methods.register}
+                    validationName="senha"
+                    errors={methods.formState.errors?.senha}
+                    // name="password"
+                    // onChange={(e) => setPassword(e.target.value)}
+                    // value={password}
                   />
                 </Div>
                 <Div
                   as="label"
                   gridColumn={{
+                    xxsm: '1 / span 3',
                     xsm: '1 / span 3',
                     md: '1 / span 3',
                   }}
                   margin="5px"
                 >
-                  <Text fontSize="15px" as="h1" color="#353D49">
-                    Confirme sua senha:
+                  <Text
+                    fontSize="15px"
+                    as="h1"
+                    fontWeight="500"
+                    color="#353D49"
+                  >
+                    Confirme sua senha
                   </Text>
-                  <Input
-                    width="100%"
+                  <FormInput
                     type="text"
-                    name="validaSenha"
-                    onChange={(e) => setConfirmPassword(e.target.value)}
-                    value={confirmPassword}
+                    label=""
+                    width={{
+                      xxsm: '87%',
+                      xsm: '88%',
+                      md: '90%',
+                    }}
+                    register={methods.register}
+                    validationName="validaSenha"
+                    errors={methods.formState.errors?.validaSenha}
+                    // name="validaSenha"
+                    // onChange={(e) => setConfirmPassword(e.target.value)}
+                    // value={confirmPassword}
                   />
                 </Div>
                 <Button
+                  type="submit"
                   backgroundColor="green-primary-700"
-                  type="button"
-                  width="150px"
-                  onClick={cadastrarSenha}
-                  marginLeft="60%"
+                  width="14rem"
+                  fontSize="0.9rem"
+                  // onClick={cadastrarSenha}
+                  // marginLeft="60%"
+                  mt="1rem"
                 >
                   CONCLUIR
                 </Button>
               </Grid>
-            </form>
-          </Div>
-        </Flex>
+            </Div>
+          </Flex>
+        </form>
         <Flex height="100%" alignItems="center" justifyContent="center">
           <Div
-            width={{
+            minWidth={{
               lg: '100%',
               xl: '100%',
             }}
-            height={{
+            minHeight={{
               lg: '100%',
               xl: '100%',
             }}
+            position="relative"
+            className="profileDataBackgroud"
           >
-            <Picture
-              minWidthShow={1024}
+            <Img
               src={profileDataBackgroud}
-              alt="GIF de cadeado se fechando"
-              height="100%"
-              width="100%"
+              alt=""
+              height="80%"
+              width="80%"
+              position="absolute"
+              left="0"
+              top="0"
+              zIndex="10"
             />
           </Div>
         </Flex>

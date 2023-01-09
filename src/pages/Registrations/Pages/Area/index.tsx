@@ -160,11 +160,11 @@ const Area = () => {
           justifyContent="center"
           alignItems="center"
         >
-          <Text fontSize="1.8rem" textAlign="center" fontWeight="900">
+          <Text fontSize="1.8rem" textAlign="center" fontWeight="700">
             Divisão de Atendimento: {selectedArea?.id ? 'Edição' : 'Criação'}
           </Text>
 
-          <Text as="label" mt="1.5rem" fontWeight="bolder">
+          <Text as="label" mt="1.5rem" fontWeight="600">
             Divisão de Atendimento
           </Text>
           <Input
@@ -381,7 +381,7 @@ const Area = () => {
               setShowModal(true);
             }}
           >
-            <Text textAlign="right" color="blue-positive" fontWeight="bolder">
+            <Text textAlign="right" color="blue-positive" fontWeight="700">
               + Adicionar novo item
             </Text>
           </Div>

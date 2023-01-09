@@ -1,6 +1,8 @@
 .sidebar {
-  transition: width 0.3s ease-in;
+  transition: margin-left 5s ease-in;
   cursor: pointer;
+  /* position: fixed;
+  top: 65px; */
 }
 
 .sidebar p {
