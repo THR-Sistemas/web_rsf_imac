@@ -9,6 +9,7 @@ export const ENDPOINTS = {
   activityDivisionList: 'activity/division/',
   activityDivisionById: (id: string) => `activity/division/${id}/`,
   activityGroupList: 'activity/group/',
+  activityGroupById: (id: string) => `activity/group/${id}/`,
   activityList: 'activity/activity/',
   activityById: (id: string) => `activity/activity/${id}/`,
   supportTable: 'support-table/',

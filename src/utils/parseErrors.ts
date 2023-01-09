@@ -1,11 +1,14 @@
+import { AxiosError } from 'axios';
+
 export interface ResponseErrors {
-  errors?: {
-    [key: string]: string[];
-  };
+  // errors?: {
+  //   [key: string]: string[];
+  // };
+  message: string;
 }
 
-export const parseErrors = (errors?: ResponseErrors) => {
+export const parseErrors = (errors?: AxiosError<ResponseErrors>) => {
   if (!errors) return 'Ocorreu um erro';
 
-  return Object.values(errors)?.join('; ');
+  return errors?.response?.data?.message || 'Ocorreu um erro';
 };
