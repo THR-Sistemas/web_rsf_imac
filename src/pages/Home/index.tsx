@@ -15,6 +15,7 @@ const Home = () => {
       <Text
         as="h1"
         mt={{
+          xxsm: '1rem',
           xsm: '1rem',
           sm: '2rem',
           md: '3rem',
