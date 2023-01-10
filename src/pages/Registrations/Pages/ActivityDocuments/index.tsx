@@ -43,8 +43,6 @@ const ActivityDocuments = () => {
 
   const params = useParams();
 
-  console.log(params);
-
   const createDocument = async (newDocument: ActivityDocument) => {
     try {
       const document: IActivityDocument = {

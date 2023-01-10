@@ -72,10 +72,6 @@ const Footer = ({ currentPage, pages, pageReducer }: Props) => {
   const applyActions = async (action: PageActionEnum) => {
     try {
       const { propertyData, ownerData, legalRepresentative } = getValues();
-      console.log(propertyData);
-      console.log(ownerData);
-      console.log(legalRepresentative);
-
       if (canSubmitForm(action)) {
         setShowSubmitedModal(true);
 
@@ -94,8 +90,6 @@ const Footer = ({ currentPage, pages, pageReducer }: Props) => {
           state: propertyData.state,
           city: propertyData.city,
         });
-
-        console.log('1', status);
 
         if (status > 300) {
           throw Error('Ocorreu um erro tentar salvar a Propriedade');
@@ -125,8 +119,6 @@ const Footer = ({ currentPage, pages, pageReducer }: Props) => {
           property: property.id!,
         };
 
-        console.log(owner);
-
         await postOwner(owner);
 
         ownerData.files.map((file: any) => {
@@ -153,8 +145,6 @@ const Footer = ({ currentPage, pages, pageReducer }: Props) => {
           city: legalRepresentative.city,
           property: property.id!,
         });
-
-        console.log('3', data);
 
         legalRepresentative.files.map((file: any) => {
           return console.log('b', file);
