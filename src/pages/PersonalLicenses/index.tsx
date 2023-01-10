@@ -121,8 +121,6 @@ const PersonalLicenses = () => {
         currentPage: pagination.currentPage,
         totalPages: pagination.totalPages,
       });
-
-      console.log(data);
     } catch (error) {
       //
     }

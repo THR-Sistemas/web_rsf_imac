@@ -1,13 +1,11 @@
 /* eslint-disable @typescript-eslint/no-unused-vars */
 import React, { useState, useEffect, useContext } from 'react';
 import * as yup from 'yup';
-// import { InputLogin } from 'assets/styles';
 import './index.css';
 import axios from 'axios';
 import Ellipse from 'images/ellipse/Ellipse.png';
 import ImacLogo from 'images/imacLogo.svg';
 // import BackgroundYellow from 'images/background-amarelo.svg';
-// import ImacLogo from 'components/IMAC/imacLogo';
 import { Link, useNavigate } from 'react-router-dom';
 import Div from 'components/styled/Containers/Div';
 import x from 'images/Icons/x.png';
@@ -100,13 +98,7 @@ function SingIn() {
   };
 
   useEffect(() => {
-    // console.log('aqui2');
     const cpfRecuperacaoTosend = localStorage.getItem('cpfRecuperacao');
-    // const cpfRecuperacaoTosend = methods.getValues('cpfCnpjRecuperacao');
-    console.log(cpfRecuperacaoTosend);
-
-    // setcpfRecuperacao(cpfRecuperacaoTosend);
-    // console.log(cpfRecuperacao);
 
     if (envioAutorizado) {
       axios
@@ -278,7 +270,6 @@ function SingIn() {
                     }}
                   >
                     <Div>
-                      {/* <ImacLogo footerLogo="true" /> */}
                       <Img
                         src={ImacLogo}
                         alt="Logo Imac"

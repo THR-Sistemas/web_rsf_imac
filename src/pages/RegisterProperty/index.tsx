@@ -5,19 +5,20 @@ import DefaultButton from 'components/styled/Buttons/DefaultButton';
 import Div from 'components/styled/Containers/Div';
 import Flex from 'components/styled/Containers/Flex';
 import Img from 'components/styled/Images/Img';
-import Input from 'components/styled/Inputs/Input';
 import Text from 'components/styled/Texts/Text';
 import MaskedInput from 'components/Inputs/MaskedInput';
 import * as yup from 'yup';
 import { useForm } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { unmaskValue } from 'utils/mask';
+import FormInput from 'components/Inputs/FormInput';
 
 enum PropertyType {
   RURAL = 'RURAL',
   URBAN = 'URBAN',
 }
-interface ICpfCnpj {
+interface IForm {
+  car: string;
   cpfCnpj: string;
 }
 
@@ -32,15 +33,16 @@ const RegisterProperty = () => {
   const navigate = useNavigate();
 
   const rules = yup.object().shape({
+    car: yup.string().required('Campo obrigatório.'),
     cpfCnpj: yup.string().required('Campo obrigatório.'),
   });
 
-  const methods = useForm<ICpfCnpj>({
+  const methods = useForm<IForm>({
     resolver: yupResolver(rules),
   });
 
-  const handleRegister: any = async (data: ICpfCnpj) => {
-    const cnpjCpfMasked = unmaskValue(methods.getValues('cpfCnpj'));
+  const handleRegister = async (data: IForm) => {
+    const cnpjCpfUnmasked = unmaskValue(data.cpfCnpj);
 
     console.log(data);
 
@@ -52,14 +54,13 @@ const RegisterProperty = () => {
         });
       }, 1900);
 
-      console.log(cnpjCpfMasked);
+      console.log(cnpjCpfUnmasked);
     } catch (error) {
       console.log(error);
     }
   };
 
   return (
-    // <form onSubmit={methods.handleSubmit(handleLogin)}>
     <>
       <Modal show={showValidatedModal} width="566px" height="392px">
         <Flex
@@ -273,7 +274,7 @@ const RegisterProperty = () => {
                     <Text ml="0.5rem" fontWeight="600">
                       CAR
                     </Text>
-                    <Input
+                    <FormInput
                       type="text"
                       width="33rem"
                       height="2.5rem"
@@ -281,6 +282,10 @@ const RegisterProperty = () => {
                       borderRadius="0.6rem"
                       pl="1rem"
                       fontSize="1rem"
+                      register={methods.register}
+                      validationName="car"
+                      errors={methods.formState.errors?.car}
+                      label=""
                     />
                   </Flex>
                   <Flex
@@ -361,15 +366,6 @@ const RegisterProperty = () => {
                   letterSpacing="0.25rem"
                   padding="0.5rem"
                   fontWeight="100"
-                  // onClick={() => {
-                  //   setShowValidatedModal(true);
-                  //   setTimeout(() => {
-                  //     setShowValidatedModal(false);
-                  //     navigate('/register/property/form', {
-                  //       state: { propertyType },
-                  //     });
-                  //   }, 1900);
-                  // }}
                 >
                   VALIDAR CADASTRO
                 </DefaultButton>
