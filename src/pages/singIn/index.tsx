@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-unused-vars */
 import React, { useState, useEffect, useContext } from 'react';
 import * as yup from 'yup';
 // import { InputLogin } from 'assets/styles';
@@ -31,6 +32,7 @@ interface ILogin {
   cpfCnpj: string;
   cpfCnpjRecuperacao: string;
   password: string;
+  rememberMe: boolean;
 }
 
 function SingIn() {
@@ -42,18 +44,18 @@ function SingIn() {
   // const [password, setpassword] = useState('');
   const [envioAutorizado, setEnvioAutorizado] = useState(false);
 
+  const rules = yup.object().shape({
+    cpfCnpj: yup.string().required('Campo obrigatório'),
+    password: yup.string().required('Campo obrigatório'),
+    rememberMe: yup.boolean(),
+  });
+
   useEffect(() => {
     localStorage.setItem('cpfRecuperacao', cpfRecuperacao);
   }, [cpfRecuperacao]);
 
   const [showInvalidCredentialsMessage, setShowInvalidCredentialsMessage] =
     useState<boolean>(false);
-
-  const rules = yup.object().shape({
-    cpfCnpj: yup.string().required('Campo obrigatório.'),
-    cpfCnpjRecuperacao: yup.string().required('Campo obrigatório.'),
-    password: yup.string().required('Campo obrigatório.'),
-  });
 
   const methods = useForm<ILogin>({
     resolver: yupResolver(rules),
@@ -79,22 +81,21 @@ function SingIn() {
     setShowModal2((prev) => !prev);
   };
 
-  const handleLogin: any = async () => {
+  const handleLogin = async () => {
     const cnpj = unmaskValue(methods.getValues('cpfCnpj'));
     const password = methods.getValues('password');
+    const rememberMe = methods.getValues('rememberMe');
 
-    if (cnpj && password) {
-      try {
-        const isLoggedIn = await login(cnpj, password);
+    try {
+      const isLoggedIn = await login(cnpj, password, rememberMe);
 
-        if (isLoggedIn) {
-          navigate('/');
-          return;
-        }
-        setShowInvalidCredentialsMessage(true);
-      } catch (error) {
-        console.log(error);
+      if (isLoggedIn) {
+        navigate('/');
+        return;
       }
+      setShowInvalidCredentialsMessage(true);
+    } catch (error) {
+      console.log(error);
     }
   };
 
@@ -381,7 +382,11 @@ function SingIn() {
                           lg: '2rem',
                         }}
                       >
-                        <input className="checkbox" type="checkbox" />
+                        <input
+                          className="checkbox"
+                          type="checkbox"
+                          {...methods.register('rememberMe')}
+                        />
                         <Text
                           className="rememberData"
                           marginTop="1rem"
@@ -414,8 +419,8 @@ function SingIn() {
 
                   <Div position="relative" marginTop="1rem">
                     <ButtonLogin
+                      type="submit"
                       name="ENTRAR"
-                      onClick={handleLogin}
                       fontSize={{
                         xsm: '0.75rem',
                         sm: '0.75rem',

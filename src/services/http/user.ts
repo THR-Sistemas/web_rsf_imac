@@ -28,7 +28,6 @@ export const putUser = async (username: string, dataToChange: IUserPut) => {
     ENDPOINTS.putUser(username),
     dataToChange,
   );
-  console.log('response no services', response);
 
   return response.data;
 };

@@ -76,7 +76,6 @@ function SingUp2() {
     };
 
     if (creationAuthorized) {
-      console.log(dataCreation);
       postToApi(dataCreation);
       setShowModal(true);
 

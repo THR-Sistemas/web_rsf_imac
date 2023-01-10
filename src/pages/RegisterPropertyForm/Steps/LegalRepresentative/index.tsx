@@ -42,7 +42,7 @@ const LegalRepresentative = ({ methods }: Props) => {
           if (status !== 200) return;
 
           const { logradouro, complemento, bairro, localidade, uf } = data;
-          console.log({ logradouro, complemento, bairro, localidade, uf });
+
           setValue('legalRepresentative.address', logradouro);
           setValue('legalRepresentative.complement', complemento);
           setValue('legalRepresentative.neighborhood', bairro);

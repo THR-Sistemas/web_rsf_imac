@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-unused-vars */
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import SearchBar from 'components/SearchBar';
@@ -41,9 +42,7 @@ const PersonalLicenses = () => {
 
   const handleSearchTerm = async (searchTerm: string) => {
     try {
-      console.log(searchTerm);
       // const response = await axios.get(`approval-panel?term${searchTerm}`)
-
       // approvalItems(response.data)
     } catch (error) {
       // Handle response error
@@ -112,8 +111,6 @@ const PersonalLicenses = () => {
       setPropertires((previous) => [...previous, ...data]);
 
       const pagination = { currentPage: pages.currentPage + 1, totalPages: 10 };
-      console.log(orderBy);
-
       // if (orderBy) {
       //   setPropertires(data)
       // } else {
