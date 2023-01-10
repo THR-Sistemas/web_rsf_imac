@@ -24,8 +24,8 @@ import FormInput from 'components/Inputs/FormInput';
 import MaskedInput from 'components/Inputs/MaskedInput';
 import { unmaskValue } from 'utils/mask';
 import { useNavigate } from 'react-router-dom';
-import FlexGap from 'components/styled/Containers/FlexGap';
-import { formataDataBanco } from 'utils/data';
+import FlexGap from '../../../components/styled/Containers/FlexGap';
+import { formataDataBanco } from '../../../utils/data';
 
 interface UserData {
   nomeCompleto: string;

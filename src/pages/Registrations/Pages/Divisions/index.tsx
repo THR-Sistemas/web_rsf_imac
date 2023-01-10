@@ -19,6 +19,7 @@ import {
   postActivityDivision,
 } from 'services/http/division';
 import { toast } from 'react-toastify';
+import GridNone from 'components/styled/Containers/GridNone';
 
 const Divisions = () => {
   const [divisions, setDivisions] = useState<Array<IDivision>>([]);
@@ -197,8 +198,8 @@ const Divisions = () => {
           <Div
             as="thead"
             display={{
-              xxsm: 'none',
-              xsm: 'none',
+              // xxsm: 'none',
+              // xsm: 'none',
               md: 'grid',
             }}
             pb="0.5rem"
@@ -211,7 +212,7 @@ const Divisions = () => {
                   style={{
                     textDecoration: 'none',
                     color: '#909AAA',
-                    fontWeight: 'bolder',
+                    fontWeight: '700',
                   }}
                 >
                   Cadastros
@@ -231,7 +232,7 @@ const Divisions = () => {
               </Div>
             </Div>
 
-            <Grid as="tr" gridTemplateColumns="repeat(4, 1fr)">
+            <GridNone as="tr" gridTemplateColumns="repeat(4, 1fr)">
               <Div as="th" justifySelf="start">
                 Divisão
               </Div>
@@ -244,7 +245,7 @@ const Divisions = () => {
               <Div as="th" justifySelf="end" mr="1.5rem">
                 Grupos
               </Div>
-            </Grid>
+            </GridNone>
           </Div>
 
           <Div
@@ -275,7 +276,7 @@ const Divisions = () => {
                   px="1.5rem"
                   py="0.3rem"
                   gridRowGap={{
-                    xxsm: '0rem',
+                    xxsm: '1rem',
                     xsm: '0rem',
                     md: '0rem',
                   }}

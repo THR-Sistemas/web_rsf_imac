@@ -79,7 +79,7 @@ function SingIn() {
     setShowModal2((prev) => !prev);
   };
 
-  const handleLogin: any = async () => {
+  const handleLogin = async () => {
     const cnpj = unmaskValue(methods.getValues('cpfCnpj'));
     const password = methods.getValues('password');
 
