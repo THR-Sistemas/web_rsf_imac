@@ -2,6 +2,7 @@ import React from 'react';
 import InputMask from 'react-input-mask';
 import Input from 'components/styled/Inputs/Input';
 import Text from 'components/styled/Texts/Text';
+import { IStyledObject } from 'types/Styles';
 
 interface Props {
   label: string;
@@ -11,6 +12,8 @@ interface Props {
   disabled?: boolean;
   type?: string;
   mask?: string;
+  labelStyles?: IStyledObject;
+  errorStyles?: IStyledObject;
   [key: string]: any;
 }
 
@@ -22,11 +25,13 @@ const FormInput = ({
   errors,
   type,
   mask,
+  labelStyles,
+  errorStyles,
   ...props
 }: Props) => {
   return (
     <>
-      <Text ml="0.5rem" fontWeight="600">
+      <Text ml="0.5rem" fontWeight="600" {...labelStyles}>
         {label}
       </Text>
       <Input
@@ -49,6 +54,7 @@ const FormInput = ({
           fontWeight="500"
           textAlign="left"
           color="red-negative"
+          {...errorStyles}
         >
           {errors.message}
         </Text>

@@ -20,12 +20,12 @@ import Flex from 'components/styled/Containers/Flex';
 import { useForm } from 'react-hook-form';
 import { unmaskValue } from 'utils/mask';
 import { yupResolver } from '@hookform/resolvers/yup';
-import FormInputPassword from 'components/Inputs/FormInputPassword';
-import MaskedInputSignIn from 'components/Inputs/MaskedInputSignIn';
-import TextPointer from 'components/styled/Texts/TextPointer';
+import TextPointer from '../../components/styled/Texts/TextPointer';
 import Img from 'components/styled/Images/Img';
-import FlexGap from 'components/styled/Containers/FlexGap';
+import FlexGap from '../../components/styled/Containers/FlexGap';
 import Input from 'components/styled/Inputs/InputText/Input';
+import MaskedInput from 'components/Inputs/MaskedInput';
+import FormInput from 'components/Inputs/FormInput';
 
 interface ILogin {
   cpfCnpj: string;
@@ -288,7 +288,7 @@ function SingIn() {
                       <Text fontWeight="500" fontSize="1rem" marginTop="1rem">
                         CPF / CNPJ
                       </Text>
-                      <MaskedInputSignIn
+                      <MaskedInput
                         label=""
                         type="text"
                         register={methods.register}
@@ -312,11 +312,12 @@ function SingIn() {
                         bg="dark-primary-50"
                         fontSize="1.2rem"
                         textAlign="center"
+                        errorStyles={{ fontWeight: '600', textAlign: 'center' }}
                       />
                       <Text fontWeight="500" fontSize="1rem" marginTop="1rem">
                         SENHA
                       </Text>
-                      <FormInputPassword
+                      <FormInput
                         label=""
                         type="password"
                         register={methods.register}
@@ -335,6 +336,7 @@ function SingIn() {
                         borderRadius="0.5rem"
                         bg="dark-primary-50"
                         textAlign="center"
+                        errorStyles={{ fontWeight: '600', textAlign: 'center' }}
                       />
                       {showInvalidCredentialsMessage && (
                         <>

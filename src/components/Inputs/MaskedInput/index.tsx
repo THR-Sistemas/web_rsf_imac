@@ -2,7 +2,7 @@ import React from 'react';
 import Input from 'components/styled/Inputs/Input';
 import Text from 'components/styled/Texts/Text';
 import IMask from 'imask';
-
+import { IStyledObject } from 'types/Styles';
 interface Props {
   label: string;
   register: any;
@@ -11,6 +11,8 @@ interface Props {
   errors?: any;
   disabled?: boolean;
   type?: string;
+  labelStyles?: IStyledObject;
+  errorStyles?: IStyledObject;
   [key: string]: any;
 }
 
@@ -22,6 +24,8 @@ const MaskedInput = ({
   mask,
   errors,
   type,
+  labelStyles,
+  errorStyles,
   ...props
 }: Props) => {
   const ref = register(validationName, {
@@ -34,7 +38,7 @@ const MaskedInput = ({
 
   return (
     <>
-      <Text ml="0.5rem" fontWeight="600">
+      <Text ml="0.5rem" fontWeight="600" {...labelStyles}>
         {label}
       </Text>
       <Input
@@ -55,6 +59,7 @@ const MaskedInput = ({
           fontWeight="500"
           textAlign="left"
           color="red-negative"
+          {...errorStyles}
         >
           {errors.message}
         </Text>

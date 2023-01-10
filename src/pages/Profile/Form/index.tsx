@@ -11,9 +11,9 @@ import { unmaskValue } from 'utils/mask';
 import { IUserPut } from 'services/http/user';
 import User from 'types/User';
 import { useEffect } from 'react';
-import FormInputProfile from 'components/Inputs/FormInputProfile';
-import MaskedInputProfile from 'components/Inputs/MaskedInputProfile';
-import { desformataDataBanco } from 'utils/data';
+import FormInput from 'components/Inputs/FormInput';
+import { desformataDataBanco } from '../../../utils/data';
+import MaskedInput from 'components/Inputs/MaskedInput';
 
 export interface UserData {
   name: string;
@@ -97,11 +97,12 @@ const UserForm = ({ userData, onSubmit }: Props) => {
               md: '1 / span 3',
             }}
           >
-            <FormInputProfile
+            <FormInput
               label="Nome"
               register={methods.register}
               validationName="name"
               errors={methods.formState.errors?.name}
+              errorStyles={{ fontWeight: '400' }}
             />
           </Div>
           <Div
@@ -111,13 +112,14 @@ const UserForm = ({ userData, onSubmit }: Props) => {
               md: '1 / span 1',
             }}
           >
-            <FormInputProfile
+            <FormInput
               label="CPF"
               register={methods.register}
               validationName="cpf"
               errors={methods.formState.errors?.cpf}
               mask={CPF_MASK}
               disabled={true}
+              errorStyles={{ fontWeight: '400' }}
             />
           </Div>
           <Div
@@ -127,12 +129,13 @@ const UserForm = ({ userData, onSubmit }: Props) => {
               md: '2 / span 1',
             }}
           >
-            <MaskedInputProfile
+            <MaskedInput
               label="RG"
               register={methods.register}
               validationName="identity_document"
               errors={methods.formState.errors?.identity_document}
               mask={'00.000.000-0'}
+              labelStyles={{ fontWeight: '400' }}
             />
           </Div>
           <Div
@@ -142,13 +145,14 @@ const UserForm = ({ userData, onSubmit }: Props) => {
               md: '3 / span 1',
             }}
           >
-            <MaskedInputProfile
+            <MaskedInput
               label="Data de Nascimento"
               register={methods.register}
               validationName="birth_date"
               errors={methods.formState.errors?.birth_date}
               mask={'00/00/0000'}
               type="text"
+              errorStyles={{ fontWeight: '400' }}
             />
           </Div>
           <Div
@@ -158,12 +162,13 @@ const UserForm = ({ userData, onSubmit }: Props) => {
               md: '1 / span 1',
             }}
           >
-            <FormInputProfile
+            <FormInput
               label="Celular"
               register={methods.register}
               validationName="mobile_number"
               errors={methods.formState.errors?.mobile_number}
               mask={CELLPHONE_MASK}
+              errorStyles={{ fontWeight: '400' }}
             />
           </Div>
           <Div
@@ -173,11 +178,12 @@ const UserForm = ({ userData, onSubmit }: Props) => {
               md: '2 / span 2',
             }}
           >
-            <FormInputProfile
+            <FormInput
               label="E-mail"
               register={methods.register}
               validationName="email"
               errors={methods.formState.errors?.email}
+              errorStyles={{ fontWeight: '400' }}
             />
           </Div>
           <Div
@@ -188,11 +194,12 @@ const UserForm = ({ userData, onSubmit }: Props) => {
               md: '1 / span 2',
             }}
           >
-            <FormInputProfile
+            <FormInput
               label="Senha"
               register={methods.register}
               validationName="password"
               errors={methods.formState.errors?.password}
+              errorStyles={{ fontWeight: '400' }}
             />
           </Div>
           <Div

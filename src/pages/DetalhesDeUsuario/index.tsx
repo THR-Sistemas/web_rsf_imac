@@ -17,15 +17,15 @@ import picIcon from '../../images/Icons/pickIcon.svg';
 import Img from 'components/styled/Images/Img';
 import DefaultButtonBlack from 'components/Buttons/DefaultButtonBlack';
 import EditarIcon from '../../images/Icons/editarIcon.png';
-import FlexGap from 'components/styled/Containers/FlexGap';
+import FlexGap from '../../components/styled/Containers/FlexGap';
 import FormInput from 'components/Inputs/FormInput';
 import MaskedInput from 'components/Inputs/MaskedInput';
 import * as yup from 'yup';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { useForm } from 'react-hook-form';
-import { desformataDataBanco, formataDataBanco } from 'utils/data';
+import { desformataDataBanco, formataDataBanco } from '../../utils/data';
 import { unmaskValue } from 'utils/mask';
-import { maskRg } from 'utils/rg';
+import { maskRg } from '../../utils/rg';
 // import { useNavigate } from 'react-router-dom';
 
 interface UserData {
