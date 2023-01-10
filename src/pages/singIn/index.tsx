@@ -39,8 +39,8 @@ function SingIn() {
   const [envioAutorizado, setEnvioAutorizado] = useState(false);
 
   const rules = yup.object().shape({
-    cpfCnpj: yup.string().required('Campo obrigatorio.'),
-    password: yup.string().required('Campo obrigatorio.'),
+    cpfCnpj: yup.string().required(''),
+    password: yup.string().required(''),
     rememberMe: yup.boolean(),
   });
 
@@ -312,7 +312,10 @@ function SingIn() {
                 </Flex>
               </Div>
               <Div position="relative" marginTop="30px">
-                <ButtonLogin name="ENTRAR" onClick={handleLogin}>
+                <ButtonLogin
+                  name="ENTRAR"
+                  onClick={methods.handleSubmit(handleLogin)}
+                >
                   ENTRAR
                 </ButtonLogin>
               </Div>
