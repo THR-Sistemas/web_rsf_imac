@@ -12,6 +12,8 @@ import * as yup from 'yup';
 import { useForm } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { unmaskValue } from 'utils/mask';
+import { validateCPF } from 'validations-br';
+import { validateCNPJ } from 'validations-br/lib/validations/validateCNPJ';
 
 enum PropertyType {
   RURAL = 'RURAL',
@@ -32,7 +34,14 @@ const RegisterProperty = () => {
   const navigate = useNavigate();
 
   const rules = yup.object().shape({
-    cpfCnpj: yup.string().required('Campo obrigatório.'),
+    cpfCnpj: yup
+      .string()
+      .required('Campo obrigatório.')
+      .test(
+        'is-cpfCnpj',
+        'Digite um CPF ou CNPJ válido',
+        (value) => validateCPF(value || '') || validateCNPJ(value || ''),
+      ),
   });
 
   const methods = useForm<ICpfCnpj>({

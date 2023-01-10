@@ -25,6 +25,8 @@ import MaskedInput from 'components/Inputs/MaskedInput';
 import FormInput from 'components/Inputs/FormInput';
 import { unmaskValue } from 'utils/mask';
 import { useNavigate } from 'react-router-dom';
+import { validateCPF } from 'validations-br';
+import { validateCNPJ } from 'validations-br/lib/validations/validateCNPJ';
 
 interface IForm {
   nomeCompleto: string;
@@ -89,7 +91,14 @@ function SingUp() {
   const rules = yup.object().shape({
     nomeCompleto: yup.string().required('Campo obrigatório.'),
     rg: yup.string().required('Campo obrigatório.'),
-    cpfCnpj: yup.string().required('Campo obrigatório.'),
+    cpfCnpj: yup
+      .string()
+      .required('Campo obrigatório.')
+      .test(
+        'is-cpfCnpj',
+        'Digite um CPF ou CNPJ válido',
+        (value) => validateCPF(value || '') || validateCNPJ(value || ''),
+      ),
     dataDeNascimento: yup.string().required('Campo obrigatório.'),
     celular: yup.string().required('Campo obrigatório.'),
     email: yup

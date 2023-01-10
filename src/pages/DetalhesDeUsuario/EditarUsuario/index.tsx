@@ -29,6 +29,8 @@ import { desformataDataBanco, formataDataBanco } from 'utils/data';
 import { maskRg } from 'utils/rg';
 // import { format } from 'date-fns';
 // import axios from 'axios';
+import { validateCPF } from 'validations-br';
+import { validateCNPJ } from 'validations-br/lib/validations/validateCNPJ';
 
 interface UserData {
   nomeCompleto: string;
@@ -92,7 +94,14 @@ const UsuariosCadastrados = () => {
   const rules = yup.object().shape({
     nomeCompleto: yup.string().required('Campo obrigatório.'),
     rg: yup.string().required('Campo obrigatório.'),
-    cpfCnpj: yup.string().required('Campo obrigatório.'),
+    cpfCnpj: yup
+      .string()
+      .required('Campo obrigatório.')
+      .test(
+        'is-cpfCnpj',
+        'Digite um CPF ou CNPJ válido',
+        (value) => validateCPF(value || '') || validateCNPJ(value || ''),
+      ),
     dataDeNascimento: yup.string().required('Campo obrigatório.'),
     celular: yup.string().required('Campo obrigatório.'),
     email: yup

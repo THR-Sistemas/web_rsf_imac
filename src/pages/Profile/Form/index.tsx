@@ -14,6 +14,7 @@ import { useEffect } from 'react';
 import FormInputProfile from 'components/Inputs/FormInputProfile';
 import MaskedInputProfile from 'components/Inputs/MaskedInputProfile';
 import { desformataDataBanco } from 'utils/data';
+import { validateCPF } from 'validations-br';
 
 export interface UserData {
   name: string;
@@ -33,7 +34,12 @@ interface Props {
 const UserForm = ({ userData, onSubmit }: Props) => {
   const rules = yup.object().shape({
     name: yup.string().required('Campo obrigatório.'),
-    cpf: yup.string().required('Campo obrigatório.'),
+    cpf: yup
+      .string()
+      .required('Campo obrigatório.')
+      .test('is-cpf', 'Digite um CPF válido', (value) =>
+        validateCPF(value || ''),
+      ),
     identity_document: yup.string().required('Campo obrigatório.'),
     birth_date: yup.string().required('Campo obrigatório.'),
     mobile_number: yup.string().required('Campo obrigatório.'),

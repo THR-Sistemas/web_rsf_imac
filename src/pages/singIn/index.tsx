@@ -26,6 +26,8 @@ import TextPointer from 'components/styled/Texts/TextPointer';
 import Img from 'components/styled/Images/Img';
 import FlexGap from 'components/styled/Containers/FlexGap';
 import Input from 'components/styled/Inputs/InputText/Input';
+import { validateCPF } from 'validations-br';
+import { validateCNPJ } from 'validations-br/lib/validations/validateCNPJ';
 
 interface ILogin {
   cpfCnpj: string;
@@ -50,8 +52,22 @@ function SingIn() {
     useState<boolean>(false);
 
   const rules = yup.object().shape({
-    cpfCnpj: yup.string().required('Campo obrigatório.'),
-    cpfCnpjRecuperacao: yup.string().required('Campo obrigatório.'),
+    cpfCnpj: yup
+      .string()
+      .required('Campo obrigatório.')
+      .test(
+        'is-cpfCnpj',
+        'Digite um CPF ou CNPJ válido',
+        (value) => validateCPF(value || '') || validateCNPJ(value || ''),
+      ),
+    cpfCnpjRecuperacao: yup
+      .string()
+      .required('Campo obrigatório.')
+      .test(
+        'is-cpfCnpj',
+        'Digite um CPF ou CNPJ válido',
+        (value) => validateCPF(value || '') || validateCNPJ(value || ''),
+      ),
     password: yup.string().required('Campo obrigatório.'),
   });
 

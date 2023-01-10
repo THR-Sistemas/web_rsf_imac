@@ -26,6 +26,8 @@ import { unmaskValue } from 'utils/mask';
 import { useNavigate } from 'react-router-dom';
 import FlexGap from '../../../components/styled/Containers/FlexGap';
 import { formataDataBanco } from '../../../utils/data';
+import { validateCPF } from 'validations-br';
+import { validateCNPJ } from 'validations-br/lib/validations/validateCNPJ';
 
 interface UserData {
   nomeCompleto: string;
@@ -81,7 +83,14 @@ const CadastrarUsuario = () => {
   const rules = yup.object().shape({
     nomeCompleto: yup.string().required('Campo obrigatório.'),
     rg: yup.string().required('Campo obrigatório.'),
-    cpfCnpj: yup.string().required('Campo obrigatório.'),
+    cpfCnpj: yup
+      .string()
+      .required('Campo obrigatório.')
+      .test(
+        'is-cpfCnpj',
+        'Digite um CPF ou CNPJ válido',
+        (value) => validateCPF(value || '') || validateCNPJ(value || ''),
+      ),
     dataDeNascimento: yup.string().required('Campo obrigatório.'),
     celular: yup.string().required('Campo obrigatório.'),
     email: yup
