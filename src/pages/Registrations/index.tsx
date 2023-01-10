@@ -14,12 +14,15 @@ const Registrations = () => {
     <Div mt="1rem">
       <Text
         as="h1"
-        mt={{
-          xsm: '1rem',
-          sm: '2rem',
-          md: '3rem',
-          '2xl': '6.5rem',
-        }}
+        // mt={{
+        //   xxsm: '1rem',
+        //   xsm: '1rem',
+        //   sm: '2rem',
+        //   md: '3rem',
+        //   '2xl': '6.5rem',
+        // }}
+        my="2rem"
+        mb="3rem"
         textAlign="center"
         fontSize="28px"
         fontWeight="700"
@@ -32,6 +35,7 @@ const Registrations = () => {
       <Flex as="main" flexDirection="column" alignItems="center">
         <Flex
           width={{
+            xxsm: '90%',
             xsm: '90%',
             md: '70%',
           }}
@@ -39,11 +43,13 @@ const Registrations = () => {
           justifyContent="space-between"
           alignItems="center"
           mt={{
+            xxsm: '1rem',
             xsm: '1.4rem',
             md: '1rem',
           }}
           px="1.2rem"
           py={{
+            xxsm: '0.3rem',
             xsm: '0.3rem',
             md: '0rem',
           }}
@@ -56,6 +62,7 @@ const Registrations = () => {
           <Text
             as="h6"
             fontSize={{
+              xxsm: '0.75rem',
               xsm: '1.1rem',
               md: '1.25rem',
             }}
@@ -68,6 +75,7 @@ const Registrations = () => {
         </Flex>
         <Flex
           width={{
+            xxsm: '90%',
             xsm: '90%',
             md: '70%',
           }}
@@ -75,11 +83,13 @@ const Registrations = () => {
           justifyContent="space-between"
           alignItems="center"
           mt={{
+            xxsm: '1rem',
             xsm: '1.4rem',
             md: '1rem',
           }}
           px="1.2rem"
           py={{
+            xxsm: '0.3rem',
             xsm: '0.3rem',
             md: '0rem',
           }}
@@ -92,6 +102,7 @@ const Registrations = () => {
           <Text
             as="h6"
             fontSize={{
+              xxsm: '0.75rem',
               xsm: '1.1rem',
               md: '1.25rem',
             }}
@@ -104,6 +115,7 @@ const Registrations = () => {
         </Flex>
         <Flex
           width={{
+            xxsm: '90%',
             xsm: '90%',
             md: '70%',
           }}
@@ -111,11 +123,13 @@ const Registrations = () => {
           justifyContent="space-between"
           alignItems="center"
           mt={{
+            xxsm: '1rem',
             xsm: '1.4rem',
             md: '1rem',
           }}
           px="1.2rem"
           py={{
+            xxsm: '0.3rem',
             xsm: '0.3rem',
             md: '0rem',
           }}
@@ -128,6 +142,7 @@ const Registrations = () => {
           <Text
             as="h6"
             fontSize={{
+              xxsm: '0.75rem',
               xsm: '1.1rem',
               md: '1.25rem',
             }}
@@ -140,6 +155,7 @@ const Registrations = () => {
         </Flex>
         <Flex
           width={{
+            xxsm: '90%',
             xsm: '90%',
             md: '70%',
           }}
@@ -147,11 +163,13 @@ const Registrations = () => {
           justifyContent="space-between"
           alignItems="center"
           mt={{
+            xxsm: '1rem',
             xsm: '1.4rem',
             md: '1rem',
           }}
           px="1.2rem"
           py={{
+            xxsm: '0.3rem',
             xsm: '0.3rem',
             md: '0rem',
           }}
@@ -164,6 +182,7 @@ const Registrations = () => {
           <Text
             as="h6"
             fontSize={{
+              xxsm: '0.75rem',
               xsm: '1.1rem',
               md: '1.25rem',
             }}
@@ -176,6 +195,7 @@ const Registrations = () => {
         </Flex>
         <Flex
           width={{
+            xxsm: '90%',
             xsm: '90%',
             md: '70%',
           }}
@@ -183,11 +203,13 @@ const Registrations = () => {
           justifyContent="space-between"
           alignItems="center"
           mt={{
+            xxsm: '1rem',
             xsm: '1.4rem',
             md: '1rem',
           }}
           px="1.2rem"
           py={{
+            xxsm: '0.3rem',
             xsm: '0.3rem',
             md: '0rem',
           }}
@@ -200,6 +222,7 @@ const Registrations = () => {
           <Text
             as="h6"
             fontSize={{
+              xxsm: '0.75rem',
               xsm: '1.1rem',
               md: '1.25rem',
             }}
@@ -212,6 +235,7 @@ const Registrations = () => {
         </Flex>
         <Flex
           width={{
+            xxsm: '90%',
             xsm: '90%',
             md: '70%',
           }}
@@ -219,11 +243,13 @@ const Registrations = () => {
           justifyContent="space-between"
           alignItems="center"
           mt={{
+            xxsm: '1rem',
             xsm: '1.4rem',
             md: '1rem',
           }}
           px="1.2rem"
           py={{
+            xxsm: '0.3rem',
             xsm: '0.3rem',
             md: '0rem',
           }}
@@ -236,6 +262,7 @@ const Registrations = () => {
           <Text
             as="h6"
             fontSize={{
+              xxsm: '0.75rem',
               xsm: '1.1rem',
               md: '1.25rem',
             }}
@@ -248,6 +275,7 @@ const Registrations = () => {
         </Flex>
         <Flex
           width={{
+            xxsm: '90%',
             xsm: '90%',
             md: '70%',
           }}
@@ -256,10 +284,12 @@ const Registrations = () => {
           alignItems="center"
           mt={{
             xsm: '1.4rem',
+            xxsm: '1rem',
             md: '1rem',
           }}
           px="1.2rem"
           py={{
+            xxsm: '0.3rem',
             xsm: '0.3rem',
             md: '0rem',
           }}
@@ -272,6 +302,7 @@ const Registrations = () => {
           <Text
             as="h6"
             fontSize={{
+              xxsm: '0.75rem',
               xsm: '1.1rem',
               md: '1.25rem',
             }}
@@ -286,6 +317,7 @@ const Registrations = () => {
 
       <Div
         display={{
+          xxsm: 'none',
           xsm: 'none',
           md: 'block',
         }}

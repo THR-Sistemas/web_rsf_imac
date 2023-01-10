@@ -178,12 +178,14 @@ const Divisions = () => {
 
       <Text
         as="h1"
-        mt={{
-          xxsm: '0.75rem',
-          xsm: '1rem',
-          sm: '2rem',
-          '2xl': '3rem',
-        }}
+        // mt={{
+        //   xxsm: '0.75rem',
+        //   xsm: '1rem',
+        //   sm: '2rem',
+        //   '2xl': '3rem',
+        // }}
+        my="2rem"
+        mb="3rem"
         textAlign="center"
         fontSize="28px"
         fontWeight="700"

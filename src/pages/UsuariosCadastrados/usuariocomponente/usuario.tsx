@@ -86,7 +86,7 @@ const Usuario = (props: any) => {
           <Text
             as="h1"
             fontSize={{
-              xxsm: '0.9rem',
+              xxsm: '0.8rem',
               xsm: '0.8rem',
               sm: '0.9rem',
               lg: '0.8rem',
