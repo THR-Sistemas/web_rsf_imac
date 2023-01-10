@@ -51,9 +51,7 @@ const Properties = () => {
 
   const handleSearchTerm = async (searchTerm: string) => {
     try {
-      console.log(searchTerm);
       // const response = await axios.get(`approval-panel?term${searchTerm}`)
-
       // approvalItems(response.data)
     } catch (error) {
       // Handle response error
@@ -149,7 +147,6 @@ const Properties = () => {
         currentPage: pages.currentPage + 1,
         totalPages: +response?.count / maxRowNumber,
       };
-      console.log(orderBy);
 
       // if (orderBy) {
       //   setProperties(data)

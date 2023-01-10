@@ -185,7 +185,6 @@ const PropertyRegisterLicense = () => {
         typology: getValues('licenseType'),
       };
 
-      console.log(formattedDataForApi);
       try {
         const response = await postPropertyLicenses(
           formattedDataForApi as Partial<IPropertyLicenses>,

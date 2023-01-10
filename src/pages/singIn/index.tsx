@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-unused-vars */
 import React, { useState, useEffect, useContext } from 'react';
 import { SmallBold, H6Bold, InputLogin } from 'assets/styles';
 import './index.css';
@@ -19,10 +20,13 @@ import Flex from 'components/styled/Containers/Flex';
 import MaskedInput from 'components/Inputs/MaskedInput';
 import { useForm } from 'react-hook-form';
 import { unmaskValue } from 'utils/mask';
+import * as yup from 'yup';
+import { yupResolver } from '@hookform/resolvers/yup';
 
 interface ILogin {
   cpfCnpj: string;
   password: string;
+  rememberMe: boolean;
 }
 
 function SingIn() {
@@ -34,6 +38,12 @@ function SingIn() {
   // const [password, setpassword] = useState('');
   const [envioAutorizado, setEnvioAutorizado] = useState(false);
 
+  const rules = yup.object().shape({
+    cpfCnpj: yup.string().required(''),
+    password: yup.string().required(''),
+    rememberMe: yup.boolean(),
+  });
+
   useEffect(() => {
     localStorage.setItem('cpfRecuperacao', cpfRecuperacao);
   }, [cpfRecuperacao]);
@@ -41,7 +51,9 @@ function SingIn() {
   const [showInvalidCredentialsMessage, setShowInvalidCredentialsMessage] =
     useState<boolean>(false);
 
-  const methods = useForm<ILogin>();
+  const methods = useForm<ILogin>({
+    resolver: yupResolver(rules),
+  });
 
   const { login } = useContext(AuthContext);
   const navigate = useNavigate();
@@ -66,19 +78,18 @@ function SingIn() {
   const handleLogin = async () => {
     const cnpj = unmaskValue(methods.getValues('cpfCnpj'));
     const password = methods.getValues('password');
+    const rememberMe = methods.getValues('rememberMe');
 
-    if (cnpj && password) {
-      try {
-        const isLoggedIn = await login(cnpj, password);
+    try {
+      const isLoggedIn = await login(cnpj, password, rememberMe);
 
-        if (isLoggedIn) {
-          navigate('/');
-          return;
-        }
-        setShowInvalidCredentialsMessage(true);
-      } catch (error) {
-        console.log(error);
+      if (isLoggedIn) {
+        navigate('/');
+        return;
       }
+      setShowInvalidCredentialsMessage(true);
+    } catch (error) {
+      console.log(error);
     }
   };
 
@@ -288,7 +299,11 @@ function SingIn() {
                       xsm: '0%',
                     }}
                   >
-                    <input className="checkbox" type="checkbox" />
+                    <input
+                      className="checkbox"
+                      type="checkbox"
+                      {...methods.register('rememberMe')}
+                    />
                     <Small> Lembrar dados</Small>
                   </Div>
                   <a onClick={openModal}>
@@ -297,7 +312,10 @@ function SingIn() {
                 </Flex>
               </Div>
               <Div position="relative" marginTop="30px">
-                <ButtonLogin name="ENTRAR" onClick={handleLogin}>
+                <ButtonLogin
+                  name="ENTRAR"
+                  onClick={methods.handleSubmit(handleLogin)}
+                >
                   ENTRAR
                 </ButtonLogin>
               </Div>
