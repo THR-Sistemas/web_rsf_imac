@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-unused-vars */
 import React, { useContext, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { getProperties } from 'services/http/properties';
@@ -87,10 +88,14 @@ const Properties = () => {
           width="100%"
           height="2rem"
           py="0.25rem"
-          borderRadius="0.75rem"
+          borderRadius="1rem"
           bg="green-primary-200"
           color="white"
-          fontSize="1rem"
+          fontSize={{
+            xsm: '0.75rem',
+            sm: '0.75rem',
+            md: '0.9rem',
+          }}
           border="none"
           cursor="pointer"
           onClick={() => navigate(`/properties/${row.id}/licenses`)}
@@ -104,10 +109,15 @@ const Properties = () => {
       <DefaultButton
         width="100%"
         py="0.25rem"
-        borderRadius="0.75rem"
+        borderRadius="1rem"
         bg="green-primary-200"
         color="white"
         border="0px"
+        fontSize={{
+          xsm: '0.75rem',
+          sm: '0.75rem',
+          md: '0.9rem',
+        }}
         onClick={() => navigate(`/`)}
       >
         SOLICITAR
@@ -145,13 +155,13 @@ const Properties = () => {
 
       const pagination = {
         currentPage: pages.currentPage + 1,
-        totalPages: +response?.count / maxRowNumber,
+        totalPages: Math.ceil(+response?.count / maxRowNumber),
       };
 
       // if (orderBy) {
-      //   setProperties(data)
+      //   setProperties(data);
       // } else {
-      //   setProperties(prevState => [...prevState, ...data])
+      //   setProperties((prevState) => [...prevState, ...data]);
       // }
 
       setPages({
@@ -191,7 +201,7 @@ const Properties = () => {
             }}
             textAlign="center"
           >
-            {user?.is_superuser ? 'PROPRIEDADES' : 'MINHAS PROPRIEDADES'}
+            {user?.is_superuser ? 'Propriedades' : 'Minhas Propriedades'}
           </Text>
 
           <Flex alignItems="center" mt={{ xsm: '1rem', md: '0rem' }}>
@@ -233,20 +243,23 @@ const Properties = () => {
         <Div></Div>
         <DefaultButton
           width={{
-            xsm: '17rem',
-            sm: '19rem',
-            md: '23rem',
+            xsm: '18rem',
+            sm: '20rem',
+            md: '26rem',
           }}
-          height="2.75rem"
-          bg="green-primary-700"
+          height="2.5rem"
+          bg="green-primary-300"
           color="white"
           border="0px"
-          borderRadius="100px"
+          borderRadius="2rem"
           fontSize={{
-            xsm: '1rem',
-            sm: '1.10rem',
-            md: '1.25rem',
+            xsm: '0.75rem',
+            sm: '0.75rem',
+            md: '0.9rem',
           }}
+          letterSpacing="0.25rem"
+          padding="0.5rem"
+          fontWeight="100"
           cursor="pointer"
           onClick={() => navigate('/register/property')}
         >

@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-unused-vars */
 import React, { useEffect, useState } from 'react';
 import SearchBar from 'components/SearchBar';
 import Div from 'components/styled/Containers/Div';
@@ -159,6 +160,7 @@ const Notifications = () => {
         width="100%"
         height="100%"
         px={{
+          xxsm: '0rem',
           md: '1.5rem',
           lg: '3rem',
         }}
@@ -169,6 +171,7 @@ const Notifications = () => {
           pb="1.5rem"
           justifyContent="space-between"
           flexDirection={{
+            xxsm: 'column',
             xsm: 'column',
             md: 'row',
           }}
@@ -177,22 +180,27 @@ const Notifications = () => {
           <Div />
           <Text
             as="h1"
-            color="green-primary-700"
+            color="green-primary-600"
             ml={{
+              xxsm: '0rem',
               lg: '10rem',
               xl: '15rem',
             }}
             fontSize={{
+              xxsm: '1.2rem',
               xsm: '1.5rem',
               sm: '1.7rem',
               lg: '2rem',
             }}
             textAlign="center"
           >
-            CAIXA DE ENTRADA
+            Caixa de entrada
           </Text>
 
-          <Flex alignItems="center" mt={{ xsm: '1rem', md: '0rem' }}>
+          <Flex
+            alignItems="center"
+            mt={{ xxsm: '0rem', xsm: '1rem', md: '0rem' }}
+          >
             <SearchBar
               handleSearch={handleSearchTerm}
               activeOnMobile={setShowSearchBarInMobile}
@@ -210,6 +218,7 @@ const Notifications = () => {
           <Div
             position="absolute"
             width={{
+              xxsm: '100%',
               xsm: '100%',
               md: '40%',
             }}
@@ -233,6 +242,7 @@ const Notifications = () => {
                   key={notification.id}
                   height="10rem"
                   mb={{
+                    xxsm: '1rem',
                     xsm: '1rem',
                     md: '1.25rem',
                   }}
@@ -262,20 +272,30 @@ const Notifications = () => {
                   >
                     <Flex
                       flexDirection={{
+                        xxsm: 'column',
                         xsm: 'column',
                         md: 'row',
                       }}
                       justifyContent="space-between"
                       alignItems={{
+                        xxsm: 'start',
                         xsm: 'start',
                         md: 'center',
                       }}
                       cursor="pointer"
+                      mb={{
+                        xxsm: '0.25rem',
+                        xsm: '0.25rem',
+                        sm: '0.75rem',
+                        md: '0.75rem',
+                        lg: '0.75rem',
+                      }}
                     >
                       <Text
                         as="h3"
                         color="dark-primary-700"
                         fontSize={{
+                          xxsm: '0.9rem',
                           xsm: '1.1rem',
                           md: '1.2rem',
                         }}
@@ -285,9 +305,12 @@ const Notifications = () => {
                       <Text
                         as="h5"
                         mt={{
+                          xxsm: '0.5rem',
                           xsm: '0.5rem',
                           md: '0rem',
                         }}
+                        fontWeight="300"
+                        fontSize="0.9rem"
                         color="dark-primary-300"
                       >
                         {dateFormatted}
@@ -296,19 +319,26 @@ const Notifications = () => {
                     <Text
                       as="h5"
                       mt={{
+                        xxsm: '0.5rem',
                         xsm: '0.5rem',
                         md: '0.3rem',
                       }}
-                      fontWeight="bolder"
+                      fontWeight="700"
                       color="dark-primary-500"
+                      fontSize="1rem"
                     >
                       @{notification.author}
                     </Text>
                     <Text
                       mt="0.8rem"
-                      color="dark-primary-200"
-                      fontWeight="bolder"
+                      color="dark-primary-400"
+                      fontWeight="400"
                       className="ellipsed_text"
+                      fontSize={{
+                        xxsm: '0.9rem',
+                        xsm: '1.1rem',
+                        md: '1.2rem',
+                      }}
                     >
                       {notification.message}
                     </Text>
@@ -319,12 +349,14 @@ const Notifications = () => {
           </Div>
           <Div
             width={{
+              xxsm: '0%',
               xsm: '0%',
               md: '60%',
             }}
             position="absolute"
             top="0rem"
             left={{
+              xxsm: '0%',
               xsm: '0%',
               md: '40%',
             }}
@@ -340,6 +372,7 @@ const Notifications = () => {
                   flexDirection="column"
                   justifyContent="space-between"
                   alignItems={{
+                    xxsm: 'start',
                     xsm: 'start',
                     md: 'space-between',
                   }}
@@ -379,50 +412,79 @@ const Notifications = () => {
                     ></Div>
                   </Flex>
 
-                  <Text
-                    as="h2"
-                    color="dark-primary-700"
-                    fontSize={{
-                      xsm: '1.2rem',
-                      md: '1.5rem',
+                  <Flex
+                    width="100%"
+                    flexDirection={{
+                      xxsm: 'column',
+                      xsm: 'column',
+                      md: 'row',
+                    }}
+                    justifyContent="space-between"
+                    alignItems={{
+                      xxsm: 'start',
+                      xsm: 'start',
+                      md: 'center',
+                    }}
+                    mb={{
+                      xxsm: '0.25rem',
+                      xsm: '0.25rem',
+                      sm: '0.75rem',
+                      md: '0.75rem',
+                      lg: '0.75rem',
                     }}
                   >
-                    {selectedNotification.title}
-                  </Text>
-                  <Text
-                    as="h5"
-                    color="dark-primary-400"
-                    mt={{
-                      xsm: '0.6rem',
-                      md: '0rem',
-                    }}
-                  >
-                    {new Date(selectedNotification.date).toLocaleTimeString(
-                      'pt-br',
-                      {
-                        day: '2-digit',
-                        month: 'long',
-                        year: 'numeric',
-                      },
-                    )}
-                  </Text>
+                    <Text
+                      as="h2"
+                      color="dark-primary-700"
+                      fontSize={{
+                        xxsm: '0.9rem',
+                        xsm: '1.2rem',
+                        md: '1.5rem',
+                      }}
+                    >
+                      {selectedNotification.title}
+                    </Text>
+                    <Text
+                      as="h5"
+                      mt={{
+                        xxsm: '0.5rem',
+                        xsm: '0.5rem',
+                        md: '0rem',
+                      }}
+                      fontWeight="300"
+                      fontSize="0.9rem"
+                      color="dark-primary-300"
+                    >
+                      {new Date(selectedNotification.date).toLocaleTimeString(
+                        'pt-br',
+                        {
+                          day: '2-digit',
+                          month: 'long',
+                          year: 'numeric',
+                        },
+                      )}
+                    </Text>
+                  </Flex>
                 </Flex>
                 <Text
                   as="h5"
                   mt={{
-                    xsm: '0.6rem',
-                    md: '0.5rem',
+                    xxsm: '0.5rem',
+                    xsm: '0.5rem',
+                    md: '0.3rem',
                   }}
-                  color="dark-primary-600"
+                  fontWeight="700"
+                  color="dark-primary-500"
+                  fontSize="1rem"
                 >
                   @{selectedNotification.author}
                 </Text>
                 <Text
                   mt="1rem"
                   color="dark-primary-500"
-                  fontWeight="bolder"
-                  letterSpacing="0.01"
-                  lineHeight="1.35rem"
+                  fontWeight="400"
+                  letterSpacing="0.05rem"
+                  lineHeight="1.75rem"
                 >
                   {selectedNotification.message}
                 </Text>

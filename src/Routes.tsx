@@ -32,6 +32,7 @@ import Divisions from 'pages/Registrations/Pages/Divisions';
 import Groups from 'pages/Registrations/Pages/Groups';
 import Activities from 'pages/Registrations/Pages/Activities';
 import ActivityDocuments from 'pages/Registrations/Pages/ActivityDocuments';
+import RedefinePassword from 'pages/RedefinePassword';
 
 function Routing() {
   return (
@@ -39,6 +40,7 @@ function Routing() {
       <Route path="/singUp" element={<SingUp />} />
       <Route path="/login" element={<SingIn />} />
       <Route path="/singUP2" element={<SingUP2 />} />
+      <Route path="/redefinir-senha" element={<RedefinePassword />} />
       <Route path="/visao" element={<Visao />} />
       <Route element={<ProtectedRoute />}>
         <Route element={<Navbar />}>
@@ -54,8 +56,8 @@ function Routing() {
             path="/UsuariosCadastrados"
             element={<UsuariosCadastrados />}
           />
-          <Route path="/DetalhesUsuario" element={<DetalhesUsuario />} />
-          <Route path="/EditarUsuario" element={<EditarUsuario />} />
+          <Route path="/DetalhesUsuario/:id" element={<DetalhesUsuario />} />
+          <Route path="/EditarUsuario/:id" element={<EditarUsuario />} />
           <Route path="/CadastrarUsuario" element={<CadastrarUsuario />} />
 
           <Route path="/registrations">

@@ -61,7 +61,7 @@ const HomeRequester = () => {
           as="h1"
           mt="1rem"
           textAlign="center"
-          fontWeight="bolder"
+          fontWeight="600"
           fontSize="1.75rem"
         >
           Caixa de Entrada
@@ -134,7 +134,7 @@ const HomeRequester = () => {
           as="h1"
           mt="1rem"
           textAlign="center"
-          fontWeight="bolder"
+          fontWeight="600"
           fontSize="1.75rem"
         >
           Minhas Propriedades
@@ -208,7 +208,7 @@ const HomeRequester = () => {
           as="h1"
           mt="1rem"
           textAlign="center"
-          fontWeight="bolder"
+          fontWeight="600"
           fontSize="1.75rem"
         >
           Minhas solicitações
@@ -284,7 +284,7 @@ const HomeRequester = () => {
           as="h1"
           mt="1rem"
           textAlign="center"
-          fontWeight="bolder"
+          fontWeight="600"
           fontSize="1.75rem"
         >
           Minhas Licenças

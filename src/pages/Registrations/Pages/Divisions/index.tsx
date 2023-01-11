@@ -113,11 +113,11 @@ const Divisions = () => {
           justifyContent="center"
           alignItems="center"
         >
-          <Text fontSize="1.8rem" textAlign="center" fontWeight="900">
+          <Text fontSize="1.8rem" textAlign="center" fontWeight="700">
             Divisão: {selectedDivision?.id ? 'Edição' : 'Criação'}
           </Text>
 
-          <Text as="label" mt="1.5rem" fontWeight="bolder">
+          <Text as="label" mt="1.5rem" fontWeight="600">
             Divisão
           </Text>
           <Input
@@ -178,6 +178,7 @@ const Divisions = () => {
       <Text
         as="h1"
         mt={{
+          xxsm: '0.75rem',
           xsm: '1rem',
           sm: '2rem',
           '2xl': '3rem',
@@ -196,6 +197,7 @@ const Divisions = () => {
           <Div
             as="thead"
             display={{
+              xxsm: 'none',
               xsm: 'none',
               md: 'grid',
             }}
@@ -225,7 +227,7 @@ const Divisions = () => {
               </Div>
 
               <Div as="td">
-                <Text fontWeight="bolder">Divisões</Text>
+                <Text fontWeight="700">Divisões</Text>
               </Div>
             </Div>
 
@@ -236,7 +238,7 @@ const Divisions = () => {
               <Div as="th" justifySelf="end" mr="2.5rem">
                 Status
               </Div>
-              <Div as="th" justifySelf="end" mr="1.5rem">
+              <Div as="th" justifySelf="end" /*mr="1.5rem"*/>
                 Editar
               </Div>
               <Div as="th" justifySelf="end" mr="1.5rem">
@@ -259,10 +261,12 @@ const Divisions = () => {
                   key={divisionItem.id}
                   as="tr"
                   gridTemplateColumns={{
+                    xxsm: '100%',
                     xsm: '100%',
                     md: 'repeat(4, 1fr)',
                   }}
                   gridTemplateRows={{
+                    xxsm: 'repeat(4, 2rem)',
                     xsm: 'repeat(4, 2rem)',
                     md: '100%',
                   }}
@@ -271,23 +275,42 @@ const Divisions = () => {
                   px="1.5rem"
                   py="0.3rem"
                   gridRowGap={{
-                    xsm: '0.6rem',
+                    xxsm: '0rem',
+                    xsm: '0rem',
                     md: '0rem',
                   }}
-                  maxHeight="8rem"
+                  maxHeight="15rem"
                   bg="dark-primary-50"
                   borderRadius="0.65rem"
                   className="registrations_list__hover"
                 >
-                  <Div as="td" justifySelf="start">
-                    <Text fontWeight="bolder" fontSize="1.2rem">
+                  <Div
+                    as="td"
+                    justifySelf={{
+                      xxsm: 'center',
+                      xsm: 'center',
+                      sm: 'center',
+                      md: 'left',
+                    }}
+                  >
+                    <Text
+                      fontWeight="700"
+                      fontSize={{
+                        xxsm: '0.9rem',
+                        xsm: '0.9rem',
+                        sm: '0.9rem',
+                        md: '1rem',
+                        lg: '1.2rem',
+                      }}
+                    >
                       {divisionItem.name}
                     </Text>
                   </Div>
                   <Div
                     as="td"
                     justifySelf={{
-                      xsm: 'start',
+                      xxsm: 'center',
+                      xsm: 'center',
                       md: 'end',
                     }}
                   >
@@ -306,7 +329,7 @@ const Divisions = () => {
                         updateDivisions(divisionItem, divisionItem.active)
                       }
                     >
-                      <Text color="white" fontSize="1.1rem">
+                      <Text color="white" fontSize="0.9rem">
                         {divisionItem?.active ? 'Ativo' : 'Inativo'}
                       </Text>
                     </DefaultButton>
@@ -314,7 +337,8 @@ const Divisions = () => {
                   <Div
                     as="td"
                     justifySelf={{
-                      xsm: 'start',
+                      xxsm: 'center',
+                      xsm: 'center',
                       md: 'end',
                     }}
                     onClick={() => {
@@ -327,7 +351,8 @@ const Divisions = () => {
                   <Div
                     as="td"
                     justifySelf={{
-                      xsm: 'start',
+                      xxsm: 'center',
+                      xsm: 'center',
                       md: 'end',
                     }}
                     onClick={() =>
@@ -352,7 +377,18 @@ const Divisions = () => {
               setShowModal(true);
             }}
           >
-            <Text textAlign="right" color="blue-positive" fontWeight="bolder">
+            <Text
+              textAlign="right"
+              color="blue-positive"
+              fontWeight="700"
+              fontSize={{
+                xxsm: '0.9rem',
+                xsm: '0.9rem',
+                sm: '0.9rem',
+                md: '1rem',
+                lg: '1.2rem',
+              }}
+            >
               + Adicionar novo item
             </Text>
           </Div>
@@ -361,6 +397,7 @@ const Divisions = () => {
 
       <Div
         display={{
+          xxsm: 'none',
           xsm: 'none',
           md: 'block',
         }}

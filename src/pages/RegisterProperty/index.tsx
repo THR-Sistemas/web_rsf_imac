@@ -5,12 +5,21 @@ import DefaultButton from 'components/styled/Buttons/DefaultButton';
 import Div from 'components/styled/Containers/Div';
 import Flex from 'components/styled/Containers/Flex';
 import Img from 'components/styled/Images/Img';
-import Input from 'components/styled/Inputs/Input';
 import Text from 'components/styled/Texts/Text';
+import MaskedInput from 'components/Inputs/MaskedInput';
+import * as yup from 'yup';
+import { useForm } from 'react-hook-form';
+import { yupResolver } from '@hookform/resolvers/yup';
+import { unmaskValue } from 'utils/mask';
+import FormInput from 'components/Inputs/FormInput';
 
 enum PropertyType {
   RURAL = 'RURAL',
   URBAN = 'URBAN',
+}
+interface IForm {
+  car: string;
+  cpfCnpj: string;
 }
 
 const RegisterProperty = () => {
@@ -22,6 +31,34 @@ const RegisterProperty = () => {
   });
   const [showValidatedModal, setShowValidatedModal] = useState<boolean>(false);
   const navigate = useNavigate();
+
+  const rules = yup.object().shape({
+    car: yup.string().required('Campo obrigatório.'),
+    cpfCnpj: yup.string().required('Campo obrigatório.'),
+  });
+
+  const methods = useForm<IForm>({
+    resolver: yupResolver(rules),
+  });
+
+  const handleRegister = async (data: IForm) => {
+    const cnpjCpfUnmasked = unmaskValue(data.cpfCnpj);
+
+    console.log(data);
+
+    try {
+      setShowValidatedModal(true);
+      setTimeout(() => {
+        navigate('/register/property/form', {
+          state: { propertyType },
+        });
+      }, 1900);
+
+      console.log(cnpjCpfUnmasked);
+    } catch (error) {
+      console.log(error);
+    }
+  };
 
   return (
     <>
@@ -35,7 +72,7 @@ const RegisterProperty = () => {
           alignItems="center"
         >
           <Img src="/gifs/green_check.gif" width="20.5rem" height="15.6rem" />
-          <Text fontSize="2rem" textAlign="center" fontWeight="900">
+          <Text fontSize="2rem" textAlign="center" fontWeight="600">
             Cadastro validado com sucesso!
           </Text>
         </Flex>
@@ -68,67 +105,68 @@ const RegisterProperty = () => {
             xl: '2.5rem',
             '2xl': '3rem',
           }}
-          fontWeight="900"
+          fontWeight="700"
           textAlign="center"
         >
           Tipo da Propriedade
         </Text>
 
-        <Flex
-          width="100%"
-          justifyContent="center"
-          px={{ xsm: '0.75rem', md: '0rem' }}
-        >
-          <Div
-            id="image_holder__container"
-            className={`image_holder__transition ${
-              propertyType.RURAL
-                ? 'scale__to_right'
-                : propertyType.URBAN
-                ? 'blur_sm'
-                : ''
-            }`}
-            width={{
-              xsm: '12rem',
-              md: '16rem',
-              xl: '19rem',
-              '2xl': '22rem',
-            }}
-            height={{
-              xsm: '10rem',
-              md: '12rem',
-              lg: '14rem',
-              xl: '15.5rem',
-              '2xl': '18rem',
-            }}
-            position="relative"
-            display="inline-block"
-            cursor="pointer"
-            borderRadius="0.75rem"
-            overflow="hidden"
-            onClick={() =>
-              setPropertyType({
-                RURAL: !propertyType.RURAL,
-                URBAN: false,
-              })
-            }
+        <form onSubmit={methods.handleSubmit(handleRegister)}>
+          <Flex
+            width="100%"
+            justifyContent="center"
+            px={{ xsm: '0.75rem', md: '0rem' }}
           >
-            <Flex
-              className="transition_image_overlay image_holder image_holder__green"
-              width="100%"
-              height="100%"
-              flexDirection="column"
-              justifyContent="center"
-              alignItems="center"
-              backgroundSize="cover"
-              backgroundRepeat="no-repeat"
-              backgroundImage="url('/images/rural_background.jpg')"
+            <Div
+              id="image_holder__container"
+              className={`image_holder__transition ${
+                propertyType.RURAL
+                  ? 'scale__to_right'
+                  : propertyType.URBAN
+                  ? 'blur_sm'
+                  : ''
+              }`}
+              width={{
+                xsm: '12rem',
+                md: '16rem',
+                xl: '19rem',
+                '2xl': '22rem',
+              }}
+              height={{
+                xsm: '10rem',
+                md: '12rem',
+                lg: '14rem',
+                xl: '15.5rem',
+                '2xl': '18rem',
+              }}
+              position="relative"
+              display="inline-block"
               cursor="pointer"
+              borderRadius="0.75rem"
+              overflow="hidden"
+              onClick={() =>
+                setPropertyType({
+                  RURAL: !propertyType.RURAL,
+                  URBAN: false,
+                })
+              }
             >
-              <Img
+              <Flex
+                className="transition_image_overlay image_holder" // image_holder__green
+                width="100%"
+                height="100%"
+                flexDirection="column"
+                justifyContent="center"
+                alignItems="center"
+                backgroundSize="cover"
+                backgroundRepeat="no-repeat"
+                backgroundImage="url('/images/rural_background-verde.png')"
+                cursor="pointer"
+              >
+                {/* <Img
                 src="/images/rural_icon.svg"
-                width="3rem"
-                height="3rem"
+                width="1.5rem"
+                height="2rem"
                 position="relative"
                 zIndex="10"
               />
@@ -138,143 +176,155 @@ const RegisterProperty = () => {
                   xsm: '1.2rem',
                   md: '1.5rem',
                 }}
-                fontWeight="900"
+                fontWeight="500"
                 style={{ position: 'relative', zIndex: 10 }}
               >
                 Rural
-              </Text>
-            </Flex>
-          </Div>
-          <Div
-            id="image_holder__container"
-            className={`image_holder__transition ${
-              propertyType.URBAN
-                ? 'scale__to_left'
-                : propertyType.RURAL
-                ? 'blur_sm'
-                : ''
-            }`}
-            width={{
-              xsm: '12rem',
-              md: '16rem',
-              xl: '19rem',
-              '2xl': '22rem',
-            }}
-            height={{
-              xsm: '10rem',
-              md: '12rem',
-              lg: '14rem',
-              xl: '15.5rem',
-              '2xl': '18rem',
-            }}
-            ml="1.25rem"
-            position="relative"
-            display="inline-block"
-            cursor="pointer"
-            borderRadius="0.75rem"
-            overflow="hidden"
-            onClick={() => {
-              setPropertyType({
-                RURAL: false,
-                URBAN: !propertyType.URBAN,
-              });
-              navigate('/register/property/form', {
-                state: { propertyType: { RURAL: false, URBAN: true } },
-              });
-            }}
-          >
-            <Flex
-              className="transition_image_overlay image_holder image_holder__gray"
-              width="100%"
-              height="100%"
-              flexDirection="column"
-              justifyContent="center"
-              alignItems="center"
-              backgroundSize="cover"
-              backgroundRepeat="no-repeat"
-              backgroundImage="url('/images/city_background.jpg')"
+              </Text> */}
+              </Flex>
+            </Div>
+            <Div
+              id="image_holder__container"
+              className={`image_holder__transition ${
+                propertyType.URBAN
+                  ? 'scale__to_left'
+                  : propertyType.RURAL
+                  ? 'blur_sm'
+                  : ''
+              }`}
+              width={{
+                xsm: '12rem',
+                md: '16rem',
+                xl: '19rem',
+                '2xl': '22rem',
+              }}
+              height={{
+                xsm: '10rem',
+                md: '12rem',
+                lg: '14rem',
+                xl: '15.5rem',
+                '2xl': '18rem',
+              }}
+              ml="1.25rem"
+              position="relative"
+              display="inline-block"
               cursor="pointer"
+              borderRadius="0.75rem"
+              overflow="hidden"
+              onClick={() => {
+                setPropertyType({
+                  RURAL: false,
+                  URBAN: !propertyType.URBAN,
+                });
+                navigate('/register/property/form', {
+                  state: { propertyType: { RURAL: false, URBAN: true } },
+                });
+              }}
             >
-              <Img
+              <Flex
+                className="transition_image_overlay image_holder" //image_holder__gray
+                width="100%"
+                height="100%"
+                flexDirection="column"
+                justifyContent="center"
+                alignItems="center"
+                backgroundSize="cover"
+                backgroundRepeat="no-repeat"
+                backgroundImage="url('/images/city_background-cinza.png')"
+                cursor="pointer"
+              >
+                {/* <Img
                 src="/images/city_icon.svg"
-                width="3rem"
-                height="3rem"
+                width="1.5rem"
+                height="2rem"
                 position="relative"
                 zIndex="10"
-              />
-              <Text
+              /> */}
+                {/* <Text
                 color="white"
                 fontSize={{
                   xsm: '1.2rem',
                   md: '1.5rem',
                 }}
-                fontWeight="900"
+                fontWeight="500"
                 style={{ position: 'relative', zIndex: 10 }}
               >
                 Urbano
-              </Text>
-            </Flex>
-          </Div>
-        </Flex>
+              </Text> */}
+              </Flex>
+            </Div>
+          </Flex>
 
-        <Flex
-          width="100%"
-          mt="3rem"
-          flexDirection="column"
-          justifyContent="center"
-          alignItems="center"
-        >
           <Flex
-            flexDirection={{
-              xsm: 'column',
-              md: 'row',
-            }}
+            width="100%"
+            mt="3rem"
+            flexDirection="column"
+            justifyContent="center"
+            alignItems="center"
           >
-            {propertyType.RURAL && (
-              <>
-                <Flex as="label" flexDirection="column">
-                  <Text ml="0.5rem" fontWeight="900">
-                    CAR
-                  </Text>
-                  <Input
-                    type="text"
-                    width="20rem"
-                    height="2.5rem"
-                    border="1px solid #DCDCDC"
-                    borderRadius="0.6rem"
-                    pl="1rem"
-                    fontSize="1rem"
-                  />
-                </Flex>
-                <Flex
-                  as="label"
-                  mt={{
-                    xsm: '1rem',
-                    md: '0rem',
-                  }}
-                  ml={{
-                    xsm: '0rem',
-                    md: '1rem',
-                  }}
-                  flexDirection="column"
-                >
-                  <Text ml="0.5rem" fontWeight="900">
-                    CPF/CNPJ
-                  </Text>
-                  <Input
-                    type="text"
-                    width="20rem"
-                    height="2.5rem"
-                    border="2px solid #DCDCDC"
-                    borderRadius="0.6rem"
-                    pl="1rem"
-                    fontSize="1rem"
-                  />
-                </Flex>
-              </>
-            )}
+            <Flex
+              flexDirection={{
+                xsm: 'column',
+                md: 'row',
+              }}
+            >
+              {propertyType.RURAL && (
+                <>
+                  <Flex as="label" flexDirection="column">
+                    <Text ml="0.5rem" fontWeight="600">
+                      CAR
+                    </Text>
+                    <FormInput
+                      type="text"
+                      width="33rem"
+                      height="2.5rem"
+                      border="1px solid #DCDCDC"
+                      borderRadius="0.6rem"
+                      pl="1rem"
+                      fontSize="1rem"
+                      register={methods.register}
+                      validationName="car"
+                      errors={methods.formState.errors?.car}
+                      label=""
+                    />
+                  </Flex>
+                  <Flex
+                    as="label"
+                    mt={{
+                      xsm: '1rem',
+                      md: '0rem',
+                    }}
+                    ml={{
+                      xsm: '0rem',
+                      md: '1rem',
+                    }}
+                    flexDirection="column"
+                  >
+                    <Text ml="0.5rem" fontWeight="600">
+                      CPF/CNPJ
+                    </Text>
+                    <MaskedInput
+                      label=""
+                      type="text"
+                      width="24rem"
+                      height="2.5rem"
+                      border="1px solid #DCDCDC"
+                      borderRadius="0.6rem"
+                      pl="1rem"
+                      fontSize="1rem"
+                      register={methods.register}
+                      validationName="cpfCnpj"
+                      errors={methods.formState.errors?.cpfCnpj}
+                      mask={[
+                        { mask: '000.000.000-00' },
+                        { mask: '00.000.000/0000-00' },
+                      ]}
+                    />
+                  </Flex>
+                </>
+              )}
 
-            {/* {propertyType.URBAN && (
+              {/* {propertyType.URBAN && (
               <Flex
                 as="label"
                 ml={{
@@ -297,43 +347,42 @@ const RegisterProperty = () => {
                 />
               </Flex>
             )} */}
+            </Flex>
+            {(propertyType.URBAN || propertyType.RURAL) && (
+              <Div mt="1.75rem">
+                <DefaultButton
+                  width="20rem"
+                  height="2.5rem"
+                  bg="green-primary-300"
+                  border="0px"
+                  borderRadius="2rem"
+                  color="white"
+                  fontSize={{
+                    xsm: '0.75rem',
+                    sm: '0.75rem',
+                    md: '0.9rem',
+                  }}
+                  cursor="pointer"
+                  letterSpacing="0.25rem"
+                  padding="0.5rem"
+                  fontWeight="100"
+                >
+                  VALIDAR CADASTRO
+                </DefaultButton>
+              </Div>
+            )}
+            <Img
+              src="/images/brasil_icon.svg"
+              position="absolute"
+              right="2rem"
+              bottom="0.7rem"
+              display={{
+                xsm: 'none',
+                md: 'inline',
+              }}
+            />
           </Flex>
-          {(propertyType.URBAN || propertyType.RURAL) && (
-            <Div mt="1.75rem">
-              <DefaultButton
-                width="18rem"
-                height="2.25rem"
-                bg="green-primary-700"
-                border="0px"
-                borderRadius="1rem"
-                color="white"
-                fontSize="1.2rem"
-                cursor="pointer"
-                onClick={() => {
-                  setShowValidatedModal(true);
-                  setTimeout(() => {
-                    setShowValidatedModal(false);
-                    navigate('/register/property/form', {
-                      state: { propertyType },
-                    });
-                  }, 1900);
-                }}
-              >
-                VALIDAR CADASTRO
-              </DefaultButton>
-            </Div>
-          )}
-          <Img
-            src="/images/brasil_icon.svg"
-            position="absolute"
-            right="2rem"
-            bottom="0.7rem"
-            display={{
-              xsm: 'none',
-              md: 'inline',
-            }}
-          />
-        </Flex>
+        </form>
       </Flex>
     </>
   );

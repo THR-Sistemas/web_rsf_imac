@@ -55,15 +55,15 @@ const FormSelect = ({
 
   return (
     <>
-      <Text ml="0.5rem" fontWeight="900">
+      <Text ml="0.5rem" fontWeight="600">
         {label}
       </Text>
       <Input
         type="text"
         width="100%"
-        height="2.5rem"
+        height="3rem"
         border="1px solid #DCDCDC"
-        borderWidth={isOptionsVisible ? '2px 2px 2px 2px' : '2px'}
+        borderWidth={isOptionsVisible ? '2px 2px 2px 2px' : '1px'}
         borderRadius="0.6rem"
         borderBottomLeftRadius={isOptionsVisible ? '0rem' : '0.6rem'}
         borderBottomRightRadius={isOptionsVisible ? '0rem' : '0.6rem'}
@@ -73,7 +73,16 @@ const FormSelect = ({
         defaultValue={selectedOption?.label ?? ''}
         onClick={() => setIsOptionsVisible(true)}
       />
-      {errors?.message && <Text color="red-negative">{errors.message}</Text>}
+      {errors?.message && (
+        <Text
+          fontSize="1rem"
+          fontWeight="500"
+          textAlign="left"
+          color="red-negative"
+        >
+          {errors.message}
+        </Text>
+      )}
       {isOptionsVisible && (
         <Div width="100%" position="relative" bottom="0.1rem">
           <Div
