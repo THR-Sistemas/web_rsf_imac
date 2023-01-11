@@ -29,9 +29,9 @@ const SideBarMenu = () => {
       as="aside"
       height={{
         xsm: 'calc(100% + 75px)',
-        md: 'calc(100vh - 65px)',
+        md: 'calc(100vh - var(--navbar-height))',
       }}
-      width="70px"
+      width="var(--sidebar-width)"
       gridTemplateRows={{
         xsm: '50px repeat(5, 70px) auto',
         md: 'repeat(5, 70px) auto',
@@ -39,6 +39,9 @@ const SideBarMenu = () => {
       gridGap="0.5rem"
       bg="dark-primary-50"
       className="sidebar"
+      position="fixed"
+      top="var(--navbar-height)"
+      zIndex="998"
     >
       <Div
         height="100%"

@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-unused-vars */
 import React, { useEffect, useState } from 'react';
 import SearchBar from 'components/SearchBar';
 import Div from 'components/styled/Containers/Div';

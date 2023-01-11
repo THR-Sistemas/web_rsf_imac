@@ -5,7 +5,6 @@ import Div from '../styled/Containers/Div';
 import BackgroundImage from '../styled/Images/BackgroundImage';
 import Img from '../styled/Images/Img';
 import Text from '../styled/Texts/Text';
-import Grid from '../styled/Containers/Grid';
 import SideBarMenu from '../SideBarMenu';
 import { Link } from 'react-router-dom';
 import { AuthContext } from 'contexts/Auth/AuthContext';
@@ -17,7 +16,7 @@ const Navbar = () => {
       <Flex
         as="nav"
         width="100vw"
-        height="65px"
+        height="var(--navbar-height)"
         bg="dark-primary-100"
         alignItems="center"
         pl={{
@@ -27,6 +26,9 @@ const Navbar = () => {
         backgroundSize="cover"
         backgroundRepeat="no-repeat"
         backgroundPosition="100% 0%"
+        position="fixed"
+        top="0"
+        zIndex="999"
       >
         <Link to="profile">
           <Div
@@ -85,13 +87,16 @@ const Navbar = () => {
 
       <BackgroundImage />
 
-      <Grid position="relative" gridTemplateColumns="70px auto">
+      <Div position="relative">
         <SideBarMenu />
 
-        <Div>
+        <Div
+          paddingTop="var(--navbar-height)"
+          paddingLeft="var(--sidebar-width)"
+        >
           <Outlet />
         </Div>
-      </Grid>
+      </Div>
     </>
   );
 };
