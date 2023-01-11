@@ -16,7 +16,6 @@ import { Link } from 'react-router-dom';
 // import H6 from '../../components/styled/Texts/H6';
 // import React, { useState } from 'react';
 // import Picture from '../../components/Picture/';
-import ImgOpacity from 'components/styled/Images/ImgOpacity';
 import Img from 'components/styled/Images/Img';
 import * as yup from 'yup';
 import { useForm } from 'react-hook-form';
@@ -71,17 +70,19 @@ function SingUp() {
 
   return (
     <div className="main">
-      <ImgOpacity
+      <Img
         src={background}
         zIndex="5"
         position="absolute"
         top="0"
         left="0"
+        opacity="0.5"
         className="main-background"
       />
-      <ImgOpacity
+      <Img
         src={backgroundLightGreen}
         alt=""
+        opacity="0.5"
         className="background-green"
       />
       <Grid
@@ -292,13 +293,13 @@ function SingUp() {
                   >
                     Data de Nascimento
                   </Text>
-                  <MaskedInput
+                  <FormInput
+                    type="date"
                     label=""
                     width="90%"
                     register={methods.register}
                     validationName="birthDate"
                     errors={methods.formState.errors?.birthDate}
-                    mask={'00/00/0000'}
                   />
                 </Div>
                 <Div

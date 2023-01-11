@@ -12,7 +12,6 @@ import { IUserPut } from 'services/http/user';
 import User from 'types/User';
 import { useEffect } from 'react';
 import FormInput from 'components/Inputs/FormInput';
-import { desformataDataBanco } from '../../../utils/data';
 import MaskedInput from 'components/Inputs/MaskedInput';
 
 export interface UserData {
@@ -50,7 +49,7 @@ const UserForm = ({ userData, onSubmit }: Props) => {
       name: userData?.name,
       cpf: userData?.username,
       identity_document: userData?.identity_document,
-      birth_date: desformataDataBanco(userData?.birth_date),
+      birth_date: userData?.birth_date,
       email: userData?.email,
       mobile_number: userData?.mobile_number,
     },
@@ -135,7 +134,7 @@ const UserForm = ({ userData, onSubmit }: Props) => {
               validationName="identity_document"
               errors={methods.formState.errors?.identity_document}
               mask={'00.000.000-0'}
-              labelStyles={{ fontWeight: '400' }}
+              errorStyles={{ fontWeight: '400' }}
             />
           </Div>
           <Div
@@ -145,13 +144,12 @@ const UserForm = ({ userData, onSubmit }: Props) => {
               md: '3 / span 1',
             }}
           >
-            <MaskedInput
+            <FormInput
               label="Data de Nascimento"
               register={methods.register}
               validationName="birth_date"
               errors={methods.formState.errors?.birth_date}
-              mask={'00/00/0000'}
-              type="text"
+              type="date"
               errorStyles={{ fontWeight: '400' }}
             />
           </Div>

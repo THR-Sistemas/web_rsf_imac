@@ -7,32 +7,12 @@ import { Link } from 'react-router-dom';
 import EditarIcon from '../../../images/Icons/editarIcon.png';
 import Img from 'components/styled/Images/Img';
 
-const Usuario = (props: any) => {
-  const name = props.usuario.name;
-  const rgVisualizar = props.usuario.identity_document;
-  const cpfVisualizar = props.usuario.username;
-  const celularVisualizar = props.usuario.mobile_number;
-  const emailVisualizar = props.usuario.email;
-  const dataDeNacimentoVisualizar = props.usuario.birth_date;
-  const senhaVisualizar = props.usuario.password;
-  const isSuperUserVisualizar = props.usuario.is_superuser;
+interface IProps {
+  name: string;
+  id: string;
+}
 
-  const visualizarCadastro = () => {
-    localStorage.setItem('nomeVisualizar', name);
-    localStorage.setItem('rgVisualizar', rgVisualizar);
-    localStorage.setItem('cpfVisualizar', cpfVisualizar);
-    localStorage.setItem('celularVisualizar', celularVisualizar);
-    localStorage.setItem('emailVisualizar', emailVisualizar);
-    localStorage.setItem(
-      'dataDeNacimentoVisualizar',
-      dataDeNacimentoVisualizar,
-    );
-    localStorage.setItem('senhaVisualizar', senhaVisualizar);
-    localStorage.setItem(
-      'isSuperUserVisualizar',
-      isSuperUserVisualizar ? 'superuser' : 'user',
-    );
-  };
+const Usuario = ({ name, id }: IProps) => {
   return (
     <Flex
       width="90%"
@@ -95,10 +75,6 @@ const Usuario = (props: any) => {
               xsm: '0px',
               lg: '0px',
             }}
-            // mt={{
-            //   xsm: '7px',
-            //   lg: '4px',
-            // }}
             mt={{
               xxsm: '0.5rem',
               xsm: '0.6rem',
@@ -133,7 +109,7 @@ const Usuario = (props: any) => {
                 xl: '0rem',
               }}
             >
-              <Link to="/DetalhesUsuario" onClick={visualizarCadastro}>
+              <Link to={`/DetalhesUsuario/${id}`}>
                 <img
                   id="downloadIcon"
                   src="./images/document_download_icon.svg"
@@ -154,7 +130,7 @@ const Usuario = (props: any) => {
                 xl: '0rem',
               }}
             >
-              <Link to="/EditarUsuario" onClick={visualizarCadastro}>
+              <Link to={`/EditarUsuario/${id}`}>
                 <img
                   id="editarIcon"
                   src={EditarIcon}

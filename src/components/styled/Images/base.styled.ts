@@ -4,10 +4,12 @@ import {
   position,
   layout,
   border,
+  opacity,
   SpaceProps,
   PositionProps,
   LayoutProps,
   BorderProps,
+  OpacityProps,
 } from 'styled-system';
 
 interface Props {
@@ -15,12 +17,13 @@ interface Props {
 }
 
 const BaseImage = styled.img<
-  SpaceProps & PositionProps & LayoutProps & BorderProps & Props
+  SpaceProps & PositionProps & LayoutProps & BorderProps & OpacityProps & Props
 >`
 ${space}
 ${position}
 ${layout}
 ${border}
+${opacity}
 cursor: ${(props: Props) => props.cursor ?? 'default'}
 `;
 

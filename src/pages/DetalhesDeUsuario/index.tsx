@@ -1,19 +1,12 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect } from 'react';
 import Div from '../../components/styled/Containers/Div';
-// import DivCenter from '../../components/styled/Containers/CenterDiv';
 import Text from '../../components/styled/Texts/Text';
 import Flex from '../../components/styled/Containers/Flex';
 import Grid from '../../components/styled/Containers/Grid';
-// import SearchBar from '../../components/SearchBar';
-// import Button from '../../components/Buttons/DefaultButton';
 import Label from '../../components/styled/Containers/Labels/index';
-// import Input from '../../components/styled/Inputs/InputText/Input';
-import { Link } from 'react-router-dom';
+import { Link, useParams } from 'react-router-dom';
 import InputSelect from '../../components/styled/Inputs/InputSelect/InputSelect';
-// import SearchBar from 'components/SearchBar';
-// import bordaPerfil from '../../images/lines/retanguloPerfil.svg';
-// import picIcon from '../../images/Icons/pickIcon.png';
-import picIcon from '../../images/Icons/pickIcon.svg';
+// import picIcon from '../../images/Icons/pickIcon.svg';
 import Img from 'components/styled/Images/Img';
 import DefaultButtonBlack from 'components/Buttons/DefaultButtonBlack';
 import EditarIcon from '../../images/Icons/editarIcon.png';
@@ -23,102 +16,89 @@ import MaskedInput from 'components/Inputs/MaskedInput';
 import * as yup from 'yup';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { useForm } from 'react-hook-form';
-import { desformataDataBanco, formataDataBanco } from '../../utils/data';
-import { unmaskValue } from 'utils/mask';
-import { maskRg } from '../../utils/rg';
-// import { useNavigate } from 'react-router-dom';
+import { useQuery } from '@tanstack/react-query';
+import { AxiosError } from 'axios';
+import { toast } from 'react-toastify';
+import { getUserById } from 'services/http/user';
+import User from 'types/User';
+import { ResponseErrors, parseErrors } from 'utils/parseErrors';
 
 interface UserData {
-  nomeCompleto: string;
-  rg: string;
-  cpfCnpj: string;
-  dataDeNascimento: string;
-  celular: string;
-  email: string;
-  password: string;
-  user: string;
+  name?: string;
+  rg?: string;
+  cpfCnpj?: string;
+  birthDate?: string;
+  phone?: string;
+  email?: string;
+  user?: string;
 }
 
 const UsuariosCadastrados = () => {
-  // const navigate = useNavigate();
+  const { id } = useParams();
 
-  const [nomeVisualizar, setnomeVisualizar] = useState('');
-  const [rgVisualizar, setrgVisualizar] = useState('');
-  const [cpfVisualizar, setcpfVisualizar] = useState('');
-  const [celularVisualizar, setcelularVisualizar] = useState('');
-  const [emailVisualizar, setemailVisualizar] = useState('');
-  const [userRole, setUserRole] = useState('user');
-  const [dataDeNacimentoVisualizar, setdataDeNacimentoVisualizar] =
-    useState('');
-
-  useEffect(() => {
-    setnomeVisualizar(localStorage.getItem('nomeVisualizar') || '');
-    setrgVisualizar(localStorage.getItem('rgVisualizar') || '');
-    setcpfVisualizar(localStorage.getItem('cpfVisualizar') || '');
-    setcelularVisualizar(localStorage.getItem('celularVisualizar') || '');
-    setemailVisualizar(localStorage.getItem('emailVisualizar') || '');
-    setdataDeNacimentoVisualizar(
-      localStorage.getItem('dataDeNacimentoVisualizar') || '',
-    );
-    setUserRole(localStorage.getItem('isSuperUserVisualizar') || '');
-  }, []);
-
-  // const [showSearchBarInMobile, setShowSearchBarInMobile] =
-  //   useState<boolean>(false);
-
-  // const handleSearchTerm = async (searchTerm: string) => {
-  //   try {
-  //     console.log(searchTerm);
-  //     // const response = await axios.get(`approval-panel?term${searchTerm}`)
-
-  //     // approvalItems(response.data)
-  //   } catch (error) {
-  //     // Handle response error
-  //   }
-  // };
+  const { data: userData, isLoading: isUserLoading } = useQuery<
+    Partial<User>,
+    AxiosError<ResponseErrors>,
+    Partial<User>
+  >(['getUserById'], () => getUserById(id!), {
+    onError: (error) => toast.error(parseErrors(error)),
+    refetchOnMount: 'always',
+  });
 
   const rules = yup.object().shape({
-    nomeCompleto: yup.string().required('Campo obrigatório.'),
+    name: yup.string().required('Campo obrigatório.'),
     rg: yup.string().required('Campo obrigatório.'),
     cpfCnpj: yup.string().required('Campo obrigatório.'),
-    dataDeNascimento: yup.string().required('Campo obrigatório.'),
-    celular: yup.string().required('Campo obrigatório.'),
+    birthDate: yup.string().required('Campo obrigatório.'),
+    phone: yup.string().required('Campo obrigatório.'),
     email: yup
       .string()
       .email('Digite um Email válido')
       .required('Campo obrigatório.'),
-    password: yup.string().required('Campo obrigatório.'),
     user: yup.string().required('Campo obrigatório.'),
   });
 
   const methods = useForm<UserData>({
     resolver: yupResolver(rules),
+    defaultValues: {
+      phone: userData?.mobile_number,
+      cpfCnpj: userData?.username,
+      birthDate: userData?.birth_date,
+      email: userData?.email,
+      name: userData?.name,
+      user: userData?.is_staff
+        ? 'staff'
+        : userData?.is_superuser
+        ? 'superuser'
+        : 'user',
+      rg: userData?.identity_document,
+    },
   });
 
-  const handleLogin: any = async (data: UserData) => {
-    const cnpjCpfMasked = unmaskValue(methods.getValues('cpfCnpj'));
-    const rgMasked = unmaskValue(methods.getValues('rg'));
-    const celularMasked = unmaskValue(methods.getValues('celular'));
-    const dataDeNascimentoMasked = formataDataBanco(
-      methods.getValues('dataDeNascimento'),
+  const userRole = methods.watch('user');
+
+  useEffect(() => {
+    if (!userData) return;
+
+    methods.setValue('phone', userData?.mobile_number);
+    methods.setValue('cpfCnpj', userData?.username);
+    methods.setValue('birthDate', userData?.birth_date);
+    methods.setValue('email', userData?.email);
+    methods.setValue('name', userData?.name);
+    methods.setValue(
+      'user',
+      userData?.is_staff
+        ? 'staff'
+        : userData?.is_superuser
+        ? 'superuser'
+        : 'user',
     );
+    methods.setValue('rg', userData?.identity_document);
+  }, [methods, userData]);
 
-    console.log(data);
-
-    try {
-      // navigate('/UsuariosCadastrados');
-
-      console.log('Aqui');
-      console.log(cnpjCpfMasked);
-      console.log(rgMasked);
-      console.log(celularMasked);
-      console.log(dataDeNascimentoMasked);
-    } catch (error) {
-      console.log(error);
-    }
-  };
-
-  return (
+  return isUserLoading ? (
+    <>Loading...</>
+  ) : (
     <Flex
       width="100%"
       overflowX="hidden"
@@ -152,26 +132,10 @@ const UsuariosCadastrados = () => {
         >
           Visualização de Usuário
         </Text>
-        {/* <Div
-          display={{ lg: 'flex', xsm: 'none', sm: 'none' }}
-          mt={{ xsm: '1rem', md: '0rem' }}
-        >
-          <SearchBar
-            handleSearch={handleSearchTerm}
-            activeOnMobile={setShowSearchBarInMobile}
-            isActiveOnMobile={showSearchBarInMobile}
-          />
-        </Div> */}
       </Flex>
-      <form onSubmit={methods.handleSubmit(handleLogin)} className="form">
+      <form className="form">
         <FlexGap
           width="100%"
-          // width={{
-          //   xxsm: '100%',
-          //   md: '100%',
-          //   lg: '115%',
-          //   xl: '180%',
-          // }}
           maxWidth="80rem"
           flexWrap={{
             xxsm: 'wrap',
@@ -181,8 +145,6 @@ const UsuariosCadastrados = () => {
             lg: 'nowrap',
           }}
           justifyContent="space-between"
-          // pl="5rem"
-          // pr="5rem"
         >
           <Div width="100%" display="inline-block">
             <Div>
@@ -192,14 +154,12 @@ const UsuariosCadastrados = () => {
                 </Text>
                 <FormInput
                   type="text"
-                  // name="nomeCompleto"
-                  value={nomeVisualizar}
                   width="100%"
                   backgroundColor="dark-primary-100"
                   label=""
                   register={methods.register}
-                  validationName="nomeCompleto"
-                  errors={methods.formState.errors?.nomeCompleto}
+                  validationName="name"
+                  errors={methods.formState.errors?.name}
                 />
               </Label>
             </Div>
@@ -210,8 +170,6 @@ const UsuariosCadastrados = () => {
                 </Text>
                 <MaskedInput
                   type="text"
-                  // name="rgSsp"
-                  value={maskRg(rgVisualizar)}
                   width="100%"
                   backgroundColor="dark-primary-100"
                   label=""
@@ -227,8 +185,6 @@ const UsuariosCadastrados = () => {
                 </Text>
                 <MaskedInput
                   type="text"
-                  // name="cnpjCpf"
-                  value={cpfVisualizar}
                   width="100%"
                   backgroundColor="dark-primary-100"
                   label={''}
@@ -249,15 +205,13 @@ const UsuariosCadastrados = () => {
                 </Text>
                 <MaskedInput
                   type="text"
-                  // name="dataDeNascimento"
-                  value={desformataDataBanco(dataDeNacimentoVisualizar)}
                   width="100%"
                   fontSize={{ xsm: '1rem', lg: '1rem' }}
                   backgroundColor="dark-primary-100"
                   label=""
                   register={methods.register}
-                  validationName="dataDeNascimento"
-                  errors={methods.formState.errors?.dataDeNascimento}
+                  validationName="birthDate"
+                  errors={methods.formState.errors?.birthDate}
                   mask={'00/00/0000'}
                 />
               </Label>
@@ -272,14 +226,12 @@ const UsuariosCadastrados = () => {
                 </Text>
                 <MaskedInput
                   type="text"
-                  // name="celular"
-                  value={celularVisualizar}
                   width="100%"
                   backgroundColor="dark-primary-100"
                   label=""
                   register={methods.register}
-                  validationName="celular"
-                  errors={methods.formState.errors?.celular}
+                  validationName="phone"
+                  errors={methods.formState.errors?.phone}
                   mask={'(00) 00000-0000'}
                 />
               </Label>
@@ -291,8 +243,6 @@ const UsuariosCadastrados = () => {
                 </Text>
                 <FormInput
                   type="text"
-                  // name="email"
-                  value={emailVisualizar}
                   width="100%"
                   backgroundColor="dark-primary-100"
                   label=""
@@ -302,7 +252,7 @@ const UsuariosCadastrados = () => {
                 />
               </Label>
             </Div>
-            <Div>
+            {/* <Div>
               <Grid
                 marginTop="1rem"
                 gridTemplateColumns={{
@@ -320,8 +270,6 @@ const UsuariosCadastrados = () => {
                   </Text>
                   <FormInput
                     type="text"
-                    // name="senha"
-                    // value={senhaVisualizar}
                     width="100%"
                     backgroundColor="dark-primary-100"
                     label=""
@@ -386,7 +334,7 @@ const UsuariosCadastrados = () => {
                   </Link>
                 </Grid>
               </Grid>
-            </Div>
+            </Div> */}
             <Div>
               <Label>
                 <Text fontSize="0.9rem" fontWeight="600" color="#353D49">
@@ -394,8 +342,6 @@ const UsuariosCadastrados = () => {
                 </Text>
                 <FormInput
                   type="text"
-                  // name="email"
-                  value="User"
                   width="100%"
                   backgroundColor="dark-primary-100"
                   label=""
@@ -412,7 +358,7 @@ const UsuariosCadastrados = () => {
               mb={{ xxsm: '2rem', xsm: '4rem', lg: '0' }}
             >
               <Link
-                to="/EditarUsuario"
+                to={`/EditarUsuario/${id}`}
                 style={{
                   display: 'flex',
                   textDecoration: 'none',
@@ -444,20 +390,6 @@ const UsuariosCadastrados = () => {
             alignItems="center"
           >
             <Div className="bordaPerfil">
-              {/* <Div
-              display={{ lg: 'block', xsm: 'none' }}
-              position="absolute"
-              top="14%"
-            >
-              <Img
-                src={bordaPerfil}
-                width="108%"
-                height="422px"
-                alt="bordaPerfil"
-                zIndex="0"
-              />
-            </Div> */}
-              {/* <Div marginLeft="4%" marginTop="2%"> */}
               <Text
                 as="span"
                 fontSize="0.9rem"
@@ -469,24 +401,23 @@ const UsuariosCadastrados = () => {
               >
                 Perfil do usuário
               </Text>
-              {/* </Div> */}
               <Grid gridTemplateColumns="130%">
                 <Div>
                   <Label>
                     <InputSelect
                       id={
-                        userRole === 'user'
-                          ? 'DivSelectPerfil'
-                          : 'DivdetalhestPerfilSelected'
+                        userRole === 'staff'
+                          ? 'DivdetalhestPerfilSelected'
+                          : 'DivSelectPerfil'
                       }
                       type="button"
                       textAlign="left"
                       disabled={true}
-                      name="Atendente"
+                      name="atendente"
                       value="Atendente"
                       fontSize={{ lg: '16px', xsm: '11px', xxsm: '11px' }}
                       width="76.5%"
-                      onClick={() => setUserRole('user')}
+                      onClick={() => methods.setValue('user', 'superuser')}
                     />
                   </Label>
                 </Div>
@@ -494,9 +425,9 @@ const UsuariosCadastrados = () => {
                   <Label>
                     <InputSelect
                       id={
-                        userRole === 'superuser'
-                          ? 'DivSelectPerfil'
-                          : 'DivdetalhestPerfilSelected'
+                        userRole === 'user'
+                          ? 'DivdetalhestPerfilSelected'
+                          : 'DivSelectPerfil'
                       }
                       disabled={true}
                       type="button"
@@ -505,7 +436,7 @@ const UsuariosCadastrados = () => {
                       value="Usuário"
                       fontSize={{ lg: '16px', xsm: '11px', xxsm: '11px' }}
                       width="76.5%"
-                      onClick={() => setUserRole('user')}
+                      onClick={() => methods.setValue('user', 'user')}
                     />
                   </Label>
                 </Div>
@@ -532,7 +463,6 @@ const UsuariosCadastrados = () => {
                 lg: '15rem',
               }}
               name="cadastrarUsuario"
-              // color="dark-primary-900"
             >
               VOLTAR
             </DefaultButtonBlack>

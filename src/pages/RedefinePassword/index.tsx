@@ -11,7 +11,6 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { useState } from 'react';
 import Flex from '../../components/styled/Containers/Flex';
 import Grid from '../../components/styled/Containers/Grid';
-import ImgOpacity from 'components/styled/Images/ImgOpacity';
 import background from '../../images/Icons/Group.png';
 import backgroundLightGreen from '../../images/Icons/backgroundLightGreen.png';
 import './index.css';
@@ -84,17 +83,19 @@ function RedefinePassword() {
           </Modal>
         </Background>
       ) : null}
-      <ImgOpacity
+      <Img
         src={background}
         zIndex="5"
         position="absolute"
         top="0"
         left="0"
+        opacity="0.5"
         className="main-background"
       />
-      <ImgOpacity
+      <Img
         src={backgroundLightGreen}
         alt=""
+        opacity="0.5"
         className="background-green"
       />
       <Grid

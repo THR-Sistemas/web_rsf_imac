@@ -1,5 +1,6 @@
 import { getAxios } from 'hooks/useAxios';
 import { ENDPOINTS } from 'services/endpoints';
+import { IPaginate } from 'types/Pagination';
 import User from 'types/User';
 
 export interface IUserPut {
@@ -14,10 +15,25 @@ export interface IUserPut {
   is_active?: boolean;
 }
 
+interface IGetAllUsersQuery {
+  limit?: number;
+  offset?: number;
+}
+
 export const getMyUser = async () => {
   const usersApi = getAxios();
 
   const response = await usersApi.get<any>(ENDPOINTS.myUser);
+
+  return response.data;
+};
+
+export const getAllUsers = async (query: IGetAllUsersQuery) => {
+  const usersApi = getAxios();
+
+  const response = await usersApi.get<IPaginate<User>>(ENDPOINTS.users, {
+    params: { ...query },
+  });
 
   return response.data;
 };
