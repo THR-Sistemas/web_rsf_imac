@@ -78,7 +78,7 @@ const SideBarMenu = () => {
           height="2rem"
           cursor="pointer"
         />
-        <Text as="p" fontWeight="bolder" ml="1rem" color="dark-primary-400">
+        <Text as="p" fontWeight="400" ml="1rem" color="dark-primary-400">
           Home
         </Text>
       </Flex>
@@ -101,7 +101,7 @@ const SideBarMenu = () => {
               height="2rem"
               cursor="pointer"
             />
-            <Text as="p" fontWeight="bolder" ml="1rem" color="dark-primary-400">
+            <Text as="p" fontWeight="400" ml="1rem" color="dark-primary-400">
               Propriedades
             </Text>
           </Flex>
@@ -121,7 +121,7 @@ const SideBarMenu = () => {
               height="2rem"
               cursor="pointer"
             />
-            <Text as="p" fontWeight="bolder" ml="1rem" color="dark-primary-400">
+            <Text as="p" fontWeight="400" ml="1rem" color="dark-primary-400">
               Central de Tarefas
             </Text>
           </Flex>
@@ -141,7 +141,7 @@ const SideBarMenu = () => {
               height="2rem"
               cursor="pointer"
             />
-            <Text as="p" fontWeight="bolder" ml="1rem" color="dark-primary-400">
+            <Text as="p" fontWeight="400" ml="1rem" color="dark-primary-400">
               Licenças
             </Text>
           </Flex>
@@ -161,7 +161,7 @@ const SideBarMenu = () => {
               height="2rem"
               cursor="pointer"
             />
-            <Text as="p" fontWeight="bolder" ml="1rem" color="dark-primary-400">
+            <Text as="p" fontWeight="400" ml="1rem" color="dark-primary-400">
               Cadastros
             </Text>
           </Flex>
@@ -197,14 +197,14 @@ const SideBarMenu = () => {
                 borderRadius="50%"
                 color="white"
                 style={{
-                  fontWeight: 'bolder',
+                  fontWeight: '400',
                   fontSize: '1rem',
                 }}
               >
                 {notificationsNumber}
               </Flex>
             )}
-            <Text as="p" fontWeight="bolder" ml="1rem" color="dark-primary-400">
+            <Text as="p" fontWeight="400" ml="1rem" color="dark-primary-400">
               Caixa de Entrada
             </Text>
           </Flex>
@@ -224,7 +224,7 @@ const SideBarMenu = () => {
               height="2rem"
               cursor="pointer"
             />
-            <Text as="p" fontWeight="bolder" ml="1rem" color="dark-primary-400">
+            <Text as="p" fontWeight="400" ml="1rem" color="dark-primary-400">
               Minhas Propriedades
             </Text>
           </Flex>
@@ -244,7 +244,7 @@ const SideBarMenu = () => {
               height="2rem"
               cursor="pointer"
             />
-            <Text as="p" fontWeight="bolder" ml="1rem" color="dark-primary-400">
+            <Text as="p" fontWeight="400" ml="1rem" color="dark-primary-400">
               Minhas Solicitações
             </Text>
           </Flex>
@@ -265,7 +265,7 @@ const SideBarMenu = () => {
               height="2rem"
               cursor="pointer"
             />
-            <Text as="p" fontWeight="bolder" ml="1rem" color="dark-primary-400">
+            <Text as="p" fontWeight="400" ml="1rem" color="dark-primary-400">
               Minhas Licenças
             </Text>
           </Flex>
@@ -292,7 +292,7 @@ const SideBarMenu = () => {
           <Text
             as="p"
             pt="0.5rem"
-            fontWeight="bolder"
+            fontWeight="400"
             ml="1rem"
             color="dark-primary-400"
           >

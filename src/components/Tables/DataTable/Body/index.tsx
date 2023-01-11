@@ -41,12 +41,13 @@ const Body = ({ columns, tableData }: Props) => {
               as="td"
               key={typeof value === 'function' ? Math.random() * 1000 : value}
               justifyContent="space-between"
+              alignItems="center"
               width={tableColumnWidthPercentage + '%'}
               cursor="pointer"
               style={{
                 wordWrap: 'break-word',
                 wordBreak: 'break-all',
-                fontWeight: 'bold',
+                fontWeight: '400',
               }}
             >
               {typeof value === 'function' ? value(row, index) : value}

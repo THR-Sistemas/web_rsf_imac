@@ -51,12 +51,13 @@ const RegisterPropertyForm = () => {
       }}
     >
       <Text
+        as="h1"
         mt="1rem"
-        fontSize="1.5rem"
+        fontSize="1.6rem"
         color="green-primary-700"
         textAlign="center"
       >
-        CADASTRAR PROPRIEDADE
+        Cadastrar Propriedade
       </Text>
       <FormProvider {...methods}>
         <Div

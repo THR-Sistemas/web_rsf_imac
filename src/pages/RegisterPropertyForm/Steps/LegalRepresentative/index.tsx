@@ -7,6 +7,7 @@ import Flex from 'components/styled/Containers/Flex';
 import Grid from 'components/styled/Containers/Grid';
 import Img from 'components/styled/Images/Img';
 import Text from 'components/styled/Texts/Text';
+import GridOwner from 'components/styled/Containers/GridOwner';
 import axios, { AxiosError } from 'axios';
 import { SupportTableEnum } from 'utils/enums/supportTable.enum';
 import { getSupportTable } from 'services/http/supportTable';
@@ -93,18 +94,18 @@ const LegalRepresentative = ({ methods }: Props) => {
   );
 
   return (
-    <Grid
+    <GridOwner
       height="100%"
       width="100%"
       gridTemplateRows="repeat(8, 5rem)"
       gridTemplateColumns="repeat(4, 1fr)"
-      mt="1rem"
+      mt="2rem"
     >
       <Div
         as="label"
         ml={{
           xsm: '0rem',
-          md: '1rem',
+          md: '0rem',
         }}
         gridColumn="1 / span 2"
       >
@@ -142,20 +143,21 @@ const LegalRepresentative = ({ methods }: Props) => {
         }}
         gridColumn="4 / span 1"
       >
-        <FormInput
+        <MaskedInput
           label="RG"
           register={register}
           validationName="legalRepresentative.identity_document"
           errors={
             methods.formState.errors?.legalRepresentative?.identity_document
           }
+          mask={'00.000.000-0'}
         />
       </Div>
       <Div
         as="label"
         ml={{
           xsm: '0rem',
-          md: '1rem',
+          md: '0rem',
         }}
         gridColumn="1 / span 3"
       >
@@ -190,7 +192,7 @@ const LegalRepresentative = ({ methods }: Props) => {
         as="label"
         ml={{
           xsm: '0rem',
-          md: '1rem',
+          md: '0rem',
         }}
         gridColumn="1 / span 1"
       >
@@ -237,7 +239,7 @@ const LegalRepresentative = ({ methods }: Props) => {
         as="label"
         ml={{
           xsm: '0rem',
-          md: '1rem',
+          md: '0rem',
         }}
         gridColumn="1 / span 1"
       >
@@ -267,7 +269,7 @@ const LegalRepresentative = ({ methods }: Props) => {
         as="label"
         ml={{
           xsm: '0rem',
-          md: '1rem',
+          md: '0rem',
         }}
         gridColumn="1 / span 2"
       >
@@ -315,7 +317,7 @@ const LegalRepresentative = ({ methods }: Props) => {
         gridColumn="1 / span 5"
         gridRow="6 / span 2"
         mt="1rem"
-        pl="1rem"
+        pl="0rem"
         overflow="auto"
       >
         <Text as="strong" fontSize="1.2rem" fontWeight="bolder">
@@ -338,7 +340,7 @@ const LegalRepresentative = ({ methods }: Props) => {
                     height="3.5rem"
                     alignItems="center"
                     bg="green-primary-200"
-                    opacity="0.5"
+                    opacity="1"
                     borderRadius="0.75rem"
                   >
                     <Img
@@ -392,7 +394,7 @@ const LegalRepresentative = ({ methods }: Props) => {
                   width="90%"
                   height="3.5rem"
                   bg="dark-primary-50"
-                  opacity="0.5"
+                  opacity="1"
                   borderRadius="0.75rem"
                 >
                   <Grid width="100%" gridTemplateColumns={'1fr 1fr'}>
@@ -449,7 +451,7 @@ const LegalRepresentative = ({ methods }: Props) => {
           })}
         </Flex>
       </Div>
-    </Grid>
+    </GridOwner>
   );
 };
 

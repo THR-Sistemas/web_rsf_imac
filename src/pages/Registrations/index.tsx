@@ -59,7 +59,8 @@ const Registrations = () => {
               xsm: '1.1rem',
               md: '1.25rem',
             }}
-            fontWeight="bolder"
+            fontWeight="700"
+            color="dark-primary-900"
           >
             Área (Divisão de Atendimento)
           </Text>
@@ -94,7 +95,8 @@ const Registrations = () => {
               xsm: '1.1rem',
               md: '1.25rem',
             }}
-            fontWeight="bolder"
+            fontWeight="700"
+            color="dark-primary-900"
           >
             Documentos
           </Text>
@@ -129,7 +131,8 @@ const Registrations = () => {
               xsm: '1.1rem',
               md: '1.25rem',
             }}
-            fontWeight="bolder"
+            fontWeight="700"
+            color="dark-primary-900"
           >
             Enquadramento de Atividades
           </Text>
@@ -164,7 +167,8 @@ const Registrations = () => {
               xsm: '1.1rem',
               md: '1.25rem',
             }}
-            fontWeight="bolder"
+            fontWeight="700"
+            color="dark-primary-900"
           >
             Instituição
           </Text>
@@ -199,7 +203,8 @@ const Registrations = () => {
               xsm: '1.1rem',
               md: '1.25rem',
             }}
-            fontWeight="bolder"
+            fontWeight="700"
+            color="dark-primary-900"
           >
             Tipos de Requerente
           </Text>
@@ -234,7 +239,8 @@ const Registrations = () => {
               xsm: '1.1rem',
               md: '1.25rem',
             }}
-            fontWeight="bolder"
+            fontWeight="700"
+            color="dark-primary-900"
           >
             Tipologia da Licença
           </Text>
@@ -269,7 +275,8 @@ const Registrations = () => {
               xsm: '1.1rem',
               md: '1.25rem',
             }}
-            fontWeight="bolder"
+            fontWeight="700"
+            color="dark-primary-900"
           >
             Usuários
           </Text>

@@ -14,6 +14,8 @@ const Navbar = () => {
   return (
     <>
       <Flex
+        // position="fixed"
+        // zIndex="100"
         as="nav"
         width="100vw"
         height="var(--navbar-height)"
@@ -31,24 +33,26 @@ const Navbar = () => {
         zIndex="999"
       >
         <Link to="profile">
-          <Div
+          {/* <Div
             ml="1.25rem"
             p="0.5rem"
             bg="green-primary-300"
             borderRadius="50%"
             cursor="pointer"
-          >
-            <Img
-              src="/images/user_icon.svg"
-              height="1.5rem"
-              width="1.5rem"
-              cursor="pointer"
-            />
-          </Div>
+          > */}
+          <Img
+            src="/images/perfil.svg"
+            height="2.2rem"
+            width="2.2rem"
+            cursor="pointer"
+            ml="1.25rem"
+          />
+          {/* </Div> */}
         </Link>
 
         <Text
           display={{
+            xxsm: 'none',
             xsm: 'none',
             md: 'inline-block',
           }}
@@ -60,19 +64,21 @@ const Navbar = () => {
         </Text>
         <Text
           display={{
+            xxsm: 'none',
             xsm: 'none',
             md: 'inline-block',
           }}
           ml="0.3rem"
           fontSize="1.1rem"
           color="white"
-          fontWeight="bolder"
+          fontWeight="600"
         >
           {user?.name}
         </Text>
         <Link to="/profile">
           <Img
             display={{
+              xxsm: 'none',
               xsm: 'none',
               md: 'inline-block',
             }}

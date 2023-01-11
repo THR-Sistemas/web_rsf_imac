@@ -90,7 +90,7 @@ const PropertyLicenses = () => {
 
       const pagination = {
         currentPage: pages.currentPage + 1,
-        totalPages: +response?.count / maxRowNumber,
+        totalPages: Math.ceil(+response?.count / maxRowNumber),
       };
 
       // if (orderBy) {
@@ -177,19 +177,21 @@ const PropertyLicenses = () => {
         <Div></Div>
         <DefaultButton
           width={{
-            xsm: '17rem',
-            sm: '19rem',
-            md: '23rem',
+            xsm: '19rem',
+            sm: '21rem',
+            md: '25rem',
           }}
           height="2.75rem"
-          bg="green-primary-300"
+          bg="green-primary-700"
           color="white"
           border="0px"
-          borderRadius="100px"
+          borderRadius="2rem"
+          letterSpacing="0.25rem"
+          fontWeight="100"
           fontSize={{
-            xsm: '1rem',
-            sm: '1.10rem',
-            md: '1.25rem',
+            xsm: '0.75rem',
+            sm: '0.75rem',
+            md: '0.9rem',
           }}
           cursor="pointer"
           onClick={() => navigate(`/properties/${id}/licenses/register`)}

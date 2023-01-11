@@ -8,9 +8,10 @@ const Div = styled(BaseContainer)`
   position: fixed;
   display: flex;
   justify-content: center;
-  align-itens: center;
+  align-items: center;
   min-height: 100vh;
   flex-direction: column;
+  z-index: 100;
 `;
 
 export default Div;

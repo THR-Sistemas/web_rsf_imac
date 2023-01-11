@@ -153,13 +153,13 @@ const LicenseType = () => {
           justifyContent="center"
           alignItems="center"
         >
-          <Text fontSize="1.8rem" textAlign="center" fontWeight="900">
+          <Text fontSize="1.8rem" textAlign="center" fontWeight="700">
             Tipologia da Licença:{' '}
             {selectedLicenseType?.id ? 'Edição' : 'Criação'}
           </Text>
 
           <Div mt="1.5rem">
-            <Text as="label" mt="1.5rem" fontWeight="bolder">
+            <Text as="label" mt="1.5rem" fontWeight="600">
               Tipologia da Licença
             </Text>
             <Input
@@ -182,7 +182,7 @@ const LicenseType = () => {
           </Div>
 
           <Div mt="1.5rem">
-            <Text as="label" mt="1.5rem" fontWeight="bolder">
+            <Text as="label" mt="1.5rem" fontWeight="600">
               Vigência (em dias)
             </Text>
             <Input

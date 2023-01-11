@@ -1,4 +1,4 @@
-import Div from '../../components/styled/Containers/Div';
+// import Div from '../../components/styled/Containers/Div';
 import DivCenter from '../../components/styled/Containers/CenterDiv';
 import Text from '../../components/styled/Texts/Text';
 import Flex from '../../components/styled/Containers/Flex';
@@ -6,30 +6,26 @@ import './meu.css';
 // import SearchBar from '../../components/SearchBar';
 import Button from '../../components/Buttons/DefaultButton';
 import Usuario from './usuariocomponente/usuario';
-import React, { useEffect, useState } from 'react';
-import axios from 'axios';
+import React from 'react';
+import { AxiosError } from 'axios';
 import { Link } from 'react-router-dom';
+import { useQuery } from '@tanstack/react-query';
+import User from 'types/User';
+import { IPaginate } from 'types/Pagination';
+import { toast } from 'react-toastify';
+import { getAllUsers } from 'services/http/user';
+import { ResponseErrors, parseErrors } from 'utils/parseErrors';
+import { unmaskValue } from 'utils/mask';
 
 const UsuariosCadastrados = () => {
-  const [consulta, setConsulta] = useState(true);
-  const [users, setsetUsers] = useState([]);
-
-  useEffect(() => {
-    if (consulta) {
-      try {
-        axios
-          .get('https://crm.justutorial.com.br/api/users/?limit=999')
-          .then((response) => {
-            setsetUsers(response.data.results);
-          });
-        setConsulta(false);
-      } catch (error) {
-        console.log(error);
-      }
-    }
-  }, [consulta]);
-
-  // console.log(users);
+  const { data: userList, isLoading: areUsersLoading } = useQuery<
+    IPaginate<User>,
+    AxiosError<ResponseErrors>,
+    IPaginate<User>
+  >(['getAllUsers'], () => getAllUsers({ limit: 999, offset: 0 }), {
+    onError: (error) => toast.error(parseErrors(error)),
+    refetchOnMount: 'always',
+  });
 
   // const [showSearchBarInMobile, setShowSearchBarInMobile] =
   //   useState<boolean>(false);
@@ -44,8 +40,10 @@ const UsuariosCadastrados = () => {
   //   }
   // };
 
-  return (
-    <DivCenter width="100%" px="1.25rem">
+  return areUsersLoading ? (
+    <>Loading...</>
+  ) : (
+    <DivCenter width="100%">
       <Flex
         width="100%"
         my="1rem"
@@ -61,6 +59,7 @@ const UsuariosCadastrados = () => {
           as="h1"
           color="green-primary-700"
           fontSize={{
+            xxsm: '1.2rem',
             xsm: '1.5rem',
             sm: '1.7rem',
             lg: '2rem',
@@ -80,21 +79,27 @@ const UsuariosCadastrados = () => {
             />
           </Div> */}
       </Flex>
-      {users.map((i) => (
-        <Usuario usuario={i} />
+      {userList?.results?.map((res, index) => (
+        <Usuario name={res.name} id={unmaskValue(res.username)} key={index} />
       ))}
-      <Div marginTop="4%">
+      <Flex marginTop="1rem">
         <Link to="/CadastrarUsuario">
           <Button
             backgroundColor="green-primary-300"
             type="submit"
-            width="250px"
+            width={{
+              xxsm: '10rem',
+              xsm: '10rem',
+              sm: '10rem',
+              md: '12rem',
+              lg: '15rem',
+            }}
             name="cadastrarUsuario"
           >
             CADASTRAR
           </Button>
         </Link>
-      </Div>
+      </Flex>
     </DivCenter>
   );
 };

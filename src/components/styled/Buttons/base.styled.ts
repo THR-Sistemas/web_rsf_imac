@@ -5,11 +5,17 @@ import {
   layout,
   border,
   space,
+  letterSpacing,
+  padding,
+  fontWeight,
   FontSizeProps,
   ColorProps,
   LayoutProps,
   SpaceProps,
   BorderProps,
+  LetterSpacingProps,
+  PaddingProps,
+  FontWeightProps,
 } from 'styled-system';
 
 interface Props {
@@ -17,13 +23,24 @@ interface Props {
 }
 
 const BaseButton = styled.button<
-  ColorProps & FontSizeProps & LayoutProps & SpaceProps & BorderProps & Props
+  ColorProps &
+    FontSizeProps &
+    LayoutProps &
+    SpaceProps &
+    BorderProps &
+    LetterSpacingProps &
+    PaddingProps &
+    FontWeightProps &
+    Props
 >`
 ${layout}
 ${border}
 ${space}
 ${color}
 ${fontSize}
+${letterSpacing}
+${padding}
+${fontWeight}
 cursor: ${(props: Props) => props.cursor ?? 'default'}
 `;
 

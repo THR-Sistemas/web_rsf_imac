@@ -53,7 +53,10 @@ const PersonalLicenses = () => {
     if (!isMobile) {
       return (
         <Link to={`/${row.id}`}>
-          <img src="/images/document_download_icon.svg"></img>
+          <img
+            src="/images/document_download_icon.svg"
+            alt="Download icon"
+          ></img>
         </Link>
       );
     }
@@ -98,7 +101,7 @@ const PersonalLicenses = () => {
           proccessNumber: '000000000000',
           dueDate: '10/10/2022',
           license: displayLinkColumn,
-          status: 'Vigente',
+          status: 'Vencida',
           requestRenewal: displayRequestRenewalColumn,
         };
 
@@ -151,7 +154,7 @@ const PersonalLicenses = () => {
             }}
             textAlign="center"
           >
-            MINHAS LICENÇAS
+            Minhas Licenças
           </Text>
 
           <Flex alignItems="center" mt={{ xsm: '1rem', md: '0rem' }}>
