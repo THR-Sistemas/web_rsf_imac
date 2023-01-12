@@ -92,6 +92,7 @@ const Properties = () => {
           bg="green-primary-200"
           color="white"
           fontSize={{
+            xxsm: '0.75rem',
             xsm: '0.75rem',
             sm: '0.75rem',
             md: '0.9rem',
@@ -114,6 +115,7 @@ const Properties = () => {
         color="white"
         border="0px"
         fontSize={{
+          xxsm: '0.75rem',
           xsm: '0.75rem',
           sm: '0.75rem',
           md: '0.9rem',
@@ -181,6 +183,7 @@ const Properties = () => {
           my="1rem"
           justifyContent="space-between"
           flexDirection={{
+            xxsm: 'column',
             xsm: 'column',
             md: 'row',
           }}
@@ -195,6 +198,7 @@ const Properties = () => {
               xl: '15rem',
             }}
             fontSize={{
+              xxsm: '1.2rem',
               xsm: '1.5rem',
               sm: '1.7rem',
               lg: '2rem',
@@ -204,7 +208,10 @@ const Properties = () => {
             {user?.is_superuser ? 'Propriedades' : 'Minhas Propriedades'}
           </Text>
 
-          <Flex alignItems="center" mt={{ xsm: '1rem', md: '0rem' }}>
+          <Flex
+            alignItems="center"
+            mt={{ xxsm: '1rem', xsm: '1rem', md: '0rem' }}
+          >
             <SearchBar
               handleSearch={handleSearchTerm}
               activeOnMobile={setShowSearchBarInMobile}
@@ -236,6 +243,7 @@ const Properties = () => {
         justifyContent="center"
         mt="1.25rem"
         mb={{
+          xxsm: '1rem',
           xsm: '1rem',
           md: '0rem',
         }}
@@ -243,6 +251,7 @@ const Properties = () => {
         <Div></Div>
         <DefaultButton
           width={{
+            xxsm: '12rem',
             xsm: '18rem',
             sm: '20rem',
             md: '26rem',
@@ -253,6 +262,7 @@ const Properties = () => {
           border="0px"
           borderRadius="2rem"
           fontSize={{
+            xxsm: '0.75rem',
             xsm: '0.75rem',
             sm: '0.75rem',
             md: '0.9rem',
@@ -271,6 +281,7 @@ const Properties = () => {
           right="2rem"
           bottom="1rem"
           display={{
+            xxsm: 'none',
             xsm: 'none',
             md: 'inline',
           }}

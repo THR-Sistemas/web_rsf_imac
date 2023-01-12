@@ -91,22 +91,30 @@ const RegisterProperty = () => {
         <Text
           as="h1"
           mt={{
+            xxsm: '1rem',
             xsm: '1rem',
             '2xl': '2rem',
           }}
           color="green-primary-600"
           textAlign="center"
+          fontSize={{
+            xxsm: '1.2rem',
+            xsm: '1.2rem',
+            md: '2rem',
+          }}
         >
           Cadastrar Propriedade
         </Text>
         <Text
           as="h2"
           mt={{
+            xxsm: '1rem',
             xsm: '1rem',
             xl: '1.5rem',
             '2xl': '2.125rem',
           }}
           mb={{
+            xxsm: '1.5rem',
             xsm: '1.5rem',
             sm: '1.80rem',
             md: '2rem',
@@ -116,6 +124,11 @@ const RegisterProperty = () => {
           }}
           fontWeight="700"
           textAlign="center"
+          fontSize={{
+            xxsm: '0.75rem',
+            xsm: '0.75rem',
+            md: '1.5rem',
+          }}
         >
           Tipo da Propriedade
         </Text>
@@ -124,7 +137,7 @@ const RegisterProperty = () => {
           <Flex
             width="100%"
             justifyContent="center"
-            px={{ xsm: '0.75rem', md: '0rem' }}
+            px={{ xxsm: '0.5rem', xsm: '0.75rem', md: '0rem' }}
           >
             <Div
               id="image_holder__container"
@@ -136,12 +149,14 @@ const RegisterProperty = () => {
                   : ''
               }`}
               width={{
+                xxsm: '5rem',
                 xsm: '12rem',
                 md: '16rem',
                 xl: '19rem',
                 '2xl': '22rem',
               }}
               height={{
+                xxsm: '8rem',
                 xsm: '10rem',
                 md: '12rem',
                 lg: '14rem',
@@ -168,6 +183,7 @@ const RegisterProperty = () => {
                 justifyContent="center"
                 alignItems="center"
                 backgroundSize="cover"
+                backgroundPosition="center"
                 backgroundRepeat="no-repeat"
                 backgroundImage="url('/images/rural_background-verde.png')"
                 cursor="pointer"
@@ -202,12 +218,14 @@ const RegisterProperty = () => {
                   : ''
               }`}
               width={{
+                xxsm: '5rem',
                 xsm: '12rem',
                 md: '16rem',
                 xl: '19rem',
                 '2xl': '22rem',
               }}
               height={{
+                xxsm: '8rem',
                 xsm: '10rem',
                 md: '12rem',
                 lg: '14rem',
@@ -238,6 +256,7 @@ const RegisterProperty = () => {
                 justifyContent="center"
                 alignItems="center"
                 backgroundSize="cover"
+                backgroundPosition="center"
                 backgroundRepeat="no-repeat"
                 backgroundImage="url('/images/city_background-cinza.png')"
                 cursor="pointer"
@@ -273,6 +292,7 @@ const RegisterProperty = () => {
           >
             <Flex
               flexDirection={{
+                xxsm: 'column',
                 xsm: 'column',
                 md: 'row',
               }}
@@ -285,7 +305,11 @@ const RegisterProperty = () => {
                     </Text>
                     <FormInput
                       type="text"
-                      width="33rem"
+                      width={{
+                        xxsm: '12rem',
+                        xsm: '33rem',
+                        md: '33rem',
+                      }}
                       height="2.5rem"
                       border="1px solid #DCDCDC"
                       borderRadius="0.6rem"
@@ -300,10 +324,12 @@ const RegisterProperty = () => {
                   <Flex
                     as="label"
                     mt={{
+                      xxsm: '1rem',
                       xsm: '1rem',
                       md: '0rem',
                     }}
                     ml={{
+                      xxsm: '0rem',
                       xsm: '0rem',
                       md: '1rem',
                     }}
@@ -315,7 +341,11 @@ const RegisterProperty = () => {
                     <MaskedInput
                       label=""
                       type="text"
-                      width="24rem"
+                      width={{
+                        xxsm: '12rem',
+                        xsm: '24rem',
+                        md: '24rem',
+                      }}
                       height="2.5rem"
                       border="1px solid #DCDCDC"
                       borderRadius="0.6rem"
@@ -360,13 +390,19 @@ const RegisterProperty = () => {
             {(propertyType.URBAN || propertyType.RURAL) && (
               <Div mt="1.75rem">
                 <DefaultButton
-                  width="20rem"
+                  width={{
+                    xxsm: '12rem',
+                    xsm: '18rem',
+                    sm: '20rem',
+                    md: '20rem',
+                  }}
                   height="2.5rem"
                   bg="green-primary-300"
                   border="0px"
                   borderRadius="2rem"
                   color="white"
                   fontSize={{
+                    xxsm: '0.75rem',
                     xsm: '0.75rem',
                     sm: '0.75rem',
                     md: '0.9rem',
@@ -386,6 +422,7 @@ const RegisterProperty = () => {
               right="2rem"
               bottom="0.7rem"
               display={{
+                xxsm: 'none',
                 xsm: 'none',
                 md: 'inline',
               }}

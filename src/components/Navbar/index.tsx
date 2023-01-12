@@ -23,6 +23,7 @@ const Navbar = () => {
         bg="dark-primary-100"
         alignItems="center"
         pl={{
+          xxsm: '0',
           xsm: '0',
         }}
         backgroundImage="url('/images/navbar_icon.svg')"

@@ -41,11 +41,11 @@ code {
   transition: all 0.5s;
 }
 
-.scale__to_right {
+/* .scale__to_right {
   transform: scale(1.2) translateX(3.75rem);
   position: relative;
   z-index: 100;
-}
+} */
 
 .scale__to_left {
   transform: scale(1.2) translateX(-3.75rem);
