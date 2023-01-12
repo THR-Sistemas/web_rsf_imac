@@ -1,12 +1,11 @@
+/* eslint-disable @typescript-eslint/no-unused-vars */
 import React, { useState, useEffect, useContext } from 'react';
 import * as yup from 'yup';
-// import { InputLogin } from 'assets/styles';
 import './index.css';
 import axios from 'axios';
 import Ellipse from 'images/ellipse/Ellipse.png';
 import ImacLogo from 'images/imacLogo.svg';
 // import BackgroundYellow from 'images/background-amarelo.svg';
-// import ImacLogo from 'components/IMAC/imacLogo';
 import { Link, useNavigate } from 'react-router-dom';
 import Div from 'components/styled/Containers/Div';
 import x from 'images/Icons/x.png';
@@ -20,19 +19,20 @@ import Flex from 'components/styled/Containers/Flex';
 import { useForm } from 'react-hook-form';
 import { unmaskValue } from 'utils/mask';
 import { yupResolver } from '@hookform/resolvers/yup';
-import FormInputPassword from 'components/Inputs/FormInputPassword';
-import MaskedInputSignIn from 'components/Inputs/MaskedInputSignIn';
-import TextPointer from 'components/styled/Texts/TextPointer';
+import TextPointer from '../../components/styled/Texts/TextPointer';
 import Img from 'components/styled/Images/Img';
-import FlexGap from 'components/styled/Containers/FlexGap';
+import FlexGap from '../../components/styled/Containers/FlexGap';
 import Input from 'components/styled/Inputs/InputText/Input';
 import { validateCPF } from 'validations-br';
 import { validateCNPJ } from 'validations-br/lib/validations/validateCNPJ';
+import MaskedInput from 'components/Inputs/MaskedInput';
+import FormInput from 'components/Inputs/FormInput';
 
 interface ILogin {
   cpfCnpj: string;
   cpfCnpjRecuperacao: string;
   password: string;
+  rememberMe: boolean;
 }
 
 function SingIn() {
@@ -60,15 +60,8 @@ function SingIn() {
         'Digite um CPF ou CNPJ válido',
         (value) => validateCPF(value || '') || validateCNPJ(value || ''),
       ),
-    cpfCnpjRecuperacao: yup
-      .string()
-      .required('Campo obrigatório.')
-      .test(
-        'is-cpfCnpj',
-        'Digite um CPF ou CNPJ válido',
-        (value) => validateCPF(value || '') || validateCNPJ(value || ''),
-      ),
     password: yup.string().required('Campo obrigatório.'),
+    rememberMe: yup.boolean(),
   });
 
   const methods = useForm<ILogin>({
@@ -98,30 +91,23 @@ function SingIn() {
   const handleLogin = async () => {
     const cnpj = unmaskValue(methods.getValues('cpfCnpj'));
     const password = methods.getValues('password');
+    const rememberMe = methods.getValues('rememberMe');
 
-    if (cnpj && password) {
-      try {
-        const isLoggedIn = await login(cnpj, password);
+    try {
+      const isLoggedIn = await login(cnpj, password, rememberMe);
 
-        if (isLoggedIn) {
-          navigate('/');
-          return;
-        }
-        setShowInvalidCredentialsMessage(true);
-      } catch (error) {
-        console.log(error);
+      if (isLoggedIn) {
+        navigate('/');
+        return;
       }
+      setShowInvalidCredentialsMessage(true);
+    } catch (error) {
+      console.log(error);
     }
   };
 
   useEffect(() => {
-    // console.log('aqui2');
     const cpfRecuperacaoTosend = localStorage.getItem('cpfRecuperacao');
-    // const cpfRecuperacaoTosend = methods.getValues('cpfCnpjRecuperacao');
-    console.log(cpfRecuperacaoTosend);
-
-    // setcpfRecuperacao(cpfRecuperacaoTosend);
-    // console.log(cpfRecuperacao);
 
     if (envioAutorizado) {
       axios
@@ -293,7 +279,6 @@ function SingIn() {
                     }}
                   >
                     <Div>
-                      {/* <ImacLogo footerLogo="true" /> */}
                       <Img
                         src={ImacLogo}
                         alt="Logo Imac"
@@ -304,7 +289,7 @@ function SingIn() {
                       <Text fontWeight="500" fontSize="1rem" marginTop="1rem">
                         CPF / CNPJ
                       </Text>
-                      <MaskedInputSignIn
+                      <MaskedInput
                         label=""
                         type="text"
                         register={methods.register}
@@ -328,11 +313,12 @@ function SingIn() {
                         bg="dark-primary-50"
                         fontSize="1.2rem"
                         textAlign="center"
+                        errorStyles={{ fontWeight: '600', textAlign: 'center' }}
                       />
                       <Text fontWeight="500" fontSize="1rem" marginTop="1rem">
                         SENHA
                       </Text>
-                      <FormInputPassword
+                      <FormInput
                         label=""
                         type="password"
                         register={methods.register}
@@ -351,6 +337,7 @@ function SingIn() {
                         borderRadius="0.5rem"
                         bg="dark-primary-50"
                         textAlign="center"
+                        errorStyles={{ fontWeight: '600', textAlign: 'center' }}
                       />
                       {showInvalidCredentialsMessage && (
                         <>
@@ -395,7 +382,11 @@ function SingIn() {
                           lg: '2rem',
                         }}
                       >
-                        <input className="checkbox" type="checkbox" />
+                        <input
+                          className="checkbox"
+                          type="checkbox"
+                          {...methods.register('rememberMe')}
+                        />
                         <Text
                           className="rememberData"
                           marginTop="1rem"
@@ -428,8 +419,8 @@ function SingIn() {
 
                   <Div position="relative" marginTop="1rem">
                     <ButtonLogin
+                      type="submit"
                       name="ENTRAR"
-                      onClick={handleLogin}
                       fontSize={{
                         xsm: '0.75rem',
                         sm: '0.75rem',

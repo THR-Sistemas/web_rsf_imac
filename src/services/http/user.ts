@@ -1,5 +1,7 @@
 import { getAxios } from 'hooks/useAxios';
 import { ENDPOINTS } from 'services/endpoints';
+import { IPaginate } from 'types/Pagination';
+import User from 'types/User';
 
 export interface IUserPut {
   name?: string;
@@ -13,6 +15,11 @@ export interface IUserPut {
   is_active?: boolean;
 }
 
+interface IGetAllUsersQuery {
+  limit?: number;
+  offset?: number;
+}
+
 export const getMyUser = async () => {
   const usersApi = getAxios();
 
@@ -21,22 +28,42 @@ export const getMyUser = async () => {
   return response.data;
 };
 
-export const putUser = async (username: string, dataToChange: IUserPut) => {
+export const getAllUsers = async (query: IGetAllUsersQuery) => {
   const usersApi = getAxios();
 
-  const response = await usersApi.put<any>(
-    ENDPOINTS.putUser(username),
-    dataToChange,
-  );
-  console.log('response no services', response);
+  const response = await usersApi.get<IPaginate<User>>(ENDPOINTS.users, {
+    params: { ...query },
+  });
 
   return response.data;
 };
 
-export const newUser = async (userBody: any) => {
+export const getUserById = async (id: string) => {
   const usersApi = getAxios();
 
-  const response = await usersApi.post<any>(ENDPOINTS.users, userBody);
+  const response = await usersApi.get<Partial<User>>(ENDPOINTS.getUserById(id));
+
+  return response.data;
+};
+
+export const putUser = async (username: string, dataToChange: IUserPut) => {
+  const usersApi = getAxios();
+
+  const response = await usersApi.put<Partial<User>>(
+    ENDPOINTS.putUser(username),
+    dataToChange,
+  );
+
+  return response.data;
+};
+
+export const newUser = async (userBody: Partial<User>) => {
+  const usersApi = getAxios();
+
+  const response = await usersApi.post<Partial<User>>(
+    ENDPOINTS.users,
+    userBody,
+  );
 
   return response.data;
 };

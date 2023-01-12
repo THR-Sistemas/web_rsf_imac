@@ -8,8 +8,6 @@ import HomeRequester from './HomeRequester';
 const Home = () => {
   const { user } = useContext(AuthContext);
 
-  console.log(user);
-
   return (
     <Div px="1rem">
       <Text

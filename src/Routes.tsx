@@ -56,8 +56,8 @@ function Routing() {
             path="/UsuariosCadastrados"
             element={<UsuariosCadastrados />}
           />
-          <Route path="/DetalhesUsuario" element={<DetalhesUsuario />} />
-          <Route path="/EditarUsuario" element={<EditarUsuario />} />
+          <Route path="/DetalhesUsuario/:id" element={<DetalhesUsuario />} />
+          <Route path="/EditarUsuario/:id" element={<EditarUsuario />} />
           <Route path="/CadastrarUsuario" element={<CadastrarUsuario />} />
 
           <Route path="/registrations">

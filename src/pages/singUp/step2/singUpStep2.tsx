@@ -1,22 +1,12 @@
 import Text from '../../../components/styled/Texts/Text';
-// import profileDataBackgroud from '../../../images/Icons/halfProfile.png';
 import profileDataBackgroud from '../../../images/Icons/Frame.svg';
 import Button from '../../../components/Buttons/DefaultButton';
 import Div from '../../../components/styled/Containers/Div';
-// import Input from '../../../components/styled/Inputs/InputText/Input';
 import H2 from '../../../components/styled/Texts/H2';
-import Modal from '../../../components/styled/Containers/Modal';
-import Background from '../../../components/styled/Containers/Background';
-import Ok from '../../../images/Icons/Ok.png';
-import x from '../../../images/Icons/x.png';
-import { Link, useNavigate } from 'react-router-dom';
-import { useCallback, useEffect, useState } from 'react';
+import { useNavigate, useLocation } from 'react-router-dom';
 import Flex from '../../../components/styled/Containers/Flex';
 import Grid from '../../../components/styled/Containers/Grid';
-// import Picture from '../../../components/Picture/ index';
 import { newUser } from 'services/http/user';
-import { unmaskValue } from 'utils/mask';
-import ImgOpacity from 'components/styled/Images/ImgOpacity';
 import background from '../../../images/Icons/Group.png';
 import backgroundLightGreen from '../../../images/Icons/backgroundLightGreen.png';
 import '../index.css';
@@ -25,136 +15,100 @@ import FormInput from 'components/Inputs/FormInput';
 import * as yup from 'yup';
 import { useForm } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
-import { formataDataBanco } from 'utils/data';
+import { ISignInForm1 } from '..';
+import User from 'types/User';
+import { useMutation } from '@tanstack/react-query';
+import { AxiosError } from 'axios';
+import { toast } from 'react-toastify';
+import { ResponseErrors, parseErrors } from 'utils/parseErrors';
+import Swal from 'sweetalert2';
+import withReactContent from 'sweetalert2-react-content';
+import { format } from 'date-fns';
 
 interface IForm {
-  senha: string;
-  validaSenha: string;
+  password: string;
+  validatePassword: string;
 }
 
 function SingUp2() {
   const navigate = useNavigate();
-  const [showModal, setShowModal] = useState(false);
-  const [password /*,setPassword*/] = useState('');
-  const [confirmPassword /*,setConfirmPassword*/] = useState('');
-  const [creationAuthorized, setCreationAuthorized] = useState(false);
+  const { state } = useLocation();
 
-  const validarSenha = () => {
-    if (password === confirmPassword) {
-      localStorage.setItem('password', password);
-      return true;
-    }
+  const MySwal = withReactContent(Swal);
 
-    return false;
-  };
-
-  const postToApi = useCallback(async (dataForApi: any) => {
-    console.log(dataForApi);
-    await newUser(dataForApi);
-  }, []);
-
-  useEffect(() => {
-    const cnpjCpf = localStorage.getItem('cnpjcpf');
-    const nomeCompleto = localStorage.getItem('nomecompleto');
-    const rgSsp = localStorage.getItem('rgssp');
-    const dataDeNascimento = localStorage.getItem('datadenascimento');
-    const celular = localStorage.getItem('telefone');
-    const email = localStorage.getItem('email');
-    const senha = localStorage.getItem('password');
-    // const ssptosend = localStorage.getItem('ssp');
-
-    const dataCreation = {
-      username: unmaskValue(cnpjCpf!),
-      password: senha,
-      name: nomeCompleto,
-      email: email,
-      identity_document: unmaskValue(rgSsp!),
-      // ssp: ssptosend,
-      birth_date: formataDataBanco(dataDeNascimento!),
-      mobile_number: unmaskValue(celular!),
-      is_superuser: false,
-    };
-
-    if (creationAuthorized) {
-      console.log(dataCreation);
-      postToApi(dataCreation);
-      setShowModal(true);
-
-      setTimeout(() => {
-        setShowModal(false);
-
-        navigate(`/login`);
-      }, 1900);
-    }
-  }, [creationAuthorized, navigate, postToApi]);
-
-  // const cadastrarSenha = () => {
-  //   if (validarSenha()) {
-  //     setCreationAuthorized(true);
-  //   }
-
-  //   // navigate(`/login`);
-  // };
-
-  const handleLogin: any = async (data: IForm) => {
-    try {
-      console.log(data);
-      // cadastrarSenha();
-      if (validarSenha()) {
-        setCreationAuthorized(true);
-      }
-      console.log('Aqui');
-    } catch (error) {
-      console.log(error);
-    }
-  };
-
-  const rules = yup.object().shape({
-    senha: yup.string().required('Campo obrigatório.'),
-    validaSenha: yup.string().required('Campo obrigatório.'),
+  const { mutate: createUserMutation } = useMutation<
+    Partial<User>,
+    AxiosError<ResponseErrors>,
+    Partial<User>
+  >((user) => newUser(user), {
+    onSuccess: () => {
+      MySwal.fire({
+        title: <p>Cadastro realizado com sucesso!</p>,
+        icon: 'success',
+        showConfirmButton: true,
+        didClose: () => {
+          navigate('/login');
+        },
+      });
+    },
+    onError: (error) => {
+      toast.error(parseErrors(error));
+    },
   });
 
-  const methods = useForm<IForm>({
+  const rules = yup.object().shape({
+    password: yup.string().required('Campo obrigatório.'),
+    validatePassword: yup
+      .string()
+      .required('Campo obrigatório.')
+      .test(
+        'are-passwords-equal',
+        'As senhas devem ser iguais!',
+        (value, { parent }) => {
+          return value === parent?.password;
+        },
+      ),
+  });
+
+  const {
+    register,
+    handleSubmit,
+    formState: { errors },
+  } = useForm<IForm>({
     resolver: yupResolver(rules),
   });
 
+  const onSubmit = async (data: IForm) => {
+    const step1: ISignInForm1 = state;
+
+    const formattedDataForApi: Partial<User> = {
+      ...data,
+      username: step1.cpfCnpj,
+      name: step1.name,
+      email: step1.email,
+      identity_document: step1.rg,
+      birth_date: format(new Date(step1.birthDate), 'yyyy-MM-dd'),
+      mobile_number: step1.phone,
+    };
+
+    createUserMutation(formattedDataForApi);
+  };
+
   return (
     <>
-      {showModal ? (
-        <Background>
-          <Modal>
-            <Div position="absolute" right="3%" top="3%">
-              <Link
-                style={{
-                  top: '10%',
-                  color: '#71cd8c',
-                  textDecoration: 'none',
-                }}
-                to="/login"
-              >
-                <img src={x} height="10px" alt="ok" />
-              </Link>
-            </Div>
-            <Div>
-              <img src={Ok} height="80px" alt="ok" />
-            </Div>
-            <Div>
-              <H2 color="dark-primary-900">Cadastro realizado com sucesso</H2>
-            </Div>
-          </Modal>
-        </Background>
-      ) : null}
-      <ImgOpacity
+      <Img
         src={background}
         zIndex="5"
         position="absolute"
         top="0"
         left="0"
+        opacity="0.5"
         className="main-background"
       />
-      <ImgOpacity
+      <Img
         src={backgroundLightGreen}
         alt=""
+        opacity="0.5"
         className="background-green"
       />
       <Grid
@@ -177,7 +131,7 @@ function SingUp2() {
         }}
         m="0.5rem"
       >
-        <form onSubmit={methods.handleSubmit(handleLogin)}>
+        <form onSubmit={handleSubmit(onSubmit)}>
           <Flex
             as="main"
             flexDirection="column"
@@ -200,8 +154,6 @@ function SingUp2() {
               lg: '10rem',
               xl: '15rem',
             }}
-            // marginTop="100px"
-            // height="600px"
           >
             <Flex
               alignItems="center"
@@ -215,8 +167,6 @@ function SingUp2() {
                 <H2
                   color="green-primary-700"
                   fontSize={{
-                    // xxsm: '0.9rem',
-                    // xsm: '0.9rem',
                     sm: '1.5rem',
                     md: '2rem',
                   }}
@@ -253,19 +203,16 @@ function SingUp2() {
                     Senha
                   </Text>
                   <FormInput
-                    type="text"
+                    type="password"
                     label=""
                     width={{
                       xxsm: '87%',
                       xsm: '88%',
                       md: '90%',
                     }}
-                    register={methods.register}
-                    validationName="senha"
-                    errors={methods.formState.errors?.senha}
-                    // name="password"
-                    // onChange={(e) => setPassword(e.target.value)}
-                    // value={password}
+                    register={register}
+                    validationName="password"
+                    errors={errors?.password}
                   />
                 </Div>
                 <Div
@@ -286,19 +233,16 @@ function SingUp2() {
                     Confirme sua senha
                   </Text>
                   <FormInput
-                    type="text"
+                    type="password"
                     label=""
                     width={{
                       xxsm: '87%',
                       xsm: '88%',
                       md: '90%',
                     }}
-                    register={methods.register}
-                    validationName="validaSenha"
-                    errors={methods.formState.errors?.validaSenha}
-                    // name="validaSenha"
-                    // onChange={(e) => setConfirmPassword(e.target.value)}
-                    // value={confirmPassword}
+                    register={register}
+                    validationName="validatePassword"
+                    errors={errors?.validatePassword}
                   />
                 </Div>
                 <Button
@@ -306,8 +250,6 @@ function SingUp2() {
                   backgroundColor="green-primary-700"
                   width="14rem"
                   fontSize="0.9rem"
-                  // onClick={cadastrarSenha}
-                  // marginLeft="60%"
                   mt="1rem"
                 >
                   CONCLUIR

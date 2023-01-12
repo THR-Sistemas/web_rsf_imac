@@ -12,15 +12,32 @@ export const AuthProvider = ({ children }: { children: JSX.Element }) => {
   > | null>(null);
   const navigate = useNavigate();
 
-  const setToken = (accessToken: string): void => {
-    localStorage.setItem('accessToken', accessToken);
+  const setToken = (
+    accessToken: string,
+    refreshToken: string,
+    rememberMe: boolean,
+  ): void => {
+    if (rememberMe) {
+      localStorage.setItem('accessToken', accessToken);
+      localStorage.setItem('refreshToken', refreshToken);
+    } else {
+      sessionStorage.setItem('accessToken', accessToken);
+      sessionStorage.setItem('refreshToken', refreshToken);
+    }
   };
 
   const getToken = () => {
-    return localStorage.getItem('accessToken');
+    return (
+      localStorage.getItem('accessToken') ||
+      sessionStorage.getItem('accessToken')
+    );
   };
 
-  const login = async (cpfCnpj: string, password: string) => {
+  const login = async (
+    cpfCnpj: string,
+    password: string,
+    rememberMe: boolean,
+  ) => {
     try {
       const { data, status } = await axios.post(
         `${process.env.REACT_APP_BACKEND_URL}token/`,
@@ -31,23 +48,6 @@ export const AuthProvider = ({ children }: { children: JSX.Element }) => {
       );
 
       if (status !== 200) return false;
-
-      // User mockado para teste
-      if (cpfCnpj === '72319177043') {
-        setUser({
-          id: 1,
-          name: 'User Admin',
-          is_superuser: true,
-          token: data.access,
-        });
-      } else {
-        setUser({
-          id: 1,
-          name: 'User Comum',
-          is_superuser: false,
-          token: data.access,
-        });
-      }
 
       //!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
       //                              IMPORTANT
@@ -76,7 +76,7 @@ export const AuthProvider = ({ children }: { children: JSX.Element }) => {
       if (status !== 200 || !data) return false;
 
       setUser(userData);
-      setToken(userData?.token);
+      setToken(userData?.token, data?.refresh, rememberMe);
     } catch (error) {
       return false;
     }
@@ -85,7 +85,8 @@ export const AuthProvider = ({ children }: { children: JSX.Element }) => {
   };
 
   const logout = (): void => {
-    localStorage.removeItem('accessToken');
+    localStorage.clear();
+    sessionStorage.clear();
     setUser(null);
     navigate('/login', { replace: true });
   };

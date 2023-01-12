@@ -6,30 +6,26 @@ import './meu.css';
 // import SearchBar from '../../components/SearchBar';
 import Button from '../../components/Buttons/DefaultButton';
 import Usuario from './usuariocomponente/usuario';
-import React, { useEffect, useState } from 'react';
-import axios from 'axios';
+import React from 'react';
+import { AxiosError } from 'axios';
 import { Link } from 'react-router-dom';
+import { useQuery } from '@tanstack/react-query';
+import User from 'types/User';
+import { IPaginate } from 'types/Pagination';
+import { toast } from 'react-toastify';
+import { getAllUsers } from 'services/http/user';
+import { ResponseErrors, parseErrors } from 'utils/parseErrors';
+import { unmaskValue } from 'utils/mask';
 
 const UsuariosCadastrados = () => {
-  const [consulta, setConsulta] = useState(true);
-  const [users, setsetUsers] = useState([]);
-
-  useEffect(() => {
-    if (consulta) {
-      try {
-        axios
-          .get('https://crm.justutorial.com.br/api/users/?limit=999')
-          .then((response) => {
-            setsetUsers(response.data.results);
-          });
-        setConsulta(false);
-      } catch (error) {
-        console.log(error);
-      }
-    }
-  }, [consulta]);
-
-  // console.log(users);
+  const { data: userList, isLoading: areUsersLoading } = useQuery<
+    IPaginate<User>,
+    AxiosError<ResponseErrors>,
+    IPaginate<User>
+  >(['getAllUsers'], () => getAllUsers({ limit: 999, offset: 0 }), {
+    onError: (error) => toast.error(parseErrors(error)),
+    refetchOnMount: 'always',
+  });
 
   // const [showSearchBarInMobile, setShowSearchBarInMobile] =
   //   useState<boolean>(false);
@@ -44,7 +40,9 @@ const UsuariosCadastrados = () => {
   //   }
   // };
 
-  return (
+  return areUsersLoading ? (
+    <>Loading...</>
+  ) : (
     <DivCenter width="100%">
       <Flex
         width="100%"
@@ -81,8 +79,8 @@ const UsuariosCadastrados = () => {
             />
           </Div> */}
       </Flex>
-      {users.map((i, index) => (
-        <Usuario usuario={i} key={index} />
+      {userList?.results?.map((res, index) => (
+        <Usuario name={res.name} id={unmaskValue(res.username)} key={index} />
       ))}
       <Flex marginTop="1rem">
         <Link to="/CadastrarUsuario">

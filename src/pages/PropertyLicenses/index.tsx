@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-unused-vars */
 import { useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { getPropertyLicenses } from 'services/http/properties';
@@ -47,9 +48,7 @@ const PropertyLicenses = () => {
 
   const handleSearchTerm = async (searchTerm: string) => {
     try {
-      console.log(searchTerm);
       // const response = await axios.get(`approval-panel?term${searchTerm}`)
-
       // approvalItems(response.data)
     } catch (error) {
       // Handle response error
@@ -93,13 +92,6 @@ const PropertyLicenses = () => {
         currentPage: pages.currentPage + 1,
         totalPages: Math.ceil(+response?.count / maxRowNumber),
       };
-      console.log(orderBy);
-      console.log(pages);
-      console.log(data);
-      console.log(response);
-      console.log(properties);
-      console.log(pagination);
-      console.log(maxRowNumber);
 
       // if (orderBy) {
       //   setPropertires(data)

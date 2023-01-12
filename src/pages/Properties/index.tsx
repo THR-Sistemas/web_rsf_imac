@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-unused-vars */
 import React, { useContext, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { getProperties } from 'services/http/properties';
@@ -51,9 +52,7 @@ const Properties = () => {
 
   const handleSearchTerm = async (searchTerm: string) => {
     try {
-      console.log(searchTerm);
       // const response = await axios.get(`approval-panel?term${searchTerm}`)
-
       // approvalItems(response.data)
     } catch (error) {
       // Handle response error
@@ -158,13 +157,6 @@ const Properties = () => {
         currentPage: pages.currentPage + 1,
         totalPages: Math.ceil(+response?.count / maxRowNumber),
       };
-      console.log(orderBy);
-      console.log(pages);
-      console.log(data);
-      console.log(response);
-      console.log(properties);
-      console.log(pagination);
-      console.log(maxRowNumber);
 
       // if (orderBy) {
       //   setProperties(data);

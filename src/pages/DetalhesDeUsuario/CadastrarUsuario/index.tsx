@@ -1,19 +1,15 @@
 import React, { useState } from 'react';
 import Div from '../../../components/styled/Containers/Div';
-// import DivCenter from '../../../components/styled/Containers/CenterDiv';
 import Text from '../../../components/styled/Texts/Text';
 import Flex from '../../../components/styled/Containers/Flex';
 import Grid from '../../../components/styled/Containers/Grid';
-// import SearchBar from '../../../components/SearchBar';
 import Button from '../../../components/Buttons/DefaultButton';
 import Label from '../../../components/styled/Containers/Labels/index';
-// import Input from '../../../components/styled/Inputs/InputText/Input';
 import { Link } from 'react-router-dom';
 import InputSelect from '../../../components/styled/Inputs/InputSelect/InputSelect';
-// import bordaPerfil from '../../../images/lines/retanguloPerfil.svg';
 import picIcon from '../../../images/Icons/pickIcon.svg';
 
-import axios from 'axios';
+import { AxiosError } from 'axios';
 import DefaultButtonBlack from 'components/Buttons/DefaultButtonBlack';
 // import SearchBar from 'components/SearchBar';
 import Img from 'components/styled/Images/Img';
@@ -28,6 +24,13 @@ import FlexGap from '../../../components/styled/Containers/FlexGap';
 import { formataDataBanco } from '../../../utils/data';
 import { validateCPF } from 'validations-br';
 import { validateCNPJ } from 'validations-br/lib/validations/validateCNPJ';
+import { newUser } from 'services/http/user';
+import { parseErrors, ResponseErrors } from 'utils/parseErrors';
+import { useMutation } from '@tanstack/react-query';
+import { toast } from 'react-toastify';
+import User from 'types/User';
+import Swal from 'sweetalert2';
+import withReactContent from 'sweetalert2-react-content';
 
 interface UserData {
   nomeCompleto: string;
@@ -43,42 +46,29 @@ interface UserData {
 const CadastrarUsuario = () => {
   const navigate = useNavigate();
 
-  // const [rgNovo /*setrgNovo*/] = useState('');
-  // const [cpfNovo /*setcpfNovo*/] = useState('');
+  const MySwal = withReactContent(Swal);
+
   const [userRole, setUserRole] = useState('user');
-  // const [celularNovo /*setcelularNovo*/] = useState('');
-  // const [emailNovo /*setemailNovo*/] = useState('');
-  // const [dataDeNacimentoNovo /*setdataDeNacimentoNovo*/] = useState('');
-  // const [senhaNovo /*setsenhaNovo*/] = useState('');
-  // const [nomeNovo /*setnomeNovo*/] = useState('');
-  // // const [ErrodadosInseridos, setErrodadosInseridos] = useState(false);
 
-  // const [criacaoAutorizada, setcriacaoAutorizada] = useState(false);
-
-  // const verifiedRg = rgNovo.length >= 7;
-  // const verifiedcnpjcpf = cpfNovo.length === 11 || cpfNovo.length === 14;
-  // const verifiedTelefone = celularNovo.length >= 9;
-  // const verifiedEmail =
-  //   emailNovo.indexOf('@') > 0 && emailNovo.indexOf('.com') > 0;
-  // const verifiedNome = nomeNovo.indexOf(' ') !== -1 && nomeNovo.length > 5;
-  // const verifiedSenha = senhaNovo.length >= 8;
-
-  // const verifiedDta = () => {
-  //   console.log('aqui');
-  //   if (
-  //     verifiedRg &&
-  //     verifiedcnpjcpf &&
-  //     verifiedTelefone &&
-  //     verifiedEmail &&
-  //     verifiedNome &&
-  //     dataDeNacimentoNovo &&
-  //     verifiedSenha
-  //   ) {
-  //     setcriacaoAutorizada(true);
-  //     navigate('/UsuariosCadastrados');
-  //   }
-  //   // setErrodadosInseridos(true);
-  // };
+  const { mutate: createUserMutation } = useMutation<
+    Partial<User>,
+    AxiosError<ResponseErrors>,
+    Partial<User>
+  >((user) => newUser(user), {
+    onSuccess: () => {
+      MySwal.fire({
+        title: <p>Cadastro realizado com sucesso!</p>,
+        icon: 'success',
+        showConfirmButton: true,
+        didClose: () => {
+          navigate('/UsuariosCadastrados');
+        },
+      });
+    },
+    onError: (error) => {
+      toast.error(parseErrors(error));
+    },
+  });
 
   const rules = yup.object().shape({
     nomeCompleto: yup.string().required('Campo obrigatório.'),
@@ -105,94 +95,25 @@ const CadastrarUsuario = () => {
     resolver: yupResolver(rules),
   });
 
-  const handleLogin: any = async (data: UserData) => {
-    const cnpjCpfMasked = unmaskValue(methods.getValues('cpfCnpj'));
-    const rgMasked = unmaskValue(methods.getValues('rg'));
-    const celularMasked = unmaskValue(methods.getValues('celular'));
-    const dataDeNascimentoMasked = formataDataBanco(
-      methods.getValues('dataDeNascimento'),
-    );
+  const handleLogin = async (data: UserData) => {
+    const cnpjCpfUnmasked = unmaskValue(data.cpfCnpj);
+    const rgUnmasked = unmaskValue(data.rg);
+    const numberUnmasked = unmaskValue(data.celular);
+    const birthDateUnmasked = formataDataBanco(data.dataDeNascimento);
 
-    console.log(data);
+    const dataCreation = {
+      username: cnpjCpfUnmasked,
+      password: data.password,
+      name: data.nomeCompleto,
+      email: data.email,
+      identity_document: rgUnmasked,
+      birth_date: birthDateUnmasked,
+      mobile_number: numberUnmasked,
+      is_superuser: data.user === 'superuser',
+    };
 
-    try {
-      const dataCreation = {
-        username: cnpjCpfMasked,
-        password: data.password,
-        name: data.nomeCompleto,
-        email: data.email,
-        identity_document: rgMasked,
-        birth_date: dataDeNascimentoMasked,
-        mobile_number: celularMasked,
-        is_superuser: data.user === 'superuser',
-      };
-
-      console.log(dataCreation);
-
-      axios
-        .post('https://crm.justutorial.com.br/api/users/', dataCreation)
-        .then((response) => {
-          console.log(response.data);
-        });
-
-      navigate('/UsuariosCadastrados');
-
-      console.log('Aqui');
-      console.log(cnpjCpfMasked);
-      console.log(rgMasked);
-      console.log(celularMasked);
-      console.log(dataDeNascimentoMasked);
-    } catch (error) {
-      console.log(error);
-    }
+    createUserMutation(dataCreation);
   };
-
-  // useEffect(() => {
-  //   if (criacaoAutorizada) {
-  //     const dataCreation = {
-  //       username: cpfNovo,
-  //       password: senhaNovo,
-  //       name: nomeNovo,
-  //       email: emailNovo,
-  //       identity_document: rgNovo,
-  //       ssp: '',
-  //       birth_date: dataDeNacimentoNovo,
-  //       mobile_number: celularNovo,
-  //       is_superuser: userRole === 'superuser',
-  //     };
-
-  //     axios
-  //       .post('https://crm.justutorial.com.br/api/users/', dataCreation)
-  //       .then((response) => {
-  //         console.log(response.data);
-  //       });
-  //   }
-  // }, [
-  //   criacaoAutorizada,
-  //   emailNovo,
-  //   celularNovo,
-  //   dataDeNacimentoNovo,
-  //   rgNovo,
-  //   cpfNovo,
-  //   nomeNovo,
-  //   senhaNovo,
-  //   userRole,
-  // ]);
-
-  // const [showSearchBarInMobile, setShowSearchBarInMobile] =
-  //   useState<boolean>(false);
-
-  // const handleSearchTerm = async (searchTerm: string) => {
-  //   try {
-  //     console.log(searchTerm);
-  //     // console.log(userRole);
-  //     // const response = await axios.get(`approval-panel?term${searchTerm}`)
-
-  //     // approvalItems(response.data)
-  //   } catch (error) {
-  //     // Handle response error
-  //   }
-  // };
 
   return (
     <Flex
@@ -242,12 +163,6 @@ const CadastrarUsuario = () => {
       <form onSubmit={methods.handleSubmit(handleLogin)} className="form">
         <FlexGap
           width="100%"
-          // width={{
-          //   xxsm: '100%',
-          //   md: '100%',
-          //   lg: '115%',
-          //   xl: '180%',
-          // }}
           maxWidth="80rem"
           flexWrap={{
             xxsm: 'wrap',
@@ -257,8 +172,6 @@ const CadastrarUsuario = () => {
             lg: 'nowrap',
           }}
           justifyContent="space-between"
-          // pl="5rem"
-          // pr="5rem"
         >
           <Div width="100%" display="inline-block">
             <Div>
@@ -268,11 +181,7 @@ const CadastrarUsuario = () => {
                 </Text>
                 <FormInput
                   type="text"
-                  // name="nomeCompleto"
-                  // value={nomeNovo}
                   width="100%"
-                  // // backgroundColor="dark-primary-100"
-                  // onChange={(e) => setnomeNovo(e.target.value)}
                   label=""
                   register={methods.register}
                   validationName="nomeCompleto"
@@ -292,11 +201,7 @@ const CadastrarUsuario = () => {
                   errors={methods.formState.errors?.rg}
                   mask={'00.000.000-0'}
                   type="text"
-                  // name="rgSsp"
-                  // value={rgNovo}
                   width="100%"
-                  // // backgroundColor="dark-primary-100"
-                  // onChange={(e) => setrgNovo(e.target.value)}
                 />
               </Label>
               <Label>
@@ -305,11 +210,7 @@ const CadastrarUsuario = () => {
                 </Text>
                 <MaskedInput
                   type="text"
-                  // name="cnpjCpf"
-                  // value={cpfNovo}
                   width="100%"
-                  // // backgroundColor="dark-primary-100"
-                  // onChange={(e) => setcpfNovo(e.target.value)}
                   label={''}
                   register={methods.register}
                   validationName="cpfCnpj"
@@ -328,18 +229,13 @@ const CadastrarUsuario = () => {
                   fontSize="0.9rem"
                   fontWeight="600"
                   color="#353D49"
-                  // mt={{ xsm: '1.1rem', sm: '0', md: '0' }}
                 >
                   Data de Nascimento
                 </Text>
                 <MaskedInput
                   type="text"
-                  // name="dataDeNascimento"
-                  // value={dataDeNacimentoNovo}
                   fontSize={{ xsm: '1rem', lg: '1rem' }}
                   width="100%"
-                  // // backgroundColor="dark-primary-100"
-                  // onChange={(e) => setdataDeNacimentoNovo(e.target.value)}
                   label=""
                   register={methods.register}
                   validationName="dataDeNascimento"
@@ -358,11 +254,7 @@ const CadastrarUsuario = () => {
                 </Text>
                 <MaskedInput
                   type="text"
-                  // name="celular"
-                  // value={celularNovo}
                   width="100%"
-                  // // backgroundColor="dark-primary-100"
-                  // onChange={(e) => setcelularNovo(e.target.value)}
                   label=""
                   register={methods.register}
                   validationName="celular"
@@ -378,11 +270,7 @@ const CadastrarUsuario = () => {
                 </Text>
                 <FormInput
                   type="text"
-                  // name="email"
-                  // value={emailNovo}
                   width="100%"
-                  // // backgroundColor="dark-primary-100"
-                  // onChange={(e) => setemailNovo(e.target.value)}
                   label=""
                   register={methods.register}
                   validationName="email"
@@ -408,11 +296,7 @@ const CadastrarUsuario = () => {
                   </Text>
                   <FormInput
                     type="password"
-                    // name="senha"
-                    // value={senhaNovo}
                     width="100%"
-                    // // backgroundColor="dark-primary-100"
-                    // onChange={(e) => setsenhaNovo(e.target.value)}
                     label=""
                     register={methods.register}
                     validationName="password"
@@ -483,10 +367,7 @@ const CadastrarUsuario = () => {
                 </Text>
                 <FormInput
                   type="text"
-                  // name="email"
-                  // value="User"
                   width="100%"
-                  // backgroundColor="dark-primary-100"
                   label=""
                   register={methods.register}
                   validationName="user"
@@ -502,20 +383,6 @@ const CadastrarUsuario = () => {
             alignItems="center"
           >
             <Div className="bordaPerfil">
-              {/* <Div
-              display={{ lg: 'block', xsm: 'none' }}
-              position="absolute"
-              top="14%"
-            >
-              <Img
-                src={bordaPerfil}
-                width="106%"
-                height="422px"
-                alt="bordaPerfil"
-                className="bordaPerfil"
-              />
-            </Div> */}
-              {/* <Div marginLeft="4%" marginTop="2%"> */}
               <Text
                 as="span"
                 fontSize="0.9rem"
@@ -527,7 +394,6 @@ const CadastrarUsuario = () => {
               >
                 Perfil do usuário
               </Text>
-              {/* </Div> */}
               <Grid gridTemplateColumns="130%">
                 <Div>
                   <Label>
@@ -570,14 +436,6 @@ const CadastrarUsuario = () => {
           </Flex>
         </FlexGap>
         <Flex
-          // width={{
-          //   xxsm: '100%',
-          //   xsm: '100%',
-          //   sm: '100%',
-          //   md: '100%',
-          //   lg: '150%',
-          //   xl: '150%',
-          // }}
           width="100%"
           alignItems="center"
           justifyContent="center"
@@ -589,21 +447,12 @@ const CadastrarUsuario = () => {
             lg: 'nowrap',
           }}
           marginTop="1%"
-          // ml={{ xxsm: '1.5rem', xsm: '2rem', sm: '0', md: '0', lg: '0px' }}
           mb="1rem"
         >
           <Link to="/UsuariosCadastrados">
             <DefaultButtonBlack
-              // backgroundColor="dark-primary-100"
               mt="2rem"
               mb="1.5rem"
-              // ml={{
-              //   xxsm: '1.5rem',
-              //   xsm: '2rem',
-              //   sm: '5rem',
-              //   md: '5rem',
-              //   lg: '5rem',
-              // }}
               type="button"
               width={{
                 xxsm: '10rem',
@@ -638,20 +487,6 @@ const CadastrarUsuario = () => {
           </Button>
         </Flex>
       </form>
-      {/* {ErrodadosInseridos && (
-        <Div>
-          <Text
-            textAlign="left"
-            fontSize="11px"
-            color="red"
-            fontWeight="bolder"
-            as="h1"
-          >
-            Verifique se todos os dados foram inseridos e ses: telefone com ddd,
-            cpf/cnpj/email validos
-          </Text>
-        </Div>
-      )} */}
     </Flex>
   );
 };

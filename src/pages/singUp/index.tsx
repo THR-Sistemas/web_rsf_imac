@@ -16,7 +16,6 @@ import { Link } from 'react-router-dom';
 // import H6 from '../../components/styled/Texts/H6';
 // import React, { useState } from 'react';
 // import Picture from '../../components/Picture/';
-import ImgOpacity from 'components/styled/Images/ImgOpacity';
 import Img from 'components/styled/Images/Img';
 import * as yup from 'yup';
 import { useForm } from 'react-hook-form';
@@ -28,68 +27,20 @@ import { useNavigate } from 'react-router-dom';
 import { validateCPF } from 'validations-br';
 import { validateCNPJ } from 'validations-br/lib/validations/validateCNPJ';
 
-interface IForm {
-  nomeCompleto: string;
+export interface ISignInForm1 {
+  name: string;
   rg: string;
   cpfCnpj: string;
-  dataDeNascimento: string;
-  celular: string;
+  birthDate: string;
+  phone: string;
   email: string;
 }
 
 function SingUp() {
   const navigate = useNavigate();
 
-  // const [nomeCompleto] = useState('');
-  // const [rg] = useState('');
-  // const [cnpjCpf] = useState('');
-  // const [dataDeNascimento] = useState('');
-  // const [celular] = useState('');
-  // const [email] = useState('');
-  // const [ErrodadosInseridos, setErrodadosInseridos] = useState(false);
-  // const [ssp, setSSP] = useState('');
-
-  const cadastrarDados = (
-    nome: string,
-    rgs: any,
-    cnpjcpf: any,
-    datadenascimento: any,
-    telefone: any,
-    eMail: any,
-  ) => {
-    // const verifiedRg = rg.length >= 7;
-    // const verifiedcnpjcpf = cnpjcpf.length === 11 || cnpjcpf.length === 14;
-    // const verifiedTelefone = telefone.length >= 9;
-    // const verifiedEmail = eMail.indexOf('@') > 0 && eMail.indexOf('.com') > 0;
-    // const verifiedNome = nome.indexOf(' ') !== -1 && nome.length > 5;
-
-    // const verifiedDta = () => {
-    //   if (
-    //     verifiedRg &&
-    //     verifiedcnpjcpf &&
-    //     datadenascimento &&
-    //     verifiedTelefone &&
-    //     verifiedEmail &&
-    //     verifiedNome
-    //   ) {
-    //     // setErrodadosInseridos(false);
-    //     return true;
-    //   }
-    //   // setErrodadosInseridos(true);
-    // };
-
-    localStorage.setItem('nomecompleto', nome);
-    localStorage.setItem('rgssp', rgs);
-    localStorage.setItem('cnpjcpf', cnpjcpf);
-    localStorage.setItem('datadenascimento', datadenascimento);
-    localStorage.setItem('telefone', telefone);
-    localStorage.setItem('email', eMail);
-    // localStorage.setItem('ssp', ssp);
-    navigate('/singUp2');
-  };
-
   const rules = yup.object().shape({
-    nomeCompleto: yup.string().required('Campo obrigatório.'),
+    name: yup.string().required('Campo obrigatório.'),
     rg: yup.string().required('Campo obrigatório.'),
     cpfCnpj: yup
       .string()
@@ -99,56 +50,48 @@ function SingUp() {
         'Digite um CPF ou CNPJ válido',
         (value) => validateCPF(value || '') || validateCNPJ(value || ''),
       ),
-    dataDeNascimento: yup.string().required('Campo obrigatório.'),
-    celular: yup.string().required('Campo obrigatório.'),
+    birthDate: yup.string().required('Campo obrigatório.'),
+    phone: yup.string().required('Campo obrigatório.'),
     email: yup
       .string()
       .email('Digite um Email válido')
       .required('Campo obrigatório.'),
   });
 
-  const methods = useForm<IForm>({
+  const methods = useForm<ISignInForm1>({
     resolver: yupResolver(rules),
   });
 
-  const handleLogin: any = async (data: IForm) => {
-    const cnpjCpfMasked = unmaskValue(methods.getValues('cpfCnpj'));
-    const rgMasked = unmaskValue(methods.getValues('rg'));
-    const celularMasked = unmaskValue(methods.getValues('celular'));
+  const onSubmit = async (data: ISignInForm1) => {
+    const cnpjCpfUnmasked = unmaskValue(data.cpfCnpj);
+    const rgUnmasked = unmaskValue(data.rg);
+    const phoneUnmasked = unmaskValue(data.phone);
 
-    console.log(data);
+    const formattedData: ISignInForm1 = {
+      ...data,
+      cpfCnpj: cnpjCpfUnmasked,
+      rg: rgUnmasked,
+      phone: phoneUnmasked,
+    };
 
-    try {
-      cadastrarDados(
-        data.nomeCompleto,
-        data.rg,
-        data.cpfCnpj,
-        data.dataDeNascimento,
-        data.celular,
-        data.email,
-      );
-
-      console.log(cnpjCpfMasked);
-      console.log(rgMasked);
-      console.log(celularMasked);
-    } catch (error) {
-      console.log(error);
-    }
+    navigate('/singUp2', { state: formattedData });
   };
 
   return (
     <div className="main">
-      <ImgOpacity
+      <Img
         src={background}
         zIndex="5"
         position="absolute"
         top="0"
         left="0"
+        opacity="0.5"
         className="main-background"
       />
-      <ImgOpacity
+      <Img
         src={backgroundLightGreen}
         alt=""
+        opacity="0.5"
         className="background-green"
       />
       <Grid
@@ -171,7 +114,7 @@ function SingUp() {
         }}
         m="0.5rem"
       >
-        <form onSubmit={methods.handleSubmit(handleLogin)}>
+        <form onSubmit={methods.handleSubmit(onSubmit)}>
           <Flex
             as="main"
             flexDirection="column"
@@ -278,8 +221,8 @@ function SingUp() {
                       md: '90%',
                     }}
                     register={methods.register}
-                    validationName="nomeCompleto"
-                    errors={methods.formState.errors?.nomeCompleto}
+                    validationName="name"
+                    errors={methods.formState.errors?.name}
                   />
                 </Div>
                 <Div
@@ -308,30 +251,6 @@ function SingUp() {
                     mask={'00.000.000-0'}
                   />
                 </Div>
-                {/* <Div
-                  as="label"
-                  gridColumn={{
-                    xsm: '1 / span 2',
-                    md: '2 / span 2',
-                  }}
-                  margin="5px"
-                >
-                  <Text
-                    fontSize="15px"
-                    as="h1"
-                    fontWeight="500"
-                    color="#353D49"
-                  >
-                    SSP
-                  </Text>
-                  <Input
-                    onChange={(e) => setSSP(e.target.value)}
-                    type="text"
-                    name="cnpjCpf"
-                    value={ssp}
-                    width="60%"
-                  />
-                </Div> */}
                 <Div
                   as="label"
                   gridColumn={{
@@ -383,13 +302,13 @@ function SingUp() {
                   >
                     Data de Nascimento
                   </Text>
-                  <MaskedInput
+                  <FormInput
+                    type="date"
                     label=""
                     width="90%"
                     register={methods.register}
-                    validationName="dataDeNascimento"
-                    errors={methods.formState.errors?.dataDeNascimento}
-                    mask={'00/00/0000'}
+                    validationName="birthDate"
+                    errors={methods.formState.errors?.birthDate}
                   />
                 </Div>
                 <Div
@@ -417,8 +336,8 @@ function SingUp() {
                       md: '82%',
                     }}
                     register={methods.register}
-                    validationName="celular"
-                    errors={methods.formState.errors?.celular}
+                    validationName="phone"
+                    errors={methods.formState.errors?.phone}
                     mask={'(00) 00000-0000'}
                   />
                 </Div>
@@ -468,39 +387,12 @@ function SingUp() {
                 type="submit"
                 width="14rem"
                 fontSize="0.9rem"
-                // onClick={() =>
-                //   cadastrarDados(
-                //     nomeCompleto,
-                //     rg,
-                //     cnpjCpf,
-                //     dataDeNascimento,
-                //     celular,
-                //     email,
-                //   )
-                // }
                 name="proximo"
                 mt="1rem"
               >
                 PRÓXIMO
               </Button>
             </Flex>
-
-            {/* {ErrodadosInseridos && (
-              <Div>
-                <Text
-                  mt="2rem"
-                  mb="2rem"
-                  textAlign="left"
-                  fontSize="1rem"
-                  color="red"
-                  fontWeight="bolder"
-                  as="h1"
-                >
-                  Verifique se todos os dados foram inseridos e ses: telefone
-                  com ddd, cpf/cnpj/email validos
-                </Text>
-              </Div>
-            )} */}
           </Flex>
         </form>
 

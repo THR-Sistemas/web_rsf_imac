@@ -4,6 +4,7 @@ export const ENDPOINTS = {
   legalRepresentative: 'property/local/representative/',
   myUser: 'users/me/',
   users: 'users/',
+  getUserById: (id: string) => `users/${id}/`,
   putUser: (username: string) => `users/${username}/`,
   frameworkSolicitation: 'framework-solicitation/solicitation/',
   activityDivisionList: 'activity/division/',
