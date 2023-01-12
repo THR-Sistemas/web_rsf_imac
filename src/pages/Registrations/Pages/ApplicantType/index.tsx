@@ -47,7 +47,7 @@ const ApplicantType = () => {
     try {
       const supportTable: IPostSupportTable = {
         name: newApplicantType.name!,
-        type: 11,
+        type: SupportTableEnum.TipoDoRequerente,
         validity: 11,
         active: true,
       };

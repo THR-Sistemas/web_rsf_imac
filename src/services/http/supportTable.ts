@@ -10,7 +10,7 @@ export interface ISupportTableQuery {
 
 export interface IPostSupportTable {
   name: string;
-  type: number;
+  type: string;
   validity: number;
   active: boolean;
 }
