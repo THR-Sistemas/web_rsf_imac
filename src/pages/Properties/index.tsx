@@ -16,6 +16,13 @@ import {
 import useViewport from '../../hooks/useViewPort';
 import { format } from 'date-fns';
 import { AuthContext } from 'contexts/Auth/AuthContext';
+import { useQuery } from '@tanstack/react-query';
+import { AxiosError } from 'axios';
+import { toast } from 'react-toastify';
+import { IPaginate } from 'types/Pagination';
+import { IProperties } from 'types/Properties';
+import { ResponseErrors, parseErrors } from 'utils/parseErrors';
+import { LoadingModal } from 'components/LoadingModal';
 
 interface PropertiesDataTable {
   id: string;
@@ -34,7 +41,7 @@ const Properties = () => {
   const { isMobile } = useViewport();
   const [properties, setProperties] = useState<Array<PropertiesDataTable>>([]);
   const [pages, setPages] = useState<Pagination>({
-    currentPage: 0,
+    currentPage: 1,
     totalPages: 1,
   });
   const navigate = useNavigate();
@@ -125,56 +132,50 @@ const Properties = () => {
     );
   };
 
-  const fetchData = async (orderBy?: string) => {
-    try {
-      // const response = await axios.get(`approval-panel${orderBy ? `?order${orderBy}` : ''}`)
-      const response = await getProperties({
+  const { isLoading: getPropertiesLoading, isRefetching } = useQuery<
+    IPaginate<IProperties>,
+    AxiosError<ResponseErrors>,
+    IPaginate<IProperties>
+  >(
+    ['propertiesList', pages],
+    () =>
+      getProperties({
         limit: maxRowNumber,
-        offset: pages.currentPage * maxRowNumber,
-      });
-      const data: Array<PropertiesDataTable> = [];
+        offset: (pages.currentPage - 1) * maxRowNumber,
+      }),
+    {
+      onSuccess: (res) => {
+        const dataForTable: Array<PropertiesDataTable> = [];
+        res?.results.forEach(
+          ({ id, creation_date, car_number, name, type, city }) => {
+            const temp = {
+              id,
+              registerDate: format(new Date(creation_date), 'dd/MM/yyyy'),
+              car: car_number,
+              name,
+              type: type === 'U' ? 'Urbana' : 'Rural',
+              city,
+              register,
+              requestLicense,
+            };
 
-      response?.results.forEach(
-        ({ id, creation_date, car_number, name, type, city }) => {
-          const temp = {
-            id,
-            registerDate: format(new Date(creation_date), 'dd/MM/yyyy'),
-            car: car_number,
-            name,
-            type: type === 'U' ? 'Urbana' : 'Rural',
-            city,
-            register,
-            requestLicense,
-          };
-
-          data.push(temp);
-        },
-      );
-
-      setProperties((previous) => [...previous, ...data]);
-
-      const pagination = {
-        currentPage: pages.currentPage + 1,
-        totalPages: Math.ceil(+response?.count / maxRowNumber),
-      };
-
-      // if (orderBy) {
-      //   setProperties(data);
-      // } else {
-      //   setProperties((prevState) => [...prevState, ...data]);
-      // }
-
-      setPages({
-        currentPage: pagination.currentPage,
-        totalPages: pagination.totalPages,
-      });
-    } catch (error) {
-      //
-    }
-  };
+            dataForTable.push(temp);
+          },
+          setProperties(dataForTable),
+        );
+        setPages({
+          currentPage: pages.currentPage,
+          totalPages: Math.ceil(res?.count / maxRowNumber),
+        });
+      },
+      onError: (error) => toast.error(parseErrors(error)),
+      refetchOnMount: 'always',
+    },
+  );
 
   return (
     <>
+      {(getPropertiesLoading || isRefetching) && <LoadingModal />}
       <Div width="100%" px="1.25rem">
         <Flex
           width="100%"
@@ -226,7 +227,6 @@ const Properties = () => {
             'city',
             'requestLicense',
           ]}
-          fetchData={fetchData}
           pagination={pages}
           setPagination={setPages}
         ></DataTable>
