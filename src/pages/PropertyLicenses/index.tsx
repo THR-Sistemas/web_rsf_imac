@@ -14,6 +14,13 @@ import {
   TableHeader,
 } from '../../components/Tables/DataTable/types';
 import { format } from 'date-fns';
+import { useQuery } from '@tanstack/react-query';
+import { AxiosError } from 'axios';
+import { toast } from 'react-toastify';
+import { IPaginate } from 'types/Pagination';
+import { IPropertyLicenses } from 'types/Properties';
+import { ResponseErrors, parseErrors } from 'utils/parseErrors';
+import { LoadingModal } from 'components/LoadingModal';
 
 interface PropertyLicenseDataTable {
   id: string;
@@ -31,7 +38,7 @@ const PropertyLicenses = () => {
     Array<PropertyLicenseDataTable>
   >([]);
   const [pages, setPages] = useState<Pagination>({
-    currentPage: 0,
+    currentPage: 1,
     totalPages: 1,
   });
   const navigate = useNavigate();
@@ -55,61 +62,61 @@ const PropertyLicenses = () => {
     }
   };
 
-  const fetchData = async (orderBy?: string) => {
-    try {
-      const response = await getPropertyLicenses({
+  const {
+    data,
+    isLoading: getPropertyLicensesLoading,
+    isRefetching,
+    refetch,
+  } = useQuery<
+    IPaginate<IPropertyLicenses>,
+    AxiosError<ResponseErrors>,
+    IPaginate<IPropertyLicenses>
+  >(
+    ['propertyLicensesList', pages],
+    () =>
+      getPropertyLicenses({
         property: id,
         limit: maxRowNumber,
-        offset: pages.currentPage * maxRowNumber,
-      });
-
-      const data: Array<PropertyLicenseDataTable> = [];
-
-      response?.results.forEach(
-        ({
-          id: responseId,
-          creation_date,
-          modified_date,
-          typology,
-          activity,
-        }) => {
-          const temp: PropertyLicenseDataTable = {
+        offset: (pages.currentPage - 1) * maxRowNumber,
+      }),
+    {
+      onSuccess: (res) => {
+        const dataForTable: Array<PropertyLicenseDataTable> = [];
+        res?.results.forEach(
+          ({
             id: responseId,
-            requestDate: format(new Date(creation_date), 'dd/MM/yyyy'),
-            licenseTypology: typology?.name,
-            activity: activity?.name,
-            dueDate: format(new Date(modified_date), 'dd/MM/yyyy'),
-            status: 'Pendente',
-          };
+            creation_date,
+            modified_date,
+            typology,
+            activity,
+          }) => {
+            const temp: PropertyLicenseDataTable = {
+              id: responseId,
+              requestDate: format(new Date(creation_date), 'dd/MM/yyyy'),
+              licenseTypology: typology?.name,
+              activity: activity?.name,
+              dueDate: format(new Date(modified_date), 'dd/MM/yyyy'),
+              status: 'Pendente',
+            };
 
-          data.push(temp);
-        },
-      );
+            dataForTable.push(temp);
+          },
+          setPropertires(dataForTable),
+        );
 
-      setPropertires((previous) => [...previous, ...data]);
-
-      const pagination = {
-        currentPage: pages.currentPage + 1,
-        totalPages: Math.ceil(+response?.count / maxRowNumber),
-      };
-
-      // if (orderBy) {
-      //   setPropertires(data)
-      // } else {
-      //   setPropertires(prevState => [...prevState, ...data])
-      // }
-
-      setPages({
-        currentPage: pagination.currentPage,
-        totalPages: pagination.totalPages,
-      });
-    } catch (error) {
-      //
-    }
-  };
+        setPages({
+          currentPage: pages.currentPage,
+          totalPages: Math.ceil(+res?.count / maxRowNumber),
+        });
+      },
+      onError: (error) => toast.error(parseErrors(error)),
+      refetchOnMount: 'always',
+    },
+  );
 
   return (
     <>
+      {(getPropertyLicensesLoading || isRefetching) && <LoadingModal />}
       <Div width="100%" px="1.25rem">
         <Flex
           width="100%"
@@ -160,7 +167,6 @@ const PropertyLicenses = () => {
             'dueDate',
             'status',
           ]}
-          fetchData={fetchData}
           pagination={pages}
           setPagination={setPages}
         ></DataTable>

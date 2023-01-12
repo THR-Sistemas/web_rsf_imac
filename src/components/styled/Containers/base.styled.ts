@@ -22,6 +22,10 @@ import {
   AlignSelfProps,
   JustifySelfProps,
   AlignItemsProps,
+  JustifyContentProps,
+  ZIndexProps,
+  zIndex,
+  justifyContent,
 } from 'styled-system';
 
 interface Props {
@@ -42,6 +46,8 @@ const BaseContainer = styled.div<
     AlignSelfProps &
     JustifySelfProps &
     AlignItemsProps &
+    JustifyContentProps &
+    ZIndexProps &
     Props
 >`
 ${space}
@@ -52,9 +58,11 @@ ${gridColumn}
 ${alignSelf}
 ${alignItems}
 ${justifySelf}
+${justifyContent}
 ${border}
 ${position}
 ${background}
+${zIndex}
 cursor: ${({ cursor }: Props) => cursor ?? 'default'};
 float: ${({ float }: Props) => float ?? 'none'};
 `;

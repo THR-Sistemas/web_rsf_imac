@@ -9,7 +9,7 @@ export interface Props {
   tableHeader: Array<TableHeader>;
   tableData: Array<any>;
   columns: Array<string>;
-  fetchData: () => void;
+  fetchData?: () => void;
   pagination: Pagination;
   setPagination: React.Dispatch<React.SetStateAction<Pagination>>;
 }
@@ -24,35 +24,8 @@ const DataTable = ({
 }: Props) => {
   const [orderBy, setOrderBy] = useState<Order>({ by: '', ascendent: false });
 
-  const data = tableData.slice(
-    10 * (pagination.currentPage - 1),
-    10 * pagination.currentPage,
-  );
-
-  const order = () => {
-    if (orderBy.by && orderBy.ascendent) {
-      data.sort((a, b) => {
-        if (a[orderBy.by] < b[orderBy.by]) return -1;
-
-        if (b[orderBy.by] < a[orderBy.by]) return 1;
-
-        return 0;
-      });
-    } else if (orderBy.by && !orderBy.ascendent) {
-      data.sort((a, b) => {
-        if (a[orderBy.by] > b[orderBy.by]) return -1;
-
-        if (b[orderBy.by] > a[orderBy.by]) return 1;
-
-        return 0;
-      });
-    }
-  };
-
-  order();
-
   useEffect(() => {
-    fetchData();
+    fetchData?.();
   }, []);
 
   return (
@@ -62,7 +35,7 @@ const DataTable = ({
         orderBy={orderBy}
         setOrderBy={setOrderBy}
       />
-      <Body columns={columns} tableData={data} />
+      <Body columns={columns} tableData={tableData} />
       <Footer
         pagination={pagination}
         setPagination={setPagination}

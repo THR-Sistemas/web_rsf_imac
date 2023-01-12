@@ -45,7 +45,7 @@ const Area = () => {
     try {
       const supportTable: IPostSupportTable = {
         name: newArea.name!,
-        type: 9,
+        type: SupportTableEnum.Area,
         validity: 11,
         active: true,
       };

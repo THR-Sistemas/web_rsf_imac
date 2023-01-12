@@ -75,7 +75,7 @@ const Documents = () => {
   const createDocument = async (newDocument: DocumentListItem) => {
     const document: IPostSupportTable = {
       name: newDocument.name!,
-      type: +params.id!,
+      type: params.id!,
       validity: 11,
       active: true,
     };

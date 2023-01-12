@@ -9,7 +9,7 @@ import Img from '../../../styled/Images/Img';
 interface Props {
   pagination: Pagination;
   setPagination: React.Dispatch<React.SetStateAction<Pagination>>;
-  fetchData: () => void;
+  fetchData?: () => void;
 }
 
 const Footer = ({ pagination, setPagination, fetchData }: Props) => {
@@ -32,11 +32,10 @@ const Footer = ({ pagination, setPagination, fetchData }: Props) => {
         pagination.currentPage,
         pagination.currentPage + 1,
       ];
-    }
-
-    if (pagination.currentPage === pagination.totalPages) {
-      pagesProgress.pop();
-      pagesProgress.unshift(pagination.currentPage - 4);
+      if (pagination.currentPage === pagination.totalPages) {
+        pagesProgress.pop();
+        pagesProgress.unshift(pagination.currentPage - 4);
+      }
     }
 
     return pagesProgress;
@@ -81,8 +80,11 @@ const Footer = ({ pagination, setPagination, fetchData }: Props) => {
 
   const nextPage = () => {
     if (pagination.currentPage === pagination.totalPages) return;
-
-    fetchData();
+    setPagination({
+      currentPage: pagination.currentPage + 1,
+      totalPages: pagination.totalPages,
+    });
+    fetchData?.();
   };
 
   return (
