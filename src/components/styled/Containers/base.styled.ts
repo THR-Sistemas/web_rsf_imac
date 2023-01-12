@@ -11,6 +11,7 @@ import {
   border,
   position,
   background,
+  display,
   ColorProps,
   LayoutProps,
   SpaceProps,
@@ -26,6 +27,7 @@ import {
   ZIndexProps,
   zIndex,
   justifyContent,
+  DisplayProps,
 } from 'styled-system';
 
 interface Props {
@@ -48,6 +50,7 @@ const BaseContainer = styled.div<
     AlignItemsProps &
     JustifyContentProps &
     ZIndexProps &
+    DisplayProps &
     Props
 >`
 ${space}
@@ -63,6 +66,7 @@ ${border}
 ${position}
 ${background}
 ${zIndex}
+${display}
 cursor: ${({ cursor }: Props) => cursor ?? 'default'};
 float: ${({ float }: Props) => float ?? 'none'};
 `;
