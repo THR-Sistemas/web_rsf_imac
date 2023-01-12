@@ -93,6 +93,9 @@ const Body = ({ columns, tableData }: Props) => {
               selectedRow?.id === row.id ? 'rotate-90' : ''
             }`}
             src="/images/chevron_right.svg"
+            ml={{
+              xxsm: '2rem',
+            }}
           />
         </Flex>
         {selectedRow?.id === row.id && (

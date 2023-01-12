@@ -35,7 +35,7 @@ export const OwnerDataRules = yup.object().shape({
       message: 'Ao menos uma opção precisa ser escolhida',
       test: (value) => !!value,
     }),
-    document_number: yup
+    cpfCnpj: yup
       .string()
       .required('Campo obrigatório.')
       .test(
@@ -77,7 +77,7 @@ export const OwnerDataRules = yup.object().shape({
 export const LegalRepresentativeRules = yup.object().shape({
   legalRepresentative: yup.object().shape({
     name: yup.string().required('Campo obrigatório.'),
-    document_number: yup
+    cpf: yup
       .string()
       .required('Campo obrigatório.')
       .test('is-cpf', 'Digite um CPF válido', (value) =>

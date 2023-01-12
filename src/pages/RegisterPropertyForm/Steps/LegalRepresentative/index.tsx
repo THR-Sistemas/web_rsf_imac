@@ -63,11 +63,7 @@ const LegalRepresentative = ({ methods }: Props) => {
     }
   }, [postalCode]);
 
-  const { data } = useQuery<
-    ISupportTable[],
-    AxiosError<ResponseErrors>,
-    ISupportTable[]
-  >(
+  useQuery<ISupportTable[], AxiosError<ResponseErrors>, ISupportTable[]>(
     ['getLegalRepresentative'],
     () =>
       getSupportTable({
@@ -75,10 +71,10 @@ const LegalRepresentative = ({ methods }: Props) => {
         active: true,
       }),
     {
-      onSuccess: () => {
+      onSuccess: (res) => {
         register('legalRepresentative.files');
         const temp: Array<IFile> = [];
-        data?.forEach((item: any) =>
+        res?.forEach((item: any) =>
           temp.push({ wasUploaded: false, name: item.name, file: null }),
         );
         setFiles(temp);
@@ -128,10 +124,8 @@ const LegalRepresentative = ({ methods }: Props) => {
         <MaskedInput
           label="CPF"
           register={register}
-          validationName="legalRepresentative.document_number"
-          errors={
-            methods.formState.errors?.legalRepresentative?.document_number
-          }
+          validationName="legalRepresentative.cpf"
+          errors={methods.formState.errors?.legalRepresentative?.cpf}
           mask={'000.000.000-00'}
         />
       </Div>
@@ -320,7 +314,7 @@ const LegalRepresentative = ({ methods }: Props) => {
         pl="0rem"
         overflow="auto"
       >
-        <Text as="strong" fontSize="1.2rem" fontWeight="bolder">
+        <Text as="strong" fontSize="1.2rem" fontWeight="700">
           Upload de documentos
         </Text>
 
@@ -350,10 +344,10 @@ const LegalRepresentative = ({ methods }: Props) => {
                       ml="1rem"
                       mr="1rem"
                     />
-                    <Text fontSize="1.1rem" fontWeight="bolder">
+                    <Text fontSize="1.1rem" fontWeight="700">
                       Tipo do Documento: {file.name}
                     </Text>
-                    <Text fontSize="1.1rem" fontWeight="bolder" mr="1rem">
+                    <Text fontSize="1.1rem" fontWeight="700" mr="1rem">
                       Especificação do Documento: {file.file!.name}
                     </Text>
                   </Flex>
@@ -400,7 +394,7 @@ const LegalRepresentative = ({ methods }: Props) => {
                   <Grid width="100%" gridTemplateColumns={'1fr 1fr'}>
                     <Flex flexDirection="row" alignItems="center" pl="1.5rem">
                       <Img src="/images/file_rounded_blue_icon.svg" mr="1rem" />
-                      <Text fontWeight="bolder" fontSize="1.1rem">
+                      <Text fontWeight="700" fontSize="1.1rem">
                         {' '}
                         Documento: {file.name}
                       </Text>
@@ -409,7 +403,7 @@ const LegalRepresentative = ({ methods }: Props) => {
                     <Flex flexDirection="row" alignItems="center">
                       <Text
                         fontSize="1.1rem"
-                        fontWeight="bolder"
+                        fontWeight="700"
                         color="blue-positive"
                         mr="0.2rem"
                         style={{
@@ -440,7 +434,7 @@ const LegalRepresentative = ({ methods }: Props) => {
                       >
                         Clique aqui
                       </Text>
-                      <Text fontSize="1.1rem" fontWeight="bolder">
+                      <Text fontSize="1.1rem" fontWeight="700">
                         para inserir o documento
                       </Text>
                     </Flex>

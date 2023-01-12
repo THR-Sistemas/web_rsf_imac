@@ -38,7 +38,7 @@ const PropertyData = ({ methods }: Props) => {
   const car = watch('propertyData.car_number');
 
   const supportTableQuery: ISupportTableQuery = {
-    type: SupportTableEnum.Proprietario,
+    type: SupportTableEnum.Instituicao,
     active: true,
   };
 
@@ -122,10 +122,15 @@ const PropertyData = ({ methods }: Props) => {
       <Div
         as="label"
         ml={{
+          xxsm: '0rem',
           xsm: '0rem',
           md: '0rem',
         }}
-        gridColumn="1 / span 4"
+        gridColumn={{
+          xxsm: '1 / span 3',
+          xsm: '1 / span 3',
+          md: '1 / span 4',
+        }}
         marginBottom="1rem"
       >
         <MaskedInput
@@ -140,6 +145,7 @@ const PropertyData = ({ methods }: Props) => {
       <Div
         as="label"
         ml={{
+          xxsm: '0rem',
           xsm: '0rem',
           md: '0rem',
         }}
@@ -160,10 +166,15 @@ const PropertyData = ({ methods }: Props) => {
       <Div
         as="label"
         ml={{
+          xxsm: '0rem',
           xsm: '0rem',
           md: '1rem',
         }}
-        gridColumn="4 / span 1"
+        gridColumn={{
+          xxsm: '1 / span 3',
+          xsm: '1 / span 3',
+          md: '4 / span 1',
+        }}
       >
         <FormSelect
           label="Tipo"
@@ -179,10 +190,15 @@ const PropertyData = ({ methods }: Props) => {
       <Div
         as="label"
         ml={{
+          xxsm: '0rem',
           xsm: '0rem',
           md: '0rem',
         }}
-        gridColumn="1 / span 2"
+        gridColumn={{
+          xxsm: '1 / span 3',
+          xsm: '1 / span 3',
+          md: '1 / span 2',
+        }}
       >
         <FormInput
           label="Nome da Propriedade"
@@ -194,10 +210,15 @@ const PropertyData = ({ methods }: Props) => {
       <Div
         as="label"
         ml={{
+          xxsm: '0rem',
           xsm: '0rem',
           md: '1rem',
         }}
-        gridColumn="3 / span 1"
+        gridColumn={{
+          xxsm: '1 / span 3',
+          xsm: '1 / span 3',
+          md: '3 / span 1',
+        }}
       >
         <MaskedInput
           label="Celular"
@@ -210,10 +231,15 @@ const PropertyData = ({ methods }: Props) => {
       <Div
         as="label"
         ml={{
+          xxsm: '0rem',
           xsm: '0rem',
           md: '1rem',
         }}
-        gridColumn="4 / span 1"
+        gridColumn={{
+          xxsm: '1 / span 3',
+          xsm: '1 / span 3',
+          md: '4 / span 1',
+        }}
       >
         <FormSelect
           label="Instituição"
@@ -227,10 +253,15 @@ const PropertyData = ({ methods }: Props) => {
       <Div
         as="label"
         ml={{
+          xxsm: '0rem',
           xsm: '0rem',
           md: '0rem',
         }}
-        gridColumn="1 / span 1"
+        gridColumn={{
+          xxsm: '1 / span 3',
+          xsm: '1 / span 3',
+          md: '1 / span 1',
+        }}
       >
         <MaskedInput
           label="CEP"
@@ -243,10 +274,15 @@ const PropertyData = ({ methods }: Props) => {
       <Div
         as="label"
         ml={{
+          xxsm: '0rem',
           xsm: '0rem',
           md: '1rem',
         }}
-        gridColumn="2 / span 2"
+        gridColumn={{
+          xxsm: '1 / span 3',
+          xsm: '1 / span 3',
+          md: '2 / span 2',
+        }}
       >
         <FormInput
           label="Endereço"
@@ -258,10 +294,15 @@ const PropertyData = ({ methods }: Props) => {
       <Div
         as="label"
         ml={{
+          xxsm: '0rem',
           xsm: '0rem',
           md: '1rem',
         }}
-        gridColumn="4 / span 1"
+        gridColumn={{
+          xxsm: '1 / span 3',
+          xsm: '1 / span 3',
+          md: '4 / span 1',
+        }}
       >
         <FormInput
           label="Número"
@@ -273,10 +314,15 @@ const PropertyData = ({ methods }: Props) => {
       <Div
         as="label"
         ml={{
+          xxsm: '0rem',
           xsm: '0rem',
           md: '0rem',
         }}
-        gridColumn="1 / span 1"
+        gridColumn={{
+          xxsm: '1 / span 3',
+          xsm: '1 / span 3',
+          md: '1 / span 1',
+        }}
       >
         <FormInput
           label="Bairro"
@@ -288,10 +334,15 @@ const PropertyData = ({ methods }: Props) => {
       <Div
         as="label"
         ml={{
+          xxsm: '0rem',
           xsm: '0rem',
           md: '1rem',
         }}
-        gridColumn="2 / span 1"
+        gridColumn={{
+          xxsm: '1 / span 3',
+          xsm: '1 / span 3',
+          md: '2 / span 1',
+        }}
       >
         <FormInput
           label="Complemento"
@@ -303,10 +354,15 @@ const PropertyData = ({ methods }: Props) => {
       <Div
         as="label"
         ml={{
+          xxsm: '0rem',
           xsm: '0rem',
           md: '1rem',
         }}
-        gridColumn="3 / span 1"
+        gridColumn={{
+          xxsm: '1 / span 3',
+          xsm: '1 / span 3',
+          md: '3 / span 1',
+        }}
       >
         <FormInput
           label="Estado"
@@ -319,10 +375,15 @@ const PropertyData = ({ methods }: Props) => {
       <Div
         as="label"
         ml={{
+          xxsm: '0rem',
           xsm: '0rem',
           md: '1rem',
         }}
-        gridColumn="4 / span 1"
+        gridColumn={{
+          xxsm: '1 / span 3',
+          xsm: '1 / span 3',
+          md: '4 / span 1',
+        }}
       >
         <FormInput
           label="Cidade"
