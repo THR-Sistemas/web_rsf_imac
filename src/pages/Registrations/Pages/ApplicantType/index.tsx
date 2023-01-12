@@ -20,6 +20,7 @@ import { SupportTableEnum } from 'utils/enums/supportTable.enum';
 import { useQuery } from '@tanstack/react-query';
 import { ISupportTable } from 'types/SupportTable';
 import { ResponseErrors } from 'utils/parseErrors';
+import GridNone from 'components/styled/Containers/GridNone';
 
 interface ApplicantTypeListItem {
   id?: string;
@@ -192,11 +193,14 @@ const ApplicantType = () => {
 
       <Text
         as="h1"
-        mt={{
-          xsm: '1rem',
-          sm: '2rem',
-          '2xl': '3rem',
-        }}
+        // mt={{
+        //   xxsm: '0.9rem',
+        //   xsm: '1rem',
+        //   sm: '2rem',
+        //   '2xl': '3rem',
+        // }}
+        my="2rem"
+        mb="3rem"
         textAlign="center"
         fontSize="28px"
         fontWeight="700"
@@ -211,7 +215,7 @@ const ApplicantType = () => {
           <Div
             as="thead"
             display={{
-              xsm: 'none',
+              // xsm: 'none',
               md: 'grid',
             }}
             pb="0.5rem"
@@ -224,7 +228,7 @@ const ApplicantType = () => {
                   style={{
                     textDecoration: 'none',
                     color: '#909AAA',
-                    fontWeight: 'bolder',
+                    fontWeight: '700',
                   }}
                 >
                   Cadastros
@@ -240,11 +244,11 @@ const ApplicantType = () => {
               </Div>
 
               <Div as="td">
-                <Text fontWeight="bolder">Tipos de Requerente</Text>
+                <Text fontWeight="700">Tipos de Requerente</Text>
               </Div>
             </Div>
 
-            <Grid as="tr" gridTemplateColumns="repeat(3, 1fr)">
+            <GridNone as="tr" gridTemplateColumns="repeat(3, 1fr)">
               <Div as="th" justifySelf="start">
                 Tipo do requerente
               </Div>
@@ -254,7 +258,7 @@ const ApplicantType = () => {
               <Div as="th" justifySelf="end" mr="1.5rem">
                 Editar
               </Div>
-            </Grid>
+            </GridNone>
           </Div>
 
           <Div
@@ -271,10 +275,12 @@ const ApplicantType = () => {
                   key={applicantType.id}
                   as="tr"
                   gridTemplateColumns={{
+                    xxsm: '100%',
                     xsm: '100%',
                     md: 'repeat(3, 1fr)',
                   }}
                   gridTemplateRows={{
+                    xxsm: 'repeat(3, 2rem)',
                     xsm: 'repeat(3, 2rem)',
                     md: '100%',
                   }}
@@ -283,23 +289,42 @@ const ApplicantType = () => {
                   px="1.5rem"
                   py="0.3rem"
                   gridRowGap={{
-                    xsm: '0.6rem',
+                    xxsm: '1rem',
+                    xsm: '0rem',
                     md: '0rem',
                   }}
-                  maxHeight="8rem"
+                  maxHeight="10rem"
                   bg="dark-primary-50"
                   borderRadius="0.65rem"
                   className="registrations_list__hover"
                 >
-                  <Div as="td" justifySelf="start">
-                    <Text fontWeight="bolder" fontSize="1.2rem">
+                  <Div
+                    as="td"
+                    justifySelf={{
+                      xxsm: 'center',
+                      xsm: 'center',
+                      sm: 'center',
+                      md: 'start',
+                    }}
+                  >
+                    <Text
+                      fontWeight="700"
+                      fontSize={{
+                        xxsm: '0.75rem',
+                        xsm: '0.9rem',
+                        sm: '0.9rem',
+                        md: '1rem',
+                        lg: '1.2rem',
+                      }}
+                    >
                       {applicantType.name}
                     </Text>
                   </Div>
                   <Div
                     as="td"
                     justifySelf={{
-                      xsm: 'start',
+                      xxsm: 'center',
+                      xsm: 'center',
                       md: 'end',
                     }}
                   >
@@ -318,7 +343,7 @@ const ApplicantType = () => {
                         updatedApplicantTypeStatus(applicantType.id!, index)
                       }
                     >
-                      <Text color="white" fontSize="1.1rem">
+                      <Text color="white" fontSize="0.9rem">
                         {applicantType?.active ? 'Ativo' : 'Inativo'}
                       </Text>
                     </DefaultButton>
@@ -326,7 +351,8 @@ const ApplicantType = () => {
                   <Div
                     as="td"
                     justifySelf={{
-                      xsm: 'start',
+                      xxsm: 'center',
+                      xsm: 'center',
                       md: 'end',
                     }}
                     onClick={() => {
@@ -350,7 +376,18 @@ const ApplicantType = () => {
               setSelectedApplicantType({});
             }}
           >
-            <Text textAlign="right" color="blue-positive" fontWeight="bolder">
+            <Text
+              textAlign="right"
+              color="blue-positive"
+              fontWeight="700"
+              fontSize={{
+                xxsm: '0.9rem',
+                xsm: '0.9rem',
+                sm: '0.9rem',
+                md: '1rem',
+                lg: '1.2rem',
+              }}
+            >
               + Adicionar novo item
             </Text>
           </Div>
@@ -359,6 +396,7 @@ const ApplicantType = () => {
 
       <Div
         display={{
+          xxsm: 'none',
           xsm: 'none',
           md: 'block',
         }}

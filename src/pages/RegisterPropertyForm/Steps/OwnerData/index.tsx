@@ -157,8 +157,8 @@ const OwnerData = ({ methods }: Props) => {
             <MaskedInput
               label="CPF/CNPJ"
               register={register}
-              validationName="ownerData.document_number"
-              errors={methods.formState.errors?.ownerData?.document_number}
+              validationName="ownerData.cpfCnpj"
+              errors={methods.formState.errors?.ownerData?.cpfCnpj}
               mask={[
                 { mask: '000.000.000-00' },
                 { mask: '00.000.000/0000-00' },

@@ -13,6 +13,7 @@ const HomeAdmin = () => {
       width="100%"
       mt="2rem"
       justifyContent={{
+        xxsm: 'center',
         xsm: 'center',
         sm: 'space-between',
       }}
@@ -20,16 +21,19 @@ const HomeAdmin = () => {
     >
       <Flex
         width={{
+          xxsm: '90%',
           xsm: '90%',
           sm: '45%',
           lg: '24%',
         }}
         height={{
+          xxsm: '15rem',
           xsm: '22rem',
           lg: '25rem',
           '2xl': '30rem',
         }}
         mt={{
+          xxsm: '2rem',
           xsm: '2rem',
           sm: '0',
         }}
@@ -85,7 +89,10 @@ const HomeAdmin = () => {
           mt="1rem"
           textAlign="center"
           fontWeight="600"
-          fontSize="1.75rem"
+          fontSize={{
+            xxsm: '1rem',
+            xsm: '1.75rem',
+          }}
         >
           Cadastro de Propriedades
         </Text>
@@ -93,20 +100,23 @@ const HomeAdmin = () => {
 
       <Flex
         width={{
+          xxsm: '90%',
           xsm: '90%',
           sm: '45%',
           lg: '24%',
         }}
         height={{
+          xxsm: '15rem',
           xsm: '22rem',
           lg: '25rem',
           '2xl': '30rem',
         }}
-        // mt={{
-        //   xsm: '2rem',
-        //   sm: '3rem',
-        //   lg: '0',
-        // }}
+        mt={{
+          xxsm: '2rem',
+          xsm: '2rem',
+          sm: '0rem',
+          lg: '0',
+        }}
         position="relative"
         flexDirection="column"
         justifyContent="center"
@@ -148,7 +158,10 @@ const HomeAdmin = () => {
           mt="1rem"
           textAlign="center"
           fontWeight="600"
-          fontSize="1.75rem"
+          fontSize={{
+            xxsm: '1rem',
+            xsm: '1.75rem',
+          }}
         >
           Central de Tarefas
         </Text>
@@ -156,16 +169,19 @@ const HomeAdmin = () => {
 
       <Flex
         width={{
+          xxsm: '90%',
           xsm: '90%',
           sm: '45%',
           lg: '24%',
         }}
         height={{
+          xxsm: '15rem',
           xsm: '22rem',
           lg: '25rem',
           '2xl': '30rem',
         }}
         mt={{
+          xxsm: '2rem',
           xsm: '2rem',
           sm: '3rem',
           lg: '0',
@@ -222,7 +238,10 @@ const HomeAdmin = () => {
           mt="1rem"
           textAlign="center"
           fontWeight="600"
-          fontSize="1.75rem"
+          fontSize={{
+            xxsm: '1rem',
+            xsm: '1.75rem',
+          }}
         >
           Licenças
         </Text>
@@ -230,16 +249,19 @@ const HomeAdmin = () => {
 
       <Flex
         width={{
+          xxsm: '90%',
           xsm: '90%',
           sm: '45%',
           lg: '24%',
         }}
         height={{
+          xxsm: '15rem',
           xsm: '22rem',
           lg: '25rem',
           '2xl': '30rem',
         }}
         mt={{
+          xxsm: '2rem',
           xsm: '2rem',
           sm: '3rem',
           lg: '0',
@@ -272,7 +294,10 @@ const HomeAdmin = () => {
           mt="1rem"
           textAlign="center"
           fontWeight="600"
-          fontSize="1.75rem"
+          fontSize={{
+            xxsm: '1rem',
+            xsm: '1.75rem',
+          }}
         >
           Cadastros
         </Text>

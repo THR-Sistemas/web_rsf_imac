@@ -20,6 +20,7 @@ import { ISupportTable } from 'types/SupportTable';
 import { useQuery } from '@tanstack/react-query';
 import { ResponseErrors } from 'utils/parseErrors';
 import { SupportTableEnum } from 'utils/enums/supportTable.enum';
+import GridNone from 'components/styled/Containers/GridNone';
 
 interface AreaListItem {
   id?: string;
@@ -112,7 +113,7 @@ const Area = () => {
 
   return (
     <Div mt="1rem">
-      <Modal show={showModal} width="400px" height="400px">
+      <Modal show={showModal} width="25rem" height="25rem">
         <Flex
           width="100%"
           height="100%"
@@ -188,11 +189,14 @@ const Area = () => {
 
       <Text
         as="h1"
-        mt={{
-          xsm: '1rem',
-          sm: '2rem',
-          '2xl': '3rem',
-        }}
+        // mt={{
+        //   xxsm: '0.9rem',
+        //   xsm: '1rem',
+        //   sm: '2rem',
+        //   '2xl': '3rem',
+        // }}
+        my="2rem"
+        mb="3rem"
         textAlign="center"
         fontSize="28px"
         fontWeight="700"
@@ -207,7 +211,7 @@ const Area = () => {
           <Div
             as="thead"
             display={{
-              xsm: 'none',
+              // xsm: 'none',
               md: 'grid',
             }}
             pb="0.5rem"
@@ -220,7 +224,7 @@ const Area = () => {
                   style={{
                     textDecoration: 'none',
                     color: '#909AAA',
-                    fontWeight: 'bolder',
+                    fontWeight: '700',
                   }}
                 >
                   Cadastros
@@ -236,11 +240,11 @@ const Area = () => {
               </Div>
 
               <Div as="td">
-                <Text fontWeight="bolder">Divisão de Atendimento</Text>
+                <Text fontWeight="700">Divisão de Atendimento</Text>
               </Div>
             </Div>
 
-            <Grid as="tr" gridTemplateColumns="repeat(3, 1fr)">
+            <GridNone as="tr" gridTemplateColumns="repeat(3, 1fr)">
               <Div as="th" justifySelf="start">
                 Divisão de Atendimento
               </Div>
@@ -250,7 +254,7 @@ const Area = () => {
               <Div as="th" justifySelf="end" mr="1.5rem">
                 Editar
               </Div>
-            </Grid>
+            </GridNone>
           </Div>
 
           <Div
@@ -267,10 +271,12 @@ const Area = () => {
                   key={area.id}
                   as="tr"
                   gridTemplateColumns={{
+                    xxsm: '100%',
                     xsm: '100%',
                     md: 'repeat(3, 1fr)',
                   }}
                   gridTemplateRows={{
+                    xxsm: 'repeat(3, 2rem)',
                     xsm: 'repeat(3, 2rem)',
                     md: '100%',
                   }}
@@ -279,23 +285,42 @@ const Area = () => {
                   px="1.5rem"
                   py="0.3rem"
                   gridRowGap={{
-                    xsm: '0.6rem',
+                    xxsm: '1rem',
+                    xsm: '0rem',
                     md: '0rem',
                   }}
-                  maxHeight="8rem"
+                  maxHeight="10rem"
                   bg="dark-primary-50"
                   borderRadius="0.65rem"
                   className="registrations_list__hover"
                 >
-                  <Div as="td" justifySelf="start">
-                    <Text fontWeight="bolder" fontSize="1.2rem">
+                  <Div
+                    as="td"
+                    justifySelf={{
+                      xxsm: 'center',
+                      xsm: 'center',
+                      sm: 'center',
+                      md: 'start',
+                    }}
+                  >
+                    <Text
+                      fontWeight="700"
+                      fontSize={{
+                        xxsm: '0.75rem',
+                        xsm: '0.9rem',
+                        sm: '0.9rem',
+                        md: '1rem',
+                        lg: '1.2rem',
+                      }}
+                    >
                       {area.name}
                     </Text>
                   </Div>
                   <Div
                     as="td"
                     justifySelf={{
-                      xsm: 'start',
+                      xxsm: 'center',
+                      xsm: 'center',
                       md: 'end',
                     }}
                   >
@@ -308,7 +333,7 @@ const Area = () => {
                       cursor="pointer"
                       onClick={() => updatedAreaStatus(area.id!, index)}
                     >
-                      <Text color="white" fontSize="1.1rem">
+                      <Text color="white" fontSize="0.9rem">
                         {area?.active ? 'Ativo' : 'Inativo'}
                       </Text>
                     </DefaultButton>
@@ -316,7 +341,8 @@ const Area = () => {
                   <Div
                     as="td"
                     justifySelf={{
-                      xsm: 'start',
+                      xxsm: 'center',
+                      xsm: 'center',
                       md: 'end',
                     }}
                     onClick={() => {
@@ -342,7 +368,18 @@ const Area = () => {
               setShowModal(true);
             }}
           >
-            <Text textAlign="right" color="blue-positive" fontWeight="700">
+            <Text
+              textAlign="right"
+              color="blue-positive"
+              fontWeight="700"
+              fontSize={{
+                xxsm: '0.9rem',
+                xsm: '0.9rem',
+                sm: '0.9rem',
+                md: '1rem',
+                lg: '1.2rem',
+              }}
+            >
               + Adicionar novo item
             </Text>
           </Div>
@@ -351,6 +388,7 @@ const Area = () => {
 
       <Div
         display={{
+          xxsm: 'none',
           xsm: 'none',
           md: 'block',
         }}

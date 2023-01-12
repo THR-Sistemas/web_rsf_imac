@@ -23,6 +23,8 @@ import TextPointer from '../../components/styled/Texts/TextPointer';
 import Img from 'components/styled/Images/Img';
 import FlexGap from '../../components/styled/Containers/FlexGap';
 import Input from 'components/styled/Inputs/InputText/Input';
+import { validateCPF } from 'validations-br';
+import { validateCNPJ } from 'validations-br/lib/validations/validateCNPJ';
 import MaskedInput from 'components/Inputs/MaskedInput';
 import FormInput from 'components/Inputs/FormInput';
 
@@ -42,18 +44,25 @@ function SingIn() {
   // const [password, setpassword] = useState('');
   const [envioAutorizado, setEnvioAutorizado] = useState(false);
 
-  const rules = yup.object().shape({
-    cpfCnpj: yup.string().required('Campo obrigatório'),
-    password: yup.string().required('Campo obrigatório'),
-    rememberMe: yup.boolean(),
-  });
-
   useEffect(() => {
     localStorage.setItem('cpfRecuperacao', cpfRecuperacao);
   }, [cpfRecuperacao]);
 
   const [showInvalidCredentialsMessage, setShowInvalidCredentialsMessage] =
     useState<boolean>(false);
+
+  const rules = yup.object().shape({
+    cpfCnpj: yup
+      .string()
+      .required('Campo obrigatório.')
+      .test(
+        'is-cpfCnpj',
+        'Digite um CPF ou CNPJ válido',
+        (value) => validateCPF(value || '') || validateCNPJ(value || ''),
+      ),
+    password: yup.string().required('Campo obrigatório.'),
+    rememberMe: yup.boolean(),
+  });
 
   const methods = useForm<ILogin>({
     resolver: yupResolver(rules),
@@ -146,6 +155,7 @@ function SingIn() {
         )}
         {principal && (
           <header className="App-header">
+            <Div className="backgroundYellow"></Div>
             {showModal ? (
               // <form onSubmit={methods.handleSubmit(enviarCpfRecupercao)}>
               <Modal mt="-10rem">
@@ -241,11 +251,6 @@ function SingIn() {
               </Modal>
             ) : null}
             <img src={Ellipse} className="App-ellipse" alt="Ellipse" />
-            {/* <Img
-              src={BackgroundYellow}
-              alt="Background Yellow"
-              className="backgroundYellow"
-            /> */}
             <Flex
               justifyContent="space-between"
               alignItems="center"

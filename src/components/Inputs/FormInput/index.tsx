@@ -45,6 +45,7 @@ const FormInput = ({
         fontSize="1rem"
         disabled={disabled}
         mask={mask}
+        max={type === 'date' ? '9999-12-01' : ''}
         {...register(validationName)}
         {...props}
       />
