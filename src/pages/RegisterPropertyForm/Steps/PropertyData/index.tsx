@@ -18,6 +18,7 @@ import { useQuery } from '@tanstack/react-query';
 import { ISupportTable } from 'types/SupportTable';
 import { ResponseErrors } from 'utils/parseErrors';
 import { toast } from 'react-toastify';
+import { SupportTableEnum } from 'utils/enums/supportTable.enum';
 
 interface Props {
   methods: any;
@@ -37,7 +38,7 @@ const PropertyData = ({ methods }: Props) => {
   const car = watch('propertyData.car_number');
 
   const supportTableQuery: ISupportTableQuery = {
-    type: 10,
+    type: SupportTableEnum.Proprietario,
     active: true,
   };
 
