@@ -155,6 +155,7 @@ function SingIn() {
         )}
         {principal && (
           <header className="App-header">
+            <Div className="backgroundYellow"></Div>
             {showModal ? (
               // <form onSubmit={methods.handleSubmit(enviarCpfRecupercao)}>
               <Modal mt="-10rem">
@@ -250,11 +251,6 @@ function SingIn() {
               </Modal>
             ) : null}
             <img src={Ellipse} className="App-ellipse" alt="Ellipse" />
-            {/* <Img
-              src={BackgroundYellow}
-              alt="Background Yellow"
-              className="backgroundYellow"
-            /> */}
             <Flex
               justifyContent="space-between"
               alignItems="center"
