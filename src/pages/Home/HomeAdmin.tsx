@@ -27,7 +27,7 @@ const HomeAdmin = () => {
           lg: '24%',
         }}
         height={{
-          xxsm: '22rem',
+          xxsm: '15rem',
           xsm: '22rem',
           lg: '25rem',
           '2xl': '30rem',
@@ -106,7 +106,7 @@ const HomeAdmin = () => {
           lg: '24%',
         }}
         height={{
-          xxsm: '22rem',
+          xxsm: '15rem',
           xsm: '22rem',
           lg: '25rem',
           '2xl': '30rem',
@@ -175,7 +175,7 @@ const HomeAdmin = () => {
           lg: '24%',
         }}
         height={{
-          xxsm: '22rem',
+          xxsm: '15rem',
           xsm: '22rem',
           lg: '25rem',
           '2xl': '30rem',
@@ -255,7 +255,7 @@ const HomeAdmin = () => {
           lg: '24%',
         }}
         height={{
-          xxsm: '22rem',
+          xxsm: '15rem',
           xsm: '22rem',
           lg: '25rem',
           '2xl': '30rem',
