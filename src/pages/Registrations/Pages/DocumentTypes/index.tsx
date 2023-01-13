@@ -7,6 +7,7 @@ import Img from 'components/styled/Images/Img';
 import Text from 'components/styled/Texts/Text';
 import { Link, useNavigate } from 'react-router-dom';
 import { SupportTableEnum } from 'utils/enums/supportTable.enum';
+import GridNone from 'components/styled/Containers/GridNone';
 
 //TODO: DISCUSS ABOUT THIS VALUES, THEY HAVE BIG IMPACT IN OTHER PROCESS OF THE APPLICATION, THIS ENTITY CANNOT BE ADDED OR REMOVED
 //PENDING: bACKEND INTEGRATION, DOES NOT EXISTS A PLACE FOR SAVE THESE FILES
@@ -102,11 +103,13 @@ const DocumentTypes = () => {
     <Div mt="1rem">
       <Text
         as="h1"
-        mt={{
-          xsm: '1rem',
-          sm: '2rem',
-          '2xl': '3rem',
-        }}
+        // mt={{
+        //   xsm: '1rem',
+        //   sm: '2rem',
+        //   '2xl': '3rem',
+        // }}
+        my="2rem"
+        mb="3rem"
         textAlign="center"
         fontSize="28px"
         fontWeight="700"
@@ -121,7 +124,8 @@ const DocumentTypes = () => {
           <Div
             as="thead"
             display={{
-              xsm: 'none',
+              // xxsm: 'none',
+              // xsm: 'none',
               md: 'grid',
             }}
             pb="0.5rem"
@@ -134,7 +138,7 @@ const DocumentTypes = () => {
                   style={{
                     textDecoration: 'none',
                     color: '#909AAA',
-                    fontWeight: 'bolder',
+                    fontWeight: '700',
                   }}
                 >
                   Cadastros
@@ -149,10 +153,10 @@ const DocumentTypes = () => {
                 />
               </Div>
               <Div as="td">
-                <Text fontWeight="bolder">Tipos de Documento</Text>
+                <Text fontWeight="700">Tipos de Documento</Text>
               </Div>
             </Div>
-            <Grid as="tr" gridTemplateColumns="repeat(3, 1fr)">
+            <GridNone as="tr" gridTemplateColumns="repeat(3, 1fr)">
               <Div as="th" justifySelf="start">
                 Tipo do Documento
               </Div>
@@ -162,7 +166,7 @@ const DocumentTypes = () => {
               <Div as="th" justifySelf="end" mr="1.5rem">
                 Acesso
               </Div>
-            </Grid>
+            </GridNone>
           </Div>
 
           <Div
@@ -179,10 +183,12 @@ const DocumentTypes = () => {
                   key={documentType.id}
                   as="tr"
                   gridTemplateColumns={{
+                    xxsm: '100%',
                     xsm: '100%',
                     md: 'repeat(3, 1fr)',
                   }}
                   gridTemplateRows={{
+                    xxsm: 'repeat(3, 2rem)',
                     xsm: 'repeat(3, 2rem)',
                     md: '100%',
                   }}
@@ -191,23 +197,33 @@ const DocumentTypes = () => {
                   px="1.5rem"
                   py="0.3rem"
                   gridRowGap={{
-                    xsm: '0.6rem',
+                    xxsm: '0rem',
+                    xsm: '0rem',
                     md: '0rem',
                   }}
-                  maxHeight="11rem"
+                  maxHeight="10rem"
                   bg="dark-primary-50"
                   borderRadius="0.65rem"
                   className="registrations_list__hover"
                 >
-                  <Div as="td" justifySelf="start">
-                    <Text fontWeight="bolder" fontSize="1.2rem">
+                  <Div
+                    as="td"
+                    justifySelf={{
+                      xxsm: 'center',
+                      xsm: 'center',
+                      sm: 'center',
+                      md: 'start',
+                    }}
+                  >
+                    <Text fontWeight="700" fontSize="1.2rem">
                       {documentType.name}
                     </Text>
                   </Div>
                   <Div
                     as="td"
                     justifySelf={{
-                      xsm: 'start',
+                      xxsm: 'center',
+                      xsm: 'center',
                       md: 'end',
                     }}
                   >
@@ -234,7 +250,8 @@ const DocumentTypes = () => {
                   <Div
                     as="td"
                     justifySelf={{
-                      xsm: 'start',
+                      xxsm: 'center',
+                      xsm: 'center',
                       md: 'end',
                     }}
                     onClick={() =>
@@ -254,6 +271,7 @@ const DocumentTypes = () => {
 
       <Div
         display={{
+          xxsm: 'none',
           xsm: 'none',
           md: 'block',
         }}

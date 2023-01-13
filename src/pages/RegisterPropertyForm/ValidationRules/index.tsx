@@ -1,4 +1,6 @@
 import * as yup from 'yup';
+import { validateCPF } from 'validations-br';
+import { validateCNPJ } from 'validations-br/lib/validations/validateCNPJ';
 
 export const PropertyDataRules = yup.object().shape({
   propertyData: yup.object().shape({
@@ -33,7 +35,14 @@ export const OwnerDataRules = yup.object().shape({
       message: 'Ao menos uma opção precisa ser escolhida',
       test: (value) => !!value,
     }),
-    document_number: yup.string().required('Campo obrigatório.'),
+    cpfCnpj: yup
+      .string()
+      .required('Campo obrigatório.')
+      .test(
+        'is-cpfCnpj',
+        'Digite um CPF ou CNPJ válido',
+        (value) => validateCPF(value || '') || validateCNPJ(value || ''),
+      ),
     identity_document: yup.string().required('Campo obrigatório.'),
     name: yup.string().required('Campo obrigatório.'),
     birth_date: yup.string().required('Campo obrigatório.'),
@@ -68,7 +77,12 @@ export const OwnerDataRules = yup.object().shape({
 export const LegalRepresentativeRules = yup.object().shape({
   legalRepresentative: yup.object().shape({
     name: yup.string().required('Campo obrigatório.'),
-    document_number: yup.string().required('Campo obrigatório.'),
+    cpf: yup
+      .string()
+      .required('Campo obrigatório.')
+      .test('is-cpf', 'Digite um CPF válido', (value) =>
+        validateCPF(value || ''),
+      ),
     identity_document: yup.string().required('Campo obrigatório.'),
     representation_function: yup.string().required('Campo obrigatório.'),
     mobile_number: yup.string().required('Campo obrigatório.'),

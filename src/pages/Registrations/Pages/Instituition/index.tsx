@@ -5,6 +5,7 @@ import DefaultButton from 'components/styled/Buttons/DefaultButton';
 import Div from 'components/styled/Containers/Div';
 import Flex from 'components/styled/Containers/Flex';
 import Grid from 'components/styled/Containers/Grid';
+import GridNone from 'components/styled/Containers/GridNone';
 import Img from 'components/styled/Images/Img';
 import Input from 'components/styled/Inputs/Input';
 import Text from 'components/styled/Texts/Text';
@@ -223,11 +224,14 @@ const Instituition = () => {
       </Modal>
       <Text
         as="h1"
-        mt={{
-          xsm: '1rem',
-          sm: '2rem',
-          '2xl': '3rem',
-        }}
+        // mt={{
+        //   xxsm: '0.9rem',
+        //   xsm: '1rem',
+        //   sm: '2rem',
+        //   '2xl': '3rem',
+        // }}
+        my="2rem"
+        mb="3rem"
         textAlign="center"
         fontSize="28px"
         fontWeight="700"
@@ -242,7 +246,7 @@ const Instituition = () => {
           <Div
             as="thead"
             display={{
-              xsm: 'none',
+              // xsm: 'none',
               md: 'grid',
             }}
             pb="0.5rem"
@@ -255,7 +259,7 @@ const Instituition = () => {
                   style={{
                     textDecoration: 'none',
                     color: '#909AAA',
-                    fontWeight: 'bolder',
+                    fontWeight: '700',
                   }}
                 >
                   Cadastros
@@ -271,10 +275,10 @@ const Instituition = () => {
               </Div>
 
               <Div as="td">
-                <Text fontWeight="bolder">Instituições</Text>
+                <Text fontWeight="700">Instituições</Text>
               </Div>
             </Div>
-            <Grid as="tr" gridTemplateColumns="repeat(3, 1fr)">
+            <GridNone as="tr" gridTemplateColumns="repeat(3, 1fr)">
               <Div as="th" justifySelf="start">
                 Instituição
               </Div>
@@ -284,7 +288,7 @@ const Instituition = () => {
               <Div as="th" justifySelf="end" mr="1.5rem">
                 Editar
               </Div>
-            </Grid>
+            </GridNone>
           </Div>
 
           <Div
@@ -301,10 +305,12 @@ const Instituition = () => {
                   key={instituition.id}
                   as="tr"
                   gridTemplateColumns={{
+                    xxsm: '100%',
                     xsm: '100%',
                     md: 'repeat(3, 1fr)',
                   }}
                   gridTemplateRows={{
+                    xxsm: 'repeat(3, 2rem)',
                     xsm: 'repeat(3, 2rem)',
                     md: '100%',
                   }}
@@ -313,23 +319,42 @@ const Instituition = () => {
                   px="1.5rem"
                   py="0.3rem"
                   gridRowGap={{
-                    xsm: '0.6rem',
+                    xxsm: '1rem',
+                    xsm: '0rem',
                     md: '0rem',
                   }}
-                  maxHeight="8rem"
+                  maxHeight="10rem"
                   bg="dark-primary-50"
                   borderRadius="0.65rem"
                   className="registrations_list__hover"
                 >
-                  <Div as="td" justifySelf="start">
-                    <Text fontWeight="bolder" fontSize="1.2rem">
+                  <Div
+                    as="td"
+                    justifySelf={{
+                      xxsm: 'center',
+                      xsm: 'center',
+                      sm: 'center',
+                      md: 'start',
+                    }}
+                  >
+                    <Text
+                      fontWeight="700"
+                      fontSize={{
+                        xxsm: '0.75rem',
+                        xsm: '0.9rem',
+                        sm: '0.9rem',
+                        md: '1rem',
+                        lg: '1.2rem',
+                      }}
+                    >
                       {instituition.name}
                     </Text>
                   </Div>
                   <Div
                     as="td"
                     justifySelf={{
-                      xsm: 'start',
+                      xxsm: 'center',
+                      xsm: 'center',
                       md: 'end',
                     }}
                   >
@@ -348,7 +373,7 @@ const Instituition = () => {
                         updateInstitutionStatus(instituition.id!, index)
                       }
                     >
-                      <Text color="white" fontSize="1.1rem">
+                      <Text color="white" fontSize="0.9rem">
                         {instituition?.active ? 'Ativo' : 'Inativo'}
                       </Text>
                     </DefaultButton>
@@ -356,7 +381,8 @@ const Instituition = () => {
                   <Div
                     as="td"
                     justifySelf={{
-                      xsm: 'start',
+                      xxsm: 'center',
+                      xsm: 'center',
                       md: 'end',
                     }}
                     onClick={() => {
@@ -382,7 +408,18 @@ const Instituition = () => {
               setShowModal(true);
             }}
           >
-            <Text textAlign="right" color="blue-positive" fontWeight="bolder">
+            <Text
+              textAlign="right"
+              color="blue-positive"
+              fontWeight="700"
+              fontSize={{
+                xxsm: '0.9rem',
+                xsm: '0.9rem',
+                sm: '0.9rem',
+                md: '1rem',
+                lg: '1.2rem',
+              }}
+            >
               + Adicionar novo item
             </Text>
           </Div>
@@ -390,6 +427,7 @@ const Instituition = () => {
       </Flex>
       <Div
         display={{
+          xxsm: 'none',
           xsm: 'none',
           md: 'block',
         }}

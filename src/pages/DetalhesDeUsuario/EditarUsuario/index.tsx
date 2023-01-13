@@ -18,6 +18,8 @@ import { yupResolver } from '@hookform/resolvers/yup';
 import { useForm } from 'react-hook-form';
 import { unmaskValue } from 'utils/mask';
 import { useNavigate } from 'react-router-dom';
+import { validateCPF } from 'validations-br';
+import { validateCNPJ } from 'validations-br/lib/validations/validateCNPJ';
 import User from 'types/User';
 import Swal from 'sweetalert2';
 import withReactContent from 'sweetalert2-react-content';
@@ -77,7 +79,14 @@ const UsuariosCadastrados = () => {
   const rules = yup.object().shape({
     name: yup.string().required('Campo obrigatório.'),
     rg: yup.string().required('Campo obrigatório.'),
-    cpfCnpj: yup.string().required('Campo obrigatório.'),
+    cpfCnpj: yup
+      .string()
+      .required('Campo obrigatório.')
+      .test(
+        'is-cpfCnpj',
+        'Digite um CPF ou CNPJ válido',
+        (value) => validateCPF(value || '') || validateCNPJ(value || ''),
+      ),
     birthDate: yup.string().required('Campo obrigatório.'),
     phone: yup.string().required('Campo obrigatório.'),
     email: yup

@@ -43,7 +43,8 @@ const RegisterPropertyForm = () => {
       width="100vw"
       height="calc(100vh - 70px)"
       px={{
-        xms: '1rem',
+        xxsm: '1rem',
+        xsm: '1rem',
         sm: '3rem',
         md: '8rem',
         lg: '10rem',

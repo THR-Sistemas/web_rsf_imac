@@ -20,6 +20,7 @@ import {
 import { ISupportTable } from 'types/SupportTable';
 import { SupportTableEnum } from 'utils/enums/supportTable.enum';
 import { ResponseErrors, parseErrors } from 'utils/parseErrors';
+import GridNone from 'components/styled/Containers/GridNone';
 
 interface LicenseTypeListItem {
   id?: string;
@@ -243,11 +244,14 @@ const LicenseType = () => {
 
       <Text
         as="h1"
-        mt={{
-          xsm: '1rem',
-          sm: '2rem',
-          '2xl': '3rem',
-        }}
+        // mt={{
+        //   xxsm: '0.9rem',
+        //   xsm: '1rem',
+        //   sm: '2rem',
+        //   '2xl': '3rem',
+        // }}
+        my="2rem"
+        mb="3rem"
         textAlign="center"
         fontSize="28px"
         fontWeight="700"
@@ -262,7 +266,8 @@ const LicenseType = () => {
           <Div
             as="thead"
             display={{
-              xsm: 'none',
+              // xxsm: 'none',
+              // xsm: 'none',
               md: 'grid',
             }}
             pb="0.5rem"
@@ -275,7 +280,7 @@ const LicenseType = () => {
                   style={{
                     textDecoration: 'none',
                     color: '#909AAA',
-                    fontWeight: 'bolder',
+                    fontWeight: '700',
                   }}
                 >
                   Cadastros
@@ -290,10 +295,10 @@ const LicenseType = () => {
                 />
               </Div>
               <Div as="td">
-                <Text fontWeight="bolder">Tipologias de Licença</Text>
+                <Text fontWeight="700">Tipologias de Licença</Text>
               </Div>
             </Div>
-            <Grid as="tr" gridTemplateColumns="repeat(4, 1fr)">
+            <GridNone as="tr" gridTemplateColumns="repeat(4, 1fr)">
               <Div as="th" justifySelf="start">
                 Tipo do Licença
               </Div>
@@ -306,7 +311,7 @@ const LicenseType = () => {
               <Div as="th" justifySelf="end" mr="1.5rem">
                 Editar
               </Div>
-            </Grid>
+            </GridNone>
           </Div>
 
           <Div
@@ -323,10 +328,12 @@ const LicenseType = () => {
                   key={licenseType.id}
                   as="tr"
                   gridTemplateColumns={{
+                    xxsm: '100%',
                     xsm: '100%',
                     md: 'repeat(4, 1fr)',
                   }}
                   gridTemplateRows={{
+                    xxsm: 'repeat(4, 2rem)',
                     xsm: 'repeat(4, 2rem)',
                     md: '100%',
                   }}
@@ -335,38 +342,69 @@ const LicenseType = () => {
                   px="1.5rem"
                   py="0.3rem"
                   gridRowGap={{
-                    xsm: '0.6rem',
+                    xxsm: '1rem',
+                    xsm: '0rem',
                     md: '0rem',
                   }}
-                  maxHeight="11rem"
+                  maxHeight="15rem"
                   bg="dark-primary-50"
                   borderRadius="0.65rem"
                   className="registrations_list__hover"
                 >
-                  <Div as="td" justifySelf="start">
-                    <Text fontWeight="bolder" fontSize="1.2rem">
+                  <Div
+                    as="td"
+                    // height="100%"
+                    justifySelf={{
+                      xxsm: 'center',
+                      xsm: 'center',
+                      sm: 'center',
+                      md: 'left',
+                    }}
+                  >
+                    <Text
+                      fontWeight="700"
+                      fontSize={{
+                        xxsm: '0.75rem',
+                        xsm: '0.9rem',
+                        sm: '0.9rem',
+                        md: '1rem',
+                        lg: '1.2rem',
+                      }}
+                    >
                       {licenseType.name}
                     </Text>
                   </Div>
                   <Div
                     as="td"
                     justifySelf={{
-                      xsm: 'start',
+                      xxsm: 'center',
+                      xsm: 'center',
                       md: 'end',
                     }}
                     mr={{
+                      xxsm: '0rem',
                       xsm: '0rem',
                       md: '1rem',
                     }}
                   >
-                    <Text fontWeight="bolder" fontSize="1.2rem">
+                    <Text
+                      fontWeight="700"
+                      fontSize={{
+                        xxsm: '0.9rem',
+                        xsm: '0.9rem',
+                        sm: '0.9rem',
+                        md: '1rem',
+                        lg: '1.2rem',
+                      }}
+                    >
                       {licenseType.validity} Dias
                     </Text>
                   </Div>
                   <Div
                     as="td"
                     justifySelf={{
-                      xsm: 'start',
+                      xxsm: 'center',
+                      xsm: 'center',
                       md: 'end',
                     }}
                   >
@@ -385,7 +423,7 @@ const LicenseType = () => {
                         updatedLicenseTypeStatus(licenseType.id!, index)
                       }
                     >
-                      <Text color="white" fontSize="1.1rem">
+                      <Text color="white" fontSize="0.9rem">
                         {licenseType?.active ? 'Ativo' : 'Inativo'}
                       </Text>
                     </DefaultButton>
@@ -393,7 +431,8 @@ const LicenseType = () => {
                   <Div
                     as="td"
                     justifySelf={{
-                      xsm: 'start',
+                      xxsm: 'center',
+                      xsm: 'center',
                       md: 'end',
                     }}
                     onClick={() => {
@@ -417,7 +456,18 @@ const LicenseType = () => {
               setSelectedLicenseType({});
             }}
           >
-            <Text textAlign="right" color="blue-positive" fontWeight="bolder">
+            <Text
+              textAlign="right"
+              color="blue-positive"
+              fontWeight="700"
+              fontSize={{
+                xxsm: '0.9rem',
+                xsm: '0.9rem',
+                sm: '0.9rem',
+                md: '1rem',
+                lg: '1.2rem',
+              }}
+            >
               + Adicionar novo item
             </Text>
           </Div>
@@ -426,6 +476,7 @@ const LicenseType = () => {
 
       <Div
         display={{
+          xxsm: 'none',
           xsm: 'none',
           md: 'block',
         }}
