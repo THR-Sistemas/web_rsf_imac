@@ -134,6 +134,7 @@ const PersonalLicenses = () => {
           my="1rem"
           justifyContent="space-between"
           flexDirection={{
+            xxsm: 'column',
             xsm: 'column',
             md: 'row',
           }}
@@ -148,6 +149,7 @@ const PersonalLicenses = () => {
               xl: '15rem',
             }}
             fontSize={{
+              xxsm: '1.5rem',
               xsm: '1.5rem',
               sm: '1.7rem',
               lg: '2rem',
@@ -157,7 +159,10 @@ const PersonalLicenses = () => {
             Minhas Licenças
           </Text>
 
-          <Flex alignItems="center" mt={{ xsm: '1rem', md: '0rem' }}>
+          <Flex
+            alignItems="center"
+            mt={{ xxsm: '1rem', xsm: '1rem', md: '0rem' }}
+          >
             <SearchBar
               handleSearch={handleSearchTerm}
               activeOnMobile={setShowSearchBarInMobile}
@@ -189,6 +194,7 @@ const PersonalLicenses = () => {
         justifyContent="center"
         mt="1.25rem"
         mb={{
+          xxsm: '1rem',
           xsm: '1rem',
           md: '0rem',
         }}
@@ -199,6 +205,7 @@ const PersonalLicenses = () => {
           right="2rem"
           bottom="1rem"
           display={{
+            xxsm: 'none',
             xsm: 'none',
             md: 'inline',
           }}
