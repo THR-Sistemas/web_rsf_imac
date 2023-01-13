@@ -12,6 +12,7 @@ import {
   position,
   background,
   display,
+  gridRowGap,
   ColorProps,
   LayoutProps,
   SpaceProps,
@@ -28,6 +29,7 @@ import {
   zIndex,
   justifyContent,
   DisplayProps,
+  GridRowGapProps,
 } from 'styled-system';
 
 interface Props {
@@ -51,6 +53,7 @@ const BaseContainer = styled.div<
     JustifyContentProps &
     ZIndexProps &
     DisplayProps &
+    GridRowGapProps &
     Props
 >`
 ${space}
@@ -67,6 +70,7 @@ ${position}
 ${background}
 ${zIndex}
 ${display}
+${gridRowGap}
 cursor: ${({ cursor }: Props) => cursor ?? 'default'};
 float: ${({ float }: Props) => float ?? 'none'};
 `;
