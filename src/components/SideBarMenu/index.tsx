@@ -28,7 +28,8 @@ const SideBarMenu = () => {
     <Grid
       as="aside"
       height={{
-        xsm: 'calc(100% + 75px)',
+        xxsm: 'calc(100vh - var(--navbar-height))',
+        xsm: 'calc(100vh - var(--navbar-height))',
         md: 'calc(100vh - var(--navbar-height))',
       }}
       width="var(--sidebar-width)"

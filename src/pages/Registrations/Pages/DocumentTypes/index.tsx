@@ -6,6 +6,7 @@ import Grid from 'components/styled/Containers/Grid';
 import Img from 'components/styled/Images/Img';
 import Text from 'components/styled/Texts/Text';
 import { Link, useNavigate } from 'react-router-dom';
+import { SupportTableEnum } from 'utils/enums/supportTable.enum';
 import GridNone from 'components/styled/Containers/GridNone';
 
 //TODO: DISCUSS ABOUT THIS VALUES, THEY HAVE BIG IMPACT IN OTHER PROCESS OF THE APPLICATION, THIS ENTITY CANNOT BE ADDED OR REMOVED
@@ -32,13 +33,48 @@ const DocumentTypes = () => {
   // ]);
 
   const documentTypes = [
-    { id: 1, type: 1, name: 'Processo', active: true },
-    { id: 2, type: 2, name: 'Proprietário', active: true },
-    { id: 3, type: 3, name: 'CAE', active: true },
-    { id: 4, type: 4, name: 'CAPR', active: true },
-    { id: 5, type: 5, name: 'Oficio', active: true },
-    { id: 6, type: 6, name: 'Parecer Técnico', active: true },
-    { id: 7, type: 7, name: 'Posse', active: true },
+    {
+      id: SupportTableEnum.Processo,
+      type: SupportTableEnum.Processo,
+      name: 'Processo',
+      active: true,
+    },
+    {
+      id: SupportTableEnum.Proprietario,
+      type: SupportTableEnum.Proprietario,
+      name: 'Proprietário',
+      active: true,
+    },
+    {
+      id: SupportTableEnum.CAE,
+      type: SupportTableEnum.CAE,
+      name: 'CAE',
+      active: true,
+    },
+    {
+      id: SupportTableEnum.CAPR,
+      type: SupportTableEnum.CAPR,
+      name: 'CAPR',
+      active: true,
+    },
+    {
+      id: SupportTableEnum.Oficio,
+      type: SupportTableEnum.Oficio,
+      name: 'Oficio',
+      active: true,
+    },
+    {
+      id: SupportTableEnum.ParecerTecnico,
+      type: SupportTableEnum.ParecerTecnico,
+      name: 'Parecer Técnico',
+      active: true,
+    },
+    {
+      id: SupportTableEnum.Posse,
+      type: SupportTableEnum.Posse,
+      name: 'Posse',
+      active: true,
+    },
   ];
 
   const navigate = useNavigate();
