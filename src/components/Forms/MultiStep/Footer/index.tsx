@@ -185,7 +185,21 @@ const Footer = ({ currentPage, pages, pageReducer }: Props) => {
         </Flex>
       </Modal>
 
-      <Flex justifyContent="center" mt="1.25rem" mb="0.75rem">
+      <Flex
+        justifyContent={{
+          xxsm: 'center',
+          xsm: 'center',
+          md: 'center',
+        }}
+        alignItems="center"
+        flexDirection={{
+          xxsm: 'column',
+          xsm: 'column',
+          md: 'row',
+        }}
+        mt="1.25rem"
+        mb="0.75rem"
+      >
         {currentPage.number > 1 && (
           <Flex
             mr="3.5rem"
@@ -194,15 +208,23 @@ const Footer = ({ currentPage, pages, pageReducer }: Props) => {
           >
             <Img
               src="/images/chevron_left.svg"
-              width="25px"
+              width="1.5rem"
               height="20px"
-              mt="7px"
+              mt={{
+                xxsm: '0',
+                xsm: '0',
+                md: '7px',
+              }}
               mr="0.25rem"
               cursor="pointer"
             />
             <Text
               color="dark-primary-300"
-              fontSize="1.5rem"
+              fontSize={{
+                xxsm: '1rem',
+                xsm: '1.2rem',
+                md: '1.5rem',
+              }}
               fontWeight="600"
               letterSpacing="0.25rem"
             >
@@ -212,6 +234,10 @@ const Footer = ({ currentPage, pages, pageReducer }: Props) => {
         )}
 
         <Flex
+          mt={{
+            xxsm: '7px',
+            xsm: '0',
+          }}
           cursor="pointer"
           mb="1rem"
           onClick={() => applyActions(PageActionEnum.NEXT_PAGE)}
@@ -220,7 +246,11 @@ const Footer = ({ currentPage, pages, pageReducer }: Props) => {
             <>
               <Text
                 color="dark-primary-300"
-                fontSize="1.5rem"
+                fontSize={{
+                  xxsm: '1rem',
+                  xsm: '1.2rem',
+                  md: '1.5rem',
+                }}
                 fontWeight="600"
                 letterSpacing="0.25rem"
               >
@@ -228,9 +258,12 @@ const Footer = ({ currentPage, pages, pageReducer }: Props) => {
               </Text>
               <Img
                 src="/images/chevron_right.svg"
-                width="25px"
+                width="1.5rem"
                 height="20px"
-                mt="7px"
+                mt={{
+                  xxsm: '0',
+                  xsm: '7px',
+                }}
                 ml="0.25rem"
                 cursor="pointer"
               />
@@ -238,7 +271,12 @@ const Footer = ({ currentPage, pages, pageReducer }: Props) => {
           ) : (
             <DefaultButton
               type="button"
-              width="22.5rem"
+              width={{
+                xxsm: '12rem',
+                xsm: '18rem',
+                sm: '20rem',
+                md: '26rem',
+              }}
               height="2.5rem"
               bg="green-primary-300"
               borderRadius="2rem"
@@ -249,6 +287,7 @@ const Footer = ({ currentPage, pages, pageReducer }: Props) => {
                 sm: '0.75rem',
                 md: '0.9rem',
               }}
+              mt="1rem"
               cursor="pointer"
               letterSpacing="0.25rem"
               padding="0.5rem"
