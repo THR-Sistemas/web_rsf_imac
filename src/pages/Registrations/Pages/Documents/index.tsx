@@ -39,6 +39,8 @@ const Documents = () => {
 
   const params = useParams();
 
+  const [showModal, setShowModal] = useState<boolean>(false);
+
   const { mutate: createSupportTableMutation } = useMutation<
     ISupportTable,
     AxiosError<ResponseErrors>,
@@ -110,7 +112,7 @@ const Documents = () => {
 
   return (
     <Div mt="1rem">
-      <Modal show={!!selectedDocument} width="400px" height="400px">
+      <Modal show={showModal} width="400px" height="400px">
         <Flex
           width="100%"
           height="100%"
@@ -156,7 +158,10 @@ const Documents = () => {
               bg="dark-primary-100"
               fontSize="1.1rem"
               color="black"
-              onClick={() => setSelectedDocument(null)}
+              onClick={() => {
+                setSelectedDocument(null);
+                setShowModal(false);
+              }}
             >
               Cancelar
             </DefaultButton>
@@ -169,7 +174,10 @@ const Documents = () => {
               bg="green-primary-600"
               fontSize="1.1rem"
               color="white"
-              onClick={() => createDocument(selectedDocument!)}
+              onClick={() => {
+                createDocument(selectedDocument!);
+                setShowModal(false);
+              }}
             >
               Salvar
             </DefaultButton>
@@ -332,7 +340,10 @@ const Documents = () => {
           <Div
             width="fit-content"
             cursor="pointer"
-            onClick={() => setSelectedDocument(null)}
+            onClick={() => {
+              setSelectedDocument(null);
+              setShowModal(true);
+            }}
           >
             <Text textAlign="right" color="blue-positive" fontWeight="bolder">
               + Adicionar novo item
