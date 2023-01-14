@@ -198,11 +198,11 @@ const Footer = ({ currentPage, pages, pageReducer }: Props) => {
           md: 'row',
         }}
         mt="1.25rem"
-        mb="0.75rem"
       >
         {currentPage.number > 1 && (
           <Flex
             mr="3.5rem"
+            mb="1.25rem"
             cursor="pointer"
             onClick={() => applyActions(PageActionEnum.PREVIOUS_PAGE)}
           >
@@ -215,7 +215,7 @@ const Footer = ({ currentPage, pages, pageReducer }: Props) => {
                 xsm: '0',
                 md: '7px',
               }}
-              mr="0.25rem"
+              // mr="0.25rem"
               cursor="pointer"
             />
             <Text
@@ -237,9 +237,10 @@ const Footer = ({ currentPage, pages, pageReducer }: Props) => {
           mt={{
             xxsm: '7px',
             xsm: '0',
+            md: '0',
           }}
+          mb="1.25rem"
           cursor="pointer"
-          mb="1rem"
           onClick={() => applyActions(PageActionEnum.NEXT_PAGE)}
         >
           {currentPage.number !== pages.at(-1)?.number ? (
@@ -262,7 +263,8 @@ const Footer = ({ currentPage, pages, pageReducer }: Props) => {
                 height="20px"
                 mt={{
                   xxsm: '0',
-                  xsm: '7px',
+                  xsm: '0',
+                  md: '7px',
                 }}
                 ml="0.25rem"
                 cursor="pointer"
