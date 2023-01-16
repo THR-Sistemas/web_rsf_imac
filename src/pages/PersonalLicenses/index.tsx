@@ -9,6 +9,7 @@ import Text from 'components/styled/Texts/Text';
 import DataTable from 'components/Tables/DataTable';
 import { Pagination, TableHeader } from 'components/Tables/DataTable/types';
 import useViewport from '../../hooks/useViewPort';
+import DefaultButton from 'components/styled/Buttons/DefaultButton';
 
 interface PropertiesDataTable {
   id: number;
@@ -62,12 +63,26 @@ const PersonalLicenses = () => {
     }
 
     return (
-      <button
-        className="w-full py-1 rounded-lg bg-blue-positive text-white"
+      <DefaultButton
+        width="100%"
+        height="2rem"
+        py="0.25rem"
+        borderRadius="1rem"
+        bg="green-primary-200"
+        color="white"
+        fontSize={{
+          xxsm: '0.75rem',
+          xsm: '0.75rem',
+          sm: '0.75rem',
+          md: '0.9rem',
+        }}
+        border="none"
+        cursor="pointer"
+        // className="w-full py-1 rounded-lg bg-blue-positive text-white"
         onClick={() => navigate(`/`)}
       >
         Detalhes
-      </button>
+      </DefaultButton>
     );
   };
 

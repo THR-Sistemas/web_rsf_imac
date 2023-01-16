@@ -79,12 +79,12 @@ const Properties = () => {
     }
 
     return (
-      <button
+      <DefaultButton
         className="w-full py-1 rounded-lg bg-blue-positive text-white"
         onClick={() => navigate(`/`)}
       >
         Detalhes
-      </button>
+      </DefaultButton>
     );
   };
 
