@@ -20,6 +20,7 @@ import { toast } from 'react-toastify';
 import { ISupportTable } from 'types/SupportTable';
 import { ResponseErrors } from 'utils/parseErrors';
 import { SupportTableEnum } from 'utils/enums/supportTable.enum';
+import GridNone from 'components/styled/Containers/GridNone';
 
 interface DocumentListItem {
   id?: string;
@@ -208,20 +209,29 @@ const Documents = () => {
           <Div
             as="thead"
             display={{
-              xsm: 'none',
+              // xxsm: 'none',
+              // xsm: 'none',
               md: 'grid',
             }}
             pb="0.5rem"
             borderBottom="1px solid #353D49"
           >
-            <Div as="tr" display="inline-flex" mb="1rem">
+            <Flex
+              as="tr"
+              mb="1rem"
+              flexDirection={{
+                xxsm: 'column',
+                xsm: 'column',
+                md: 'row',
+              }}
+            >
               <Div as="td">
                 <Link
                   to="/registrations"
                   style={{
                     textDecoration: 'none',
                     color: '#909AAA',
-                    fontWeight: 'bolder',
+                    fontWeight: '700',
                   }}
                 >
                   Cadastros
@@ -241,7 +251,7 @@ const Documents = () => {
                   style={{
                     textDecoration: 'none',
                     color: '#909AAA',
-                    fontWeight: 'bolder',
+                    fontWeight: '700',
                   }}
                 >
                   Tipos de Documentos
@@ -256,17 +266,17 @@ const Documents = () => {
                 />
               </Div>
               <Div as="td">
-                <Text fontWeight="bolder">Documentos</Text>
+                <Text fontWeight="700">Documentos</Text>
               </Div>
-            </Div>
-            <Grid as="tr" gridTemplateColumns="repeat(2, 1fr)">
+            </Flex>
+            <GridNone as="tr" gridTemplateColumns="repeat(2, 1fr)">
               <Div as="th" justifySelf="start">
                 Documento
               </Div>
               <Div as="th" justifySelf="end" mr="4rem">
                 Status
               </Div>
-            </Grid>
+            </GridNone>
           </Div>
 
           <Div
@@ -283,10 +293,12 @@ const Documents = () => {
                   key={document.id}
                   as="tr"
                   gridTemplateColumns={{
+                    xxsm: '100%',
                     xsm: '100%',
                     md: 'repeat(2, 1fr)',
                   }}
                   gridTemplateRows={{
+                    xxsm: 'repeat(2, 2rem)',
                     xsm: 'repeat(2, 2rem)',
                     md: '100%',
                   }}
@@ -295,6 +307,7 @@ const Documents = () => {
                   px="1.5rem"
                   py="0.3rem"
                   gridRowGap={{
+                    xxsm: '0.6rem',
                     xsm: '0.6rem',
                     md: '0rem',
                   }}
@@ -303,15 +316,24 @@ const Documents = () => {
                   borderRadius="0.65rem"
                   className="registrations_list__hover"
                 >
-                  <Div as="td" justifySelf="start">
-                    <Text fontWeight="bolder" fontSize="1.2rem">
+                  <Div
+                    as="td"
+                    justifySelf={{
+                      xxsm: 'center',
+                      xsm: 'center',
+                      sm: 'center',
+                      md: 'start',
+                    }}
+                  >
+                    <Text fontWeight="700" fontSize="1.2rem">
                       {document.name}
                     </Text>
                   </Div>
                   <Div
                     as="td"
                     justifySelf={{
-                      xsm: 'start',
+                      xxsm: 'center',
+                      xsm: 'center',
                       md: 'end',
                     }}
                   >
@@ -345,7 +367,7 @@ const Documents = () => {
               setShowModal(true);
             }}
           >
-            <Text textAlign="right" color="blue-positive" fontWeight="bolder">
+            <Text textAlign="right" color="blue-positive" fontWeight="700">
               + Adicionar novo item
             </Text>
           </Div>
@@ -354,6 +376,7 @@ const Documents = () => {
 
       <Div
         display={{
+          xxsm: 'none',
           xsm: 'none',
           md: 'block',
         }}

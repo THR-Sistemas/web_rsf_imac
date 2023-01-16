@@ -8,9 +8,9 @@ import Img from 'components/styled/Images/Img';
 import Text from 'components/styled/Texts/Text';
 import FormSelect, { FormSelectOption } from 'components/Selects/FormSelect';
 import axios from 'axios';
-import GridOwner from 'components/styled/Containers/GridOwner';
 import { getSupportTable } from 'services/http/supportTable';
 import { SupportTableEnum } from 'utils/enums/supportTable.enum';
+import ImgWidth from 'components/styled/Images/ImgWidth';
 
 interface Props {
   methods: any;
@@ -105,38 +105,50 @@ const OwnerData = ({ methods }: Props) => {
   return (
     <>
       {!showModal ? (
-        <GridOwner
-          height="100%"
+        <Grid
           width="100%"
-          gridTemplateRows="repeat(10, 5rem)"
+          height="100%"
+          gridTemplateRows={{
+            xxsm: 'repeat(1, 5rem)',
+            xsm: 'repeat(2, 5rem)',
+            md: 'repeat(5, 5rem)',
+          }}
           gridTemplateColumns="repeat(5, 1fr)"
           mt="1rem"
         >
-          <Div>
-            <Img
-              src="/images/ENTRAR.svg"
-              width="22rem"
-              height="5rem"
-              cursor="pointer"
-              onClick={openModal}
-            />
-          </Div>
-        </GridOwner>
+          <ImgWidth
+            src="/images/ENTRAR.svg"
+            width="18rem"
+            height="4rem"
+            cursor="pointer"
+            onClick={openModal}
+          />
+        </Grid>
       ) : (
-        <GridOwner
+        <Grid
           height="100%"
           width="100%"
-          gridTemplateRows="repeat(10, 5rem)"
+          gridTemplateRows={{
+            xxsm: 'repeat(18, 1fr)',
+            xsm: 'repeat(18, 1fr)',
+            md: 'repeat(10, 1fr)',
+          }}
           gridTemplateColumns="repeat(5, 1fr)"
+          gridRowGap="0.5rem"
           mt="2rem"
         >
           <Div
             as="label"
             ml={{
+              xxsm: '0rem',
               xsm: '0rem',
               md: '0rem',
             }}
-            gridColumn="1 / span 3"
+            gridColumn={{
+              xxsm: '1 / span 10',
+              xsm: '1 / span 10',
+              md: '1 / span 3',
+            }}
           >
             <FormSelect
               label="Requerente"
@@ -149,10 +161,15 @@ const OwnerData = ({ methods }: Props) => {
           <Div
             as="label"
             ml={{
+              xxsm: '0rem',
               xsm: '0rem',
               md: '1rem',
             }}
-            gridColumn="4 / span 1"
+            gridColumn={{
+              xxsm: '1 / span 10',
+              xsm: '1 / span 10',
+              md: '4 / span 1',
+            }}
           >
             <MaskedInput
               label="CPF/CNPJ"
@@ -171,7 +188,11 @@ const OwnerData = ({ methods }: Props) => {
               xsm: '0rem',
               md: '1rem',
             }}
-            gridColumn="5 / span 1"
+            gridColumn={{
+              xxsm: '1 / span 10',
+              xsm: '1 / span 10',
+              md: '5 / span 1',
+            }}
           >
             <MaskedInput
               label="RG/SSP"
@@ -184,10 +205,15 @@ const OwnerData = ({ methods }: Props) => {
           <Div
             as="label"
             ml={{
+              xxsm: '0rem',
               xsm: '0rem',
               md: '0rem',
             }}
-            gridColumn="1 / span 4"
+            gridColumn={{
+              xxsm: '1 / span 10',
+              xsm: '1 / span 10',
+              md: '1 / span 4',
+            }}
           >
             <FormInput
               label="Nome Completo"
@@ -200,10 +226,15 @@ const OwnerData = ({ methods }: Props) => {
           <Div
             as="label"
             ml={{
+              xxsm: '0rem',
               xsm: '0rem',
               md: '1rem',
             }}
-            gridColumn="5 / span 1"
+            gridColumn={{
+              xxsm: '1 / span 10',
+              xsm: '1 / span 10',
+              md: '5 / span 1',
+            }}
           >
             <MaskedInput
               label="Data de Nascimento"
@@ -211,15 +242,21 @@ const OwnerData = ({ methods }: Props) => {
               validationName="ownerData.birth_date"
               mask={'00/00/0000'}
               errors={methods.formState.errors?.ownerData?.birth_date}
+              // labelStyles={{ width: '11rem' }}
             />
           </Div>
           <Div
             as="label"
             ml={{
+              xxsm: '0rem',
               xsm: '0rem',
               md: '0rem',
             }}
-            gridColumn="1 / span 2"
+            gridColumn={{
+              xxsm: '1 / span 10',
+              xsm: '1 / span 10',
+              md: '1 / span 2',
+            }}
           >
             <FormInput
               label="Naturalidade"
@@ -233,10 +270,15 @@ const OwnerData = ({ methods }: Props) => {
           <Div
             as="label"
             ml={{
+              xxsm: '0rem',
               xsm: '0rem',
               md: '1rem',
             }}
-            gridColumn="3 / span 2"
+            gridColumn={{
+              xxsm: '1 / span 10',
+              xsm: '1 / span 10',
+              md: '3 / span 2',
+            }}
           >
             <FormInput
               label="Nacionalidade"
@@ -249,10 +291,15 @@ const OwnerData = ({ methods }: Props) => {
           <Div
             as="label"
             ml={{
+              xxsm: '0rem',
               xsm: '0rem',
               md: '1rem',
             }}
-            gridColumn="5 / span 1"
+            gridColumn={{
+              xxsm: '1 / span 10',
+              xsm: '1 / span 10',
+              md: '5 / span 1',
+            }}
           >
             <FormSelect
               label="Estado Civil"
@@ -271,10 +318,15 @@ const OwnerData = ({ methods }: Props) => {
           <Div
             as="label"
             ml={{
+              xxsm: '0rem',
               xsm: '0rem',
               md: '0rem',
             }}
-            gridColumn="1 / span 2"
+            gridColumn={{
+              xxsm: '1 / span 10',
+              xsm: '1 / span 10',
+              md: '1 / span 2',
+            }}
           >
             <MaskedInput
               label="Celular"
@@ -287,10 +339,15 @@ const OwnerData = ({ methods }: Props) => {
           <Div
             as="label"
             ml={{
+              xxsm: '0rem',
               xsm: '0rem',
               md: '1rem',
             }}
-            gridColumn="3 / span 3"
+            gridColumn={{
+              xxsm: '1 / span 10',
+              xsm: '1 / span 10',
+              md: '3 / span 3',
+            }}
           >
             <FormInput
               label="E-mail"
@@ -302,10 +359,15 @@ const OwnerData = ({ methods }: Props) => {
           <Div
             as="label"
             ml={{
+              xxsm: '0rem',
               xsm: '0rem',
               md: '0rem',
             }}
-            gridColumn="1 / span 4"
+            gridColumn={{
+              xxsm: '1 / span 10',
+              xsm: '1 / span 10',
+              md: '1 / span 4',
+            }}
           >
             <FormSelect
               label="Logradouro"
@@ -335,10 +397,15 @@ const OwnerData = ({ methods }: Props) => {
           <Div
             as="label"
             ml={{
+              xxsm: '0rem',
               xsm: '0rem',
               md: '1rem',
             }}
-            gridColumn="5 / span 1"
+            gridColumn={{
+              xxsm: '1 / span 10',
+              xsm: '1 / span 10',
+              md: '5 / span 1',
+            }}
           >
             <MaskedInput
               label="CEP"
@@ -351,10 +418,15 @@ const OwnerData = ({ methods }: Props) => {
           <Div
             as="label"
             ml={{
+              xxsm: '0rem',
               xsm: '0rem',
               md: '0rem',
             }}
-            gridColumn="1 / span 3"
+            gridColumn={{
+              xxsm: '1 / span 10',
+              xsm: '1 / span 10',
+              md: '1 / span 3',
+            }}
           >
             <FormInput
               label="Endereço"
@@ -366,10 +438,15 @@ const OwnerData = ({ methods }: Props) => {
           <Div
             as="label"
             ml={{
+              xxsm: '0rem',
               xsm: '0rem',
               md: '1rem',
             }}
-            gridColumn="4 / span 1"
+            gridColumn={{
+              xxsm: '1 / span 10',
+              xsm: '1 / span 10',
+              md: '4 / span 1',
+            }}
           >
             <FormInput
               label="Número"
@@ -381,10 +458,15 @@ const OwnerData = ({ methods }: Props) => {
           <Div
             as="label"
             ml={{
+              xxsm: '0rem',
               xsm: '0rem',
               md: '1rem',
             }}
-            gridColumn="5 / span 1"
+            gridColumn={{
+              xxsm: '1 / span 10',
+              xsm: '1 / span 10',
+              md: '5 / span 1',
+            }}
           >
             <FormInput
               label="Bairro"
@@ -396,10 +478,15 @@ const OwnerData = ({ methods }: Props) => {
           <Div
             as="label"
             ml={{
+              xxsm: '0rem',
               xsm: '0rem',
               md: '0rem',
             }}
-            gridColumn="1 / span 3"
+            gridColumn={{
+              xxsm: '1 / span 10',
+              xsm: '1 / span 10',
+              md: '1 / span 3',
+            }}
           >
             <FormInput
               label="Complemento"
@@ -411,10 +498,15 @@ const OwnerData = ({ methods }: Props) => {
           <Div
             as="label"
             ml={{
+              xxsm: '0rem',
               xsm: '0rem',
               md: '1rem',
             }}
-            gridColumn="4 / span 1"
+            gridColumn={{
+              xxsm: '1 / span 10',
+              xsm: '1 / span 10',
+              md: '4 / span 1',
+            }}
           >
             <FormInput
               label="Estado"
@@ -427,10 +519,15 @@ const OwnerData = ({ methods }: Props) => {
           <Div
             as="label"
             ml={{
+              xxsm: '0rem',
               xsm: '0rem',
               md: '1rem',
             }}
-            gridColumn="5 / span 1"
+            gridColumn={{
+              xxsm: '1 / span 10',
+              xsm: '1 / span 10',
+              md: '5 / span 1',
+            }}
           >
             <FormInput
               label="Cidade"
@@ -442,13 +539,21 @@ const OwnerData = ({ methods }: Props) => {
 
           <Div
             height="200px"
-            gridColumn="1 / span 5"
-            gridRow="8 / span 3"
+            gridColumn={{
+              xxsm: '1 / span 10',
+              xsm: '1 / span 10',
+              md: '1 / span 5',
+            }}
+            gridRow={{
+              xxsm: '19 / span 10',
+              xsm: '19 / span 10',
+              md: '8 / span 2',
+            }}
             mt="1rem"
             pl="0rem"
             overflow="auto"
           >
-            <Text as="strong" fontSize="1.2rem" fontWeight="bolder">
+            <Text as="strong" fontSize="1.2rem" fontWeight="700">
               Upload de documentos
             </Text>
 
@@ -462,10 +567,16 @@ const OwnerData = ({ methods }: Props) => {
               {files.map((file, index) => {
                 if (file.wasUploaded) {
                   return (
-                    <Flex width="100%" mt="1rem">
+                    <Flex key={index + file.name} width="100%" mt="1rem">
                       <Flex
-                        width="90%"
-                        height="3.5rem"
+                        width={{
+                          md: '90%',
+                        }}
+                        height={{
+                          xxsm: '3.8rem',
+                          xsm: '3.8rem',
+                          md: '3.5rem',
+                        }}
                         alignItems="center"
                         bg="green-primary-200"
                         opacity="1"
@@ -478,11 +589,14 @@ const OwnerData = ({ methods }: Props) => {
                           ml="1rem"
                           mr="1rem"
                         />
-                        <Text fontSize="1.1rem" fontWeight="bolder" mr="1rem">
+                        <Text fontSize="1.1rem" fontWeight="700" mr="1rem">
                           Tipo do Documento: {file.name}
                         </Text>
-                        <Text fontSize="1.1rem" fontWeight="bolder">
-                          Especificação do Documento: {file.file!.name}
+                        <Text fontSize="1.1rem" fontWeight="700">
+                          {''}
+                          Especificação do Documento:
+                          {''}
+                          {file.file!.name}
                         </Text>
                       </Flex>
                       <Img
@@ -519,11 +633,17 @@ const OwnerData = ({ methods }: Props) => {
                 }
 
                 return (
-                  <Flex width="100%" mt="1rem">
+                  <Flex key={index + file.name} width="100%" mt="1rem">
                     <Flex
                       alignItems="center"
-                      width="90%"
-                      height="3.5rem"
+                      width={{
+                        md: '90%',
+                      }}
+                      height={{
+                        xxsm: '3.8rem',
+                        xsm: '3.8rem',
+                        md: '3.5rem',
+                      }}
                       bg="dark-primary-50"
                       opacity="1"
                       borderRadius="0.75rem"
@@ -538,16 +658,20 @@ const OwnerData = ({ methods }: Props) => {
                             src="/images/file_rounded_blue_icon.svg"
                             mr="1rem"
                           />
-                          <Text fontWeight="bolder" fontSize="1.1rem">
+                          <Text fontWeight="700" fontSize="1.1rem">
                             {' '}
                             Documento: {file.name}
                           </Text>
                         </Flex>
 
-                        <Flex flexDirection="row" alignItems="center">
+                        <Flex
+                          flexDirection="row"
+                          alignItems="center"
+                          justifyContent="flex-end"
+                        >
                           <Text
                             fontSize="1.1rem"
-                            fontWeight="bolder"
+                            fontWeight="700"
                             color="blue-positive"
                             mr="0.2rem"
                             style={{
@@ -578,7 +702,7 @@ const OwnerData = ({ methods }: Props) => {
                           >
                             Clique aqui
                           </Text>
-                          <Text fontSize="1.1rem" fontWeight="bolder">
+                          <Text fontSize="1.1rem" fontWeight="700">
                             para inserir o documento
                           </Text>
                         </Flex>
@@ -589,7 +713,7 @@ const OwnerData = ({ methods }: Props) => {
               })}
             </Flex>
           </Div>
-        </GridOwner>
+        </Grid>
       )}
     </>
   );

@@ -89,6 +89,7 @@ const UserForm = ({ userData, onSubmit }: Props) => {
         <Grid
           gridTemplateColumns="repeat(3, 1fr)"
           gridTemplateRows={{
+            xxsm: 'repeat(7, 1fr)',
             xsm: 'repeat(7, 1fr)',
             md: 'repeat(4, 1fr)',
           }}
@@ -98,6 +99,7 @@ const UserForm = ({ userData, onSubmit }: Props) => {
           <Div
             as="label"
             gridColumn={{
+              xxsm: '1 / span 3',
               xsm: '1 / span 3',
               md: '1 / span 3',
             }}
@@ -113,6 +115,7 @@ const UserForm = ({ userData, onSubmit }: Props) => {
           <Div
             as="label"
             gridColumn={{
+              xxsm: '1 / span 3',
               xsm: '1 / span 3',
               md: '1 / span 1',
             }}
@@ -130,6 +133,7 @@ const UserForm = ({ userData, onSubmit }: Props) => {
           <Div
             as="label"
             gridColumn={{
+              xxsm: '1 / span 3',
               xsm: '1 / span 3',
               md: '2 / span 1',
             }}
@@ -146,6 +150,7 @@ const UserForm = ({ userData, onSubmit }: Props) => {
           <Div
             as="label"
             gridColumn={{
+              xxsm: '1 / span 3',
               xsm: '1 / span 3',
               md: '3 / span 1',
             }}
@@ -162,6 +167,7 @@ const UserForm = ({ userData, onSubmit }: Props) => {
           <Div
             as="label"
             gridColumn={{
+              xxsm: '1 / span 3',
               xsm: '1 / span 3',
               md: '1 / span 1',
             }}
@@ -178,6 +184,7 @@ const UserForm = ({ userData, onSubmit }: Props) => {
           <Div
             as="label"
             gridColumn={{
+              xxsm: '1 / span 3',
               xsm: '1 / span 3',
               md: '2 / span 2',
             }}
@@ -194,6 +201,7 @@ const UserForm = ({ userData, onSubmit }: Props) => {
             as="label"
             mt="1rem"
             gridColumn={{
+              xxsm: '1 / span 3',
               xsm: '1 / span 3',
               md: '1 / span 2',
             }}
@@ -210,10 +218,12 @@ const UserForm = ({ userData, onSubmit }: Props) => {
             alignSelf="center"
             justifySelf="center"
             gridColumn={{
+              xxsm: '1 / span 3',
               xsm: '1 / span 3',
               md: '3 / span 1',
             }}
             mt={{
+              xxsm: '1rem',
               xsm: '1rem',
               md: '1.5rem',
             }}
@@ -226,12 +236,14 @@ const UserForm = ({ userData, onSubmit }: Props) => {
         </Grid>
         <Flex
           justifyContent={{
+            xxsm: 'center',
             xsm: 'center',
             md: 'start',
           }}
         >
           <DefaultButton
             width={{
+              xxsm: '17rem',
               xsm: '17rem',
               md: '19rem',
             }}
@@ -240,6 +252,7 @@ const UserForm = ({ userData, onSubmit }: Props) => {
             bg="green-primary-700"
             color="white"
             fontSize={{
+              xxsm: '0.75rem',
               xsm: '0.75rem',
               sm: '0.75rem',
               md: '0.9rem',

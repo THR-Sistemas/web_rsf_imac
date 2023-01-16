@@ -166,6 +166,7 @@ const ActivityDocuments = () => {
       <Text
         as="h1"
         mt={{
+          xxsm: '1rem',
           xsm: '1rem',
           sm: '2rem',
           '2xl': '3rem',
@@ -184,6 +185,7 @@ const ActivityDocuments = () => {
           <Div
             as="thead"
             display={{
+              xxsm: 'none',
               xsm: 'none',
               md: 'grid',
             }}
@@ -197,7 +199,7 @@ const ActivityDocuments = () => {
                   style={{
                     textDecoration: 'none',
                     color: '#909AAA',
-                    fontWeight: 'bolder',
+                    fontWeight: '700',
                   }}
                 >
                   Cadastros
@@ -217,7 +219,7 @@ const ActivityDocuments = () => {
                   style={{
                     textDecoration: 'none',
                     color: '#909AAA',
-                    fontWeight: 'bolder',
+                    fontWeight: '700',
                   }}
                 >
                   Divisões
@@ -237,7 +239,7 @@ const ActivityDocuments = () => {
                   style={{
                     textDecoration: 'none',
                     color: '#909AAA',
-                    fontWeight: 'bolder',
+                    fontWeight: '700',
                   }}
                 >
                   Grupos
@@ -257,7 +259,7 @@ const ActivityDocuments = () => {
                   style={{
                     textDecoration: 'none',
                     color: '#909AAA',
-                    fontWeight: 'bolder',
+                    fontWeight: '700',
                   }}
                 >
                   Atividades
@@ -272,7 +274,7 @@ const ActivityDocuments = () => {
                 />
               </Div>
               <Div as="td">
-                <Text fontWeight="bolder">Documentos</Text>
+                <Text fontWeight="700">Documentos</Text>
               </Div>
             </Div>
             <Grid as="tr" gridTemplateColumns="repeat(2, 1fr)">
@@ -299,10 +301,12 @@ const ActivityDocuments = () => {
                   key={activityDocument.id}
                   as="tr"
                   gridTemplateColumns={{
+                    xxsm: '100%',
                     xsm: '100%',
                     md: 'repeat(2, 1fr)',
                   }}
                   gridTemplateRows={{
+                    xxsm: 'repeat(2, 2rem)',
                     xsm: 'repeat(2, 2rem)',
                     md: '100%',
                   }}
@@ -311,6 +315,7 @@ const ActivityDocuments = () => {
                   px="1.5rem"
                   py="0.3rem"
                   gridRowGap={{
+                    xxsm: '0.6rem',
                     xsm: '0.6rem',
                     md: '0rem',
                   }}
@@ -320,13 +325,14 @@ const ActivityDocuments = () => {
                   className="registrations_list__hover"
                 >
                   <Div as="td" justifySelf="start">
-                    <Text fontWeight="bolder" fontSize="1.2rem">
+                    <Text fontWeight="700" fontSize="1.2rem">
                       {activityDocument.name}
                     </Text>
                   </Div>
                   <Div
                     as="td"
                     justifySelf={{
+                      xxsm: 'start',
                       xsm: 'start',
                       md: 'end',
                     }}
@@ -365,7 +371,7 @@ const ActivityDocuments = () => {
               setSelectedDocument({});
             }}
           >
-            <Text textAlign="right" color="blue-positive" fontWeight="bolder">
+            <Text textAlign="right" color="blue-positive" fontWeight="700">
               + Adicionar novo item
             </Text>
           </Div>
@@ -374,6 +380,7 @@ const ActivityDocuments = () => {
 
       <Div
         display={{
+          xxsm: 'none',
           xsm: 'none',
           md: 'block',
         }}

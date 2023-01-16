@@ -101,8 +101,13 @@ const PropertyData = ({ methods }: Props) => {
   return (
     <Grid
       width="100%"
-      gridTemplateRows="repeat(5, 1fr)"
+      gridTemplateRows={{
+        xxsm: 'repeat(12, 1fr)',
+        xsm: 'repeat(12, 1fr)',
+        md: 'repeat(5, 1fr)',
+      }}
       gridTemplateColumns="repeat(4, 1fr)"
+      gridRowGap="0.5rem"
       mt="2rem"
     >
       <Toast show={showInvalidCar} duration="9s">
@@ -127,8 +132,8 @@ const PropertyData = ({ methods }: Props) => {
           md: '0rem',
         }}
         gridColumn={{
-          xxsm: '1 / span 3',
-          xsm: '1 / span 3',
+          xxsm: '1 / span 10',
+          xsm: '1 / span 10',
           md: '1 / span 4',
         }}
         marginBottom="1rem"
@@ -149,7 +154,11 @@ const PropertyData = ({ methods }: Props) => {
           xsm: '0rem',
           md: '0rem',
         }}
-        gridColumn="1 / span 3"
+        gridColumn={{
+          xxsm: '1 / span 10',
+          xsm: '1 / span 10',
+          md: '1 / span 3',
+        }}
       >
         <FormSelect
           label="Porte"
@@ -171,8 +180,8 @@ const PropertyData = ({ methods }: Props) => {
           md: '1rem',
         }}
         gridColumn={{
-          xxsm: '1 / span 3',
-          xsm: '1 / span 3',
+          xxsm: '1 / span 10',
+          xsm: '1 / span 10',
           md: '4 / span 1',
         }}
       >
@@ -195,8 +204,8 @@ const PropertyData = ({ methods }: Props) => {
           md: '0rem',
         }}
         gridColumn={{
-          xxsm: '1 / span 3',
-          xsm: '1 / span 3',
+          xxsm: '1 / span 10',
+          xsm: '1 / span 10',
           md: '1 / span 2',
         }}
       >
@@ -215,8 +224,8 @@ const PropertyData = ({ methods }: Props) => {
           md: '1rem',
         }}
         gridColumn={{
-          xxsm: '1 / span 3',
-          xsm: '1 / span 3',
+          xxsm: '1 / span 10',
+          xsm: '1 / span 10',
           md: '3 / span 1',
         }}
       >
@@ -236,8 +245,8 @@ const PropertyData = ({ methods }: Props) => {
           md: '1rem',
         }}
         gridColumn={{
-          xxsm: '1 / span 3',
-          xsm: '1 / span 3',
+          xxsm: '1 / span 10',
+          xsm: '1 / span 10',
           md: '4 / span 1',
         }}
       >
@@ -258,8 +267,8 @@ const PropertyData = ({ methods }: Props) => {
           md: '0rem',
         }}
         gridColumn={{
-          xxsm: '1 / span 3',
-          xsm: '1 / span 3',
+          xxsm: '1 / span 10',
+          xsm: '1 / span 10',
           md: '1 / span 1',
         }}
       >
@@ -279,8 +288,8 @@ const PropertyData = ({ methods }: Props) => {
           md: '1rem',
         }}
         gridColumn={{
-          xxsm: '1 / span 3',
-          xsm: '1 / span 3',
+          xxsm: '1 / span 10',
+          xsm: '1 / span 10',
           md: '2 / span 2',
         }}
       >
@@ -299,8 +308,8 @@ const PropertyData = ({ methods }: Props) => {
           md: '1rem',
         }}
         gridColumn={{
-          xxsm: '1 / span 3',
-          xsm: '1 / span 3',
+          xxsm: '1 / span 10',
+          xsm: '1 / span 10',
           md: '4 / span 1',
         }}
       >
@@ -319,8 +328,8 @@ const PropertyData = ({ methods }: Props) => {
           md: '0rem',
         }}
         gridColumn={{
-          xxsm: '1 / span 3',
-          xsm: '1 / span 3',
+          xxsm: '1 / span 10',
+          xsm: '1 / span 10',
           md: '1 / span 1',
         }}
       >
@@ -339,8 +348,8 @@ const PropertyData = ({ methods }: Props) => {
           md: '1rem',
         }}
         gridColumn={{
-          xxsm: '1 / span 3',
-          xsm: '1 / span 3',
+          xxsm: '1 / span 10',
+          xsm: '1 / span 10',
           md: '2 / span 1',
         }}
       >
@@ -359,8 +368,8 @@ const PropertyData = ({ methods }: Props) => {
           md: '1rem',
         }}
         gridColumn={{
-          xxsm: '1 / span 3',
-          xsm: '1 / span 3',
+          xxsm: '1 / span 10',
+          xsm: '1 / span 10',
           md: '3 / span 1',
         }}
       >
@@ -380,8 +389,8 @@ const PropertyData = ({ methods }: Props) => {
           md: '1rem',
         }}
         gridColumn={{
-          xxsm: '1 / span 3',
-          xsm: '1 / span 3',
+          xxsm: '1 / span 10',
+          xsm: '1 / span 10',
           md: '4 / span 1',
         }}
       >

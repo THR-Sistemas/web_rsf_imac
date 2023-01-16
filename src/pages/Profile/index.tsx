@@ -68,6 +68,7 @@ const Profile = () => {
         width="100%"
         height="100%"
         gridTemplateColumns={{
+          xxsm: '100%',
           xsm: '100%',
           lg: '60% 40%',
           xl: '50% 50%',
@@ -77,16 +78,19 @@ const Profile = () => {
           as="main"
           flexDirection="column"
           pl={{
+            xxsm: '1rem',
             xsm: '1rem',
             md: '5rem',
             lg: '3rem',
           }}
           pr={{
+            xxsm: '1rem',
             xsm: '1rem',
             md: '5rem',
             lg: '0rem',
           }}
           pt={{
+            xxsm: '1.5rem',
             xsm: '1.5rem',
             md: '3rem',
           }}
@@ -94,6 +98,7 @@ const Profile = () => {
           <Text
             as="h1"
             textAlign={{
+              xxsm: 'center',
               xsm: 'center',
               md: 'start',
             }}
@@ -106,6 +111,7 @@ const Profile = () => {
           <Flex
             alignItems="center"
             justifyContent={{
+              xxsm: 'center',
               xsm: 'center',
               md: 'start',
             }}
@@ -141,6 +147,7 @@ const Profile = () => {
         </Flex>
         <Div
           display={{
+            xxsm: 'none',
             xsm: 'none',
             lg: 'block',
           }}
