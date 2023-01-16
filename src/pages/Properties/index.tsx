@@ -127,7 +127,8 @@ const Properties = () => {
           sm: '0.75rem',
           md: '0.9rem',
         }}
-        onClick={() => navigate(`/`)}
+        // onClick={() => navigate(`/`)}
+        onClick={() => navigate(`/properties/${row.id}/licenses`)}
       >
         SOLICITAR
       </DefaultButton>
