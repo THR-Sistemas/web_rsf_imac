@@ -128,7 +128,11 @@ const OwnerData = ({ methods }: Props) => {
         <Grid
           height="100%"
           width="100%"
-          gridTemplateRows="repeat(10, 5rem)"
+          gridTemplateRows={{
+            xxsm: 'repeat(18, 1fr)',
+            xsm: 'repeat(18, 1fr)',
+            md: 'repeat(10, 1fr)',
+          }}
           gridTemplateColumns="repeat(5, 1fr)"
           gridRowGap="0.5rem"
           mt="2rem"
@@ -142,7 +146,7 @@ const OwnerData = ({ methods }: Props) => {
             }}
             gridColumn={{
               xxsm: '1 / span 10',
-              xsm: '1 / span 3',
+              xsm: '1 / span 10',
               md: '1 / span 3',
             }}
           >
@@ -163,7 +167,7 @@ const OwnerData = ({ methods }: Props) => {
             }}
             gridColumn={{
               xxsm: '1 / span 10',
-              xsm: '1 / span 3',
+              xsm: '1 / span 10',
               md: '4 / span 1',
             }}
           >
@@ -186,7 +190,7 @@ const OwnerData = ({ methods }: Props) => {
             }}
             gridColumn={{
               xxsm: '1 / span 10',
-              xsm: '1 / span 3',
+              xsm: '1 / span 10',
               md: '5 / span 1',
             }}
           >
@@ -207,7 +211,7 @@ const OwnerData = ({ methods }: Props) => {
             }}
             gridColumn={{
               xxsm: '1 / span 10',
-              xsm: '1 / span 3',
+              xsm: '1 / span 10',
               md: '1 / span 4',
             }}
           >
@@ -228,7 +232,7 @@ const OwnerData = ({ methods }: Props) => {
             }}
             gridColumn={{
               xxsm: '1 / span 10',
-              xsm: '1 / span 3',
+              xsm: '1 / span 10',
               md: '5 / span 1',
             }}
           >
@@ -238,6 +242,7 @@ const OwnerData = ({ methods }: Props) => {
               validationName="ownerData.birth_date"
               mask={'00/00/0000'}
               errors={methods.formState.errors?.ownerData?.birth_date}
+              // labelStyles={{ width: '11rem' }}
             />
           </Div>
           <Div
@@ -249,7 +254,7 @@ const OwnerData = ({ methods }: Props) => {
             }}
             gridColumn={{
               xxsm: '1 / span 10',
-              xsm: '1 / span 3',
+              xsm: '1 / span 10',
               md: '1 / span 2',
             }}
           >
@@ -271,7 +276,7 @@ const OwnerData = ({ methods }: Props) => {
             }}
             gridColumn={{
               xxsm: '1 / span 10',
-              xsm: '1 / span 3',
+              xsm: '1 / span 10',
               md: '3 / span 2',
             }}
           >
@@ -292,7 +297,7 @@ const OwnerData = ({ methods }: Props) => {
             }}
             gridColumn={{
               xxsm: '1 / span 10',
-              xsm: '1 / span 3',
+              xsm: '1 / span 10',
               md: '5 / span 1',
             }}
           >
@@ -319,7 +324,7 @@ const OwnerData = ({ methods }: Props) => {
             }}
             gridColumn={{
               xxsm: '1 / span 10',
-              xsm: '1 / span 3',
+              xsm: '1 / span 10',
               md: '1 / span 2',
             }}
           >
@@ -340,7 +345,7 @@ const OwnerData = ({ methods }: Props) => {
             }}
             gridColumn={{
               xxsm: '1 / span 10',
-              xsm: '1 / span 3',
+              xsm: '1 / span 10',
               md: '3 / span 3',
             }}
           >
@@ -360,7 +365,7 @@ const OwnerData = ({ methods }: Props) => {
             }}
             gridColumn={{
               xxsm: '1 / span 10',
-              xsm: '1 / span 3',
+              xsm: '1 / span 10',
               md: '1 / span 4',
             }}
           >
@@ -398,7 +403,7 @@ const OwnerData = ({ methods }: Props) => {
             }}
             gridColumn={{
               xxsm: '1 / span 10',
-              xsm: '1 / span 3',
+              xsm: '1 / span 10',
               md: '5 / span 1',
             }}
           >
@@ -419,7 +424,7 @@ const OwnerData = ({ methods }: Props) => {
             }}
             gridColumn={{
               xxsm: '1 / span 10',
-              xsm: '1 / span 3',
+              xsm: '1 / span 10',
               md: '1 / span 3',
             }}
           >
@@ -439,7 +444,7 @@ const OwnerData = ({ methods }: Props) => {
             }}
             gridColumn={{
               xxsm: '1 / span 10',
-              xsm: '1 / span 3',
+              xsm: '1 / span 10',
               md: '4 / span 1',
             }}
           >
@@ -459,7 +464,7 @@ const OwnerData = ({ methods }: Props) => {
             }}
             gridColumn={{
               xxsm: '1 / span 10',
-              xsm: '1 / span 3',
+              xsm: '1 / span 10',
               md: '5 / span 1',
             }}
           >
@@ -479,7 +484,7 @@ const OwnerData = ({ methods }: Props) => {
             }}
             gridColumn={{
               xxsm: '1 / span 10',
-              xsm: '1 / span 3',
+              xsm: '1 / span 10',
               md: '1 / span 3',
             }}
           >
@@ -499,7 +504,7 @@ const OwnerData = ({ methods }: Props) => {
             }}
             gridColumn={{
               xxsm: '1 / span 10',
-              xsm: '1 / span 3',
+              xsm: '1 / span 10',
               md: '4 / span 1',
             }}
           >
@@ -520,7 +525,7 @@ const OwnerData = ({ methods }: Props) => {
             }}
             gridColumn={{
               xxsm: '1 / span 10',
-              xsm: '1 / span 3',
+              xsm: '1 / span 10',
               md: '5 / span 1',
             }}
           >
@@ -536,13 +541,13 @@ const OwnerData = ({ methods }: Props) => {
             height="200px"
             gridColumn={{
               xxsm: '1 / span 10',
-              xsm: '1 / span 3',
+              xsm: '1 / span 10',
               md: '1 / span 5',
             }}
             gridRow={{
               xxsm: '19 / span 10',
               xsm: '19 / span 10',
-              md: '8 / span 3',
+              md: '8 / span 2',
             }}
             mt="1rem"
             pl="0rem"
