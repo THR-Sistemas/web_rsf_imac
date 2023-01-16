@@ -1,0 +1,431 @@
+import { useMutation, useQuery } from '@tanstack/react-query';
+import { AxiosError } from 'axios';
+import Modal from 'components/Modal';
+import DefaultButton from 'components/styled/Buttons/DefaultButton';
+import Div from 'components/styled/Containers/Div';
+import Flex from 'components/styled/Containers/Flex';
+import Grid from 'components/styled/Containers/Grid';
+import GridNone from 'components/styled/Containers/GridNone';
+import Img from 'components/styled/Images/Img';
+import Input from 'components/styled/Inputs/Input';
+import Text from 'components/styled/Texts/Text';
+import React, { useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { toast } from 'react-toastify';
+import {
+  getSupportTable,
+  IPostSupportTable,
+  patchSupportTable,
+  postSupportTable,
+} from 'services/http/supportTable';
+import { ISupportTable } from 'types/SupportTable';
+import { SupportTableEnum } from 'utils/enums/supportTable.enum';
+import { parseErrors, ResponseErrors } from 'utils/parseErrors';
+
+interface RoleListItem {
+  id?: string;
+  name?: string;
+  active?: boolean;
+  creation_date?: string;
+  modified_date?: string;
+  type?: number;
+  validity?: number;
+}
+
+const Role = () => {
+  const [roles, setRoles] = useState<Array<RoleListItem>>([]);
+
+  const [selectedRole, setSelectedRole] = useState<RoleListItem | null>(null);
+
+  const [showModal, setShowModal] = useState<boolean>(false);
+
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  useQuery<ISupportTable[], AxiosError<ResponseErrors>, ISupportTable[]>(
+    ['getRoles'],
+    () =>
+      getSupportTable({
+        type: SupportTableEnum.Funcao,
+        active: true,
+      }),
+    {
+      onSuccess: (res) => {
+        setRoles(res);
+      },
+      onError: (error) => toast.error(parseErrors(error)),
+      refetchOnMount: 'always',
+    },
+  );
+
+  const { mutate: createSupportTableMutation } = useMutation<
+    ISupportTable,
+    AxiosError<ResponseErrors>,
+    IPostSupportTable
+  >((supportTable) => postSupportTable(supportTable), {
+    onSuccess: (res) => {
+      setRoles([...roles, res]);
+
+      setSelectedRole((previous) => {
+        return { ...previous, name: '', id: '' };
+      });
+      setShowModal(false);
+    },
+    onError: (error) => {
+      toast.error(parseErrors(error));
+    },
+  });
+
+  const { mutate: updateRoleMutation } = useMutation<
+    ISupportTable,
+    AxiosError<ResponseErrors>,
+    { supportTable: Partial<IPostSupportTable>; id: string }
+  >((mutation) => patchSupportTable(mutation.supportTable, mutation.id), {
+    onError: (error) => {
+      toast.error(parseErrors(error));
+    },
+  });
+
+  const createRole = async (newRole: RoleListItem) => {
+    createSupportTableMutation({
+      name: newRole.name!,
+      type: SupportTableEnum.Funcao,
+      validity: 11,
+      active: true,
+    });
+  };
+
+  const updateRole = async (edittedRole: RoleListItem) => {
+    updateRoleMutation(
+      {
+        supportTable: { name: edittedRole.name },
+        id: edittedRole.id!,
+      },
+      {
+        onSuccess: () => {
+          const changedRoles = [...roles];
+
+          const index = roles.findIndex((role) => role.id === edittedRole.id);
+
+          changedRoles.splice(index, 1, edittedRole);
+
+          setRoles(changedRoles);
+
+          setSelectedRole((previous) => {
+            return { ...previous, name: '', id: '' };
+          });
+          setShowModal(false);
+        },
+      },
+    );
+  };
+
+  const updateRoleStatus = async (id: string, index: number) => {
+    const updatedRole = { ...roles[index] };
+
+    updateRoleMutation(
+      {
+        supportTable: { active: !updatedRole.active },
+        id: id,
+      },
+      {
+        onSuccess: (res) => {
+          const changedRoles = [...roles];
+
+          updatedRole.active = res.active;
+          changedRoles.splice(index, 1, updatedRole);
+
+          setRoles(changedRoles);
+        },
+      },
+    );
+  };
+
+  return (
+    <Div mt="1rem">
+      <Modal show={showModal} width="400px" height="400px">
+        <Flex
+          width="100%"
+          height="100%"
+          py="2rem"
+          flexDirection="column"
+          justifyContent="center"
+          alignItems="center"
+        >
+          <Text fontSize="1.8rem" textAlign="center" fontWeight="700">
+            Função: {selectedRole?.id ? 'Edição' : 'Criação'}
+          </Text>
+
+          <Text as="label" mt="1.5rem" fontWeight="600">
+            Função
+          </Text>
+          <Input
+            type="text"
+            value={selectedRole?.name ?? ''}
+            ref={inputRef}
+            onChange={(e) =>
+              setSelectedRole({
+                ...selectedRole,
+                name: e.target.value,
+              })
+            }
+            width="20rem"
+            height="2.5rem"
+            pl="1rem"
+            bg="dark-primary-50"
+            border="1px solid #DCDCDC"
+            borderRadius="0.6rem"
+            fontSize="1rem"
+          />
+          <Flex width="100%" mt="2rem" justifyContent="space-around">
+            <DefaultButton
+              width="8rem"
+              height="2rem"
+              cursor="pointer"
+              border="0"
+              borderRadius="0.6rem"
+              bg="dark-primary-100"
+              fontSize="1.1rem"
+              color="black"
+              onClick={() => {
+                setSelectedRole((previous) => {
+                  return { ...previous, name: '', id: '' };
+                });
+                setShowModal(false);
+              }}
+            >
+              Cancelar
+            </DefaultButton>
+            <DefaultButton
+              width="8rem"
+              height="2rem"
+              cursor="pointer"
+              border="0"
+              borderRadius="0.6rem"
+              bg="green-primary-600"
+              fontSize="1.1rem"
+              color="white"
+              onClick={() =>
+                selectedRole?.id
+                  ? updateRole(selectedRole!)
+                  : createRole(selectedRole!)
+              }
+            >
+              Salvar
+            </DefaultButton>
+          </Flex>
+        </Flex>
+      </Modal>
+      <Text
+        as="h1"
+        // mt={{
+        //   xxsm: '0.9rem',
+        //   xsm: '1rem',
+        //   sm: '2rem',
+        //   '2xl': '3rem',
+        // }}
+        my="2rem"
+        mb="3rem"
+        textAlign="center"
+        fontSize="28px"
+        fontWeight="700"
+        lineHeight="34px"
+        color="green-primary-700"
+      >
+        Funções
+      </Text>
+
+      <Flex as="main" flexDirection="column" alignItems="center">
+        <Div as="table" width="80%">
+          <Div
+            as="thead"
+            display={{
+              // xsm: 'none',
+              md: 'grid',
+            }}
+            pb="0.5rem"
+            borderBottom="1px solid #353D49"
+          >
+            <Div as="tr" display="inline-flex" mb="1rem">
+              <Div as="td">
+                <Link
+                  to="/registrations"
+                  style={{
+                    textDecoration: 'none',
+                    color: '#909AAA',
+                    fontWeight: '700',
+                  }}
+                >
+                  Cadastros
+                </Link>
+              </Div>
+              <Div as="td">
+                <Img
+                  src="/images/chevron_left.svg"
+                  style={{
+                    transform: 'rotate(180deg)',
+                  }}
+                />
+              </Div>
+
+              <Div as="td">
+                <Text fontWeight="700">Funções</Text>
+              </Div>
+            </Div>
+            <GridNone as="tr" gridTemplateColumns="repeat(3, 1fr)">
+              <Div as="th" justifySelf="start">
+                Função
+              </Div>
+              <Div as="th" justifySelf="end" mr="2.5rem">
+                Status
+              </Div>
+              <Div as="th" justifySelf="end" mr="1.5rem">
+                Editar
+              </Div>
+            </GridNone>
+          </Div>
+
+          <Div
+            as="tbody"
+            display="block"
+            maxHeight="calc(100vh - 250px)"
+            overflow="auto"
+            mt="0.5rem"
+            className="scroll_table"
+          >
+            {roles.map((role, index) => {
+              return (
+                <Grid
+                  key={role.id}
+                  as="tr"
+                  gridTemplateColumns={{
+                    xxsm: '100%',
+                    xsm: '100%',
+                    md: 'repeat(3, 1fr)',
+                  }}
+                  gridTemplateRows={{
+                    xxsm: 'repeat(3, 2rem)',
+                    xsm: 'repeat(3, 2rem)',
+                    md: '100%',
+                  }}
+                  alignItems="center"
+                  mb="1rem"
+                  px="1.5rem"
+                  py="0.3rem"
+                  gridRowGap={{
+                    xxsm: '1rem',
+                    xsm: '0rem',
+                    md: '0rem',
+                  }}
+                  maxHeight="10rem"
+                  bg="dark-primary-50"
+                  borderRadius="0.65rem"
+                  className="registrations_list__hover"
+                >
+                  <Div
+                    as="td"
+                    justifySelf={{
+                      xxsm: 'center',
+                      xsm: 'center',
+                      sm: 'center',
+                      md: 'start',
+                    }}
+                  >
+                    <Text
+                      fontWeight="700"
+                      fontSize={{
+                        xxsm: '0.75rem',
+                        xsm: '0.9rem',
+                        sm: '0.9rem',
+                        md: '1rem',
+                        lg: '1.2rem',
+                      }}
+                    >
+                      {role.name}
+                    </Text>
+                  </Div>
+                  <Div
+                    as="td"
+                    justifySelf={{
+                      xxsm: 'center',
+                      xsm: 'center',
+                      md: 'end',
+                    }}
+                  >
+                    <DefaultButton
+                      width="8rem"
+                      height="2rem"
+                      bg={role?.active ? 'blue-positive' : 'dark-primary-200'}
+                      border="0px"
+                      borderRadius="1rem"
+                      cursor="pointer"
+                      onClick={() => updateRoleStatus(role.id!, index)}
+                    >
+                      <Text color="white" fontSize="0.9rem">
+                        {role?.active ? 'Ativo' : 'Inativo'}
+                      </Text>
+                    </DefaultButton>
+                  </Div>
+                  <Div
+                    as="td"
+                    justifySelf={{
+                      xxsm: 'center',
+                      xsm: 'center',
+                      md: 'end',
+                    }}
+                    onClick={() => {
+                      setSelectedRole(role);
+                      setShowModal(true);
+                    }}
+                  >
+                    <Img src="/images/black_edit_icon.svg" cursor="pointer" />
+                  </Div>
+                </Grid>
+              );
+            })}
+          </Div>
+        </Div>
+        <Flex width="80%" mt="0.5rem" justifyContent="end">
+          <Div
+            width="fit-content"
+            cursor="pointer"
+            onClick={() => {
+              setSelectedRole((previous) => {
+                return { ...previous };
+              });
+              setShowModal(true);
+            }}
+          >
+            <Text
+              textAlign="right"
+              color="blue-positive"
+              fontWeight="700"
+              fontSize={{
+                xxsm: '0.9rem',
+                xsm: '0.9rem',
+                sm: '0.9rem',
+                md: '1rem',
+                lg: '1.2rem',
+              }}
+            >
+              + Adicionar novo item
+            </Text>
+          </Div>
+        </Flex>
+      </Flex>
+      <Div
+        display={{
+          xxsm: 'none',
+          xsm: 'none',
+          md: 'block',
+        }}
+        position="absolute"
+        right="1.3rem"
+        bottom="1.3rem"
+      >
+        <Img src="/images/brasil_icon.svg" />
+      </Div>
+    </Div>
+  );
+};
+
+export default Role;
