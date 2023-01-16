@@ -11,4 +11,6 @@ export enum SupportTableEnum {
   Instituicao = 'instituicao',
   TipoDoRequerente = 'tipo_requerente',
   TipologiaDaLicenca = 'tipologia_licenca',
+  Funcao = 'funcao',
+  Cargo = 'cargo',
 }

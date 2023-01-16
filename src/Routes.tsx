@@ -33,6 +33,8 @@ import Groups from 'pages/Registrations/Pages/Groups';
 import Activities from 'pages/Registrations/Pages/Activities';
 import ActivityDocuments from 'pages/Registrations/Pages/ActivityDocuments';
 import RedefinePassword from 'pages/RedefinePassword';
+import Position from 'pages/Registrations/Pages/Positions';
+import Role from 'pages/Registrations/Pages/Roles';
 
 function Routing() {
   return (
@@ -79,6 +81,8 @@ function Routing() {
             <Route path="instituition" element={<Instituition />} />
             <Route path="applicant-type" element={<ApplicantType />} />
             <Route path="license-type" element={<LicenseType />} />
+            <Route path="position" element={<Position />} />
+            <Route path="role" element={<Role />} />
           </Route>
 
           <Route
