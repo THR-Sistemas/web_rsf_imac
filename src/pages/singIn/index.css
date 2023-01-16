@@ -12,6 +12,15 @@
   background-size: cover;
 }
 
+.formForgotPassword {
+  width: 100%;
+  z-index: 100;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  position: fixed;
+}
+
 .startBackground {
   z-index: 10;
   flex-direction: column;

@@ -30,9 +30,12 @@ import FormInput from 'components/Inputs/FormInput';
 
 interface ILogin {
   cpfCnpj: string;
-  cpfCnpjRecuperacao: string;
   password: string;
   rememberMe: boolean;
+}
+
+interface IForgotPassword {
+  cpfCnpjRecuperacao: string;
 }
 
 function SingIn() {
@@ -64,8 +67,23 @@ function SingIn() {
     rememberMe: yup.boolean(),
   });
 
+  const rulesForgotPassword = yup.object().shape({
+    cpfCnpjRecuperacao: yup
+      .string()
+      .required('Campo obrigatório.')
+      .test(
+        'is-cpfCnpj',
+        'Digite um CPF ou CNPJ válido',
+        (value) => validateCPF(value || '') || validateCNPJ(value || ''),
+      ),
+  });
+
   const methods = useForm<ILogin>({
     resolver: yupResolver(rules),
+  });
+
+  const methodsForgotPassword = useForm<IForgotPassword>({
+    resolver: yupResolver(rulesForgotPassword),
   });
 
   const { login } = useContext(AuthContext);
@@ -157,80 +175,89 @@ function SingIn() {
           <header className="App-header">
             <Div className="backgroundYellow"></Div>
             {showModal ? (
-              // <form onSubmit={methods.handleSubmit(enviarCpfRecupercao)}>
-              <Modal mt="-10rem">
-                <Div padding="5px" position="absolute" right="3%" top="0%">
-                  <Link
-                    style={{
-                      top: '10%',
-                      color: '#71cd8c',
-                      textDecoration: 'none',
-                    }}
-                    to="/login"
-                    onClick={openModal}
+              <form
+                onSubmit={methodsForgotPassword.handleSubmit(
+                  enviarCpfRecupercao,
+                )}
+                className="formForgotPassword"
+              >
+                <Modal>
+                  <Div padding="5px" position="absolute" right="3%" top="0%">
+                    <Link
+                      style={{
+                        top: '10%',
+                        color: '#71cd8c',
+                        textDecoration: 'none',
+                      }}
+                      to="/login"
+                      onClick={openModal}
+                    >
+                      <img src={x} height="10px" alt="close" />
+                    </Link>
+                  </Div>
+                  <Div>
+                    <Text
+                      as="h1"
+                      fontSize="1.5rem"
+                      color="#232932"
+                      fontWeight="700"
+                    >
+                      Seja Bem-vindo!
+                    </Text>
+                  </Div>
+                  <Div width="80%" marginTop="0.3em">
+                    <Text
+                      as="h1"
+                      fontWeight="400"
+                      fontSize="0.75rem"
+                      color="black"
+                    >
+                      Preencha seu CPF abaixo para que possamos localizar o seu
+                      cadastro
+                    </Text>
+                  </Div>
+                  <Div color="#353D49" margin="1.5rem" width="90%">
+                    <Text
+                      as="h1"
+                      fontSize="1rem"
+                      color="#232932"
+                      fontWeight="bolder"
+                    >
+                      CPF / CNPJ
+                    </Text>
+                    <MaskedInput
+                      background="#D9D9D9"
+                      border="none"
+                      // onChange={(e: any) => setcpfRecuperacao(e.target.value)}
+                      // value={cpfRecuperacao}
+                      // name="cpfRecuperacao"
+                      // type="text"
+                      width="80%"
+                      label=""
+                      register={methodsForgotPassword.register}
+                      validationName="cpfCnpjRecuperacao"
+                      errors={
+                        methodsForgotPassword.formState.errors
+                          ?.cpfCnpjRecuperacao
+                      }
+                      mask={[
+                        { mask: '000.000.000-00' },
+                        { mask: '00.000.000/0000-00' },
+                      ]}
+                      errorStyles={{ textAlign: 'center' }}
+                    />
+                  </Div>
+                  <Button
+                    width="12rem"
+                    backgroundColor="green-primary-700"
+                    type="submit"
+                    // onClick={enviarCpfRecupercao}
                   >
-                    <img src={x} height="10px" alt="close" />
-                  </Link>
-                </Div>
-                <Div>
-                  <Text
-                    as="h1"
-                    fontSize="1.5rem"
-                    color="#232932"
-                    fontWeight="700"
-                  >
-                    Seja Bem-vindo!
-                  </Text>
-                </Div>
-                <Div width="80%" marginTop="0.3em">
-                  <Text
-                    as="h1"
-                    fontWeight="400"
-                    fontSize="0.75rem"
-                    color="black"
-                  >
-                    Preencha seu CPF abaixo para que possamos localizar o seu
-                    cadastro
-                  </Text>
-                </Div>
-                <Div color="#353D49" margin="1.5rem" width="90%">
-                  <Text
-                    as="h1"
-                    fontSize="1rem"
-                    color="#232932"
-                    fontWeight="bolder"
-                  >
-                    CPF / CNPJ
-                  </Text>
-                  <Input
-                    background="#D9D9D9"
-                    border="none"
-                    onChange={(e: any) => setcpfRecuperacao(e.target.value)}
-                    value={cpfRecuperacao}
-                    name="cpfRecuperacao"
-                    type="text"
-                    width="80%"
-                    // label=""
-                    // register={methods.register}
-                    // validationName="cpfCnpjRecuperacao"
-                    // errors={methods.formState.errors?.cpfCnpjRecuperacao}
-                    // mask={[
-                    //   { mask: '000.000.000-00' },
-                    //   { mask: '00.000.000/0000-00' },
-                    // ]}
-                  />
-                </Div>
-                <Button
-                  width="12rem"
-                  backgroundColor="green-primary-700"
-                  type="submit"
-                  onClick={enviarCpfRecupercao}
-                >
-                  ENVIAR
-                </Button>
-              </Modal>
-            ) : // </form>
-            null}
+                    ENVIAR
+                  </Button>
+                </Modal>
+              </form>
+            ) : null}
             {showModal2 ? (
               <Modal mt="-10rem">
                 <Div padding="10px" position="absolute" right="3%" top="3%">
