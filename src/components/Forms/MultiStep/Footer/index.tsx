@@ -205,6 +205,11 @@ const Footer = ({ currentPage, pages, pageReducer }: Props) => {
             mb="1.25rem"
             cursor="pointer"
             onClick={() => applyActions(PageActionEnum.PREVIOUS_PAGE)}
+            alignItems={{
+              xxsm: 'center',
+              xsm: 'center',
+              md: 'flex-start',
+            }}
           >
             <Img
               src="/images/chevron_left.svg"
@@ -213,7 +218,7 @@ const Footer = ({ currentPage, pages, pageReducer }: Props) => {
               mt={{
                 xxsm: '0',
                 xsm: '0',
-                md: '7px',
+                md: '5px',
               }}
               // mr="0.25rem"
               cursor="pointer"
@@ -242,6 +247,11 @@ const Footer = ({ currentPage, pages, pageReducer }: Props) => {
           mb="1.25rem"
           cursor="pointer"
           onClick={() => applyActions(PageActionEnum.NEXT_PAGE)}
+          alignItems={{
+            xxsm: 'center',
+            xsm: 'center',
+            md: 'flex-start',
+          }}
         >
           {currentPage.number !== pages.at(-1)?.number ? (
             <>
@@ -264,9 +274,9 @@ const Footer = ({ currentPage, pages, pageReducer }: Props) => {
                 mt={{
                   xxsm: '0',
                   xsm: '0',
-                  md: '7px',
+                  md: '5px',
                 }}
-                ml="0.25rem"
+                // ml="0.25rem"
                 cursor="pointer"
               />
             </>
