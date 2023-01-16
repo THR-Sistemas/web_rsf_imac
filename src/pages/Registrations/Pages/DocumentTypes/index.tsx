@@ -215,7 +215,7 @@ const DocumentTypes = () => {
                       md: 'start',
                     }}
                   >
-                    <Text fontWeight="700" fontSize="1.2rem">
+                    <Text fontWeight="700" fontSize="1.2rem" textAlign="center">
                       {documentType.name}
                     </Text>
                   </Div>
