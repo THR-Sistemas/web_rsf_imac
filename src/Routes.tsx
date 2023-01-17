@@ -42,7 +42,10 @@ function Routing() {
       <Route path="/singUp" element={<SingUp />} />
       <Route path="/login" element={<SingIn />} />
       <Route path="/singUP2" element={<SingUP2 />} />
-      <Route path="/redefinir-senha" element={<RedefinePassword />} />
+      <Route
+        path="/redefinir-senha/:uuid/:token"
+        element={<RedefinePassword />}
+      />
       <Route path="/visao" element={<Visao />} />
       <Route element={<ProtectedRoute />}>
         <Route element={<Navbar />}>

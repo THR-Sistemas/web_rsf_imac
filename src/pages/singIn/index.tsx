@@ -1,8 +1,7 @@
-/* eslint-disable @typescript-eslint/no-unused-vars */
-import React, { useState, useEffect, useContext } from 'react';
+import React, { useState, useContext } from 'react';
 import * as yup from 'yup';
 import './index.css';
-import axios from 'axios';
+import { AxiosError } from 'axios';
 import Ellipse from 'images/ellipse/Ellipse.png';
 import ImacLogo from 'images/imacLogo.svg';
 // import BackgroundYellow from 'images/background-amarelo.svg';
@@ -12,7 +11,8 @@ import x from 'images/Icons/x.png';
 import Modal from 'components/styled/Containers/Modal';
 import ButtonLogin from 'components/Buttons/ButtonLogin';
 import Button from 'components/Buttons/DefaultButton';
-import ConfirmEmail from 'images/Icons/confirmaEmail.png';
+// import ConfirmEmail from 'images/Icons/confirmaEmail.png';
+import Email from 'images/Icons/email.svg';
 import { AuthContext } from 'contexts/Auth/AuthContext';
 import Text from 'components/styled/Texts/Text';
 import Flex from 'components/styled/Containers/Flex';
@@ -22,11 +22,17 @@ import { yupResolver } from '@hookform/resolvers/yup';
 import TextPointer from '../../components/styled/Texts/TextPointer';
 import Img from 'components/styled/Images/Img';
 import FlexGap from '../../components/styled/Containers/FlexGap';
-import Input from 'components/styled/Inputs/InputText/Input';
 import { validateCPF } from 'validations-br';
 import { validateCNPJ } from 'validations-br/lib/validations/validateCNPJ';
 import MaskedInput from 'components/Inputs/MaskedInput';
 import FormInput from 'components/Inputs/FormInput';
+import { useMutation } from '@tanstack/react-query';
+import { toast } from 'react-toastify';
+import {
+  IRedefinePasswordBody,
+  redefineUserPassword,
+} from 'services/http/user';
+import { ResponseErrors, parseErrors } from 'utils/parseErrors';
 
 interface ILogin {
   cpfCnpj: string;
@@ -39,21 +45,43 @@ interface IForgotPassword {
 }
 
 function SingIn() {
+  const { login } = useContext(AuthContext);
+  const navigate = useNavigate();
+
   const [showModal, setShowModal] = useState(false);
   const [showModal2, setShowModal2] = useState(false);
   const [initialBack, setInitialBack] = useState(true);
   const [principal, setPrincipal] = useState(false);
-  const [cpfRecuperacao, setcpfRecuperacao] = useState('');
-  // const [password, setpassword] = useState('');
-  const [envioAutorizado, setEnvioAutorizado] = useState(false);
-
-  useEffect(() => {
-    localStorage.setItem('cpfRecuperacao', cpfRecuperacao);
-  }, [cpfRecuperacao]);
+  const [isResendEmailDisabled, setIsResendEmailDisabled] = useState(false);
 
   const [showInvalidCredentialsMessage, setShowInvalidCredentialsMessage] =
     useState<boolean>(false);
 
+  const { mutate } = useMutation<
+    IRedefinePasswordBody,
+    AxiosError<ResponseErrors>,
+    IRedefinePasswordBody
+  >((mutation) => redefineUserPassword(mutation), {
+    onSuccess: () => {
+      if (showModal2) {
+        setIsResendEmailDisabled(true);
+        toast.success('E-mail reenviado com sucesso!', { autoClose: 10000 });
+
+        setTimeout(() => {
+          setIsResendEmailDisabled(false);
+        }, 10000);
+        return;
+      }
+
+      setShowModal2((prev) => !prev);
+      setShowModal((prev) => !prev);
+    },
+    onError: (error) => {
+      toast.error(parseErrors(error));
+    },
+  });
+
+  // rules
   const rules = yup.object().shape({
     cpfCnpj: yup
       .string()
@@ -78,6 +106,7 @@ function SingIn() {
       ),
   });
 
+  // methods
   const methods = useForm<ILogin>({
     resolver: yupResolver(rules),
   });
@@ -86,20 +115,19 @@ function SingIn() {
     resolver: yupResolver(rulesForgotPassword),
   });
 
-  const { login } = useContext(AuthContext);
-  const navigate = useNavigate();
+  const enviarCpfRecupercao = () => {
+    const cpfRecuperacaoTosend =
+      methodsForgotPassword.getValues('cpfCnpjRecuperacao');
+
+    const username = {
+      username: cpfRecuperacaoTosend,
+    };
+
+    mutate(username);
+  };
 
   const openModal = () => {
     setShowModal((prev) => !prev);
-  };
-
-  const enviarCpfRecupercao = () => {
-    // const tamanhoCpfRecuperacao = cpfRecuperacao.length;
-    // if (tamanhoCpfRecuperacao === 11 || tamanhoCpfRecuperacao === 14) {
-    setShowModal2((prev) => !prev);
-    setShowModal((prev) => !prev);
-    setEnvioAutorizado(true);
-    // }
   };
 
   const openModal3 = () => {
@@ -124,32 +152,6 @@ function SingIn() {
     }
   };
 
-  useEffect(() => {
-    const cpfRecuperacaoTosend = localStorage.getItem('cpfRecuperacao');
-
-    if (envioAutorizado) {
-      axios
-        .get(
-          'https://crm.justutorial.com.br/api/users/' +
-            cpfRecuperacaoTosend +
-            '/',
-        )
-        .then((response) => {
-          console.log(response.data);
-        });
-
-      const email = {
-        email: cpfRecuperacaoTosend,
-      };
-
-      axios
-        .post('https://crm.justutorial.com.br/api/password-reset/', email)
-        .then((response) => {
-          console.log(response.data);
-        });
-    }
-  }, [envioAutorizado]);
-
   React.useEffect(() => {
     const id = setTimeout(() => {
       setInitialBack(false);
@@ -161,16 +163,7 @@ function SingIn() {
   return (
     <>
       <div className="AppImac">
-        {initialBack && (
-          <Div
-            display={{
-              xsm: 'flex',
-              sm: 'flex',
-              lg: 'flex',
-            }}
-            className="startBackground"
-          ></Div>
-        )}
+        {initialBack && <Div display="flex" className="startBackground"></Div>}
         {principal && (
           <header className="App-header">
             <Div className="backgroundYellow"></Div>
@@ -228,10 +221,6 @@ function SingIn() {
                     <MaskedInput
                       background="#D9D9D9"
                       border="none"
-                      // onChange={(e: any) => setcpfRecuperacao(e.target.value)}
-                      // value={cpfRecuperacao}
-                      // name="cpfRecuperacao"
-                      // type="text"
                       width="80%"
                       label=""
                       register={methodsForgotPassword.register}
@@ -248,10 +237,9 @@ function SingIn() {
                     />
                   </Div>
                   <Button
+                    type="submit"
                     width="12rem"
                     backgroundColor="green-primary-700"
-                    type="submit"
-                    // onClick={enviarCpfRecupercao}
                   >
                     ENVIAR
                   </Button>
@@ -259,23 +247,93 @@ function SingIn() {
               </form>
             ) : null}
             {showModal2 ? (
-              <Modal mt="-10rem">
-                <Div padding="10px" position="absolute" right="3%" top="3%">
-                  <Link
-                    style={{
-                      color: '#71cd8c',
-                      textDecoration: 'none',
-                    }}
-                    to="/login"
-                    onClick={openModal3}
+              <Div className="formForgotPassword">
+                <Flex
+                  width="24rem"
+                  height="18rem"
+                  background="#fff"
+                  color="#000"
+                  borderRadius="1rem"
+                  position="relative"
+                >
+                  <Div padding="10px" position="absolute" right="3%" top="3%">
+                    <Link
+                      style={{
+                        color: '#71cd8c',
+                        textDecoration: 'none',
+                      }}
+                      to="/login"
+                      onClick={openModal3}
+                    >
+                      <img src={x} height="10px" alt="ok" />
+                    </Link>
+                  </Div>
+
+                  <Flex
+                    width="100%"
+                    flexDirection="column"
+                    justifyContent="space-around"
+                    alignItems="center"
                   >
-                    <img src={x} height="10px" alt="ok" />
-                  </Link>
-                </Div>
-                <Div>
-                  <img height="240px" src={ConfirmEmail} alt="confirmEmail" />
-                </Div>
-              </Modal>
+                    {/* <img height="240px" src={ConfirmEmail} alt="confirmEmail" /> */}
+                    <Flex
+                      flexDirection="column"
+                      justifyContent="center"
+                      alignItems="center"
+                    >
+                      <Img width="8rem" src={Email} alt="" />
+                      <Text fontSize="1.5rem" fontWeight="600">
+                        E-mail enviado
+                      </Text>
+                    </Flex>
+
+                    <Flex
+                      flexDirection="column"
+                      justifyContent="center"
+                      alignItems="center"
+                    >
+                      <Text fontSize="0.8rem" fontWeight="300">
+                        Enviamos um e-mail com o link de acesso para você.
+                        Confira sua caixa de entrada ******@*****.com.br
+                      </Text>
+                    </Flex>
+
+                    <Flex
+                      flexDirection="row"
+                      justifyContent="center"
+                      alignItems="center"
+                    >
+                      <Text fontSize="0.8rem" fontWeight="300">
+                        Não recebeu o link?
+                      </Text>
+
+                      <TextPointer
+                        style={{
+                          color: '#2791F3',
+                          textDecoration: 'none',
+                          fontWeight: '600',
+                          marginLeft: '0.25rem',
+                        }}
+                        onClick={() => {
+                          if (isResendEmailDisabled) {
+                            return;
+                          }
+
+                          const usernameObject = {
+                            username:
+                              methodsForgotPassword.getValues(
+                                'cpfCnpjRecuperacao',
+                              ),
+                          };
+                          mutate(usernameObject);
+                        }}
+                      >
+                        <Text fontSize="0.8rem">Reenviar via e-mail.</Text>
+                      </TextPointer>
+                    </Flex>
+                  </Flex>
+                </Flex>
+              </Div>
             ) : null}
             <img src={Ellipse} className="App-ellipse" alt="Ellipse" />
             <Flex
