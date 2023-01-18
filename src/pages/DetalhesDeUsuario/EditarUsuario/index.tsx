@@ -77,22 +77,24 @@ const UsuariosCadastrados = () => {
   });
 
   const rules = yup.object().shape({
-    name: yup.string().required('Campo obrigatório.'),
-    rg: yup.string().required('Campo obrigatório.'),
+    name: yup.string().required('Campo obrigatório.').nullable(),
+    rg: yup.string().required('Campo obrigatório.').nullable(),
     cpfCnpj: yup
       .string()
       .required('Campo obrigatório.')
+      .nullable()
       .test(
         'is-cpfCnpj',
         'Digite um CPF ou CNPJ válido',
         (value) => validateCPF(value || '') || validateCNPJ(value || ''),
       ),
-    birthDate: yup.string().required('Campo obrigatório.'),
-    phone: yup.string().required('Campo obrigatório.'),
+    birthDate: yup.string().required('Campo obrigatório.').nullable(),
+    phone: yup.string().required('Campo obrigatório.').nullable(),
     email: yup
       .string()
       .email('Digite um Email válido')
-      .required('Campo obrigatório.'),
+      .required('Campo obrigatório.')
+      .nullable(),
     user: yup.string().required('Campo obrigatório.'),
   });
 
@@ -256,7 +258,7 @@ const UsuariosCadastrados = () => {
                 <Text fontSize="0.9rem" fontWeight="600" color="#353D49">
                   Data de Nascimento
                 </Text>
-                <MaskedInput
+                <FormInput
                   type="date"
                   width="100%"
                   fontSize={{ xsm: '1rem', lg: '1rem' }}
@@ -264,7 +266,6 @@ const UsuariosCadastrados = () => {
                   register={methods.register}
                   validationName="birthDate"
                   errors={methods.formState.errors?.birthDate}
-                  mask={'00/00/0000'}
                 />
               </Label>
               <Label>

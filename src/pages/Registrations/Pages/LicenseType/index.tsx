@@ -154,7 +154,15 @@ const LicenseType = () => {
           justifyContent="center"
           alignItems="center"
         >
-          <Text fontSize="1.8rem" textAlign="center" fontWeight="700">
+          <Text
+            fontSize={{
+              xxsm: '1.5rem',
+              xsm: '1.5rem',
+              md: '1.8rem',
+            }}
+            textAlign="center"
+            fontWeight="700"
+          >
             Tipologia da Licença:{' '}
             {selectedLicenseType?.id ? 'Edição' : 'Criação'}
           </Text>
@@ -172,7 +180,7 @@ const LicenseType = () => {
                   name: e.target.value,
                 });
               }}
-              width="20rem"
+              width="100%"
               height="2.5rem"
               pl="1rem"
               bg="dark-primary-50"
@@ -195,7 +203,7 @@ const LicenseType = () => {
                   validity: +e.target.value,
                 })
               }
-              width="20rem"
+              width="100%"
               height="2.5rem"
               pl="1rem"
               bg="dark-primary-50"
@@ -204,15 +212,26 @@ const LicenseType = () => {
               fontSize="1rem"
             />
           </Div>
-          <Flex width="100%" mt="2rem" justifyContent="space-around">
+          <Flex
+            width="100%"
+            mt="2rem"
+            justifyContent="space-around"
+            alignItems="center"
+            flexDirection={{
+              xxsm: 'column',
+              xsm: 'column',
+              md: 'row',
+            }}
+          >
             <DefaultButton
               width="8rem"
               height="2rem"
               cursor="pointer"
               border="0"
-              borderRadius="0.6rem"
+              borderRadius="2rem"
+              letterSpacing="0.25rem"
               bg="dark-primary-100"
-              fontSize="1.1rem"
+              fontSize="1rem"
               color="black"
               onClick={() => {
                 setSelectedLicenseType(null);
@@ -226,10 +245,16 @@ const LicenseType = () => {
               height="2rem"
               cursor="pointer"
               border="0"
-              borderRadius="0.6rem"
+              borderRadius="2rem"
+              letterSpacing="0.25rem"
               bg="green-primary-600"
-              fontSize="1.1rem"
+              fontWeight="300"
               color="white"
+              mt={{
+                xxsm: '1rem',
+                xsm: '1rem',
+                md: '0rem',
+              }}
               onClick={() =>
                 selectedLicenseType?.id
                   ? updatedLicenseType(selectedLicenseType!)
