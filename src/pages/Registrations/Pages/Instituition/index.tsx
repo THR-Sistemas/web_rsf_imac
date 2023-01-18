@@ -1,5 +1,5 @@
 import { useMutation, useQuery } from '@tanstack/react-query';
-import { AxiosError } from 'axios';
+import axios, { AxiosError } from 'axios';
 import Modal from 'components/Modal';
 import DefaultButton from 'components/styled/Buttons/DefaultButton';
 import Div from 'components/styled/Containers/Div';
@@ -7,9 +7,9 @@ import Flex from 'components/styled/Containers/Flex';
 import Grid from 'components/styled/Containers/Grid';
 import GridNone from 'components/styled/Containers/GridNone';
 import Img from 'components/styled/Images/Img';
-import Input from 'components/styled/Inputs/Input';
+// import Input from 'components/styled/Inputs/Input';
 import Text from 'components/styled/Texts/Text';
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { toast } from 'react-toastify';
 import {
@@ -21,6 +21,12 @@ import {
 import { ISupportTable } from 'types/SupportTable';
 import { SupportTableEnum } from 'utils/enums/supportTable.enum';
 import { parseErrors, ResponseErrors } from 'utils/parseErrors';
+import * as yup from 'yup';
+import { yupResolver } from '@hookform/resolvers/yup';
+import { validateCNPJ } from 'validations-br/lib/validations/validateCNPJ';
+import { useForm } from 'react-hook-form';
+import MaskedInput from 'components/Inputs/MaskedInput';
+import FormInput from 'components/Inputs/FormInput';
 
 interface InstituitionListItem {
   id?: string;
@@ -30,6 +36,19 @@ interface InstituitionListItem {
   modified_date?: string;
   type?: number;
   validity?: number;
+}
+
+interface Institution {
+  cnpj: string;
+  corporateName: string;
+  responsible: string;
+  mobile_number: string;
+  postal_code: string;
+  address: string;
+  number: string;
+  neighborhood: string;
+  complement: string;
+  city: string;
 }
 
 const Instituition = () => {
@@ -42,7 +61,32 @@ const Instituition = () => {
 
   const [showModal, setShowModal] = useState<boolean>(false);
 
-  const inputRef = useRef<HTMLInputElement>(null);
+  const rules = yup.object().shape({
+    cnpj: yup
+      .string()
+      .required('Campo obrigatório.')
+      .test('is-cpfCnpj', 'Digite um CNPJ válido', (value) =>
+        validateCNPJ(value || ''),
+      ),
+    corporateName: yup.string().required('Campo obrigatório.'),
+    responsible: yup.string().required('Campo obrigatório.'),
+    mobile_number: yup.string().required('Campo obrigatório.'),
+    postal_code: yup.string().required('Campo obrigatório.'),
+    address: yup.string().required('Campo obrigatório.'),
+    number: yup.string().required('Campo obrigatório.'),
+    neighborhood: yup.string().required('Campo obrigatório.'),
+    complement: yup.string(),
+    city: yup.string().required('Campo obrigatório.'),
+  });
+
+  const methods = useForm<Institution>({
+    resolver: yupResolver(rules),
+  });
+
+  const postalCodeLastSearch = useRef<string>('');
+  const postalCode = methods.watch('postal_code');
+
+  // const inputRef = useRef<HTMLInputElement>(null);
 
   useQuery<ISupportTable[], AxiosError<ResponseErrors>, ISupportTable[]>(
     ['getInstitutions'],
@@ -147,9 +191,39 @@ const Instituition = () => {
     );
   };
 
+  const searchAddressBypostalCode = (postalCodeSearch: string) => {
+    try {
+      axios
+        .get(`https://viacep.com.br/ws/${postalCodeSearch}/json/`)
+        .then(({ status, data }) => {
+          if (status !== 200) return;
+
+          const { logradouro, complemento, bairro, localidade } = data;
+
+          methods.setValue('address', logradouro);
+          methods.setValue('complement', complemento);
+          methods.setValue('neighborhood', bairro);
+          methods.setValue('city', localidade);
+        });
+    } catch (error) {}
+  };
+
+  useEffect(() => {
+    if (postalCode && postalCode.length === 9) {
+      if (postalCode !== postalCodeLastSearch.current) {
+        postalCodeLastSearch.current = postalCode;
+        searchAddressBypostalCode(
+          postalCodeLastSearch.current.replace('-', ''),
+        );
+      }
+    }
+  }, [postalCode]);
+
+  const onSubmit = async () => {};
+
   return (
     <Div mt="1rem">
-      <Modal show={showModal} width="400px" height="400px">
+      <Modal show={showModal} width="900px" height="600px">
         <Flex
           width="100%"
           height="100%"
@@ -170,10 +244,11 @@ const Instituition = () => {
             Instituição: {selectedInstituition?.id ? 'Edição' : 'Criação'}
           </Text>
 
-          <Text as="label" mt="1.5rem" fontWeight="600">
+          {/* <Text as="label" mt="1.5rem" fontWeight="600">
             Instituição
-          </Text>
-          <Input
+          </Text> */}
+
+          {/* <Input
             type="text"
             value={selectedInstituition?.name ?? ''}
             ref={inputRef}
@@ -190,73 +265,321 @@ const Instituition = () => {
             border="1px solid #DCDCDC"
             borderRadius="0.6rem"
             fontSize="1rem"
-          />
-          <Flex
-            width="100%"
-            mt="2rem"
-            justifyContent="space-around"
-            alignItems="center"
-            flexDirection={{
-              xxsm: 'column',
-              xsm: 'column',
-              md: 'row',
-            }}
-          >
-            <DefaultButton
-              width="8rem"
-              height="2rem"
-              cursor="pointer"
-              border="0"
-              borderRadius="2rem"
-              letterSpacing="0.25rem"
-              bg="dark-primary-100"
-              fontSize="1rem"
-              fontWeight="300"
-              color="black"
-              onClick={() => {
-                setSelectedInstituition((previous) => {
-                  return { ...previous, name: '', id: '' };
-                });
-                setShowModal(false);
-              }}
-            >
-              Cancelar
-            </DefaultButton>
-            <DefaultButton
-              width="8rem"
-              height="2rem"
-              cursor="pointer"
-              border="0"
-              borderRadius="2rem"
-              letterSpacing="0.25rem"
-              bg="green-primary-600"
-              fontSize="1rem"
-              fontWeight="300"
-              color="white"
-              mt={{
+          /> */}
+
+          <form onSubmit={methods.handleSubmit(onSubmit)}>
+            <Grid
+              pl={{
                 xxsm: '1rem',
                 xsm: '1rem',
-                md: '0rem',
+                md: '4rem',
               }}
-              onClick={() =>
-                selectedInstituition?.id
-                  ? updateInstitution(selectedInstituition!)
-                  : createInstituition(selectedInstituition!)
-              }
+              pr={{
+                xxsm: '1rem',
+                xsm: '1rem',
+                md: '4rem',
+              }}
+              width="100%"
+              gridTemplateRows="repeat(5, 1fr)"
+              gridTemplateColumns="repeat(8, 1fr)"
+              gridRowGap="0.5rem"
+              mt="2rem"
             >
-              Salvar
-            </DefaultButton>
-          </Flex>
+              <Div
+                as="label"
+                gridColumn={{
+                  xxsm: '1 / span 10',
+                  xsm: '1 / span 10',
+                  md: '1 / span 3',
+                }}
+              >
+                <MaskedInput
+                  label="CNPJ"
+                  register={methods.register}
+                  validationName="cnpj"
+                  errors={methods.formState.errors?.cnpj}
+                  mask={'00.000.000/0000-00'}
+                  bg="dark-primary-50"
+                  border="1px solid #DCDCDC"
+                  borderRadius="0.6rem"
+                  fontSize="1rem"
+                />
+              </Div>
+              <Div
+                as="label"
+                gridColumn={{
+                  xxsm: '1 / span 10',
+                  xsm: '1 / span 10',
+                  md: '4 / span 8',
+                }}
+                pl={{
+                  xxsm: '0rem',
+                  xsm: '0rem',
+                  md: '1rem',
+                }}
+              >
+                <FormInput
+                  label="Razão Social"
+                  register={methods.register}
+                  validationName="corporateName"
+                  errors={methods.formState.errors?.corporateName}
+                  bg="dark-primary-50"
+                  border="1px solid #DCDCDC"
+                  borderRadius="0.6rem"
+                  fontSize="1rem"
+                />
+              </Div>
+              <Div
+                as="label"
+                gridColumn={{
+                  xxsm: '1 / span 10',
+                  xsm: '1 / span 10',
+                  md: '1 / span 5',
+                }}
+              >
+                <FormInput
+                  label="Responsável"
+                  register={methods.register}
+                  validationName="responsible"
+                  errors={methods.formState.errors?.responsible}
+                  bg="dark-primary-50"
+                  border="1px solid #DCDCDC"
+                  borderRadius="0.6rem"
+                  fontSize="1rem"
+                />
+              </Div>
+              <Div
+                as="label"
+                gridColumn={{
+                  xxsm: '1 / span 10',
+                  xsm: '1 / span 10',
+                  md: '6 / span 8',
+                }}
+                pl={{
+                  xxsm: '0rem',
+                  xsm: '0rem',
+                  md: '1rem',
+                }}
+              >
+                <MaskedInput
+                  label="Celular"
+                  register={methods.register}
+                  validationName="mobile_number"
+                  errors={methods.formState.errors?.mobile_number}
+                  mask={'(00) 00000-0000'}
+                  bg="dark-primary-50"
+                  border="1px solid #DCDCDC"
+                  borderRadius="0.6rem"
+                  fontSize="1rem"
+                />
+              </Div>
+              <Div
+                as="label"
+                gridColumn={{
+                  xxsm: '1 / span 10',
+                  xsm: '1 / span 10',
+                  md: '1 / span 6',
+                }}
+              >
+                <FormInput
+                  label="Endereço"
+                  register={methods.register}
+                  validationName="address"
+                  errors={methods.formState.errors?.address}
+                  bg="dark-primary-50"
+                  border="1px solid #DCDCDC"
+                  borderRadius="0.6rem"
+                  fontSize="1rem"
+                />
+              </Div>
+              <Div
+                as="label"
+                gridColumn={{
+                  xxsm: '1 / span 10',
+                  xsm: '1 / span 10',
+                  md: '7 / span 8',
+                }}
+                pl={{
+                  xxsm: '0rem',
+                  xsm: '0rem',
+                  md: '1rem',
+                }}
+              >
+                <FormInput
+                  label="Número"
+                  register={methods.register}
+                  validationName="number"
+                  errors={methods.formState.errors?.number}
+                  bg="dark-primary-50"
+                  border="1px solid #DCDCDC"
+                  borderRadius="0.6rem"
+                  fontSize="1rem"
+                />
+              </Div>
+              <Div
+                as="label"
+                gridColumn={{
+                  xxsm: '1 / span 10',
+                  xsm: '1 / span 10',
+                  md: '1 / span 5',
+                }}
+              >
+                <FormInput
+                  label="Bairro"
+                  register={methods.register}
+                  validationName="neighborhood"
+                  errors={methods.formState.errors?.neighborhood}
+                  bg="dark-primary-50"
+                  border="1px solid #DCDCDC"
+                  borderRadius="0.6rem"
+                  fontSize="1rem"
+                />
+              </Div>
+              <Div
+                as="label"
+                gridColumn={{
+                  xxsm: '1 / span 10',
+                  xsm: '1 / span 10',
+                  md: '6 / span 8',
+                }}
+                pl={{
+                  xxsm: '0rem',
+                  xsm: '0rem',
+                  md: '1rem',
+                }}
+              >
+                <MaskedInput
+                  label="CEP"
+                  register={methods.register}
+                  validationName="postal_code"
+                  errors={methods.formState.errors?.postal_code}
+                  mask="00000-000"
+                  bg="dark-primary-50"
+                  border="1px solid #DCDCDC"
+                  borderRadius="0.6rem"
+                  fontSize="1rem"
+                />
+              </Div>
+
+              <Div
+                as="label"
+                gridColumn={{
+                  xxsm: '1 / span 10',
+                  xsm: '1 / span 10',
+                  md: '1 / span 4',
+                }}
+              >
+                <FormInput
+                  label="Complemento"
+                  register={methods.register}
+                  validationName="complement"
+                  errors={methods.formState.errors?.complement}
+                  bg="dark-primary-50"
+                  border="1px solid #DCDCDC"
+                  borderRadius="0.6rem"
+                  fontSize="1rem"
+                />
+              </Div>
+              <Div
+                as="label"
+                gridColumn={{
+                  xxsm: '1 / span 10',
+                  xsm: '1 / span 10',
+                  md: '5 / span 8',
+                }}
+                pl={{
+                  xxsm: '0rem',
+                  xsm: '0rem',
+                  md: '1rem',
+                }}
+              >
+                <FormInput
+                  label="Cidade"
+                  register={methods.register}
+                  validationName="city"
+                  errors={methods.formState.errors?.city}
+                  bg="dark-primary-50"
+                  border="1px solid #DCDCDC"
+                  borderRadius="0.6rem"
+                  fontSize="1rem"
+                />
+              </Div>
+            </Grid>
+
+            <Flex
+              width="100%"
+              mt="2rem"
+              justifyContent="space-around"
+              alignItems="center"
+              flexDirection={{
+                xxsm: 'column',
+                xsm: 'column',
+                md: 'row',
+              }}
+            >
+              <DefaultButton
+                width={{
+                  xxsm: '10rem',
+                  xsm: '10rem',
+                  sm: '10rem',
+                  md: '12rem',
+                  lg: '15rem',
+                }}
+                height="2.5rem"
+                cursor="pointer"
+                border="0"
+                borderRadius="2rem"
+                letterSpacing="0.25rem"
+                bg="dark-primary-100"
+                fontSize="0.9rem"
+                fontWeight="300"
+                color="dark-primary-900"
+                onClick={() => {
+                  setSelectedInstituition((previous) => {
+                    return { ...previous, name: '', id: '' };
+                  });
+                  setShowModal(false);
+                }}
+              >
+                DESCARTAR
+              </DefaultButton>
+              <DefaultButton
+                width={{
+                  xxsm: '10rem',
+                  xsm: '10rem',
+                  sm: '10rem',
+                  md: '12rem',
+                  lg: '15rem',
+                }}
+                height="2.5rem"
+                cursor="pointer"
+                border="0"
+                borderRadius="2rem"
+                letterSpacing="0.25rem"
+                backgroundColor="blue-positive"
+                fontSize="0.9rem"
+                fontWeight="300"
+                color="white"
+                mt={{
+                  xxsm: '1rem',
+                  xsm: '1rem',
+                  md: '0rem',
+                }}
+                onClick={() =>
+                  selectedInstituition?.id
+                    ? updateInstitution(selectedInstituition!)
+                    : createInstituition(selectedInstituition!)
+                }
+              >
+                CADASTRAR
+              </DefaultButton>
+            </Flex>
+          </form>
         </Flex>
       </Modal>
+
       <Text
         as="h1"
-        // mt={{
-        //   xxsm: '0.9rem',
-        //   xsm: '1rem',
-        //   sm: '2rem',
-        //   '2xl': '3rem',
-        // }}
         my="2rem"
         mb="3rem"
         textAlign="center"
