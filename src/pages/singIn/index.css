@@ -99,7 +99,7 @@
   background-size: 100%;
   background-repeat: no-repeat;
   background-position: center;
-  transition: all 3s;
+  transition: all 10s;
   animation: slides1 25s ease alternate;
   background-image: url(../../images/passaros.png);
 }
