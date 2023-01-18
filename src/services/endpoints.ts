@@ -6,6 +6,8 @@ export const ENDPOINTS = {
   users: 'users/',
   getUserById: (id: string) => `users/${id}/`,
   putUser: (username: string) => `users/${username}/`,
+  redefineUserPassword: '/password-reset-username/',
+  resetPasswordConfirm: '/password-reset-confirm/',
   frameworkSolicitation: 'framework-solicitation/solicitation/',
   activityDivisionList: 'activity/division/',
   activityDivisionById: (id: string) => `activity/division/${id}/`,
