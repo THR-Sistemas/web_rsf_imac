@@ -20,6 +20,17 @@ interface IGetAllUsersQuery {
   offset?: number;
 }
 
+export interface IRedefinePasswordBody {
+  username: string;
+}
+
+export interface IResetPasswordConfirmBody {
+  new_password1: string;
+  new_password2: string;
+  uid: string;
+  token: string;
+}
+
 export const getMyUser = async () => {
   const usersApi = getAxios();
 
@@ -62,6 +73,30 @@ export const newUser = async (userBody: Partial<User>) => {
 
   const response = await usersApi.post<Partial<User>>(
     ENDPOINTS.users,
+    userBody,
+  );
+
+  return response.data;
+};
+
+export const redefineUserPassword = async (userBody: IRedefinePasswordBody) => {
+  const usersApi = getAxios();
+
+  const response = await usersApi.post<IRedefinePasswordBody>(
+    ENDPOINTS.redefineUserPassword,
+    userBody,
+  );
+
+  return response.data;
+};
+
+export const resetPasswordConfirm = async (
+  userBody: IResetPasswordConfirmBody,
+) => {
+  const usersApi = getAxios();
+
+  const response = await usersApi.post<IResetPasswordConfirmBody>(
+    ENDPOINTS.resetPasswordConfirm,
     userBody,
   );
 

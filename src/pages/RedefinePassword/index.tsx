@@ -3,12 +3,7 @@ import profileDataBackgroud from '../../images/Icons/Frame.svg';
 import Button from '../../components/Buttons/DefaultButton';
 import Div from '../../components/styled/Containers/Div';
 import H2 from '../../components/styled/Texts/H2';
-import Modal from '../../components/styled/Containers/Modal';
-import Background from '../../components/styled/Containers/Background';
-import Ok from '../../images/Icons/Ok.png';
-import x from '../../images/Icons/x.png';
-import { Link, useSearchParams } from 'react-router-dom';
-import { useState } from 'react';
+import { useParams, useNavigate } from 'react-router-dom';
 import Flex from '../../components/styled/Containers/Flex';
 import Grid from '../../components/styled/Containers/Grid';
 import background from '../../images/Icons/Group.png';
@@ -19,70 +14,80 @@ import FormInput from 'components/Inputs/FormInput';
 import * as yup from 'yup';
 import { useForm } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
+import { useMutation } from '@tanstack/react-query';
+import { AxiosError } from 'axios';
+import { toast } from 'react-toastify';
+import {
+  IResetPasswordConfirmBody,
+  resetPasswordConfirm,
+} from 'services/http/user';
+import { ResponseErrors, parseErrors } from 'utils/parseErrors';
+import Swal from 'sweetalert2';
+import withReactContent from 'sweetalert2-react-content';
 
 interface IForm {
   password: string;
-  validatePassword: string;
+  newPassword: string;
 }
 
 function RedefinePassword() {
-  const [searchParams] = useSearchParams();
-  console.log(searchParams);
-  console.log(searchParams.get('uuid'));
-  console.log(searchParams.get('token'));
+  const { uuid, token } = useParams();
 
-  const [showModal /*,setShowModal*/] = useState(false);
+  const navigate = useNavigate();
 
-  // const postToApi = useCallback(async (dataForApi: any) => {
-  //   console.log(dataForApi);
-  //   await newUser(dataForApi);
-  // }, []);
+  const MySwal = withReactContent(Swal);
 
-  const handleLogin: any = async (data: IForm) => {
-    try {
-      console.log(data);
-
-      console.log('Aqui');
-    } catch (error) {
-      console.log(error);
-    }
-  };
+  const { mutate } = useMutation<
+    IResetPasswordConfirmBody,
+    AxiosError<ResponseErrors>,
+    IResetPasswordConfirmBody
+  >((mutation) => resetPasswordConfirm(mutation), {
+    onSuccess: () => {
+      MySwal.fire({
+        title: <p>Senha redefinida com sucesso!</p>,
+        icon: 'success',
+        showConfirmButton: true,
+        didClose: () => {
+          navigate('/login');
+        },
+      });
+    },
+    onError: (error) => {
+      toast.error(parseErrors(error));
+    },
+  });
 
   const rules = yup.object().shape({
-    senha: yup.string().required('Campo obrigatório.'),
-    validaSenha: yup.string().required('Campo obrigatório.'),
+    password: yup.string().required('Campo obrigatório.'),
+    newPassword: yup
+      .string()
+      .required('Campo obrigatório.')
+      .test(
+        'are-passwords-equal',
+        'As senhas devem ser iguais!',
+        (value, { parent }) => {
+          return value === parent?.newPassword;
+        },
+      ),
   });
 
   const methods = useForm<IForm>({
     resolver: yupResolver(rules),
   });
 
+  const onSubmit = async (data: IForm) => {
+    const formattedDataForApi: IResetPasswordConfirmBody = {
+      new_password1: data.password,
+      new_password2: data.newPassword,
+      uid: uuid!,
+      token: token!,
+    };
+
+    mutate(formattedDataForApi);
+  };
+
   return (
     <>
-      {showModal ? (
-        <Background>
-          <Modal>
-            <Div position="absolute" right="3%" top="3%">
-              <Link
-                style={{
-                  top: '10%',
-                  color: '#71cd8c',
-                  textDecoration: 'none',
-                }}
-                to="/login"
-              >
-                <img src={x} height="10px" alt="ok" />
-              </Link>
-            </Div>
-            <Div>
-              <img src={Ok} height="80px" alt="ok" />
-            </Div>
-            <Div>
-              <H2 color="dark-primary-900">Cadastro realizado com sucesso</H2>
-            </Div>
-          </Modal>
-        </Background>
-      ) : null}
       <Img
         src={background}
         zIndex="5"
@@ -118,7 +123,7 @@ function RedefinePassword() {
         }}
         m="0.5rem"
       >
-        <form onSubmit={methods.handleSubmit(handleLogin)}>
+        <form onSubmit={methods.handleSubmit(onSubmit)}>
           <Flex
             as="main"
             flexDirection="column"
@@ -142,14 +147,7 @@ function RedefinePassword() {
               xl: '15rem',
             }}
           >
-            <Flex
-              alignItems="center"
-              justifyContent={{
-                xsm: 'start',
-                md: 'start',
-              }}
-              mt="1.5rem"
-            >
+            <Flex alignItems="center" justifyContent="start" mt="1.5rem">
               <Div>
                 <H2
                   color="green-primary-700"
@@ -166,6 +164,7 @@ function RedefinePassword() {
               <Grid
                 gridTemplateColumns="repeat(2, 1fr)"
                 gridTemplateRows={{
+                  xxsm: 'repeat(7, 1fr)',
                   xsm: 'repeat(7, 1fr)',
                   md: 'repeat(4, 1fr)',
                 }}
@@ -190,7 +189,7 @@ function RedefinePassword() {
                     Nova senha
                   </Text>
                   <FormInput
-                    type="text"
+                    type="password"
                     label=""
                     width={{
                       xxsm: '87%',
@@ -220,7 +219,7 @@ function RedefinePassword() {
                     Confirme sua nova senha
                   </Text>
                   <FormInput
-                    type="text"
+                    type="password"
                     label=""
                     width={{
                       xxsm: '87%',
@@ -228,8 +227,8 @@ function RedefinePassword() {
                       md: '90%',
                     }}
                     register={methods.register}
-                    validationName="validatePassword"
-                    errors={methods.formState.errors?.validatePassword}
+                    validationName="newPassword"
+                    errors={methods.formState.errors?.newPassword}
                   />
                 </Div>
                 <Button
@@ -245,7 +244,12 @@ function RedefinePassword() {
             </Div>
           </Flex>
         </form>
-        <Flex height="100%" alignItems="center" justifyContent="center">
+        <Flex
+          height="100%"
+          alignItems="center"
+          justifyContent="center"
+          flexDirection="column"
+        >
           <Div
             minWidth={{
               lg: '100%',
@@ -265,7 +269,7 @@ function RedefinePassword() {
               width="80%"
               position="absolute"
               left="0"
-              top="0"
+              top="100px"
               zIndex="10"
             />
           </Div>

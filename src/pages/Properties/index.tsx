@@ -79,12 +79,12 @@ const Properties = () => {
     }
 
     return (
-      <button
+      <DefaultButton
         className="w-full py-1 rounded-lg bg-blue-positive text-white"
         onClick={() => navigate(`/`)}
       >
         Detalhes
-      </button>
+      </DefaultButton>
     );
   };
 
@@ -127,7 +127,8 @@ const Properties = () => {
           sm: '0.75rem',
           md: '0.9rem',
         }}
-        onClick={() => navigate(`/`)}
+        // onClick={() => navigate(`/`)}
+        onClick={() => navigate(`/properties/${row.id}/licenses`)}
       >
         SOLICITAR
       </DefaultButton>

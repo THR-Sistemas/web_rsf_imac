@@ -2,6 +2,7 @@ import React, { Dispatch, useEffect, useState } from 'react';
 import Input from 'components/styled/Inputs/Input';
 import Text from 'components/styled/Texts/Text';
 import Div from 'components/styled/Containers/Div';
+import { IStyledObject } from 'types/Styles';
 
 export interface FormSelectOption {
   id: number | string;
@@ -17,6 +18,8 @@ interface Props {
   formContext?: any;
   errors?: any;
   disabled?: boolean;
+  labelStyles?: IStyledObject;
+  errorStyles?: IStyledObject;
 }
 
 const FormSelect = ({
@@ -26,6 +29,8 @@ const FormSelect = ({
   validationName,
   formContext,
   errors,
+  labelStyles,
+  errorStyles,
 }: Props) => {
   const [isOptionsVisible, setIsOptionsVisible] = useState<boolean>(false);
   const [selectedOption, setSelectedOption] = useState<FormSelectOption | null>(
@@ -55,7 +60,7 @@ const FormSelect = ({
 
   return (
     <>
-      <Text ml="0.5rem" fontWeight="600">
+      <Text ml="0.5rem" fontWeight="600" {...labelStyles}>
         {label}
       </Text>
       <Input
@@ -79,6 +84,7 @@ const FormSelect = ({
           fontWeight="500"
           textAlign="left"
           color="red-negative"
+          {...errorStyles}
         >
           {errors.message}
         </Text>

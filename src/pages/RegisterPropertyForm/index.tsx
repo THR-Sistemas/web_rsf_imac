@@ -223,10 +223,14 @@ const RegisterPropertyForm = () => {
         createLegalRepresentativeDocumentsLoading ||
         createLegalRepresentativeLoading) && <LoadingModal />}
       <Div
-        width="100vw"
+        width={{
+          xxsm: '70vw',
+          xsm: '80vw',
+          md: '100vw',
+        }}
         height="calc(100vh - 70px)"
         px={{
-          xxsm: '1rem',
+          xxsm: '0rem',
           xsm: '1rem',
           sm: '3rem',
           md: '8rem',
@@ -247,7 +251,11 @@ const RegisterPropertyForm = () => {
           <Div
             width="100%"
             maxHeight="3000px"
-            mt="1.5rem"
+            mt={{
+              xxsm: '0rem',
+              xsm: '0rem',
+              md: '1.5rem',
+            }}
             borderBottom="2px solid #afb7c2"
             p="0.5rem"
           >

@@ -33,6 +33,8 @@ import Groups from 'pages/Registrations/Pages/Groups';
 import Activities from 'pages/Registrations/Pages/Activities';
 import ActivityDocuments from 'pages/Registrations/Pages/ActivityDocuments';
 import RedefinePassword from 'pages/RedefinePassword';
+import Position from 'pages/Registrations/Pages/Positions';
+import Role from 'pages/Registrations/Pages/Roles';
 
 function Routing() {
   return (
@@ -40,7 +42,10 @@ function Routing() {
       <Route path="/singUp" element={<SingUp />} />
       <Route path="/login" element={<SingIn />} />
       <Route path="/singUP2" element={<SingUP2 />} />
-      <Route path="/redefinir-senha" element={<RedefinePassword />} />
+      <Route
+        path="/redefinir-senha/:uuid/:token"
+        element={<RedefinePassword />}
+      />
       <Route path="/visao" element={<Visao />} />
       <Route element={<ProtectedRoute />}>
         <Route element={<Navbar />}>
@@ -79,6 +84,8 @@ function Routing() {
             <Route path="instituition" element={<Instituition />} />
             <Route path="applicant-type" element={<ApplicantType />} />
             <Route path="license-type" element={<LicenseType />} />
+            <Route path="position" element={<Position />} />
+            <Route path="role" element={<Role />} />
           </Route>
 
           <Route

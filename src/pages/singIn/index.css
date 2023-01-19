@@ -12,6 +12,15 @@
   background-size: cover;
 }
 
+.formForgotPassword {
+  width: 100%;
+  z-index: 100;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  position: fixed;
+}
+
 .startBackground {
   z-index: 10;
   flex-direction: column;
@@ -90,7 +99,7 @@
   background-size: 100%;
   background-repeat: no-repeat;
   background-position: center;
-  transition: all 3s;
+  transition: all 10s;
   animation: slides1 25s ease alternate;
   background-image: url(../../images/passaros.png);
 }
