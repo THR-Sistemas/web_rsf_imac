@@ -21,3 +21,11 @@ export interface ILegalRepresentative {
 
   file?: string[];
 }
+
+export interface ILegalRepresentativeDocument {
+  name: string;
+  file: string;
+  format?: string;
+  active?: boolean;
+  local_representative: string;
+}

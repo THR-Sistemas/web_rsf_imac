@@ -17,11 +17,11 @@ interface Props {
   currentPage: IpageCustom;
   pages: Array<IpageCustom>;
   pageReducer: React.Dispatch<IPageAction>;
+  onSubmit: () => void;
 }
 
-const Footer = ({ currentPage, pages, pageReducer }: Props) => {
+const Footer = ({ currentPage, pages, pageReducer, onSubmit }: Props) => {
   const { trigger, clearErrors, getValues } = useFormContext();
-  const [showSubmitedModal, setShowSubmitedModal] = useState<boolean>(false);
   const navigate = useNavigate();
 
   const canSubmitForm = (
@@ -62,98 +62,10 @@ const Footer = ({ currentPage, pages, pageReducer }: Props) => {
     pageReducer({ type: action, payload: pages });
   };
 
-  function FormatStringDate(date: string) {
-    var day = date.split('/')[0];
-    var month = date.split('/')[1];
-    var year = date.split('/')[2];
-
-    return year + '-' + ('0' + month).slice(-2) + '-' + ('0' + day).slice(-2);
-  }
-
   const applyActions = async (action: PageActionEnum) => {
     try {
-      const { propertyData, ownerData, legalRepresentative } = getValues();
       if (canSubmitForm(action)) {
-        setShowSubmitedModal(true);
-
-        const { data: property, status } = await postProperties({
-          type: propertyData.type.id,
-          name: propertyData.name,
-          car_number: propertyData.car_number || 'Sem CAR',
-          size: propertyData.size.id,
-          institution: propertyData.institution.label,
-          mobile_number: propertyData.mobile_number.replace(/\D/g, ''),
-          postal_code: propertyData.postal_code.replace(/\D/g, ''),
-          address: propertyData.address,
-          number: propertyData.number,
-          neighborhood: propertyData.neighborhood,
-          complement: propertyData.complement || 'Sem complemento',
-          state: propertyData.state,
-          city: propertyData.city,
-        });
-
-        if (status > 300) {
-          throw Error('Ocorreu um erro tentar salvar a Propriedade');
-        }
-
-        const owner = {
-          application_type: ownerData.application_type.label,
-          name: ownerData.name,
-          document_number: ownerData.document_number.replace(/\D/g, ''),
-          identity_document: ownerData.identity_document,
-          ssp: 'string',
-          email: ownerData.email,
-          birth_date: FormatStringDate(ownerData.birth_date),
-          mobile_number: ownerData.mobile_number.replace(/\D/g, ''),
-          // nationality: ownerData.nationality,
-          nationality: 'BR',
-          marital_status: ownerData.marital_status.id,
-          nativity: ownerData.nativity,
-          address_type: ownerData.address_type.label,
-          postal_code: ownerData.postal_code.replace(/\D/g, ''),
-          address: ownerData.address,
-          number: ownerData.number,
-          neighborhood: ownerData.neighborhood,
-          complement: ownerData.complement || 'Sem complemento',
-          state: ownerData.state,
-          city: ownerData.city,
-          property: property.id!,
-        };
-
-        await postOwner(owner);
-
-        ownerData.files.map((file: any) => {
-          return console.log('a', file);
-        });
-
-        const data = postLegalRepresentative({
-          name: legalRepresentative.name,
-          document_number: legalRepresentative.document_number.replace(
-            /\D/g,
-            '',
-          ),
-          identity_document: legalRepresentative.identity_document,
-          ssp: 'string',
-          representation_function: legalRepresentative.representation_function,
-          mobile_number: legalRepresentative.mobile_number.replace(/\D/g, ''),
-          email: legalRepresentative.email,
-          postal_code: legalRepresentative.postal_code.replace(/\D/g, ''),
-          address: legalRepresentative.address,
-          number: legalRepresentative.number,
-          neighborhood: legalRepresentative.neighborhood,
-          complement: legalRepresentative.complement || 'Sem complemento',
-          state: legalRepresentative.state,
-          city: legalRepresentative.city,
-          property: property.id!,
-        });
-
-        legalRepresentative.files.map((file: any) => {
-          return console.log('b', file);
-        });
-
-        setShowSubmitedModal(false);
-        navigate('/properties');
-
+        await onSubmit();
         // setTimeout(() => {
         //   setShowSubmitedModal(false);
 
@@ -169,22 +81,6 @@ const Footer = ({ currentPage, pages, pageReducer }: Props) => {
 
   return (
     <>
-      <Modal show={showSubmitedModal} width="566px" height="392px">
-        <Flex
-          width="100%"
-          height="100%"
-          pb="2rem"
-          flexDirection="column"
-          justifyContent="center"
-          alignItems="center"
-        >
-          <Img src="/gifs/green_check.gif" width="20.5rem" height="15.6rem" />
-          <Text fontSize="2rem" textAlign="center" fontWeight="600">
-            Cadastro enviado com sucesso!
-          </Text>
-        </Flex>
-      </Modal>
-
       <Flex
         justifyContent={{
           xxsm: 'center',

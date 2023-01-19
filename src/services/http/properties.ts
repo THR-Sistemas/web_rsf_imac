@@ -32,7 +32,7 @@ export const postProperties = async (body: IPropertiesRegister) => {
     body,
   );
 
-  return response;
+  return response.data;
 };
 
 export const getProperties = async (queryParams?: IPropertyQuery) => {

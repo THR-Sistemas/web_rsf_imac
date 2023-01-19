@@ -30,48 +30,50 @@ export const PropertyDataRules = yup.object().shape({
 });
 
 export const OwnerDataRules = yup.object().shape({
-  ownerData: yup.object().shape({
-    application_type: yup.object().test({
-      message: 'Ao menos uma opção precisa ser escolhida',
-      test: (value) => !!value,
+  ownerData: yup.array(
+    yup.object().shape({
+      application_type: yup.object().test({
+        message: 'Ao menos uma opção precisa ser escolhida',
+        test: (value) => !!value,
+      }),
+      cpfCnpj: yup
+        .string()
+        .required('Campo obrigatório.')
+        .test(
+          'is-cpfCnpj',
+          'Digite um CPF ou CNPJ válido',
+          (value) => validateCPF(value || '') || validateCNPJ(value || ''),
+        ),
+      identity_document: yup.string().required('Campo obrigatório.'),
+      name: yup.string().required('Campo obrigatório.'),
+      birth_date: yup.string().required('Campo obrigatório.'),
+      nativity: yup.string().required('Campo obrigatório.'),
+      nationality: yup.string().required('Campo obrigatório.'),
+      marital_status: yup.object().test({
+        message: 'Ao menos uma opção precisa ser escolhida',
+        test: (value) => !!value,
+      }),
+      mobile_number: yup.string().required('Campo obrigatório.'),
+      email: yup.string().required('Campo obrigatório.'),
+      address_type: yup.object().test({
+        message: 'Ao menos uma opção precisa ser escolhida',
+        test: (value) => !!value,
+      }),
+      postal_code: yup.string().required('Campo obrigatório.'),
+      address: yup.string().required('Campo obrigatório.'),
+      number: yup.string().required('Campo obrigatório.'),
+      neighborhood: yup.string().required('Campo obrigatório.'),
+      complement: yup.string(),
+      state: yup.string().required('Campo obrigatório.'),
+      city: yup.string().required('Campo obrigatório.'),
+      files: yup.array().test({
+        message: 'Todos os documentos obrigatórios precisam ser informados',
+        test: (value) => {
+          return !!(value && value.every((v: any) => v.wasUploaded));
+        },
+      }),
     }),
-    cpfCnpj: yup
-      .string()
-      .required('Campo obrigatório.')
-      .test(
-        'is-cpfCnpj',
-        'Digite um CPF ou CNPJ válido',
-        (value) => validateCPF(value || '') || validateCNPJ(value || ''),
-      ),
-    identity_document: yup.string().required('Campo obrigatório.'),
-    name: yup.string().required('Campo obrigatório.'),
-    birth_date: yup.string().required('Campo obrigatório.'),
-    nativity: yup.string().required('Campo obrigatório.'),
-    nationality: yup.string().required('Campo obrigatório.'),
-    marital_status: yup.object().test({
-      message: 'Ao menos uma opção precisa ser escolhida',
-      test: (value) => !!value,
-    }),
-    mobile_number: yup.string().required('Campo obrigatório.'),
-    email: yup.string().required('Campo obrigatório.'),
-    address_type: yup.object().test({
-      message: 'Ao menos uma opção precisa ser escolhida',
-      test: (value) => !!value,
-    }),
-    postal_code: yup.string().required('Campo obrigatório.'),
-    address: yup.string().required('Campo obrigatório.'),
-    number: yup.string().required('Campo obrigatório.'),
-    neighborhood: yup.string().required('Campo obrigatório.'),
-    complement: yup.string(),
-    state: yup.string().required('Campo obrigatório.'),
-    city: yup.string().required('Campo obrigatório.'),
-    files: yup.array().test({
-      message: 'Todos os documentos obrigatórios precisam ser informados',
-      test: (value) => {
-        return !!(value && value.every((v: any) => v.wasUploaded));
-      },
-    }),
-  }),
+  ),
 });
 
 export const LegalRepresentativeRules = yup.object().shape({

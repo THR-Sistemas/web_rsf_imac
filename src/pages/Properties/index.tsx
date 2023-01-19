@@ -235,6 +235,7 @@ const Properties = () => {
             'city',
             'requestLicense',
           ]}
+          hasPagination={true}
           pagination={pages}
           setPagination={setPages}
         ></DataTable>
