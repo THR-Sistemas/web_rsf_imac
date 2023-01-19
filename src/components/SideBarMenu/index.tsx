@@ -13,7 +13,7 @@ import './style.css';
 const SideBarMenu = () => {
   const navigate = useNavigate();
 
-  const { user } = useContext(AuthContext);
+  const { getUser } = useContext(AuthContext);
   const { notificationsNumber } = useContext(NotificationContext);
   const { logout } = useContext(AuthContext);
 
@@ -84,7 +84,7 @@ const SideBarMenu = () => {
         </Text>
       </Flex>
 
-      {user?.is_superuser ? (
+      {getUser()?.is_superuser ? (
         <>
           <Flex
             alignItems="center"

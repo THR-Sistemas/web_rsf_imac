@@ -10,7 +10,7 @@ import { Link } from 'react-router-dom';
 import { AuthContext } from 'contexts/Auth/AuthContext';
 
 const Navbar = () => {
-  const { user } = useContext(AuthContext);
+  const { getUser } = useContext(AuthContext);
   return (
     <>
       <Flex
@@ -74,7 +74,7 @@ const Navbar = () => {
           color="white"
           fontWeight="600"
         >
-          {user?.name}
+          {getUser()?.name}
         </Text>
         <Link to="/profile">
           <Img
