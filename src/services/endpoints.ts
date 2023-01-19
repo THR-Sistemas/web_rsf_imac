@@ -2,6 +2,7 @@ export const ENDPOINTS = {
   properties: 'property/',
   owner: 'owner/',
   legalRepresentative: 'property/local/representative/',
+  localDocument: 'property/local/document/',
   myUser: 'users/me/',
   users: 'users/',
   getUserById: (id: string) => `users/${id}/`,

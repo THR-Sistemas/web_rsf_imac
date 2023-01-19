@@ -1,6 +1,7 @@
 import { IActivity } from './Activity';
 import { IDivision } from './Division';
 import { IGroup } from './Group';
+import { IOwners } from './Owner';
 import { IPaginate } from './Pagination';
 import { ISupportTable } from './SupportTable';
 
@@ -10,7 +11,7 @@ export interface IPropertiesRegister {
   name: string;
   car_number: string;
   size: string;
-  institution: string;
+  institution: string | null;
   mobile_number: string;
   postal_code: string;
   address: string;
@@ -20,6 +21,7 @@ export interface IPropertiesRegister {
   state: string;
   city: string;
   file?: string;
+  owners?: IOwners[];
 }
 
 export interface IProperties {

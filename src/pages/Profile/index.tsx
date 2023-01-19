@@ -12,7 +12,7 @@ import { AuthContext } from 'contexts/Auth/AuthContext';
 import User from 'types/User';
 
 const Profile = () => {
-  const { user } = useContext(AuthContext);
+  const { getUser } = useContext(AuthContext);
   const [showModal, setShowModal] = useState(false);
   const onSubmit = async (cpf: string, userPutData: IUserPut) => {
     try {
@@ -143,7 +143,7 @@ const Profile = () => {
             </Flex> */}
           </Flex>
 
-          <UserForm onSubmit={onSubmit} userData={user as User} />
+          <UserForm onSubmit={onSubmit} userData={getUser() as User} />
         </Flex>
         <Div
           display={{
