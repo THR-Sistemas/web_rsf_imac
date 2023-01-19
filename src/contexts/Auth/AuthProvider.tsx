@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React from 'react';
 import axios from 'axios';
 import User from 'types/User';
 import { AuthContext } from './AuthContext';
@@ -6,10 +6,6 @@ import { useNavigate } from 'react-router-dom';
 import { unmaskValue } from 'utils/mask';
 
 export const AuthProvider = ({ children }: { children: JSX.Element }) => {
-  const [user, setUser] = useState<Pick<
-    User,
-    'id' | 'name' | 'is_superuser' | 'token'
-  > | null>(null);
   const navigate = useNavigate();
 
   const setToken = (
@@ -31,6 +27,20 @@ export const AuthProvider = ({ children }: { children: JSX.Element }) => {
       localStorage.getItem('accessToken') ||
       sessionStorage.getItem('accessToken')
     );
+  };
+
+  const setUser = (user: User, rememberMe: boolean) => {
+    if (rememberMe) {
+      localStorage.setItem('user', JSON.stringify(user));
+    } else {
+      sessionStorage.setItem('user', JSON.stringify(user));
+    }
+  };
+
+  const getUser = () => {
+    const rememberedUser = localStorage.getItem('user');
+    const notRememberedUser = sessionStorage.getItem('user');
+    return JSON.parse(rememberedUser || notRememberedUser || '{}');
   };
 
   const login = async (
@@ -75,7 +85,7 @@ export const AuthProvider = ({ children }: { children: JSX.Element }) => {
 
       if (status !== 200 || !data) return false;
 
-      setUser(userData);
+      setUser(userData, rememberMe);
       setToken(userData?.token, data?.refresh, rememberMe);
     } catch (error) {
       return false;
@@ -87,12 +97,11 @@ export const AuthProvider = ({ children }: { children: JSX.Element }) => {
   const logout = (): void => {
     localStorage.clear();
     sessionStorage.clear();
-    setUser(null);
     navigate('/login', { replace: true });
   };
 
   return (
-    <AuthContext.Provider value={{ user, getToken, login, logout }}>
+    <AuthContext.Provider value={{ getUser, getToken, login, logout }}>
       {children}
     </AuthContext.Provider>
   );

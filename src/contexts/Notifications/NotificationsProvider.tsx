@@ -8,7 +8,7 @@ const NotificationsProvider = ({ children }: { children: JSX.Element }) => {
   const [isConnected, setIsConnected] = useState<boolean>(false);
   const [notificationsNumber, setNotificationsNumber] = useState<number>(0);
 
-  const { user } = useContext(AuthContext);
+  const { getUser } = useContext(AuthContext);
 
   const websocket = useRef<WebSocket | null>(null);
 
@@ -34,8 +34,8 @@ const NotificationsProvider = ({ children }: { children: JSX.Element }) => {
   };
 
   useEffect(() => {
-    if (user && WEBSOCKET_ENDPOINT) setupWebSocket();
-  }, [user]);
+    if (getUser() && WEBSOCKET_ENDPOINT) setupWebSocket();
+  }, [getUser]);
 
   return (
     <NotificationContext.Provider
