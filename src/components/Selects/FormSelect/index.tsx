@@ -19,6 +19,7 @@ interface Props {
   errors?: any;
   disabled?: boolean;
   labelStyles?: IStyledObject;
+  inputStyles?: IStyledObject;
   errorStyles?: IStyledObject;
 }
 
@@ -30,6 +31,7 @@ const FormSelect = ({
   formContext,
   errors,
   labelStyles,
+  inputStyles,
   errorStyles,
 }: Props) => {
   const [isOptionsVisible, setIsOptionsVisible] = useState<boolean>(false);
@@ -77,6 +79,7 @@ const FormSelect = ({
         readOnly={true}
         defaultValue={selectedOption?.label ?? ''}
         onClick={() => setIsOptionsVisible(true)}
+        {...inputStyles}
       />
       {errors?.message && (
         <Text

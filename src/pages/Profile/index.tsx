@@ -123,14 +123,14 @@ const Profile = () => {
               px="0.6rem"
               py="0.5rem"
             > */}
-            <Img
+            {/* <Img
               src="/images/meu-perfil.svg"
               alt="Ícone representando uma pessoa"
               height="4rem"
               width="4rem"
-            />
+            /> */}
             {/* </Div> */}
-            <Flex alignItems="center" cursor="pointer">
+            {/* <Flex alignItems="center" cursor="pointer">
               <Img
                 src="/images/camera_icon.svg"
                 alt="Ícone verde de camêra"
@@ -140,7 +140,7 @@ const Profile = () => {
               <Text ml="0.5rem" color="green-primary-700" fontWeight="bolder">
                 Alterar Foto
               </Text>
-            </Flex>
+            </Flex> */}
           </Flex>
 
           <UserForm onSubmit={onSubmit} userData={user as User} />
