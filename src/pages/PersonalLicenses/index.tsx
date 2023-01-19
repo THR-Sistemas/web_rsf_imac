@@ -180,6 +180,7 @@ const PersonalLicenses = () => {
             'requestRenewal',
           ]}
           fetchData={fetchData}
+          hasPagination={true}
           pagination={pages}
           setPagination={setPages}
         ></DataTable>

@@ -167,6 +167,7 @@ const PropertyLicenses = () => {
             'dueDate',
             'status',
           ]}
+          hasPagination={true}
           pagination={pages}
           setPagination={setPages}
         ></DataTable>

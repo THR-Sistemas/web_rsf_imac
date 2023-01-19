@@ -11,6 +11,8 @@ import axios from 'axios';
 import GridOwner from 'components/styled/Containers/GridOwner';
 import { getSupportTable } from 'services/http/supportTable';
 import { SupportTableEnum } from 'utils/enums/supportTable.enum';
+import { useDebounce } from 'hooks/useDebounce';
+import DefaultButton from 'components/Buttons/DefaultButton';
 
 interface Props {
   methods: any;
@@ -23,14 +25,21 @@ interface IFile {
 }
 
 const OwnerData = ({ methods }: Props) => {
-  const { register, setValue, watch, getValues } = methods;
+  const { register, setValue, watch, getValues, formState, trigger } = methods;
 
   const [files, setFiles] = useState<Array<IFile>>([]);
   const [showModal, setShowModal] = useState(false);
+  const [currentOwnerIndex, setCurrentOwnerIndex] = useState(0);
+  const [ownersList, setOwnersList] = useState<any[]>(
+    getValues('ownerData') || [],
+  );
   const applicantTypes = useRef<Array<FormSelectOption>>([]);
   const postalCodeLastSearch = useRef<string>('');
 
-  const postalCode = watch('ownerData.postal_code');
+  const postalCode = useDebounce(
+    watch(`ownerData[${currentOwnerIndex}].postal_code`),
+    800,
+  );
 
   const searchAddressBypostalCode = (postalCodeSearch: string) => {
     try {
@@ -41,11 +50,11 @@ const OwnerData = ({ methods }: Props) => {
 
           const { logradouro, complemento, bairro, localidade, uf } = data;
 
-          setValue('ownerData.address', logradouro);
-          setValue('ownerData.complement', complemento);
-          setValue('ownerData.neighborhood', bairro);
-          setValue('ownerData.city', localidade);
-          setValue('ownerData.state', uf);
+          setValue(`ownerData[${currentOwnerIndex}].address`, logradouro);
+          setValue(`ownerData[${currentOwnerIndex}].complement`, complemento);
+          setValue(`ownerData[${currentOwnerIndex}].neighborhood`, bairro);
+          setValue(`ownerData[${currentOwnerIndex}].city`, localidade);
+          setValue(`ownerData[${currentOwnerIndex}].state`, uf);
         });
     } catch (error) {}
   };
@@ -62,7 +71,7 @@ const OwnerData = ({ methods }: Props) => {
   }, [postalCode]);
 
   useEffect(() => {
-    register('ownerData.files');
+    register(`ownerData[${currentOwnerIndex}].files`);
 
     const getData = async () => {
       try {
@@ -98,30 +107,112 @@ const OwnerData = ({ methods }: Props) => {
     }
   }, []);
 
-  const openModal = () => {
+  const openModal = (index?: number) => {
     setShowModal((prev) => !prev);
+    if (showModal && index) setCurrentOwnerIndex(index);
   };
 
   return (
     <>
       {!showModal ? (
-        <GridOwner
-          height="100%"
-          width="100%"
-          gridTemplateRows="repeat(10, 5rem)"
-          gridTemplateColumns="repeat(5, 1fr)"
-          mt="1rem"
-        >
-          <Div>
-            <Img
-              src="/images/ENTRAR.svg"
-              width="22rem"
-              height="5rem"
-              cursor="pointer"
-              onClick={openModal}
-            />
-          </Div>
-        </GridOwner>
+        <Flex height="100%" width="100%" mt="1rem" flexDirection="column">
+          <Flex flexDirection="column">
+            {ownersList.length > 0 &&
+              ownersList?.map?.((res: any, index: number) => (
+                <>
+                  <Flex mb="16px">
+                    <Flex
+                      background="#9CDBAD"
+                      minHeight="4rem"
+                      alignItems="center"
+                      borderRadius="142px"
+                      padding="0 2rem"
+                      color="white"
+                      width="calc(100% - 2rem)"
+                    >
+                      <Flex
+                        width="33%"
+                        justifyContent="start"
+                        key={index + res?.name}
+                      >
+                        {res?.name}
+                      </Flex>
+                      <Flex
+                        width="33%"
+                        justifyContent="center"
+                        key={index + res?.cpfCnpj}
+                      >
+                        {res?.cpfCnpj}
+                      </Flex>
+                      <Flex width="33%" justifyContent="end" key={index}>
+                        <Img
+                          display="inline-block"
+                          src="/images/black_edit_icon.svg"
+                          height="2.5rem"
+                          width="2.5rem"
+                          ml="1rem"
+                          cursor="pointer"
+                          onClick={() => {
+                            openModal(index || 0);
+                            setCurrentOwnerIndex(index || 0);
+                          }}
+                        />
+                      </Flex>
+                    </Flex>
+                    <Flex
+                      width="2rem"
+                      alignItems="center"
+                      justifyContent="center"
+                    >
+                      <Img
+                        display="inline-block"
+                        src="/images/trash_icon.svg"
+                        height="2rem"
+                        width="2rem"
+                        ml="1rem"
+                        cursor="pointer"
+                        onClick={() => {
+                          const tempOwnerData = getValues('ownerData');
+                          tempOwnerData?.splice(index, 1);
+                          setValue(`ownerData`, tempOwnerData);
+                          setOwnersList([...tempOwnerData]);
+                        }}
+                      />
+                    </Flex>
+                  </Flex>
+                </>
+              ))}
+          </Flex>
+          <Flex flexDirection="column">
+            <Div key={Math.random()}>
+              <DefaultButton
+                minWidth="18rem"
+                display="flex"
+                justifyContent="start !important"
+                alignItems="center"
+                minHeight="2.75rem"
+                backgroundColor="#9CDBAD"
+                paddingTop="0 !important"
+                paddingLeft="0.5rem"
+                onClick={() => {
+                  openModal(ownersList?.length || 0);
+                  setCurrentOwnerIndex(ownersList?.length || 0);
+                }}
+              >
+                <Img
+                  src="/images/user_icon_inverted.svg"
+                  width="1.875rem"
+                  height="1.875rem"
+                  cursor="pointer"
+                  background="white"
+                  borderRadius="50%"
+                  mr="0.5rem"
+                />
+                <span>Adicionar Proprietário</span>
+              </DefaultButton>
+            </Div>
+          </Flex>
+        </Flex>
       ) : (
         <GridOwner
           height="100%"
@@ -141,9 +232,12 @@ const OwnerData = ({ methods }: Props) => {
             <FormSelect
               label="Requerente"
               options={applicantTypes.current}
-              validationName="ownerData.application_type"
+              validationName={`ownerData[${currentOwnerIndex}].application_type`}
               formContext={methods}
-              errors={methods.formState.errors?.ownerData?.application_type}
+              errors={
+                methods.formState.errors?.ownerData?.[currentOwnerIndex]
+                  ?.application_type
+              }
             />
           </Div>
           <Div
@@ -157,8 +251,11 @@ const OwnerData = ({ methods }: Props) => {
             <MaskedInput
               label="CPF/CNPJ"
               register={register}
-              validationName="ownerData.cpfCnpj"
-              errors={methods.formState.errors?.ownerData?.cpfCnpj}
+              validationName={`ownerData[${currentOwnerIndex}].cpfCnpj`}
+              errors={
+                methods.formState.errors?.ownerData?.[currentOwnerIndex]
+                  ?.cpfCnpj
+              }
               mask={[
                 { mask: '000.000.000-00' },
                 { mask: '00.000.000/0000-00' },
@@ -176,8 +273,11 @@ const OwnerData = ({ methods }: Props) => {
             <MaskedInput
               label="RG/SSP"
               register={register}
-              validationName="ownerData.identity_document"
-              errors={methods.formState.errors?.ownerData?.identity_document}
+              validationName={`ownerData[${currentOwnerIndex}].identity_document`}
+              errors={
+                methods.formState.errors?.ownerData?.[currentOwnerIndex]
+                  ?.identity_document
+              }
               mask={'00.000.000-0'}
             />
           </Div>
@@ -192,8 +292,10 @@ const OwnerData = ({ methods }: Props) => {
             <FormInput
               label="Nome Completo"
               register={register}
-              validationName="ownerData.name"
-              errors={methods.formState.errors?.ownerData?.name}
+              validationName={`ownerData[${currentOwnerIndex}].name`}
+              errors={
+                methods.formState.errors?.ownerData?.[currentOwnerIndex]?.name
+              }
               // mask={/^[A-Za-z]+$/}
             />
           </Div>
@@ -208,9 +310,12 @@ const OwnerData = ({ methods }: Props) => {
             <MaskedInput
               label="Data de Nascimento"
               register={register}
-              validationName="ownerData.birth_date"
+              validationName={`ownerData[${currentOwnerIndex}].birth_date`}
               mask={'00/00/0000'}
-              errors={methods.formState.errors?.ownerData?.birth_date}
+              errors={
+                methods.formState.errors?.ownerData?.[currentOwnerIndex]
+                  ?.birth_date
+              }
             />
           </Div>
           <Div
@@ -224,8 +329,11 @@ const OwnerData = ({ methods }: Props) => {
             <FormInput
               label="Naturalidade"
               register={register}
-              validationName="ownerData.nativity"
-              errors={methods.formState.errors?.ownerData?.nativity}
+              validationName={`ownerData[${currentOwnerIndex}].nativity`}
+              errors={
+                methods.formState.errors?.ownerData?.[currentOwnerIndex]
+                  ?.nativity
+              }
               // mask={/^[A-Za-z]+$/}
             />
           </Div>
@@ -241,8 +349,11 @@ const OwnerData = ({ methods }: Props) => {
             <FormInput
               label="Nacionalidade"
               register={register}
-              validationName="ownerData.nationality"
-              errors={methods.formState.errors?.ownerData?.nationality}
+              validationName={`ownerData[${currentOwnerIndex}].nationality`}
+              errors={
+                methods.formState.errors?.ownerData?.[currentOwnerIndex]
+                  ?.nationality
+              }
               // mask={/^[A-Za-z]+$/}
             />
           </Div>
@@ -263,9 +374,12 @@ const OwnerData = ({ methods }: Props) => {
                 { id: 'divorciado', label: 'Divorciado(a)' },
                 { id: 'viuvo', label: 'Viúvo(a)' },
               ]}
-              validationName="ownerData.marital_status"
+              validationName={`ownerData[${currentOwnerIndex}].marital_status`}
               formContext={methods}
-              errors={methods.formState.errors?.ownerData?.marital_status}
+              errors={
+                methods.formState.errors?.ownerData?.[currentOwnerIndex]
+                  ?.marital_status
+              }
             />
           </Div>
           <Div
@@ -279,8 +393,11 @@ const OwnerData = ({ methods }: Props) => {
             <MaskedInput
               label="Celular"
               register={register}
-              validationName="ownerData.mobile_number"
-              errors={methods.formState.errors?.ownerData?.mobile_number}
+              validationName={`ownerData[${currentOwnerIndex}].mobile_number`}
+              errors={
+                methods.formState.errors?.ownerData?.[currentOwnerIndex]
+                  ?.mobile_number
+              }
               mask={'(00) 00000-0000'}
             />
           </Div>
@@ -295,8 +412,10 @@ const OwnerData = ({ methods }: Props) => {
             <FormInput
               label="E-mail"
               register={register}
-              validationName="ownerData.email"
-              errors={methods.formState.errors?.ownerData?.email}
+              validationName={`ownerData[${currentOwnerIndex}].email`}
+              errors={
+                methods.formState.errors?.ownerData?.[currentOwnerIndex]?.email
+              }
             />
           </Div>
           <Div
@@ -327,9 +446,12 @@ const OwnerData = ({ methods }: Props) => {
                 { id: 15, label: 'Travessa' },
                 { id: 16, label: 'Vila' },
               ]}
-              validationName="ownerData.address_type"
+              validationName={`ownerData[${currentOwnerIndex}].address_type`}
               formContext={methods}
-              errors={methods.formState.errors?.ownerData?.address_type}
+              errors={
+                methods.formState.errors?.ownerData?.[currentOwnerIndex]
+                  ?.address_type
+              }
             />
           </Div>
           <Div
@@ -343,8 +465,11 @@ const OwnerData = ({ methods }: Props) => {
             <MaskedInput
               label="CEP"
               register={register}
-              validationName="ownerData.postal_code"
-              errors={methods.formState.errors?.ownerData?.postal_code}
+              validationName={`ownerData[${currentOwnerIndex}].postal_code`}
+              errors={
+                methods.formState.errors?.ownerData?.[currentOwnerIndex]
+                  ?.postal_code
+              }
               mask={'00000-000'}
             />
           </Div>
@@ -359,8 +484,11 @@ const OwnerData = ({ methods }: Props) => {
             <FormInput
               label="Endereço"
               register={register}
-              validationName="ownerData.address"
-              errors={methods.formState.errors?.ownerData?.address}
+              validationName={`ownerData[${currentOwnerIndex}].address`}
+              errors={
+                methods.formState.errors?.ownerData?.[currentOwnerIndex]
+                  ?.address
+              }
             />
           </Div>
           <Div
@@ -374,8 +502,10 @@ const OwnerData = ({ methods }: Props) => {
             <FormInput
               label="Número"
               register={register}
-              validationName="ownerData.number"
-              errors={methods.formState.errors?.ownerData?.number}
+              validationName={`ownerData[${currentOwnerIndex}].number`}
+              errors={
+                methods.formState.errors?.ownerData?.[currentOwnerIndex]?.number
+              }
             />
           </Div>
           <Div
@@ -389,8 +519,11 @@ const OwnerData = ({ methods }: Props) => {
             <FormInput
               label="Bairro"
               register={register}
-              validationName="ownerData.neighborhood"
-              errors={methods.formState.errors?.ownerData?.neighborhood}
+              validationName={`ownerData[${currentOwnerIndex}].neighborhood`}
+              errors={
+                methods.formState.errors?.ownerData?.[currentOwnerIndex]
+                  ?.neighborhood
+              }
             />
           </Div>
           <Div
@@ -404,8 +537,11 @@ const OwnerData = ({ methods }: Props) => {
             <FormInput
               label="Complemento"
               register={register}
-              validationName="ownerData.complement"
-              errors={methods.formState.errors?.ownerData?.complement}
+              validationName={`ownerData[${currentOwnerIndex}].complement`}
+              errors={
+                methods.formState.errors?.ownerData?.[currentOwnerIndex]
+                  ?.complement
+              }
             />
           </Div>
           <Div
@@ -419,8 +555,10 @@ const OwnerData = ({ methods }: Props) => {
             <FormInput
               label="Estado"
               register={register}
-              validationName="ownerData.state"
-              errors={methods.formState.errors?.ownerData?.state}
+              validationName={`ownerData[${currentOwnerIndex}].state`}
+              errors={
+                methods.formState.errors?.ownerData?.[currentOwnerIndex]?.state
+              }
               disabled={true}
             />
           </Div>
@@ -435,8 +573,10 @@ const OwnerData = ({ methods }: Props) => {
             <FormInput
               label="Cidade"
               register={register}
-              validationName="ownerData.city"
-              errors={methods.formState.errors?.ownerData?.city}
+              validationName={`ownerData[${currentOwnerIndex}].city`}
+              errors={
+                methods.formState.errors?.ownerData?.[currentOwnerIndex]?.city
+              }
             />
           </Div>
 
@@ -454,7 +594,10 @@ const OwnerData = ({ methods }: Props) => {
 
             {methods.formState.errors?.ownerData?.files?.message && (
               <Text color="red-negative">
-                {methods.formState.errors?.ownerData?.files?.message}
+                {
+                  methods.formState.errors?.ownerData?.[currentOwnerIndex]
+                    ?.files?.message
+                }
               </Text>
             )}
 
@@ -509,7 +652,10 @@ const OwnerData = ({ methods }: Props) => {
 
                           changedFiles.splice(index, 1, changedFile);
 
-                          setValue('ownerData.files', changedFiles);
+                          setValue(
+                            `ownerData[${currentOwnerIndex}].files`,
+                            changedFiles,
+                          );
 
                           setFiles(changedFiles);
                         }}
@@ -569,7 +715,10 @@ const OwnerData = ({ methods }: Props) => {
                                   file: newFile,
                                   wasUploaded: true,
                                 });
-                                setValue('ownerData.files', changedFiles);
+                                setValue(
+                                  `ownerData[${currentOwnerIndex}].files`,
+                                  changedFiles,
+                                );
 
                                 setFiles(changedFiles);
                               };
@@ -589,6 +738,38 @@ const OwnerData = ({ methods }: Props) => {
               })}
             </Flex>
           </Div>
+          <Flex>
+            <Div key={Math.random()}>
+              <DefaultButton
+                minWidth="18rem"
+                display="flex"
+                justifyContent="start !important"
+                alignItems="center"
+                minHeight="2.75rem"
+                backgroundColor="#9CDBAD"
+                paddingTop="0 !important"
+                paddingLeft="0.5rem"
+                onClick={async () => {
+                  await trigger(`ownerData.${currentOwnerIndex}`);
+                  if (formState?.errors?.ownerData) return;
+                  const tempOwners = getValues('ownerData');
+                  setOwnersList(tempOwners);
+                  openModal();
+                }}
+              >
+                <Img
+                  src="/images/user_icon_inverted.svg"
+                  width="1.875rem"
+                  height="1.875rem"
+                  cursor="pointer"
+                  background="white"
+                  borderRadius="50%"
+                  mr="0.5rem"
+                />
+                <span>Salvar Proprietário</span>
+              </DefaultButton>
+            </Div>
+          </Flex>
         </GridOwner>
       )}
     </>
