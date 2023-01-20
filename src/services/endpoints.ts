@@ -1,4 +1,5 @@
 export const ENDPOINTS = {
+  refreshToken: 'token/refresh/',
   properties: 'property/',
   owner: 'owner/',
   legalRepresentative: 'property/local/representative/',
