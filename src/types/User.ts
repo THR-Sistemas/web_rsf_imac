@@ -1,3 +1,25 @@
+export interface IPositionSelect {
+  active?: boolean;
+  creation_date?: string;
+  date_validity?: string;
+  id?: string;
+  modified_date?: string;
+  name?: string;
+  type?: string;
+  validity?: number;
+}
+
+export interface IFunctionSelect {
+  active?: boolean;
+  creation_date?: string;
+  date_validity?: string;
+  id?: string;
+  modified_date?: string;
+  name?: string;
+  type?: string;
+  validity?: number;
+}
+
 type User = {
   uuid: string;
   id: number;
@@ -16,6 +38,19 @@ type User = {
   birth_date: string;
   email: string;
   mobile_number: string;
+  registration: string;
+
+  // position: FormSelectOption | string;
+
+  position: IPositionSelect;
+
+  // role: FormSelectOption | string;
+  function: IFunctionSelect;
+
+  institution: string;
+  organizationUnit: string;
+  firstPeriod: string;
+  finalPeriod: string;
 };
 
 export default User;

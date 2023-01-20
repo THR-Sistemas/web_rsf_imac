@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef } from 'react';
 import Div from '../../../components/styled/Containers/Div';
 import Text from '../../../components/styled/Texts/Text';
 import Flex from '../../../components/styled/Containers/Flex';
@@ -15,7 +15,7 @@ import FormInput from 'components/Inputs/FormInput';
 import MaskedInput from 'components/Inputs/MaskedInput';
 import * as yup from 'yup';
 import { yupResolver } from '@hookform/resolvers/yup';
-import { useForm } from 'react-hook-form';
+import { useForm, Controller } from 'react-hook-form';
 import { unmaskValue } from 'utils/mask';
 import { validateCPF } from 'validations-br';
 import { validateCNPJ } from 'validations-br/lib/validations/validateCNPJ';
@@ -39,23 +39,23 @@ import { SupportTableEnum } from 'utils/enums/supportTable.enum';
 import DefaultButton from 'components/styled/Buttons/DefaultButton';
 import { IPermissions } from 'types/Permissions';
 
-interface UserData {
-  name?: string;
-  rg?: string;
-  cpfCnpj?: string;
-  birthDate?: string;
-  phone?: string;
-  email?: string;
-  user?: string;
-  enrollment?: string;
-  position?: string;
-  instituition?: string;
-  organizationUnit?: string;
-  role?: string;
-  firstPeriod?: string;
-  finalPeriod?: string;
-
+interface IUserForm {
+  name: string;
+  rg: string;
+  cpfCnpj: string;
+  birthDate: string;
+  phone: string;
+  email: string;
+  user: string;
+  registration: string;
+  position: FormSelectOption;
+  function: FormSelectOption;
+  institution: string;
+  organizationUnit: string;
+  firstPeriod: string;
+  finalPeriod: string;
   permissions: IPermissions;
+  is_active: boolean;
 }
 
 const UsuariosCadastrados = () => {
@@ -64,30 +64,22 @@ const UsuariosCadastrados = () => {
   const { id } = useParams();
 
   const positions = useRef<Array<FormSelectOption>>([]);
-  const instituitions = useRef<Array<FormSelectOption>>([]);
-  const roles = useRef<Array<FormSelectOption>>([]);
+  // const institutions = useRef<Array<FormSelectOption>>([]);
+  const functions = useRef<Array<FormSelectOption>>([]);
 
   const MySwal = withReactContent(Swal);
-
-  const [checked, setChecked] = useState(false);
-
-  const handleChange = (
-    nextChecked: boolean | ((prevState: boolean) => boolean),
-  ) => {
-    setChecked(nextChecked);
-  };
 
   const supportTableQueryPosition: ISupportTableQuery = {
     type: SupportTableEnum.Cargo,
     active: true,
   };
 
-  const supportTableQueryInstitution: ISupportTableQuery = {
-    type: SupportTableEnum.Instituicao,
-    active: true,
-  };
+  // const supportTableQueryInstitution: ISupportTableQuery = {
+  //   type: SupportTableEnum.Instituicao,
+  //   active: true,
+  // };
 
-  const supportTableQueryRole: ISupportTableQuery = {
+  const supportTableQueryFunction: ISupportTableQuery = {
     type: SupportTableEnum.Funcao,
     active: true,
   };
@@ -113,9 +105,9 @@ const UsuariosCadastrados = () => {
   });
 
   const { data: userData, isLoading: isUserLoading } = useQuery<
-    Partial<User>,
+    User,
     AxiosError<ResponseErrors>,
-    Partial<User>
+    User
   >(['getUserById'], () => getUserById(id!), {
     onError: (error) => toast.error(parseErrors(error)),
     refetchOnMount: 'always',
@@ -139,17 +131,21 @@ const UsuariosCadastrados = () => {
       .email('Digite um Email válido')
       .required('Campo obrigatório.'),
     user: yup.string().required('Campo obrigatório.'),
-    enrollment: yup.string().required('Campo obrigatório.'),
+    registration: yup.object().test({
+      message: 'Ao menos uma opção precisa ser escolhida',
+      test: (value) => !!value,
+    }),
     position: yup.object().test({
       message: 'Ao menos uma opção precisa ser escolhida',
       test: (value) => !!value,
     }),
-    instituition: yup.object().test({
-      message: 'Ao menos uma opção precisa ser escolhida',
-      test: (value) => !!value,
-    }),
+    institution: yup.string().required('Campo obrigatório.'),
+    // institution: yup.object().test({
+    //   message: 'Ao menos uma opção precisa ser escolhida',
+    //   test: (value) => !!value,
+    // }),
     organizationUnit: yup.string().required('Campo obrigatório.'),
-    role: yup.object().test({
+    function: yup.object().test({
       message: 'Ao menos uma opção precisa ser escolhida',
       test: (value) => !!value,
     }),
@@ -157,40 +153,63 @@ const UsuariosCadastrados = () => {
     finalPeriod: yup.string().required('Campo obrigatório.'),
 
     permissions: yup.object().required('Campo obrigatório.'),
+    is_active: yup.object().required('Campo obrigatório.'),
   });
 
-  const methods = useForm<UserData>({
+  const methods = useForm<IUserForm>({
     resolver: yupResolver(rules),
-    defaultValues: {
-      phone: userData?.mobile_number,
-      cpfCnpj: userData?.cpfCnpj,
-      birthDate: userData?.birth_date,
-      email: userData?.email,
-      name: userData?.name,
-      // user: userData?.is_staff
-      //   ? 'staff'
-      //   : userData?.is_superuser
-      //   ? 'superuser'
-      //   : 'user',
-      rg: userData?.identity_document,
-    },
+    // defaultValues: {
+    //   phone: userData?.mobile_number,
+    //   cpfCnpj: userData?.cpfCnpj,
+    //   birthDate: userData?.birth_date,
+    //   email: userData?.email,
+    //   name: userData?.name,
+    //   // user: userData?.is_staff
+    //   //   ? 'staff'
+    //   //   : userData?.is_superuser
+    //   //   ? 'superuser'
+    //   //   : 'user',
+    //   rg: userData?.identity_document,
+    //   registration: userData.registration! as FormSelectOption,
+    //   position: userData?.position as FormSelectOption,
+    //   institution: userData?.institution,
+    //   organizationUnit: userData?.organizationUnit,
+    //   role: userData?.role,
+    //   firstPeriod: userData?.firstPeriod,
+    //   finalPeriod: userData?.finalPeriod,
+    // },
   });
 
   // const userRole = methods.watch('user');
 
-  const onSubmit = async (data: UserData) => {
+  const onSubmit = async (data: IUserForm) => {
     const cnpjCpfUnmasked = unmaskValue(methods.getValues('cpfCnpj')!);
     const rgUnmasked = unmaskValue(methods.getValues('rg')!);
     const phoneUnmasked = unmaskValue(methods.getValues('phone')!);
 
-    const formattedDataForApi = {
+    const formattedDataForApi: Partial<User> = {
       username: cnpjCpfUnmasked,
       name: data.name,
       email: data.email,
       identity_document: rgUnmasked,
       birth_date: format(new Date(data.birthDate!), 'yyyy-MM-dd'),
       mobile_number: phoneUnmasked,
+
+      registration: data.registration,
+      position: {
+        id: userData?.position.id,
+        name: userData?.position.name,
+      },
+      institution: data.institution,
+      organizationUnit: data.organizationUnit,
+      function: {
+        id: userData?.function.id,
+        name: userData?.function.name,
+      },
+      firstPeriod: data.firstPeriod,
+      finalPeriod: data.finalPeriod,
       // is_superuser: data.user === 'superuser',
+      is_active: userData?.is_active,
     };
 
     putUserMutation(formattedDataForApi);
@@ -199,11 +218,13 @@ const UsuariosCadastrados = () => {
   useEffect(() => {
     if (!userData) return;
 
-    methods.setValue('phone', userData?.mobile_number);
-    methods.setValue('cpfCnpj', userData?.username);
-    methods.setValue('birthDate', userData?.birth_date);
-    methods.setValue('email', userData?.email);
-    methods.setValue('name', userData?.name);
+    console.log(userData.function);
+
+    methods.setValue('phone', userData.mobile_number!);
+    methods.setValue('cpfCnpj', userData.username!);
+    methods.setValue('birthDate', userData.birth_date!);
+    methods.setValue('email', userData.email!);
+    methods.setValue('name', userData.name!);
     // methods.setValue(
     //   'user',
     //   userData?.is_staff
@@ -212,7 +233,24 @@ const UsuariosCadastrados = () => {
     //     ? 'superuser'
     //     : 'user',
     // );
-    methods.setValue('rg', userData?.identity_document);
+    methods.setValue('rg', userData.identity_document!);
+
+    methods.setValue('registration', userData.registration!);
+    methods.setValue('position', {
+      ...userData?.position,
+      id: userData?.position?.id || '',
+      label: userData?.position?.name || '',
+    });
+    methods.setValue('institution', userData.institution!);
+    methods.setValue('organizationUnit', userData.organizationUnit!);
+    methods.setValue('function', {
+      ...userData?.function,
+      id: userData?.function?.id || '',
+      label: userData?.function?.name || '',
+    });
+    methods.setValue('firstPeriod', userData.firstPeriod!);
+    methods.setValue('finalPeriod', userData.finalPeriod!);
+    methods.setValue('is_active', userData.is_active!);
   }, [methods, userData]);
 
   useQuery<ISupportTable[], AxiosError<ResponseErrors>, ISupportTable[]>(
@@ -232,30 +270,30 @@ const UsuariosCadastrados = () => {
     },
   );
 
-  useQuery<ISupportTable[], AxiosError<ResponseErrors>, ISupportTable[]>(
-    ['supportTableInstituition'],
-    () => getSupportTable(supportTableQueryInstitution),
-    {
-      onSuccess: (data) => {
-        data.forEach((instituition: any) => {
-          instituitions.current.push({
-            id: instituition.id,
-            label: instituition.name,
-          });
-        });
-      },
-      onError: (error) => toast.error(error.message),
-      refetchOnMount: 'always',
-    },
-  );
+  // useQuery<ISupportTable[], AxiosError<ResponseErrors>, ISupportTable[]>(
+  //   ['supportTableInstitution'],
+  //   () => getSupportTable(supportTableQueryInstitution),
+  //   {
+  //     onSuccess: (data) => {
+  //       data.forEach((instituition: any) => {
+  //         institutions.current.push({
+  //           id: instituition.id,
+  //           label: instituition.name,
+  //         });
+  //       });
+  //     },
+  //     onError: (error) => toast.error(error.message),
+  //     refetchOnMount: 'always',
+  //   },
+  // );
 
   useQuery<ISupportTable[], AxiosError<ResponseErrors>, ISupportTable[]>(
-    ['supportTableRole'],
-    () => getSupportTable(supportTableQueryRole),
+    ['supportTableFunction'],
+    () => getSupportTable(supportTableQueryFunction),
     {
       onSuccess: (data) => {
         data.forEach((role: any) => {
-          roles.current.push({
+          functions.current.push({
             id: role.id,
             label: role.name,
           });
@@ -452,8 +490,8 @@ const UsuariosCadastrados = () => {
                   type="text"
                   label=""
                   register={methods.register}
-                  validationName="enrollment"
-                  errors={methods.formState.errors?.enrollment}
+                  validationName="registration"
+                  errors={methods.formState.errors?.registration}
                   width="100%"
                 />
               </Label>
@@ -464,6 +502,14 @@ const UsuariosCadastrados = () => {
                 <FormSelect
                   label=""
                   options={positions.current}
+                  defaultValue={
+                    userData
+                      ? {
+                          ...userData.position,
+                          label: userData?.position?.name || '',
+                        }
+                      : undefined
+                  }
                   formContext={methods}
                   validationName="position"
                   errors={methods.formState.errors?.position}
@@ -478,13 +524,21 @@ const UsuariosCadastrados = () => {
                 >
                   Instituição
                 </Text>
-                <FormSelect
+                <FormInput
+                  type="text"
                   label=""
-                  options={instituitions.current}
-                  formContext={methods}
-                  validationName="instituition"
-                  errors={methods.formState.errors?.instituition}
+                  register={methods.register}
+                  validationName="institution"
+                  errors={methods.formState.errors?.institution}
+                  width="100%"
                 />
+                {/* <FormSelect
+                  label=""
+                  options={institutions.current}
+                  formContext={methods}
+                  validationName="institution"
+                  errors={methods.formState.errors?.institution}
+                /> */}
               </Label>
             </Grid>
             <Grid gridTemplateColumns={{ lg: '66.6% 33.3%' }}>
@@ -507,10 +561,18 @@ const UsuariosCadastrados = () => {
                 </Text>
                 <FormSelect
                   label=""
-                  options={roles.current}
+                  options={functions.current}
+                  defaultValue={
+                    userData
+                      ? {
+                          ...userData.function,
+                          label: userData?.function?.name || '',
+                        }
+                      : undefined
+                  }
                   formContext={methods}
-                  validationName="role"
-                  errors={methods.formState.errors?.role}
+                  validationName="function"
+                  errors={methods.formState.errors?.function}
                 />
               </Label>
             </Grid>
@@ -542,10 +604,17 @@ const UsuariosCadastrados = () => {
                 />
               </Label>
               <Flex alignItems="center" mt="1rem" ml="1rem">
-                <Switch
-                  onChange={handleChange}
-                  checked={checked}
-                  className="react-switch"
+                <Controller
+                  name="is_active"
+                  control={methods.control}
+                  defaultValue={false}
+                  render={({ field: { onChange, value } }) => (
+                    <Switch
+                      onChange={onChange}
+                      checked={value}
+                      className="react-switch"
+                    />
+                  )}
                 />
                 <label>
                   <Text
@@ -554,7 +623,7 @@ const UsuariosCadastrados = () => {
                     color="#353D49"
                     ml="1rem"
                   >
-                    {checked ? 'Ativado' : 'Desativado'}
+                    {userData?.is_active ? 'Ativado' : 'Desativado'}
                   </Text>
                 </label>
               </Flex>

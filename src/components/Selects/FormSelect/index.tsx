@@ -5,14 +5,15 @@ import Div from 'components/styled/Containers/Div';
 import { IStyledObject } from 'types/Styles';
 
 export interface FormSelectOption {
-  id: number | string;
+  id: string;
   label: string;
-  [key: string]: unknown;
+  [key: string]: any;
 }
 
 interface Props {
   label: string;
   options: Array<FormSelectOption>;
+  defaultValue?: any;
   setValue?: Dispatch<React.SetStateAction<FormSelectOption | null>>;
   validationName?: string;
   formContext?: any;
@@ -25,6 +26,7 @@ interface Props {
 
 const FormSelect = ({
   options,
+  defaultValue,
   label,
   setValue,
   validationName,
@@ -51,12 +53,16 @@ const FormSelect = ({
   };
 
   useEffect(() => {
+    console.log(formContext.getValues(validationName));
+
     if (formContext) {
       formContext.register(validationName);
 
       const value = formContext.getValues(validationName);
 
       if (value) setSelectedOption(value);
+
+      if (defaultValue) setSelectedOption(defaultValue);
     }
   }, []);
 

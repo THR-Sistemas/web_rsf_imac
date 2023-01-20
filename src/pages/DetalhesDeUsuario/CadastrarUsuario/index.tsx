@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useRef } from 'react';
 import Div from '../../../components/styled/Containers/Div';
 import Text from '../../../components/styled/Texts/Text';
 import Flex from '../../../components/styled/Containers/Flex';
@@ -15,7 +15,7 @@ import DefaultButtonBlack from 'components/Buttons/DefaultButtonBlack';
 // import Img from 'components/styled/Images/Img';
 import * as yup from 'yup';
 import { yupResolver } from '@hookform/resolvers/yup';
-import { useForm } from 'react-hook-form';
+import { useForm, Controller } from 'react-hook-form';
 import FormInput from 'components/Inputs/FormInput';
 import MaskedInput from 'components/Inputs/MaskedInput';
 import { unmaskValue } from 'utils/mask';
@@ -41,7 +41,7 @@ import Switch from 'react-switch';
 import DefaultButton from 'components/styled/Buttons/DefaultButton';
 import { IPermissions } from 'types/Permissions';
 
-interface UserData {
+interface IUserForm {
   name: string;
   rg: string;
   cpfCnpj: string;
@@ -50,45 +50,69 @@ interface UserData {
   email: string;
   password: string;
   user: string;
-  enrollment: string;
-  position: string;
-  instituition: string;
+  registration: string;
+
+  // position: FormSelectOption;
+  position: {
+    active: boolean;
+    creation_date: string;
+    date_validity: string;
+    id: string;
+    modified_date: string;
+    name: string;
+    type: string;
+    validity: number;
+  };
+
+  // role: FormSelectOption;
+  function: {
+    active: boolean;
+    creation_date: string;
+    date_validity: string;
+    id: string;
+    modified_date: string;
+    name: string;
+    type: string;
+    validity: number;
+  };
+
+  institution: string;
   organizationUnit: string;
-  role: string;
   firstPeriod: string;
   finalPeriod: string;
 
   permissions: IPermissions;
+  is_active: boolean;
 }
 
 const CadastrarUsuario = () => {
   const navigate = useNavigate();
 
   const positions = useRef<Array<FormSelectOption>>([]);
-  const instituitions = useRef<Array<FormSelectOption>>([]);
-  const roles = useRef<Array<FormSelectOption>>([]);
+  // const institutions = useRef<Array<FormSelectOption>>([]);
+  const functions = useRef<Array<FormSelectOption>>([]);
 
   const MySwal = withReactContent(Swal);
 
-  const [checked, setChecked] = useState(false);
+  // const [checked, setChecked] = useState(true);
 
-  const handleChange = (
-    nextChecked: boolean | ((prevState: boolean) => boolean),
-  ) => {
-    setChecked(nextChecked);
-  };
+  // const handleChange = (
+  //   nextChecked: boolean | ((prevState: boolean) => boolean),
+  // ) => {
+  //   setChecked(nextChecked);
+  // };
 
   const supportTableQueryPosition: ISupportTableQuery = {
     type: SupportTableEnum.Cargo,
     active: true,
   };
 
-  const supportTableQueryInstitution: ISupportTableQuery = {
-    type: SupportTableEnum.Instituicao,
-    active: true,
-  };
+  // const supportTableQueryInstitution: ISupportTableQuery = {
+  //   type: SupportTableEnum.Instituicao,
+  //   active: true,
+  // };
 
-  const supportTableQueryRole: ISupportTableQuery = {
+  const supportTableQueryFunction: ISupportTableQuery = {
     type: SupportTableEnum.Funcao,
     active: true,
   };
@@ -132,17 +156,18 @@ const CadastrarUsuario = () => {
       .required('Campo obrigatório.'),
     password: yup.string().required('Campo obrigatório.'),
     user: yup.string().required('Campo obrigatório.'),
-    enrollment: yup.string().required('Campo obrigatório.'),
+    registration: yup.string().required('Campo obrigatório.'),
     position: yup.object().test({
       message: 'Ao menos uma opção precisa ser escolhida',
       test: (value) => !!value,
     }),
-    instituition: yup.object().test({
-      message: 'Ao menos uma opção precisa ser escolhida',
-      test: (value) => !!value,
-    }),
+    institution: yup.string().required('Campo obrigatório.'),
+    // institution: yup.object().test({
+    //   message: 'Ao menos uma opção precisa ser escolhida',
+    //   test: (value) => !!value,
+    // }),
     organizationUnit: yup.string().required('Campo obrigatório.'),
-    role: yup.object().test({
+    function: yup.object().test({
       message: 'Ao menos uma opção precisa ser escolhida',
       test: (value) => !!value,
     }),
@@ -150,16 +175,19 @@ const CadastrarUsuario = () => {
     finalPeriod: yup.string().required('Campo obrigatório.'),
 
     permissions: yup.object().required('Campo obrigatório.'),
+    is_active: yup.object().required('Campo obrigatório.'),
   });
 
-  const methods = useForm<UserData>({
+  const methods = useForm<IUserForm>({
     resolver: yupResolver(rules),
   });
 
-  const handleLogin = async (data: UserData) => {
+  const handleLogin = async (data: IUserForm) => {
     const cnpjCpfUnmasked = unmaskValue(data.cpfCnpj);
     const rgUnmasked = unmaskValue(data.rg);
     const numberUnmasked = unmaskValue(data.phone);
+
+    console.log(data);
 
     const dataCreation = {
       username: cnpjCpfUnmasked,
@@ -169,10 +197,16 @@ const CadastrarUsuario = () => {
       identity_document: rgUnmasked,
       birth_date: data.birthDate,
       mobile_number: numberUnmasked,
+      registration: data.registration,
+      position: data.position,
+      institution: data.institution,
+      organizationUnit: data.organizationUnit,
+      function: data.function,
+      firstPeriod: data.firstPeriod,
+      finalPeriod: data.finalPeriod,
       is_superuser: data.user === 'superuser',
+      is_active: data.is_active,
     };
-
-    // setUserRole(data.user);
 
     console.log(dataCreation);
 
@@ -196,30 +230,30 @@ const CadastrarUsuario = () => {
     },
   );
 
-  useQuery<ISupportTable[], AxiosError<ResponseErrors>, ISupportTable[]>(
-    ['supportTableInstituition'],
-    () => getSupportTable(supportTableQueryInstitution),
-    {
-      onSuccess: (data) => {
-        data.forEach((instituition: any) => {
-          instituitions.current.push({
-            id: instituition.id,
-            label: instituition.name,
-          });
-        });
-      },
-      onError: (error) => toast.error(error.message),
-      refetchOnMount: 'always',
-    },
-  );
+  // useQuery<ISupportTable[], AxiosError<ResponseErrors>, ISupportTable[]>(
+  //   ['supportTableInstitution'],
+  //   () => getSupportTable(supportTableQueryInstitution),
+  //   {
+  //     onSuccess: (data) => {
+  //       data.forEach((institution: any) => {
+  //         institutions.current.push({
+  //           id: institution.id,
+  //           label: institution.name,
+  //         });
+  //       });
+  //     },
+  //     onError: (error) => toast.error(error.message),
+  //     refetchOnMount: 'always',
+  //   },
+  // );
 
   useQuery<ISupportTable[], AxiosError<ResponseErrors>, ISupportTable[]>(
-    ['supportTableRole'],
-    () => getSupportTable(supportTableQueryRole),
+    ['supportTableFunction'],
+    () => getSupportTable(supportTableQueryFunction),
     {
       onSuccess: (data) => {
         data.forEach((role: any) => {
-          roles.current.push({
+          functions.current.push({
             id: role.id,
             label: role.name,
           });
@@ -231,6 +265,10 @@ const CadastrarUsuario = () => {
   );
 
   const permissions = methods.watch('permissions');
+  console.log(permissions);
+
+  const checked = methods.watch('is_active');
+  console.log(checked);
 
   return (
     <Flex
@@ -440,8 +478,8 @@ const CadastrarUsuario = () => {
                   type="text"
                   label=""
                   register={methods.register}
-                  validationName="enrollment"
-                  errors={methods.formState.errors?.enrollment}
+                  validationName="registration"
+                  errors={methods.formState.errors?.registration}
                   width="100%"
                 />
               </Label>
@@ -466,13 +504,21 @@ const CadastrarUsuario = () => {
                 >
                   Instituição
                 </Text>
-                <FormSelect
+                <FormInput
+                  type="text"
+                  label=""
+                  register={methods.register}
+                  validationName="institution"
+                  errors={methods.formState.errors?.institution}
+                  width="100%"
+                />
+                {/* <FormSelect
                   label=""
                   options={instituitions.current}
                   formContext={methods}
                   validationName="instituition"
                   errors={methods.formState.errors?.instituition}
-                />
+                /> */}
               </Label>
             </Grid>
             <Grid gridTemplateColumns={{ lg: '66.6% 33.3%' }}>
@@ -495,10 +541,10 @@ const CadastrarUsuario = () => {
                 </Text>
                 <FormSelect
                   label=""
-                  options={roles.current}
+                  options={functions.current}
                   formContext={methods}
-                  validationName="role"
-                  errors={methods.formState.errors?.role}
+                  validationName="function"
+                  errors={methods.formState.errors?.function}
                 />
               </Label>
             </Grid>
@@ -530,10 +576,22 @@ const CadastrarUsuario = () => {
                 />
               </Label>
               <Flex alignItems="center" mt="1rem" ml="1rem">
-                <Switch
+                {/* <Switch
                   onChange={handleChange}
                   checked={checked}
                   className="react-switch"
+                /> */}
+                <Controller
+                  name="is_active"
+                  control={methods.control}
+                  defaultValue={false}
+                  render={({ field: { onChange, value } }) => (
+                    <Switch
+                      onChange={onChange}
+                      checked={value}
+                      className="react-switch"
+                    />
+                  )}
                 />
                 <label>
                   <Text
