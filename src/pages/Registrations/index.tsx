@@ -177,7 +177,7 @@ const Registrations = () => {
           borderRadius="0.5rem"
           cursor="pointer"
           className="registrations_list__hover"
-          onClick={() => navigate('/registrations/instituition')}
+          onClick={() => navigate('/registrations/institution')}
         >
           <Text
             as="h6"

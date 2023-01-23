@@ -20,4 +20,6 @@ export const ENDPOINTS = {
   activityDocumentList: 'activity/document/',
   activityDocumentById: (id: string) => `activity/document/${id}/`,
   postDocument: 'framework-solicitation/document/',
+  institutions: '/support/institution/',
+  institutionById: (id: string) => `/support/institution/${id}/`,
 };

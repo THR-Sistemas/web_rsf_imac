@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-unused-vars */
 import { useMutation, useQuery } from '@tanstack/react-query';
 import axios, { AxiosError } from 'axios';
 import Modal from 'components/Modal';
@@ -10,16 +11,8 @@ import Img from 'components/styled/Images/Img';
 // import Input from 'components/styled/Inputs/Input';
 import Text from 'components/styled/Texts/Text';
 import React, { useEffect, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useParams } from 'react-router-dom';
 import { toast } from 'react-toastify';
-import {
-  getSupportTable,
-  IPostSupportTable,
-  patchSupportTable,
-  postSupportTable,
-} from 'services/http/supportTable';
-import { ISupportTable } from 'types/SupportTable';
-import { SupportTableEnum } from 'utils/enums/supportTable.enum';
 import { parseErrors, ResponseErrors } from 'utils/parseErrors';
 import * as yup from 'yup';
 import { yupResolver } from '@hookform/resolvers/yup';
@@ -27,20 +20,37 @@ import { validateCNPJ } from 'validations-br/lib/validations/validateCNPJ';
 import { useForm } from 'react-hook-form';
 import MaskedInput from 'components/Inputs/MaskedInput';
 import FormInput from 'components/Inputs/FormInput';
+import Swal from 'sweetalert2';
+import withReactContent from 'sweetalert2-react-content';
+import {
+  getAllInstitutions,
+  newInstitution,
+  putInstitution,
+} from 'services/http/institution';
+import { unmaskValue } from 'utils/mask';
+import { InstitutionProps } from 'types/Institution';
+import {
+  IPostSupportTable,
+  patchSupportTable,
+  postSupportTable,
+} from 'services/http/supportTable';
+import { ISupportTable } from 'types/SupportTable';
+import { SupportTableEnum } from 'utils/enums/supportTable.enum';
+import { IPaginate } from 'types/Pagination';
 
-interface InstituitionListItem {
-  id?: string;
-  name?: string;
-  active?: boolean;
-  creation_date?: string;
-  modified_date?: string;
-  type?: number;
-  validity?: number;
-}
+// interface InstituitionListItem {
+//   id?: string;
+//   name?: string;
+//   active?: boolean;
+//   creation_date?: string;
+//   modified_date?: string;
+//   type?: number;
+//   validity?: number;
+// }
 
-interface Institution {
+interface InstitutionForm {
   cnpj: string;
-  corporateName: string;
+  corporate_name: string;
   responsible: string;
   mobile_number: string;
   postal_code: string;
@@ -48,18 +58,78 @@ interface Institution {
   number: string;
   neighborhood: string;
   complement: string;
+  state: string;
   city: string;
 }
 
-const Instituition = () => {
-  const [instituitions, setInstituitions] = useState<
-    Array<InstituitionListItem>
-  >([]);
+const Institution = () => {
+  const [instituitions, setInstituitions] = useState<Array<InstitutionProps>>(
+    [],
+  );
+
+  const { id } = useParams();
 
   const [selectedInstituition, setSelectedInstituition] =
-    useState<InstituitionListItem | null>(null);
+    useState<InstitutionProps | null>(null);
 
   const [showModal, setShowModal] = useState<boolean>(false);
+
+  const MySwal = withReactContent(Swal);
+
+  const { data: institutionData } = useQuery<
+    IPaginate<InstitutionProps>,
+    AxiosError<ResponseErrors>,
+    IPaginate<InstitutionProps>
+  >(
+    ['getAllInstitutions'],
+    () => getAllInstitutions({ limit: 999, offset: 0 }),
+    {
+      onError: (error) => toast.error(parseErrors(error)),
+      refetchOnMount: 'always',
+    },
+  );
+
+  console.log(institutionData?.results);
+
+  const { mutate: createInstitutionsMutation } = useMutation<
+    Partial<InstitutionProps>,
+    AxiosError<ResponseErrors>,
+    Partial<InstitutionProps>
+  >((institution) => newInstitution(institution), {
+    onSuccess: () => {
+      MySwal.fire({
+        title: <p>Cadastro realizado com sucesso!</p>,
+        icon: 'success',
+        showConfirmButton: true,
+        didClose: () => {
+          setShowModal(false);
+        },
+      });
+    },
+    onError: (error) => {
+      toast.error(parseErrors(error));
+    },
+  });
+
+  const { mutate: putInstitutionsMutation } = useMutation<
+    Partial<InstitutionProps>,
+    AxiosError<ResponseErrors>,
+    Partial<InstitutionProps>
+  >((institution) => putInstitution(id!, institution), {
+    onSuccess: () => {
+      MySwal.fire({
+        title: <p>Cadastro realizado com sucesso!</p>,
+        icon: 'success',
+        showConfirmButton: true,
+        didClose: () => {
+          setShowModal(false);
+        },
+      });
+    },
+    onError: (error) => {
+      toast.error(parseErrors(error));
+    },
+  });
 
   const rules = yup.object().shape({
     cnpj: yup
@@ -68,7 +138,7 @@ const Instituition = () => {
       .test('is-cpfCnpj', 'Digite um CNPJ válido', (value) =>
         validateCNPJ(value || ''),
       ),
-    corporateName: yup.string().required('Campo obrigatório.'),
+    corporate_name: yup.string().required('Campo obrigatório.'),
     responsible: yup.string().required('Campo obrigatório.'),
     mobile_number: yup.string().required('Campo obrigatório.'),
     postal_code: yup.string().required('Campo obrigatório.'),
@@ -76,10 +146,11 @@ const Instituition = () => {
     number: yup.string().required('Campo obrigatório.'),
     neighborhood: yup.string().required('Campo obrigatório.'),
     complement: yup.string(),
+    state: yup.string().required('Campo obrigatório.'),
     city: yup.string().required('Campo obrigatório.'),
   });
 
-  const methods = useForm<Institution>({
+  const methods = useForm<InstitutionForm>({
     resolver: yupResolver(rules),
   });
 
@@ -88,39 +159,39 @@ const Instituition = () => {
 
   // const inputRef = useRef<HTMLInputElement>(null);
 
-  useQuery<ISupportTable[], AxiosError<ResponseErrors>, ISupportTable[]>(
-    ['getInstitutions'],
-    () =>
-      getSupportTable({
-        type: SupportTableEnum.Instituicao,
-        active: true,
-      }),
-    {
-      onSuccess: (res) => {
-        setInstituitions(res);
-      },
-      onError: (error) => toast.error(parseErrors(error)),
-      refetchOnMount: 'always',
-    },
-  );
+  // useQuery<ISupportTable[], AxiosError<ResponseErrors>, ISupportTable[]>(
+  //   ['getInstitutions'],
+  //   () =>
+  //     getSupportTable({
+  //       type: SupportTableEnum.Instituicao,
+  //       active: true,
+  //     }),
+  //   {
+  //     onSuccess: (res) => {
+  //       setInstituitions(res);
+  //     },
+  //     onError: (error) => toast.error(parseErrors(error)),
+  //     refetchOnMount: 'always',
+  //   },
+  // );
 
-  const { mutate: createSupportTableMutation } = useMutation<
-    ISupportTable,
-    AxiosError<ResponseErrors>,
-    IPostSupportTable
-  >((supportTable) => postSupportTable(supportTable), {
-    onSuccess: (res) => {
-      setInstituitions([...instituitions, res]);
+  // const { mutate: createSupportTableMutation } = useMutation<
+  //   ISupportTable,
+  //   AxiosError<ResponseErrors>,
+  //   IPostSupportTable
+  // >((supportTable) => postSupportTable(supportTable), {
+  //   onSuccess: (res) => {
+  //     setInstituitions([...instituitions, res]);
 
-      setSelectedInstituition((previous) => {
-        return { ...previous, name: '', id: '' };
-      });
-      setShowModal(false);
-    },
-    onError: (error) => {
-      toast.error(parseErrors(error));
-    },
-  });
+  //     setSelectedInstituition((previous: Institution) => {
+  //       return { ...previous, name: '', id: '' };
+  //     });
+  //     setShowModal(false);
+  //   },
+  //   onError: (error) => {
+  //     toast.error(parseErrors(error));
+  //   },
+  // });
 
   const { mutate: updateInstitutionMutation } = useMutation<
     ISupportTable,
@@ -132,64 +203,62 @@ const Instituition = () => {
     },
   });
 
-  const createInstituition = async (newInstituition: InstituitionListItem) => {
-    createSupportTableMutation({
-      name: newInstituition.name!,
-      type: SupportTableEnum.Instituicao,
-      validity: 11,
-      active: true,
-    });
-  };
+  // const createInstituition = async (newInstituition: InstitutionForm) => {
+  //   createSupportTableMutation({
+  //     name: newInstituition.name!,
+  //     type: SupportTableEnum.Instituicao,
+  //     validity: 11,
+  //     active: true,
+  //   });
+  // };
 
-  const updateInstitution = async (
-    edittedInstituition: InstituitionListItem,
-  ) => {
-    updateInstitutionMutation(
-      {
-        supportTable: { name: edittedInstituition.name },
-        id: edittedInstituition.id!,
-      },
-      {
-        onSuccess: () => {
-          const changedInstituitions = [...instituitions];
+  // const updateInstitution = async (edittedInstituition: InstitutionForm) => {
+  //   updateInstitutionMutation(
+  //     {
+  //       supportTable: { name: edittedInstituition.corporate_name },
+  //       id: edittedInstituition.id!,
+  //     },
+  //     {
+  //       onSuccess: () => {
+  //         const changedInstituitions = [...instituitions];
 
-          const index = instituitions.findIndex(
-            (instituition) => instituition.id === edittedInstituition.id,
-          );
+  //         const index = instituitions.findIndex(
+  //           (instituition) => instituition.id === edittedInstituition.id,
+  //         );
 
-          changedInstituitions.splice(index, 1, edittedInstituition);
+  //         changedInstituitions.splice(index, 1, edittedInstituition);
 
-          setInstituitions(changedInstituitions);
+  //         setInstituitions(changedInstituitions);
 
-          setSelectedInstituition((previous) => {
-            return { ...previous, name: '', id: '' };
-          });
-          setShowModal(false);
-        },
-      },
-    );
-  };
+  //         setSelectedInstituition((previous) => {
+  //           return { ...previous, name: '', id: '' };
+  //         });
+  //         setShowModal(false);
+  //       },
+  //     },
+  //   );
+  // };
 
-  const updateInstitutionStatus = async (id: string, index: number) => {
-    const updatedInstitution = { ...instituitions[index] };
+  // const updateInstitutionStatus = async (id: string, index: number) => {
+  //   const updatedInstitution = { ...instituitions[index] };
 
-    updateInstitutionMutation(
-      {
-        supportTable: { active: !updatedInstitution.active },
-        id: id,
-      },
-      {
-        onSuccess: (res) => {
-          const changedInstituitions = [...instituitions];
+  //   updateInstitutionMutation(
+  //     {
+  //       supportTable: { active: !updatedInstitution.active },
+  //       id: id,
+  //     },
+  //     {
+  //       onSuccess: (res) => {
+  //         const changedInstituitions = [...instituitions];
 
-          updatedInstitution.active = res.active;
-          changedInstituitions.splice(index, 1, updatedInstitution);
+  //         updatedInstitution.active = res.active;
+  //         changedInstituitions.splice(index, 1, updatedInstitution);
 
-          setInstituitions(changedInstituitions);
-        },
-      },
-    );
-  };
+  //         setInstituitions(changedInstituitions);
+  //       },
+  //     },
+  //   );
+  // };
 
   const searchAddressBypostalCode = (postalCodeSearch: string) => {
     try {
@@ -198,12 +267,13 @@ const Instituition = () => {
         .then(({ status, data }) => {
           if (status !== 200) return;
 
-          const { logradouro, complemento, bairro, localidade } = data;
+          const { logradouro, complemento, bairro, localidade, uf } = data;
 
           methods.setValue('address', logradouro);
           methods.setValue('complement', complemento);
           methods.setValue('neighborhood', bairro);
           methods.setValue('city', localidade);
+          methods.setValue('state', uf);
         });
     } catch (error) {}
   };
@@ -219,7 +289,50 @@ const Instituition = () => {
     }
   }, [postalCode]);
 
-  const onSubmit = async () => {};
+  const onSubmit = async (data: InstitutionForm) => {
+    const cnpjUnmasked = unmaskValue(data.cnpj);
+    const numberUnmasked = unmaskValue(data.mobile_number);
+    const postalCodeUnmasked = unmaskValue(data.postal_code);
+
+    console.log(data);
+
+    const dataCreation = {
+      cnpj: cnpjUnmasked,
+      corporate_name: data.corporate_name,
+      responsible: data.responsible,
+      mobile_number: numberUnmasked,
+      postal_code: postalCodeUnmasked,
+      address: data.address,
+      number: data.number,
+      neighborhood: data.neighborhood,
+      complement: data.complement,
+      state: data.state,
+      city: data.city,
+    };
+
+    console.log(dataCreation);
+
+    createInstitutionsMutation(dataCreation);
+  };
+
+  useEffect(() => {
+    // if (!userData) return;
+    institutionData?.results?.map((instituition, index) => {
+      console.log(instituition);
+
+      methods.setValue('cnpj', instituition?.cnpj);
+      methods.setValue('corporate_name', instituition?.corporate_name);
+      methods.setValue('responsible', instituition?.responsible);
+      methods.setValue('mobile_number', instituition?.mobile_number);
+      methods.setValue('postal_code', instituition?.postal_code);
+      methods.setValue('address', instituition?.address);
+      methods.setValue('number', instituition?.number);
+      methods.setValue('neighborhood', instituition?.neighborhood);
+      methods.setValue('complement', instituition?.complement);
+      methods.setValue('state', instituition?.state);
+      methods.setValue('city', instituition?.city);
+    });
+  }, [institutionData?.results, methods]);
 
   return (
     <Div mt="1rem">
@@ -321,8 +434,8 @@ const Instituition = () => {
                 <FormInput
                   label="Razão Social"
                   register={methods.register}
-                  validationName="corporateName"
-                  errors={methods.formState.errors?.corporateName}
+                  validationName="corporate_name"
+                  errors={methods.formState.errors?.corporate_name}
                   bg="dark-primary-50"
                   border="1px solid #DCDCDC"
                   borderRadius="0.6rem"
@@ -466,7 +579,7 @@ const Instituition = () => {
                 gridColumn={{
                   xxsm: '1 / span 10',
                   xsm: '1 / span 10',
-                  md: '1 / span 4',
+                  md: '1 / span 2',
                 }}
               >
                 <FormInput
@@ -485,7 +598,7 @@ const Instituition = () => {
                 gridColumn={{
                   xxsm: '1 / span 10',
                   xsm: '1 / span 10',
-                  md: '5 / span 8',
+                  md: '3 / span 3',
                 }}
                 pl={{
                   xxsm: '0rem',
@@ -498,6 +611,30 @@ const Instituition = () => {
                   register={methods.register}
                   validationName="city"
                   errors={methods.formState.errors?.city}
+                  bg="dark-primary-50"
+                  border="1px solid #DCDCDC"
+                  borderRadius="0.6rem"
+                  fontSize="1rem"
+                />
+              </Div>
+              <Div
+                as="label"
+                gridColumn={{
+                  xxsm: '1 / span 10',
+                  xsm: '1 / span 10',
+                  md: '6 / span 8',
+                }}
+                pl={{
+                  xxsm: '0rem',
+                  xsm: '0rem',
+                  md: '1rem',
+                }}
+              >
+                <FormInput
+                  label="Estado"
+                  register={methods.register}
+                  validationName="state"
+                  errors={methods.formState.errors?.state}
                   bg="dark-primary-50"
                   border="1px solid #DCDCDC"
                   borderRadius="0.6rem"
@@ -518,6 +655,7 @@ const Instituition = () => {
               }}
             >
               <DefaultButton
+                type="button"
                 width={{
                   xxsm: '10rem',
                   xsm: '10rem',
@@ -535,15 +673,16 @@ const Instituition = () => {
                 fontWeight="300"
                 color="dark-primary-900"
                 onClick={() => {
-                  setSelectedInstituition((previous) => {
-                    return { ...previous, name: '', id: '' };
-                  });
+                  // setSelectedInstituition((previous) => {
+                  //   return { ...previous, name: '', id: '' };
+                  // });
                   setShowModal(false);
                 }}
               >
                 DESCARTAR
               </DefaultButton>
               <DefaultButton
+                type="submit"
                 width={{
                   xxsm: '10rem',
                   xsm: '10rem',
@@ -565,11 +704,11 @@ const Instituition = () => {
                   xsm: '1rem',
                   md: '0rem',
                 }}
-                onClick={() =>
-                  selectedInstituition?.id
-                    ? updateInstitution(selectedInstituition!)
-                    : createInstituition(selectedInstituition!)
-                }
+                // onClick={() =>
+                //   selectedInstituition?.id
+                //     ? updateInstitution(selectedInstituition!)
+                //     : createInstituition(selectedInstituition!)
+                // }
               >
                 CADASTRAR
               </DefaultButton>
@@ -649,7 +788,7 @@ const Instituition = () => {
             mt="0.5rem"
             className="scroll_table"
           >
-            {instituitions.map((instituition, index) => {
+            {institutionData?.results?.map((instituition, index) => {
               return (
                 <Grid
                   key={instituition.id}
@@ -697,7 +836,7 @@ const Instituition = () => {
                         lg: '1.2rem',
                       }}
                     >
-                      {instituition.name}
+                      {instituition.corporate_name}
                     </Text>
                   </Div>
                   <Div
@@ -712,19 +851,19 @@ const Instituition = () => {
                       width="8rem"
                       height="2rem"
                       bg={
-                        instituition?.active
+                        instituition?.complement
                           ? 'blue-positive'
                           : 'dark-primary-200'
                       }
                       border="0px"
                       borderRadius="1rem"
                       cursor="pointer"
-                      onClick={() =>
-                        updateInstitutionStatus(instituition.id!, index)
-                      }
+                      // onClick={() =>
+                      //   updateInstitutionStatus(instituition.id!, index)
+                      // }
                     >
                       <Text color="white" fontSize="0.9rem">
-                        {instituition?.active ? 'Ativo' : 'Inativo'}
+                        {instituition?.complement ? 'Ativo' : 'Inativo'}
                       </Text>
                     </DefaultButton>
                   </Div>
@@ -736,6 +875,7 @@ const Instituition = () => {
                       md: 'end',
                     }}
                     onClick={() => {
+                      // handlePut(instituition);
                       setSelectedInstituition(instituition);
                       setShowModal(true);
                     }}
@@ -747,14 +887,15 @@ const Instituition = () => {
             })}
           </Div>
         </Div>
+
         <Flex width="80%" mt="0.5rem" justifyContent="end">
           <Div
             width="fit-content"
             cursor="pointer"
             onClick={() => {
-              setSelectedInstituition((previous) => {
-                return { ...previous };
-              });
+              // setSelectedInstituition((previous) => {
+              //   return { ...previous };
+              // });
               setShowModal(true);
             }}
           >
@@ -791,4 +932,4 @@ const Instituition = () => {
   );
 };
 
-export default Instituition;
+export default Institution;
