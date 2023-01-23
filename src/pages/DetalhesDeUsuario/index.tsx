@@ -146,11 +146,6 @@ const UsuariosCadastrados = () => {
   useEffect(() => {
     if (!userData) return;
 
-    console.log({
-      id: userData?.function?.id || '',
-      label: userData?.function?.name || '',
-    });
-
     methods.setValue('phone', userData.mobile_number!);
     methods.setValue('cpfCnpj', userData.username!);
     methods.setValue('birthDate', userData.birth_date!);
@@ -311,6 +306,7 @@ const UsuariosCadastrados = () => {
                   validationName="name"
                   errors={methods.formState.errors?.name}
                   backgroundColor="dark-primary-100"
+                  disabled
                 />
               </Label>
               <Label>
@@ -331,6 +327,7 @@ const UsuariosCadastrados = () => {
                   validationName="birthDate"
                   errors={methods.formState.errors?.birthDate}
                   backgroundColor="dark-primary-100"
+                  disabled
                 />
               </Label>
             </Grid>
@@ -348,6 +345,7 @@ const UsuariosCadastrados = () => {
                   type="text"
                   width="100%"
                   backgroundColor="dark-primary-100"
+                  disabled
                 />
               </Label>
               <Label>
@@ -366,6 +364,7 @@ const UsuariosCadastrados = () => {
                     { mask: '00.000.000/0000-00' },
                   ]}
                   backgroundColor="dark-primary-100"
+                  disabled
                 />
               </Label>
               <Label>
@@ -386,6 +385,7 @@ const UsuariosCadastrados = () => {
                   errors={methods.formState.errors?.phone}
                   mask={'(00) 00000-0000'}
                   backgroundColor="dark-primary-100"
+                  disabled
                 />
               </Label>
             </Grid>
@@ -402,6 +402,7 @@ const UsuariosCadastrados = () => {
                   validationName="email"
                   errors={methods.formState.errors?.email}
                   backgroundColor="dark-primary-100"
+                  disabled
                 />
               </Label>
               <Label>
@@ -416,6 +417,7 @@ const UsuariosCadastrados = () => {
                   validationName="user"
                   errors={methods.formState.errors?.user}
                   backgroundColor="dark-primary-100"
+                  disabled
                 />
               </Label>
             </Grid>
@@ -432,6 +434,7 @@ const UsuariosCadastrados = () => {
                   errors={methods.formState.errors?.registration}
                   width="100%"
                   backgroundColor="dark-primary-100"
+                  disabled
                 />
               </Label>
               <Label>
@@ -453,6 +456,7 @@ const UsuariosCadastrados = () => {
                   validationName="position"
                   errors={methods.formState.errors?.position}
                   inputStyles={{ backgroundColor: 'dark-primary-100' }}
+                  disabled
                 />
               </Label>
               <Label>
@@ -472,6 +476,7 @@ const UsuariosCadastrados = () => {
                   errors={methods.formState.errors?.institution}
                   width="100%"
                   backgroundColor="dark-primary-100"
+                  disabled
                 />
                 {/* <FormSelect
                   label=""
@@ -496,6 +501,7 @@ const UsuariosCadastrados = () => {
                   validationName="organizationUnit"
                   errors={methods.formState.errors?.organizationUnit}
                   backgroundColor="dark-primary-100"
+                  disabled
                 />
               </Label>
               <Label>
@@ -517,6 +523,7 @@ const UsuariosCadastrados = () => {
                   validationName="function"
                   errors={methods.formState.errors?.function}
                   inputStyles={{ backgroundColor: 'dark-primary-100' }}
+                  disabled
                 />
               </Label>
             </Grid>
@@ -533,6 +540,7 @@ const UsuariosCadastrados = () => {
                   errors={methods.formState.errors?.firstPeriod}
                   width="100%"
                   backgroundColor="dark-primary-100"
+                  disabled
                 />
               </Label>
               <Label>
@@ -547,6 +555,7 @@ const UsuariosCadastrados = () => {
                   validationName="finalPeriod"
                   errors={methods.formState.errors?.finalPeriod}
                   backgroundColor="dark-primary-100"
+                  disabled
                 />
               </Label>
               <Flex alignItems="center" mt="1rem" ml="1rem">
@@ -559,6 +568,7 @@ const UsuariosCadastrados = () => {
                       onChange={onChange}
                       checked={value}
                       className="react-switch"
+                      disabled
                     />
                   )}
                 />

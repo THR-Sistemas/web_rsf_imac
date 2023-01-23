@@ -32,6 +32,7 @@ const FormSelect = ({
   validationName,
   formContext,
   errors,
+  disabled,
   labelStyles,
   inputStyles,
   errorStyles,
@@ -82,6 +83,7 @@ const FormSelect = ({
         borderBottomRightRadius={isOptionsVisible ? '0rem' : '0.6rem'}
         pl="1rem"
         fontSize="1rem"
+        disabled={disabled}
         readOnly={true}
         defaultValue={selectedOption?.label ?? ''}
         onClick={() => setIsOptionsVisible(true)}

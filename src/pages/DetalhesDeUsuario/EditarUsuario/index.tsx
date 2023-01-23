@@ -218,8 +218,6 @@ const UsuariosCadastrados = () => {
   useEffect(() => {
     if (!userData) return;
 
-    console.log(userData.function);
-
     methods.setValue('phone', userData.mobile_number!);
     methods.setValue('cpfCnpj', userData.username!);
     methods.setValue('birthDate', userData.birth_date!);

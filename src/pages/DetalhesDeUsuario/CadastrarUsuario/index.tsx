@@ -187,8 +187,6 @@ const CadastrarUsuario = () => {
     const rgUnmasked = unmaskValue(data.rg);
     const numberUnmasked = unmaskValue(data.phone);
 
-    console.log(data);
-
     const dataCreation = {
       username: cnpjCpfUnmasked,
       password: data.password,
@@ -207,8 +205,6 @@ const CadastrarUsuario = () => {
       is_superuser: data.user === 'superuser',
       is_active: data.is_active,
     };
-
-    console.log(dataCreation);
 
     createUserMutation(dataCreation);
   };
@@ -265,10 +261,8 @@ const CadastrarUsuario = () => {
   );
 
   const permissions = methods.watch('permissions');
-  console.log(permissions);
 
   const checked = methods.watch('is_active');
-  console.log(checked);
 
   return (
     <Flex
