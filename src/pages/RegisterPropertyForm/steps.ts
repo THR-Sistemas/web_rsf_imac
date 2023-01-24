@@ -4,9 +4,9 @@ import OwnerData from './Steps/OwnerData';
 import LegalRepresentative from './Steps/LegalRepresentative';
 import SpatialData from './Steps/SpatialData';
 import {
-  HolderDataRules,
   LegalRepresentativeRules,
   OwnerDataRules,
+  HolderDataRules,
   PropertyDataRules,
 } from './ValidationRules';
 import HolderData from './Steps/HolderData';

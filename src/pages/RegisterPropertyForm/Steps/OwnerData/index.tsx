@@ -136,13 +136,18 @@ const OwnerData = ({ methods }: Props) => {
                       >
                         {res?.name}
                       </Flex>
-                      <Flex
+                      <Div
+                        display={{
+                          xxsm: 'none',
+                          xsm: 'none',
+                          md: 'flex',
+                        }}
                         width="33%"
                         justifyContent="center"
                         key={index + res?.cpfCnpj}
                       >
                         {res?.cpfCnpj}
-                      </Flex>
+                      </Div>
                       <Flex width="33%" justifyContent="end" key={index}>
                         <Img
                           display="inline-block"
@@ -185,7 +190,11 @@ const OwnerData = ({ methods }: Props) => {
           <Flex flexDirection="column">
             <Div key={Math.random()}>
               <DefaultButton
-                minWidth="18rem"
+                minWidth={{
+                  xxsm: '10rem',
+                  xsm: '12rem',
+                  md: '18rem',
+                }}
                 display="flex"
                 justifyContent="start !important"
                 alignItems="center"
@@ -861,7 +870,11 @@ const OwnerData = ({ methods }: Props) => {
           <Flex>
             <Div key={Math.random()}>
               <DefaultButton
-                minWidth="18rem"
+                minWidth={{
+                  xxsm: '10rem',
+                  xsm: '12rem',
+                  md: '18rem',
+                }}
                 display="flex"
                 justifyContent="start !important"
                 alignItems="center"
