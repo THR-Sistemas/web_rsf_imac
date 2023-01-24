@@ -46,7 +46,7 @@ const Properties = () => {
   });
   const navigate = useNavigate();
   const maxRowNumber = 10;
-  const { user } = useContext(AuthContext);
+  const { getUser } = useContext(AuthContext);
 
   const tableHeader: Array<TableHeader> = [
     { label: 'Data de registro' },
@@ -207,7 +207,7 @@ const Properties = () => {
             }}
             textAlign="center"
           >
-            {user?.is_superuser ? 'Propriedades' : 'Minhas Propriedades'}
+            {getUser()?.is_superuser ? 'Propriedades' : 'Minhas Propriedades'}
           </Text>
 
           <Flex
@@ -235,6 +235,7 @@ const Properties = () => {
             'city',
             'requestLicense',
           ]}
+          hasPagination={true}
           pagination={pages}
           setPagination={setPages}
         ></DataTable>

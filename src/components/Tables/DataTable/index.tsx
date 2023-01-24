@@ -10,8 +10,9 @@ export interface Props {
   tableData: Array<any>;
   columns: Array<string>;
   fetchData?: () => void;
-  pagination: Pagination;
-  setPagination: React.Dispatch<React.SetStateAction<Pagination>>;
+  hasPagination: boolean;
+  pagination?: Pagination;
+  setPagination?: React.Dispatch<React.SetStateAction<Pagination>>;
 }
 
 const DataTable = ({
@@ -19,6 +20,7 @@ const DataTable = ({
   tableData,
   columns,
   fetchData,
+  hasPagination,
   pagination,
   setPagination,
 }: Props) => {
@@ -36,11 +38,13 @@ const DataTable = ({
         setOrderBy={setOrderBy}
       />
       <Body columns={columns} tableData={tableData} />
-      <Footer
-        pagination={pagination}
-        setPagination={setPagination}
-        fetchData={fetchData}
-      />
+      {hasPagination && (
+        <Footer
+          pagination={pagination!}
+          setPagination={setPagination!}
+          fetchData={fetchData}
+        />
+      )}
     </Div>
   );
 };
