@@ -23,6 +23,7 @@ import withReactContent from 'sweetalert2-react-content';
 import {
   getAllInstitutions,
   newInstitution,
+  patchInstitution,
   putInstitution,
 } from 'services/http/institution';
 import { unmaskValue } from 'utils/mask';
@@ -126,7 +127,7 @@ const Institution = () => {
     Partial<InstitutionProps>
   >(
     (mutation) =>
-      putInstitution(mutation.id!, {
+      patchInstitution(mutation.id!, {
         is_active: !mutation.is_active,
       }),
     {
@@ -261,31 +262,8 @@ const Institution = () => {
             textAlign="center"
             fontWeight="700"
           >
-            Instituição: {selectedInstituition?.id ? 'Edição' : 'Criação'}
+            Instituição: {showModal.shouldEdit ? 'Edição' : 'Criação'}
           </Text>
-
-          {/* <Text as="label" mt="1.5rem" fontWeight="600">
-            Instituição
-          </Text> */}
-
-          {/* <Input
-            type="text"
-            value={selectedInstituition?.name ?? ''}
-            ref={inputRef}
-            onChange={(e) =>
-              setSelectedInstituition({
-                ...selectedInstituition,
-                name: e.target.value,
-              })
-            }
-            width="80%"
-            height="2.5rem"
-            pl="1rem"
-            bg="dark-primary-50"
-            border="1px solid #DCDCDC"
-            borderRadius="0.6rem"
-            fontSize="1rem"
-          /> */}
 
           <form onSubmit={methods.handleSubmit(onSubmit)}>
             <Grid

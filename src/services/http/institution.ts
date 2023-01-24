@@ -59,3 +59,17 @@ export const putInstitution = async (
 
   return response.data;
 };
+
+export const patchInstitution = async (
+  id: string,
+  institution: Partial<InstitutionProps>,
+) => {
+  const institutionsApi = getAxios();
+
+  const response = await institutionsApi.patch<Partial<InstitutionProps>>(
+    ENDPOINTS.institutionById(id),
+    institution,
+  );
+
+  return response.data;
+};
