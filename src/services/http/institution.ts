@@ -33,26 +33,6 @@ export const getAllInstitutions = async (query: IGetAllInstitutionQuery) => {
   return response.data;
 };
 
-export const getInstitution = async () => {
-  const institutionsApi = getAxios();
-
-  const response = await institutionsApi.get<InstitutionProps>(
-    ENDPOINTS.institutions,
-  );
-
-  return response.data;
-};
-
-export const getInstitutionById = async (id: string) => {
-  const institutionsApi = getAxios();
-
-  const response = await institutionsApi.get<Partial<InstitutionProps>>(
-    ENDPOINTS.institutionById(id),
-  );
-
-  return response.data;
-};
-
 export const newInstitution = async (
   institutionBody: Partial<InstitutionProps>,
 ) => {

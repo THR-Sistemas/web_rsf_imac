@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-unused-vars */
 import { useMutation, useQuery } from '@tanstack/react-query';
 import axios, { AxiosError } from 'axios';
 import Modal from 'components/Modal';
@@ -8,10 +7,9 @@ import Flex from 'components/styled/Containers/Flex';
 import Grid from 'components/styled/Containers/Grid';
 import GridNone from 'components/styled/Containers/GridNone';
 import Img from 'components/styled/Images/Img';
-// import Input from 'components/styled/Inputs/Input';
 import Text from 'components/styled/Texts/Text';
 import React, { useEffect, useRef, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { toast } from 'react-toastify';
 import { parseErrors, ResponseErrors } from 'utils/parseErrors';
 import * as yup from 'yup';
@@ -29,24 +27,7 @@ import {
 } from 'services/http/institution';
 import { unmaskValue } from 'utils/mask';
 import { InstitutionProps } from 'types/Institution';
-import {
-  IPostSupportTable,
-  patchSupportTable,
-  postSupportTable,
-} from 'services/http/supportTable';
-import { ISupportTable } from 'types/SupportTable';
-import { SupportTableEnum } from 'utils/enums/supportTable.enum';
 import { IPaginate } from 'types/Pagination';
-
-// interface InstituitionListItem {
-//   id?: string;
-//   name?: string;
-//   active?: boolean;
-//   creation_date?: string;
-//   modified_date?: string;
-//   type?: number;
-//   validity?: number;
-// }
 
 interface InstitutionForm {
   cnpj: string;
@@ -63,20 +44,20 @@ interface InstitutionForm {
 }
 
 const Institution = () => {
-  const [instituitions, setInstituitions] = useState<Array<InstitutionProps>>(
-    [],
-  );
-
-  const { id } = useParams();
-
   const [selectedInstituition, setSelectedInstituition] =
     useState<InstitutionProps | null>(null);
 
-  const [showModal, setShowModal] = useState<boolean>(false);
+  const [showModal, setShowModal] = useState<{
+    show: boolean;
+    shouldEdit: boolean;
+  }>({
+    show: false,
+    shouldEdit: false,
+  });
 
   const MySwal = withReactContent(Swal);
 
-  const { data: institutionData } = useQuery<
+  const { data: institutionData, refetch } = useQuery<
     IPaginate<InstitutionProps>,
     AxiosError<ResponseErrors>,
     IPaginate<InstitutionProps>
@@ -89,8 +70,6 @@ const Institution = () => {
     },
   );
 
-  console.log(institutionData?.results);
-
   const { mutate: createInstitutionsMutation } = useMutation<
     Partial<InstitutionProps>,
     AxiosError<ResponseErrors>,
@@ -102,12 +81,15 @@ const Institution = () => {
         icon: 'success',
         showConfirmButton: true,
         didClose: () => {
-          setShowModal(false);
+          setShowModal({ show: false, shouldEdit: false });
         },
       });
     },
     onError: (error) => {
       toast.error(parseErrors(error));
+    },
+    onSettled: () => {
+      refetch();
     },
   });
 
@@ -115,21 +97,47 @@ const Institution = () => {
     Partial<InstitutionProps>,
     AxiosError<ResponseErrors>,
     Partial<InstitutionProps>
-  >((institution) => putInstitution(id!, institution), {
-    onSuccess: () => {
-      MySwal.fire({
-        title: <p>Cadastro realizado com sucesso!</p>,
-        icon: 'success',
-        showConfirmButton: true,
-        didClose: () => {
-          setShowModal(false);
-        },
-      });
+  >(
+    (institution) =>
+      putInstitution(institution!.id || selectedInstituition!.id, institution),
+    {
+      onSuccess: () => {
+        MySwal.fire({
+          title: <p>Edição realizada com sucesso!</p>,
+          icon: 'success',
+          showConfirmButton: true,
+          didClose: () => {
+            setShowModal({ show: false, shouldEdit: false });
+          },
+        });
+      },
+      onError: (error) => {
+        toast.error(parseErrors(error));
+      },
+      onSettled: () => {
+        refetch();
+      },
     },
-    onError: (error) => {
-      toast.error(parseErrors(error));
+  );
+
+  const { mutate: updateStatusMutation } = useMutation<
+    Partial<InstitutionProps>,
+    AxiosError<ResponseErrors>,
+    Partial<InstitutionProps>
+  >(
+    (mutation) =>
+      putInstitution(mutation.id!, {
+        is_active: !mutation.is_active,
+      }),
+    {
+      onError: (error) => {
+        toast.error(parseErrors(error));
+      },
+      onSettled: () => {
+        refetch();
+      },
     },
-  });
+  );
 
   const rules = yup.object().shape({
     cnpj: yup
@@ -156,109 +164,6 @@ const Institution = () => {
 
   const postalCodeLastSearch = useRef<string>('');
   const postalCode = methods.watch('postal_code');
-
-  // const inputRef = useRef<HTMLInputElement>(null);
-
-  // useQuery<ISupportTable[], AxiosError<ResponseErrors>, ISupportTable[]>(
-  //   ['getInstitutions'],
-  //   () =>
-  //     getSupportTable({
-  //       type: SupportTableEnum.Instituicao,
-  //       active: true,
-  //     }),
-  //   {
-  //     onSuccess: (res) => {
-  //       setInstituitions(res);
-  //     },
-  //     onError: (error) => toast.error(parseErrors(error)),
-  //     refetchOnMount: 'always',
-  //   },
-  // );
-
-  // const { mutate: createSupportTableMutation } = useMutation<
-  //   ISupportTable,
-  //   AxiosError<ResponseErrors>,
-  //   IPostSupportTable
-  // >((supportTable) => postSupportTable(supportTable), {
-  //   onSuccess: (res) => {
-  //     setInstituitions([...instituitions, res]);
-
-  //     setSelectedInstituition((previous: Institution) => {
-  //       return { ...previous, name: '', id: '' };
-  //     });
-  //     setShowModal(false);
-  //   },
-  //   onError: (error) => {
-  //     toast.error(parseErrors(error));
-  //   },
-  // });
-
-  const { mutate: updateInstitutionMutation } = useMutation<
-    ISupportTable,
-    AxiosError<ResponseErrors>,
-    { supportTable: Partial<IPostSupportTable>; id: string }
-  >((mutation) => patchSupportTable(mutation.supportTable, mutation.id), {
-    onError: (error) => {
-      toast.error(parseErrors(error));
-    },
-  });
-
-  // const createInstituition = async (newInstituition: InstitutionForm) => {
-  //   createSupportTableMutation({
-  //     name: newInstituition.name!,
-  //     type: SupportTableEnum.Instituicao,
-  //     validity: 11,
-  //     active: true,
-  //   });
-  // };
-
-  // const updateInstitution = async (edittedInstituition: InstitutionForm) => {
-  //   updateInstitutionMutation(
-  //     {
-  //       supportTable: { name: edittedInstituition.corporate_name },
-  //       id: edittedInstituition.id!,
-  //     },
-  //     {
-  //       onSuccess: () => {
-  //         const changedInstituitions = [...instituitions];
-
-  //         const index = instituitions.findIndex(
-  //           (instituition) => instituition.id === edittedInstituition.id,
-  //         );
-
-  //         changedInstituitions.splice(index, 1, edittedInstituition);
-
-  //         setInstituitions(changedInstituitions);
-
-  //         setSelectedInstituition((previous) => {
-  //           return { ...previous, name: '', id: '' };
-  //         });
-  //         setShowModal(false);
-  //       },
-  //     },
-  //   );
-  // };
-
-  // const updateInstitutionStatus = async (id: string, index: number) => {
-  //   const updatedInstitution = { ...instituitions[index] };
-
-  //   updateInstitutionMutation(
-  //     {
-  //       supportTable: { active: !updatedInstitution.active },
-  //       id: id,
-  //     },
-  //     {
-  //       onSuccess: (res) => {
-  //         const changedInstituitions = [...instituitions];
-
-  //         updatedInstitution.active = res.active;
-  //         changedInstituitions.splice(index, 1, updatedInstitution);
-
-  //         setInstituitions(changedInstituitions);
-  //       },
-  //     },
-  //   );
-  // };
 
   const searchAddressBypostalCode = (postalCodeSearch: string) => {
     try {
@@ -294,8 +199,6 @@ const Institution = () => {
     const numberUnmasked = unmaskValue(data.mobile_number);
     const postalCodeUnmasked = unmaskValue(data.postal_code);
 
-    console.log(data);
-
     const dataCreation = {
       cnpj: cnpjUnmasked,
       corporate_name: data.corporate_name,
@@ -310,33 +213,37 @@ const Institution = () => {
       city: data.city,
     };
 
-    console.log(dataCreation);
+    if (showModal?.shouldEdit) {
+      putInstitutionsMutation(dataCreation);
+      return;
+    }
 
     createInstitutionsMutation(dataCreation);
   };
 
   useEffect(() => {
-    // if (!userData) return;
-    institutionData?.results?.map((instituition, index) => {
-      console.log(instituition);
+    methods.reset();
 
-      methods.setValue('cnpj', instituition?.cnpj);
-      methods.setValue('corporate_name', instituition?.corporate_name);
-      methods.setValue('responsible', instituition?.responsible);
-      methods.setValue('mobile_number', instituition?.mobile_number);
-      methods.setValue('postal_code', instituition?.postal_code);
-      methods.setValue('address', instituition?.address);
-      methods.setValue('number', instituition?.number);
-      methods.setValue('neighborhood', instituition?.neighborhood);
-      methods.setValue('complement', instituition?.complement);
-      methods.setValue('state', instituition?.state);
-      methods.setValue('city', instituition?.city);
-    });
-  }, [institutionData?.results, methods]);
+    if (!showModal.shouldEdit) return;
+
+    if (!selectedInstituition) return;
+
+    methods.setValue('cnpj', selectedInstituition?.cnpj);
+    methods.setValue('corporate_name', selectedInstituition?.corporate_name);
+    methods.setValue('responsible', selectedInstituition?.responsible);
+    methods.setValue('mobile_number', selectedInstituition?.mobile_number);
+    methods.setValue('postal_code', selectedInstituition?.postal_code);
+    methods.setValue('address', selectedInstituition?.address);
+    methods.setValue('number', selectedInstituition?.number);
+    methods.setValue('neighborhood', selectedInstituition?.neighborhood);
+    methods.setValue('complement', selectedInstituition?.complement);
+    methods.setValue('state', selectedInstituition?.state);
+    methods.setValue('city', selectedInstituition?.city);
+  }, [methods, selectedInstituition, showModal.shouldEdit]);
 
   return (
     <Div mt="1rem">
-      <Modal show={showModal} width="900px" height="600px">
+      <Modal show={showModal.show} width="900px" height="600px">
         <Flex
           width="100%"
           height="100%"
@@ -673,10 +580,7 @@ const Institution = () => {
                 fontWeight="300"
                 color="dark-primary-900"
                 onClick={() => {
-                  // setSelectedInstituition((previous) => {
-                  //   return { ...previous, name: '', id: '' };
-                  // });
-                  setShowModal(false);
+                  setShowModal({ show: false, shouldEdit: false });
                 }}
               >
                 DESCARTAR
@@ -704,13 +608,8 @@ const Institution = () => {
                   xsm: '1rem',
                   md: '0rem',
                 }}
-                // onClick={() =>
-                //   selectedInstituition?.id
-                //     ? updateInstitution(selectedInstituition!)
-                //     : createInstituition(selectedInstituition!)
-                // }
               >
-                CADASTRAR
+                {showModal.shouldEdit ? 'EDITAR' : 'CADASTRAR'}
               </DefaultButton>
             </Flex>
           </form>
@@ -735,7 +634,6 @@ const Institution = () => {
           <Div
             as="thead"
             display={{
-              // xsm: 'none',
               md: 'grid',
             }}
             pb="0.5rem"
@@ -788,10 +686,10 @@ const Institution = () => {
             mt="0.5rem"
             className="scroll_table"
           >
-            {institutionData?.results?.map((instituition, index) => {
+            {institutionData?.results?.map((institution) => {
               return (
                 <Grid
-                  key={instituition.id}
+                  key={institution.id}
                   as="tr"
                   gridTemplateColumns={{
                     xxsm: '100%',
@@ -836,7 +734,7 @@ const Institution = () => {
                         lg: '1.2rem',
                       }}
                     >
-                      {instituition.corporate_name}
+                      {institution.corporate_name}
                     </Text>
                   </Div>
                   <Div
@@ -851,19 +749,19 @@ const Institution = () => {
                       width="8rem"
                       height="2rem"
                       bg={
-                        instituition?.complement
+                        institution?.is_active
                           ? 'blue-positive'
                           : 'dark-primary-200'
                       }
                       border="0px"
                       borderRadius="1rem"
                       cursor="pointer"
-                      // onClick={() =>
-                      //   updateInstitutionStatus(instituition.id!, index)
-                      // }
+                      onClick={() => {
+                        updateStatusMutation(institution);
+                      }}
                     >
                       <Text color="white" fontSize="0.9rem">
-                        {instituition?.complement ? 'Ativo' : 'Inativo'}
+                        {!institution.is_active ? 'Ativo' : 'Inativo'}
                       </Text>
                     </DefaultButton>
                   </Div>
@@ -875,9 +773,8 @@ const Institution = () => {
                       md: 'end',
                     }}
                     onClick={() => {
-                      // handlePut(instituition);
-                      setSelectedInstituition(instituition);
-                      setShowModal(true);
+                      setSelectedInstituition(institution);
+                      setShowModal({ show: true, shouldEdit: true });
                     }}
                   >
                     <Img src="/images/black_edit_icon.svg" cursor="pointer" />
@@ -888,15 +785,12 @@ const Institution = () => {
           </Div>
         </Div>
 
-        <Flex width="80%" mt="0.5rem" justifyContent="end">
+        <Flex width="80%" my="2rem" justifyContent="end">
           <Div
             width="fit-content"
             cursor="pointer"
             onClick={() => {
-              // setSelectedInstituition((previous) => {
-              //   return { ...previous };
-              // });
-              setShowModal(true);
+              setShowModal({ show: true, shouldEdit: false });
             }}
           >
             <Text

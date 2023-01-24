@@ -13,4 +13,5 @@ export interface InstitutionProps {
   complement: string;
   state: string;
   city: string;
+  is_active: boolean;
 }
