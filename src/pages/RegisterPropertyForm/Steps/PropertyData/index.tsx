@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-unused-vars */
 import { useEffect, useRef, useState } from 'react';
 import { useFormContext } from 'react-hook-form';
 import Div from 'components/styled/Containers/Div';
@@ -29,7 +30,7 @@ const PropertyData = ({ methods }: Props) => {
   const postalCodeLastSearch = useRef<string>('');
   const [showInvalidCar, setShowInvalidCar] = useState<boolean>(false);
 
-  const instituitions = useRef<Array<FormSelectOption>>([]);
+  // const institutions = useRef<Array<FormSelectOption>>([]);
 
   const location = useLocation();
   const isUrban = location.state?.propertyType?.URBAN || false;
@@ -37,10 +38,10 @@ const PropertyData = ({ methods }: Props) => {
   const postalCode = watch('propertyData.postal_code');
   const car = watch('propertyData.car_number');
 
-  const supportTableQuery: ISupportTableQuery = {
-    type: SupportTableEnum.Instituicao,
-    active: true,
-  };
+  // const supportTableQuery: ISupportTableQuery = {
+  //   type: SupportTableEnum.Instituicao,
+  //   active: true,
+  // };
 
   const searchAddressBypostalCode = (postalCodeSearch: string) => {
     try {
@@ -81,22 +82,22 @@ const PropertyData = ({ methods }: Props) => {
   }, [car]);
 
   // const { isLoading, isRefetching } =
-  useQuery<ISupportTable[], AxiosError<ResponseErrors>, ISupportTable[]>(
-    ['supportTable'],
-    () => getSupportTable(supportTableQuery),
-    {
-      onSuccess: (data) => {
-        data.forEach((instituition: any) => {
-          instituitions.current.push({
-            id: instituition.id,
-            label: instituition.name,
-          });
-        });
-      },
-      onError: (error) => toast.error(error.message),
-      refetchOnMount: 'always',
-    },
-  );
+  // useQuery<ISupportTable[], AxiosError<ResponseErrors>, ISupportTable[]>(
+  //   ['supportTable'],
+  //   () => getSupportTable(supportTableQuery),
+  //   {
+  //     onSuccess: (data) => {
+  //       data.forEach((institution: any) => {
+  //         institutions.current.push({
+  //           id: institution.id,
+  //           label: institution.name,
+  //         });
+  //       });
+  //     },
+  //     onError: (error) => toast.error(error.message),
+  //     refetchOnMount: 'always',
+  //   },
+  // );
 
   return (
     <Grid
@@ -250,13 +251,19 @@ const PropertyData = ({ methods }: Props) => {
           md: '4 / span 1',
         }}
       >
-        <FormSelect
+        <FormInput
           label="Instituição"
-          options={instituitions.current}
+          register={register}
+          validationName="propertyData.institution"
+          errors={methods.formState.errors?.propertyData?.institution}
+        />
+        {/* <FormSelect
+          label="Instituição"
+          options={institutions.current}
           validationName="propertyData.institution"
           formContext={methods}
           errors={methods.formState.errors?.propertyData?.institution}
-        />
+        /> */}
       </Div>
 
       <Div
