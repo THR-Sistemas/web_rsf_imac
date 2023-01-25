@@ -131,10 +131,7 @@ const UsuariosCadastrados = () => {
       .email('Digite um Email válido')
       .required('Campo obrigatório.'),
     user: yup.string().required('Campo obrigatório.'),
-    registration: yup.object().test({
-      message: 'Ao menos uma opção precisa ser escolhida',
-      test: (value) => !!value,
-    }),
+    registration: yup.string().required('Campo obrigatório.'),
     position: yup.object().test({
       message: 'Ao menos uma opção precisa ser escolhida',
       test: (value) => !!value,
