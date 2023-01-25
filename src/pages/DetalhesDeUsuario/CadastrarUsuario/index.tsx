@@ -1,4 +1,4 @@
-import React, { useRef } from 'react';
+import React, { useState } from 'react';
 import Div from '../../../components/styled/Containers/Div';
 import Text from '../../../components/styled/Texts/Text';
 import Flex from '../../../components/styled/Containers/Flex';
@@ -53,28 +53,10 @@ interface IUserForm {
   registration: string;
 
   // position: FormSelectOption;
-  position: {
-    active: boolean;
-    creation_date: string;
-    date_validity: string;
-    id: string;
-    modified_date: string;
-    name: string;
-    type: string;
-    validity: number;
-  };
+  position: ISupportTable;
 
   // role: FormSelectOption;
-  function: {
-    active: boolean;
-    creation_date: string;
-    date_validity: string;
-    id: string;
-    modified_date: string;
-    name: string;
-    type: string;
-    validity: number;
-  };
+  function: ISupportTable;
 
   institution: string;
   organizationUnit: string;
@@ -88,19 +70,11 @@ interface IUserForm {
 const CadastrarUsuario = () => {
   const navigate = useNavigate();
 
-  const positions = useRef<Array<FormSelectOption>>([]);
+  const [positions, setPositions] = useState<Array<FormSelectOption>>([]);
   // const institutions = useRef<Array<FormSelectOption>>([]);
-  const functions = useRef<Array<FormSelectOption>>([]);
+  const [functions, setFunctions] = useState<Array<FormSelectOption>>([]);
 
   const MySwal = withReactContent(Swal);
-
-  // const [checked, setChecked] = useState(true);
-
-  // const handleChange = (
-  //   nextChecked: boolean | ((prevState: boolean) => boolean),
-  // ) => {
-  //   setChecked(nextChecked);
-  // };
 
   const supportTableQueryPosition: ISupportTableQuery = {
     type: SupportTableEnum.Cargo,
@@ -214,12 +188,11 @@ const CadastrarUsuario = () => {
     () => getSupportTable(supportTableQueryPosition),
     {
       onSuccess: (data) => {
-        data.forEach((position: any) => {
-          positions.current.push({
-            id: position.id,
-            label: position.name,
-          });
-        });
+        setPositions(
+          data?.map((position) => {
+            return { ...position, label: position.name };
+          }),
+        );
       },
       onError: (error) => toast.error(error.message),
       refetchOnMount: 'always',
@@ -248,12 +221,11 @@ const CadastrarUsuario = () => {
     () => getSupportTable(supportTableQueryFunction),
     {
       onSuccess: (data) => {
-        data.forEach((role: any) => {
-          functions.current.push({
-            id: role.id,
-            label: role.name,
-          });
-        });
+        setFunctions(
+          data?.map((role) => {
+            return { ...role, label: role.name };
+          }),
+        );
       },
       onError: (error) => toast.error(error.message),
       refetchOnMount: 'always',
@@ -483,7 +455,7 @@ const CadastrarUsuario = () => {
                 </Text>
                 <FormSelect
                   label=""
-                  options={positions.current}
+                  options={positions}
                   formContext={methods}
                   validationName="position"
                   errors={methods.formState.errors?.position}
@@ -535,7 +507,7 @@ const CadastrarUsuario = () => {
                 </Text>
                 <FormSelect
                   label=""
-                  options={functions.current}
+                  options={functions}
                   formContext={methods}
                   validationName="function"
                   errors={methods.formState.errors?.function}
@@ -570,11 +542,6 @@ const CadastrarUsuario = () => {
                 />
               </Label>
               <Flex alignItems="center" mt="1rem" ml="1rem">
-                {/* <Switch
-                  onChange={handleChange}
-                  checked={checked}
-                  className="react-switch"
-                /> */}
                 <Controller
                   name="is_active"
                   control={methods.control}

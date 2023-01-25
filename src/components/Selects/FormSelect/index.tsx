@@ -54,8 +54,6 @@ const FormSelect = ({
   };
 
   useEffect(() => {
-    console.log(formContext.getValues(validationName));
-
     if (formContext) {
       formContext.register(validationName);
 
