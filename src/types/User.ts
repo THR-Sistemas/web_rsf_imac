@@ -1,3 +1,5 @@
+import { InstitutionProps } from './Institution';
+
 export interface IPositionSelect {
   active?: boolean;
   creation_date?: string;
@@ -47,7 +49,7 @@ type User = {
   // role: FormSelectOption | string;
   function: IFunctionSelect;
 
-  institution: string;
+  institution: Partial<InstitutionProps>;
   organizationUnit: string;
   firstPeriod: string;
   finalPeriod: string;

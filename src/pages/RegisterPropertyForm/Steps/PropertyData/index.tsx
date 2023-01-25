@@ -10,15 +10,12 @@ import axios, { AxiosError } from 'axios';
 import { useLocation } from 'react-router-dom';
 import Img from 'components/styled/Images/Img';
 import Text from 'components/styled/Texts/Text';
-import {
-  getSupportTable,
-  ISupportTableQuery,
-} from 'services/http/supportTable';
 import { useQuery } from '@tanstack/react-query';
-import { ISupportTable } from 'types/SupportTable';
-import { ResponseErrors } from 'utils/parseErrors';
+import { parseErrors, ResponseErrors } from 'utils/parseErrors';
 import { toast } from 'react-toastify';
-import { SupportTableEnum } from 'utils/enums/supportTable.enum';
+import { getAllInstitutions } from 'services/http/institution';
+import { InstitutionProps } from 'types/Institution';
+import { IPaginate } from 'types/Pagination';
 
 interface Props {
   methods: any;
@@ -29,18 +26,15 @@ const PropertyData = ({ methods }: Props) => {
   const postalCodeLastSearch = useRef<string>('');
   const [showInvalidCar, setShowInvalidCar] = useState<boolean>(false);
 
-  const instituitions = useRef<Array<FormSelectOption>>([]);
+  const [institutions, setInstitutions] = useState<
+    Array<InstitutionProps | FormSelectOption>
+  >([]);
 
   const location = useLocation();
   const isUrban = location.state?.propertyType?.URBAN || false;
 
   const postalCode = watch('propertyData.postal_code');
   const car = watch('propertyData.car_number');
-
-  const supportTableQuery: ISupportTableQuery = {
-    type: SupportTableEnum.Instituicao,
-    active: true,
-  };
 
   const searchAddressBypostalCode = (postalCodeSearch: string) => {
     try {
@@ -81,19 +75,39 @@ const PropertyData = ({ methods }: Props) => {
   }, [car]);
 
   // const { isLoading, isRefetching } =
-  useQuery<ISupportTable[], AxiosError<ResponseErrors>, ISupportTable[]>(
-    ['supportTable'],
-    () => getSupportTable(supportTableQuery),
+  // useQuery<ISupportTable[], AxiosError<ResponseErrors>, ISupportTable[]>(
+  //   ['supportTable'],
+  //   () => getSupportTable(supportTableQuery),
+  //   {
+  //     onSuccess: (data) => {
+  //       data.forEach((instituition: any) => {
+  //         instituitions.current.push({
+  //           id: instituition.id,
+  //           label: instituition.name,
+  //         });
+  //       });
+  //     },
+  //     onError: (error) => toast.error(error.message),
+  //     refetchOnMount: 'always',
+  //   },
+  // );
+
+  useQuery<
+    IPaginate<InstitutionProps>,
+    AxiosError<ResponseErrors>,
+    IPaginate<InstitutionProps>
+  >(
+    ['getAllInstitutions'],
+    () => getAllInstitutions({ limit: 999, offset: 0 }),
     {
       onSuccess: (data) => {
-        data.forEach((instituition: any) => {
-          instituitions.current.push({
-            id: instituition.id,
-            label: instituition.name,
-          });
-        });
+        setInstitutions(
+          data?.results?.map((institution: InstitutionProps) => {
+            return { ...institution, label: institution.label };
+          }),
+        );
       },
-      onError: (error) => toast.error(error.message),
+      onError: (error) => toast.error(parseErrors(error)),
       refetchOnMount: 'always',
     },
   );
@@ -252,7 +266,7 @@ const PropertyData = ({ methods }: Props) => {
       >
         <FormSelect
           label="Instituição"
-          options={instituitions.current}
+          options={institutions as FormSelectOption[]}
           validationName="propertyData.institution"
           formContext={methods}
           errors={methods.formState.errors?.propertyData?.institution}

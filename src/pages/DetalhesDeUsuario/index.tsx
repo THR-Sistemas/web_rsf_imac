@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import Div from '../../components/styled/Containers/Div';
 import Text from '../../components/styled/Texts/Text';
 import Flex from '../../components/styled/Containers/Flex';
@@ -33,6 +33,9 @@ import {
 import { SupportTableEnum } from 'utils/enums/supportTable.enum';
 import { validateCPF, validateCNPJ } from 'validations-br';
 import { ISupportTable } from 'types/SupportTable';
+import { getAllInstitutions } from 'services/http/institution';
+import { InstitutionProps } from 'types/Institution';
+import { IPaginate } from 'types/Pagination';
 
 interface IUserForm {
   name: string;
@@ -45,7 +48,7 @@ interface IUserForm {
   registration: string;
   position: FormSelectOption;
   function: FormSelectOption;
-  institution: string;
+  institution: FormSelectOption | InstitutionProps;
   organizationUnit: string;
   firstPeriod: string;
   finalPeriod: string;
@@ -57,18 +60,15 @@ const UsuariosCadastrados = () => {
   const { id } = useParams();
 
   const positions = useRef<Array<FormSelectOption>>([]);
-  // const institutions = useRef<Array<FormSelectOption>>([]);
+  const [institutions, setInstitutions] = useState<
+    Array<InstitutionProps | FormSelectOption>
+  >([]);
   const functions = useRef<Array<FormSelectOption>>([]);
 
   const supportTableQueryPosition: ISupportTableQuery = {
     type: SupportTableEnum.Cargo,
     active: true,
   };
-
-  // const supportTableQueryInstitution: ISupportTableQuery = {
-  //   type: SupportTableEnum.Instituicao,
-  //   active: true,
-  // };
 
   const supportTableQueryFunction: ISupportTableQuery = {
     type: SupportTableEnum.Funcao,
@@ -83,6 +83,26 @@ const UsuariosCadastrados = () => {
     onError: (error) => toast.error(parseErrors(error)),
     refetchOnMount: 'always',
   });
+
+  useQuery<
+    IPaginate<InstitutionProps>,
+    AxiosError<ResponseErrors>,
+    IPaginate<InstitutionProps>
+  >(
+    ['getAllInstitutions'],
+    () => getAllInstitutions({ limit: 999, offset: 0 }),
+    {
+      onSuccess: (data) => {
+        setInstitutions(
+          data?.results?.map((institution: InstitutionProps) => {
+            return { ...institution, label: institution.label };
+          }),
+        );
+      },
+      onError: (error) => toast.error(parseErrors(error)),
+      refetchOnMount: 'always',
+    },
+  );
 
   const rules = yup.object().shape({
     name: yup.string().required('Campo obrigatório.'),
@@ -107,11 +127,10 @@ const UsuariosCadastrados = () => {
       message: 'Ao menos uma opção precisa ser escolhida',
       test: (value) => !!value,
     }),
-    institution: yup.string().required('Campo obrigatório.'),
-    // institution: yup.object().test({
-    //   message: 'Ao menos uma opção precisa ser escolhida',
-    //   test: (value) => !!value,
-    // }),
+    institution: yup.object().test({
+      message: 'Ao menos uma opção precisa ser escolhida',
+      test: (value) => !!value,
+    }),
     organizationUnit: yup.string().required('Campo obrigatório.'),
     function: yup.object().test({
       message: 'Ao menos uma opção precisa ser escolhida',
@@ -146,6 +165,8 @@ const UsuariosCadastrados = () => {
   useEffect(() => {
     if (!userData) return;
 
+    console.log(userData);
+
     methods.setValue('phone', userData.mobile_number!);
     methods.setValue('cpfCnpj', userData.username!);
     methods.setValue('birthDate', userData.birth_date!);
@@ -167,7 +188,11 @@ const UsuariosCadastrados = () => {
       id: userData?.position?.id || '',
       label: userData?.position?.name || '',
     });
-    methods.setValue('institution', userData.institution!);
+    methods.setValue('institution', {
+      ...userData?.institution,
+      id: userData?.institution?.id || '',
+      label: userData?.institution?.label || '',
+    });
     methods.setValue('organizationUnit', userData.organizationUnit!);
     methods.setValue('function', {
       ...userData?.function,
@@ -195,23 +220,6 @@ const UsuariosCadastrados = () => {
       refetchOnMount: 'always',
     },
   );
-
-  // useQuery<ISupportTable[], AxiosError<ResponseErrors>, ISupportTable[]>(
-  //   ['supportTableInstituition'],
-  //   () => getSupportTable(supportTableQueryInstitution),
-  //   {
-  //     onSuccess: (data) => {
-  //       data.forEach((institution: any) => {
-  //         institutions.current.push({
-  //           id: institution.id,
-  //           label: institution.name,
-  //         });
-  //       });
-  //     },
-  //     onError: (error) => toast.error(error.message),
-  //     refetchOnMount: 'always',
-  //   },
-  // );
 
   useQuery<ISupportTable[], AxiosError<ResponseErrors>, ISupportTable[]>(
     ['supportTableFunction'],
@@ -468,24 +476,23 @@ const UsuariosCadastrados = () => {
                 >
                   Instituição
                 </Text>
-                <FormInput
-                  type="text"
+                <FormSelect
                   label=""
-                  register={methods.register}
-                  validationName="institution"
-                  errors={methods.formState.errors?.institution}
-                  width="100%"
-                  backgroundColor="dark-primary-100"
-                  disabled
-                />
-                {/* <FormSelect
-                  label=""
-                  options={instituitions.current}
+                  options={institutions as FormSelectOption[]}
+                  defaultValue={
+                    userData
+                      ? {
+                          ...userData.institution,
+                          label: userData?.institution?.label || '',
+                        }
+                      : undefined
+                  }
                   formContext={methods}
                   validationName="institution"
                   errors={methods.formState.errors?.institution}
                   inputStyles={{ backgroundColor: 'dark-primary-100' }}
-                /> */}
+                  disabled
+                />
               </Label>
             </Grid>
             <Grid gridTemplateColumns={{ lg: '66.6% 33.3%' }}>
