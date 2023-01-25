@@ -15,9 +15,13 @@ export interface IUserPut {
   is_active?: boolean;
 }
 
-interface IGetAllUsersQuery {
+export interface IGetAllUsersQuery {
   limit?: number;
   offset?: number;
+  username?: string;
+  ordering?: string;
+  name?: string;
+  is_active?: boolean;
 }
 
 export interface IRedefinePasswordBody {

@@ -1,32 +1,129 @@
-// import Div from '../../components/styled/Containers/Div';
 import DivCenter from '../../components/styled/Containers/CenterDiv';
 import Text from '../../components/styled/Texts/Text';
 import Flex from '../../components/styled/Containers/Flex';
 import './meu.css';
 // import SearchBar from '../../components/SearchBar';
 import Button from '../../components/Buttons/DefaultButton';
-import Usuario from './usuariocomponente/usuario';
-import React from 'react';
+import React, { useState } from 'react';
 import { AxiosError } from 'axios';
 import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import User from 'types/User';
 import { IPaginate } from 'types/Pagination';
 import { toast } from 'react-toastify';
-import { getAllUsers } from 'services/http/user';
+import { getAllUsers, IGetAllUsersQuery } from 'services/http/user';
 import { ResponseErrors, parseErrors } from 'utils/parseErrors';
 import { unmaskValue } from 'utils/mask';
 import { LoadingModal } from 'components/LoadingModal';
+import DataTable from 'components/Tables/DataTable';
+import { Pagination, TableHeader } from 'components/Tables/DataTable/types';
+import EditarIcon from '../../images/Icons/editarIcon.png';
+
+interface IUsersDataTable {
+  id: string;
+  name: string;
+  cpf: string;
+  institution: string;
+  organizationalUnity: string;
+  status: JSX.Element;
+  actions: JSX.Element;
+}
 
 const UsuariosCadastrados = () => {
-  const {
-    data: userList,
-    isLoading: areUsersLoading,
-    isRefetching,
-  } = useQuery<IPaginate<User>, AxiosError<ResponseErrors>, IPaginate<User>>(
-    ['getAllUsers'],
-    () => getAllUsers({ limit: 999, offset: 0 }),
+  const [users, setUsers] = useState<Array<IUsersDataTable>>([]);
+  const [pages, setPages] = useState<Pagination>({
+    currentPage: 1,
+    totalPages: 1,
+  });
+  const maxRowNumber = 10;
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  const [query, setQuery] = useState<IGetAllUsersQuery>();
+
+  const tableHeader: Array<TableHeader> = [
+    { label: 'Nome' },
+    { label: 'CPF' },
+    { label: 'Instituição' },
+    { label: 'Unid. Organizacional' },
+    { label: 'Status' },
+    { label: 'Ações' },
+  ];
+
+  const status = (isActive: boolean) => {
+    return (
+      <Flex
+        alignItems="center"
+        justifyContent="center"
+        width="8rem"
+        height="2rem"
+        bg={isActive ? 'blue-positive' : 'dark-primary-200'}
+        border="0px"
+        borderRadius="1rem"
+        color="white"
+      >
+        {/*  !!!!!!!! THIS IS HOW TO USE THE QUERY
+        <DefaultButton
+          onClick={() => setQuery({ ...query, is_active: !isActive })}
+        >
+          TEsteee
+        </DefaultButton> */}
+        {isActive ? 'Ativo' : 'Inativo'}
+      </Flex>
+    );
+  };
+
+  const actions = (id: string) => {
+    return (
+      <Flex justifyContent="space-evenly" width="64px">
+        <Link to={`/DetalhesUsuario/${id}`}>
+          <img
+            id="downloadIcon"
+            src="./images/document_download_icon.svg"
+            height="20px"
+            alt="download"
+          />
+        </Link>
+        <Link to={`/EditarUsuario/${id}`}>
+          <img id="editarIcon" src={EditarIcon} height="17px" alt="Editar" />
+        </Link>
+      </Flex>
+    );
+  };
+
+  const { isLoading: areUsersLoading, isRefetching } = useQuery<
+    IPaginate<User>,
+    AxiosError<ResponseErrors>,
+    IPaginate<User>
+  >(
+    ['getAllUsers', pages, query],
+    () =>
+      getAllUsers({
+        limit: maxRowNumber,
+        offset: (pages.currentPage - 1) * maxRowNumber,
+        ...query,
+      }),
     {
+      onSuccess: (res) => {
+        const dataForTable: Array<IUsersDataTable> = [];
+        res?.results.forEach(
+          ({ id, name, username, institution, is_active }) => {
+            const temp = {
+              id: String(id),
+              name,
+              cpf: username,
+              institution: institution?.corporate_name,
+              organizationalUnity: 'teste',
+              status: status(is_active),
+              actions: actions(unmaskValue(username)),
+            };
+            dataForTable.push(temp);
+          },
+        );
+        setUsers(dataForTable);
+        setPages({
+          currentPage: pages.currentPage,
+          totalPages: Math.ceil(res?.count / maxRowNumber),
+        });
+      },
       onError: (error) => toast.error(parseErrors(error)),
       refetchOnMount: 'always',
     },
@@ -84,10 +181,36 @@ const UsuariosCadastrados = () => {
             />
           </Div> */}
         </Flex>
-        {userList?.results?.map((res, index) => (
-          <Usuario name={res.name} id={unmaskValue(res.username)} key={index} />
-        ))}
-        <Flex marginTop="1rem">
+        <Flex
+          width="90%"
+          my="1rem"
+          justifyContent="center"
+          alignContent="center"
+          flexDirection={{
+            xxsm: 'column',
+            xsm: 'column',
+            md: 'row',
+          }}
+          alignItems="center"
+          marginBottom="-5px"
+        >
+          <DataTable
+            tableHeader={tableHeader}
+            tableData={users}
+            columns={[
+              'name',
+              'cpf',
+              'institution',
+              'organizationalUnity',
+              'status',
+              'actions',
+            ]}
+            hasPagination={true}
+            pagination={pages}
+            setPagination={setPages}
+          ></DataTable>
+        </Flex>
+        <Flex marginTop="2rem">
           <Link to="/CadastrarUsuario">
             <Button
               backgroundColor="green-primary-300"

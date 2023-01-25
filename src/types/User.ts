@@ -16,6 +16,9 @@ type User = {
   birth_date: string;
   email: string;
   mobile_number: string;
+  institution?: any;
+  function?: any;
+  position?: any;
 };
 
 export default User;
