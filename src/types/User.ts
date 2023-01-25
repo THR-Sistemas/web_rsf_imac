@@ -1,26 +1,5 @@
 import { InstitutionProps } from './Institution';
-
-export interface IPositionSelect {
-  active?: boolean;
-  creation_date?: string;
-  date_validity?: string;
-  id?: string;
-  modified_date?: string;
-  name?: string;
-  type?: string;
-  validity?: number;
-}
-
-export interface IFunctionSelect {
-  active?: boolean;
-  creation_date?: string;
-  date_validity?: string;
-  id?: string;
-  modified_date?: string;
-  name?: string;
-  type?: string;
-  validity?: number;
-}
+import { ISupportTable } from './SupportTable';
 
 type User = {
   uuid: string;
@@ -42,12 +21,9 @@ type User = {
   mobile_number: string;
   registration: string;
 
-  // position: FormSelectOption | string;
+  position: Partial<ISupportTable>;
 
-  position: IPositionSelect;
-
-  // role: FormSelectOption | string;
-  function: IFunctionSelect;
+  function: Partial<ISupportTable>;
 
   institution: Partial<InstitutionProps>;
   organizationUnit: string;

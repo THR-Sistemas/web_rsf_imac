@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import Div from '../../../components/styled/Containers/Div';
 import Text from '../../../components/styled/Texts/Text';
 import Flex from '../../../components/styled/Containers/Flex';
@@ -66,11 +66,11 @@ const UsuariosCadastrados = () => {
 
   const { id } = useParams();
 
-  const positions = useRef<Array<FormSelectOption>>([]);
+  const [positions, setPositions] = useState<Array<FormSelectOption>>([]);
   const [institutions, setInstitutions] = useState<
     Array<InstitutionProps | FormSelectOption>
   >([]);
-  const functions = useRef<Array<FormSelectOption>>([]);
+  const [functions, setFunctions] = useState<Array<FormSelectOption>>([]);
 
   const MySwal = withReactContent(Swal);
 
@@ -179,26 +179,6 @@ const UsuariosCadastrados = () => {
 
   const methods = useForm<IUserForm>({
     resolver: yupResolver(rules),
-    // defaultValues: {
-    //   phone: userData?.mobile_number,
-    //   cpfCnpj: userData?.cpfCnpj,
-    //   birthDate: userData?.birth_date,
-    //   email: userData?.email,
-    //   name: userData?.name,
-    //   // user: userData?.is_staff
-    //   //   ? 'staff'
-    //   //   : userData?.is_superuser
-    //   //   ? 'superuser'
-    //   //   : 'user',
-    //   rg: userData?.identity_document,
-    //   registration: userData.registration! as FormSelectOption,
-    //   position: userData?.position as FormSelectOption,
-    //   institution: userData?.institution,
-    //   organizationUnit: userData?.organizationUnit,
-    //   role: userData?.role,
-    //   firstPeriod: userData?.firstPeriod,
-    //   finalPeriod: userData?.finalPeriod,
-    // },
   });
 
   // const userRole = methods.watch('user');
@@ -281,12 +261,11 @@ const UsuariosCadastrados = () => {
     () => getSupportTable(supportTableQueryPosition),
     {
       onSuccess: (data) => {
-        data.forEach((position: any) => {
-          positions.current.push({
-            id: position.id,
-            label: position.name,
-          });
-        });
+        setPositions(
+          data?.map((position) => {
+            return { ...position, label: position.name };
+          }),
+        );
       },
       onError: (error) => toast.error(error.message),
       refetchOnMount: 'always',
@@ -298,12 +277,11 @@ const UsuariosCadastrados = () => {
     () => getSupportTable(supportTableQueryFunction),
     {
       onSuccess: (data) => {
-        data.forEach((role: any) => {
-          functions.current.push({
-            id: role.id,
-            label: role.name,
-          });
-        });
+        setFunctions(
+          data?.map((role) => {
+            return { ...role, label: role.name };
+          }),
+        );
       },
       onError: (error) => toast.error(error.message),
       refetchOnMount: 'always',
@@ -507,7 +485,7 @@ const UsuariosCadastrados = () => {
                 </Text>
                 <FormSelect
                   label=""
-                  options={positions.current}
+                  options={positions}
                   defaultValue={
                     userData
                       ? {
@@ -567,7 +545,7 @@ const UsuariosCadastrados = () => {
                 </Text>
                 <FormSelect
                   label=""
-                  options={functions.current}
+                  options={functions}
                   defaultValue={
                     userData
                       ? {
