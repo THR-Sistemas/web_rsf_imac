@@ -1,3 +1,5 @@
+import { ISupportTable } from './SupportTable';
+
 type User = {
   uuid: string;
   id: number;
@@ -16,6 +18,16 @@ type User = {
   birth_date: string;
   email: string;
   mobile_number: string;
+  registration: string;
+
+  position: Partial<ISupportTable>;
+
+  function: Partial<ISupportTable>;
+
+  institution: string;
+  organizationUnit: string;
+  firstPeriod: string;
+  finalPeriod: string;
 };
 
 export default User;

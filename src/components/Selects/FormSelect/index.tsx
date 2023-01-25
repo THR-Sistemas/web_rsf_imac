@@ -5,31 +5,36 @@ import Div from 'components/styled/Containers/Div';
 import { IStyledObject } from 'types/Styles';
 
 export interface FormSelectOption {
-  id: number | string;
+  id: string;
   label: string;
-  [key: string]: unknown;
+  [key: string]: any;
 }
 
 interface Props {
   label: string;
   options: Array<FormSelectOption>;
+  defaultValue?: any;
   setValue?: Dispatch<React.SetStateAction<FormSelectOption | null>>;
   validationName?: string;
   formContext?: any;
   errors?: any;
   disabled?: boolean;
   labelStyles?: IStyledObject;
+  inputStyles?: IStyledObject;
   errorStyles?: IStyledObject;
 }
 
 const FormSelect = ({
   options,
+  defaultValue,
   label,
   setValue,
   validationName,
   formContext,
   errors,
+  disabled,
   labelStyles,
+  inputStyles,
   errorStyles,
 }: Props) => {
   const [isOptionsVisible, setIsOptionsVisible] = useState<boolean>(false);
@@ -55,6 +60,8 @@ const FormSelect = ({
       const value = formContext.getValues(validationName);
 
       if (value) setSelectedOption(value);
+
+      if (defaultValue) setSelectedOption(defaultValue);
     }
   }, []);
 
@@ -74,9 +81,11 @@ const FormSelect = ({
         borderBottomRightRadius={isOptionsVisible ? '0rem' : '0.6rem'}
         pl="1rem"
         fontSize="1rem"
+        disabled={disabled}
         readOnly={true}
         defaultValue={selectedOption?.label ?? ''}
         onClick={() => setIsOptionsVisible(true)}
+        {...inputStyles}
       />
       {errors?.message && (
         <Text

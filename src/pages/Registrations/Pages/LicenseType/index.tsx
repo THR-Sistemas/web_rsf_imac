@@ -28,7 +28,7 @@ interface LicenseTypeListItem {
   active?: boolean;
   creation_date?: string;
   modified_date?: string;
-  type?: number;
+  type?: string;
   validity?: number;
 }
 
