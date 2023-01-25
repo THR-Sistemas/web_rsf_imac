@@ -1,3 +1,4 @@
+import { InstitutionProps } from './Institution';
 import { ISupportTable } from './SupportTable';
 
 type User = {
@@ -24,7 +25,7 @@ type User = {
 
   function: Partial<ISupportTable>;
 
-  institution: string;
+  institution: Partial<InstitutionProps>;
   organizationUnit: string;
   firstPeriod: string;
   finalPeriod: string;

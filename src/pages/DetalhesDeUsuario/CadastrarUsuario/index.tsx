@@ -40,6 +40,9 @@ import { SupportTableEnum } from 'utils/enums/supportTable.enum';
 import Switch from 'react-switch';
 import DefaultButton from 'components/styled/Buttons/DefaultButton';
 import { IPermissions } from 'types/Permissions';
+import { getAllInstitutions } from 'services/http/institution';
+import { InstitutionProps } from 'types/Institution';
+import { IPaginate } from 'types/Pagination';
 
 interface IUserForm {
   name: string;
@@ -58,7 +61,7 @@ interface IUserForm {
   // role: FormSelectOption;
   function: ISupportTable;
 
-  institution: string;
+  institution: FormSelectOption | InstitutionProps;
   organizationUnit: string;
   firstPeriod: string;
   finalPeriod: string;
@@ -71,7 +74,9 @@ const CadastrarUsuario = () => {
   const navigate = useNavigate();
 
   const [positions, setPositions] = useState<Array<FormSelectOption>>([]);
-  // const institutions = useRef<Array<FormSelectOption>>([]);
+  const [institutions, setInstitutions] = useState<
+    Array<InstitutionProps | FormSelectOption>
+  >([]);
   const [functions, setFunctions] = useState<Array<FormSelectOption>>([]);
 
   const MySwal = withReactContent(Swal);
@@ -80,11 +85,6 @@ const CadastrarUsuario = () => {
     type: SupportTableEnum.Cargo,
     active: true,
   };
-
-  // const supportTableQueryInstitution: ISupportTableQuery = {
-  //   type: SupportTableEnum.Instituicao,
-  //   active: true,
-  // };
 
   const supportTableQueryFunction: ISupportTableQuery = {
     type: SupportTableEnum.Funcao,
@@ -111,6 +111,26 @@ const CadastrarUsuario = () => {
     },
   });
 
+  useQuery<
+    IPaginate<InstitutionProps>,
+    AxiosError<ResponseErrors>,
+    IPaginate<InstitutionProps>
+  >(
+    ['getAllInstitutions'],
+    () => getAllInstitutions({ limit: 999, offset: 0 }),
+    {
+      onSuccess: (data) => {
+        setInstitutions(
+          data?.results?.map((institution: InstitutionProps) => {
+            return { ...institution, label: institution.label };
+          }),
+        );
+      },
+      onError: (error) => toast.error(parseErrors(error)),
+      refetchOnMount: 'always',
+    },
+  );
+
   const rules = yup.object().shape({
     name: yup.string().required('Campo obrigatório.'),
     rg: yup.string().required('Campo obrigatório.'),
@@ -135,11 +155,10 @@ const CadastrarUsuario = () => {
       message: 'Ao menos uma opção precisa ser escolhida',
       test: (value) => !!value,
     }),
-    institution: yup.string().required('Campo obrigatório.'),
-    // institution: yup.object().test({
-    //   message: 'Ao menos uma opção precisa ser escolhida',
-    //   test: (value) => !!value,
-    // }),
+    institution: yup.object().test({
+      message: 'Ao menos uma opção precisa ser escolhida',
+      test: (value) => !!value,
+    }),
     organizationUnit: yup.string().required('Campo obrigatório.'),
     function: yup.object().test({
       message: 'Ao menos uma opção precisa ser escolhida',
@@ -198,23 +217,6 @@ const CadastrarUsuario = () => {
       refetchOnMount: 'always',
     },
   );
-
-  // useQuery<ISupportTable[], AxiosError<ResponseErrors>, ISupportTable[]>(
-  //   ['supportTableInstitution'],
-  //   () => getSupportTable(supportTableQueryInstitution),
-  //   {
-  //     onSuccess: (data) => {
-  //       data.forEach((institution: any) => {
-  //         institutions.current.push({
-  //           id: institution.id,
-  //           label: institution.name,
-  //         });
-  //       });
-  //     },
-  //     onError: (error) => toast.error(error.message),
-  //     refetchOnMount: 'always',
-  //   },
-  // );
 
   useQuery<ISupportTable[], AxiosError<ResponseErrors>, ISupportTable[]>(
     ['supportTableFunction'],
@@ -470,21 +472,13 @@ const CadastrarUsuario = () => {
                 >
                   Instituição
                 </Text>
-                <FormInput
-                  type="text"
+                <FormSelect
                   label=""
-                  register={methods.register}
+                  options={institutions as FormSelectOption[]}
+                  formContext={methods}
                   validationName="institution"
                   errors={methods.formState.errors?.institution}
-                  width="100%"
                 />
-                {/* <FormSelect
-                  label=""
-                  options={instituitions.current}
-                  formContext={methods}
-                  validationName="instituition"
-                  errors={methods.formState.errors?.instituition}
-                /> */}
               </Label>
             </Grid>
             <Grid gridTemplateColumns={{ lg: '66.6% 33.3%' }}>
