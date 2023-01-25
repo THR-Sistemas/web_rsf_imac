@@ -6,5 +6,5 @@ export interface ISupportTable {
   name: string;
   active: boolean;
   validity: number;
-  type: number;
+  type: string;
 }

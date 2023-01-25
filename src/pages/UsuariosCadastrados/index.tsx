@@ -87,7 +87,7 @@ const UsuariosCadastrados = () => {
         {userList?.results?.map((res, index) => (
           <Usuario name={res.name} id={unmaskValue(res.username)} key={index} />
         ))}
-        <Flex marginTop="1rem">
+        <Flex my="2rem">
           <Link to="/CadastrarUsuario">
             <Button
               backgroundColor="green-primary-300"
