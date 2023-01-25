@@ -3,6 +3,7 @@ import Input from 'components/styled/Inputs/Input';
 import Text from 'components/styled/Texts/Text';
 import Div from 'components/styled/Containers/Div';
 import { IStyledObject } from 'types/Styles';
+// import { InstitutionProps } from 'types/Institution';
 
 export interface FormSelectOption {
   id: string;
@@ -12,7 +13,7 @@ export interface FormSelectOption {
 
 interface Props {
   label: string;
-  options: Array<FormSelectOption>;
+  options?: FormSelectOption[];
   defaultValue?: any;
   setValue?: Dispatch<React.SetStateAction<FormSelectOption | null>>;
   validationName?: string;
@@ -54,8 +55,6 @@ const FormSelect = ({
   };
 
   useEffect(() => {
-    console.log(formContext.getValues(validationName));
-
     if (formContext) {
       formContext.register(validationName);
 
@@ -114,7 +113,7 @@ const FormSelect = ({
             bg="white"
             className="shadow_md scroll_table"
           >
-            {options.map((option) => (
+            {options!.map((option) => (
               <Div
                 key={option.id}
                 height="2.75rem"

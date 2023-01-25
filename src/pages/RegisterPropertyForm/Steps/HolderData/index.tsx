@@ -342,22 +342,22 @@ const HolderData = ({ methods }: Props) => {
           <FormSelect
             label="Logradouro"
             options={[
-              { id: 1, label: 'Alameda' },
-              { id: 2, label: 'Avenida' },
-              { id: 3, label: 'Chacara' },
-              { id: 4, label: 'Colonia' },
-              { id: 5, label: 'Conjunto' },
-              { id: 6, label: 'Distrito' },
-              { id: 7, label: 'Industrial' },
-              { id: 8, label: 'Estrada' },
-              { id: 9, label: 'Fazenda' },
-              { id: 10, label: 'Loteamento' },
-              { id: 11, label: 'Rio' },
-              { id: 12, label: 'Rodovia' },
-              { id: 13, label: 'Rua' },
-              { id: 14, label: 'Sitio' },
-              { id: 15, label: 'Travessa' },
-              { id: 16, label: 'Vila' },
+              { id: '1', label: 'Alameda' },
+              { id: '2', label: 'Avenida' },
+              { id: '3', label: 'Chacara' },
+              { id: '4', label: 'Colonia' },
+              { id: '5', label: 'Conjunto' },
+              { id: '6', label: 'Distrito' },
+              { id: '7', label: 'Industrial' },
+              { id: '8', label: 'Estrada' },
+              { id: '9', label: 'Fazenda' },
+              { id: '10', label: 'Loteamento' },
+              { id: '11', label: 'Rio' },
+              { id: '12', label: 'Rodovia' },
+              { id: '13', label: 'Rua' },
+              { id: '14', label: 'Sitio' },
+              { id: '15', label: 'Travessa' },
+              { id: '16', label: 'Vila' },
             ]}
             validationName="holderData.address_type"
             formContext={methods}

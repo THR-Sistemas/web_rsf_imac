@@ -1,4 +1,5 @@
-import React, { useRef } from 'react';
+/* eslint-disable @typescript-eslint/no-unused-vars */
+import React, { useRef, useState } from 'react';
 import Div from '../../../components/styled/Containers/Div';
 import Text from '../../../components/styled/Texts/Text';
 import Flex from '../../../components/styled/Containers/Flex';
@@ -40,6 +41,12 @@ import { SupportTableEnum } from 'utils/enums/supportTable.enum';
 import Switch from 'react-switch';
 import DefaultButton from 'components/styled/Buttons/DefaultButton';
 import { IPermissions } from 'types/Permissions';
+import {
+  getAllInstitutions,
+  getAllInstitutions2,
+} from 'services/http/institution';
+import { InstitutionProps } from 'types/Institution';
+import { IPaginate } from 'types/Pagination';
 
 interface IUserForm {
   name: string;
@@ -89,8 +96,11 @@ const CadastrarUsuario = () => {
   const navigate = useNavigate();
 
   const positions = useRef<Array<FormSelectOption>>([]);
-  // const institutions = useRef<Array<FormSelectOption>>([]);
+  // const institutions = useRef<Array<FormSelectOption | InstitutionProps>>([]);
+  const institutions = useRef<Array<InstitutionProps>>([]);
   const functions = useRef<Array<FormSelectOption>>([]);
+
+  const [optionsTeste, setOptionsTeste] = useState({});
 
   const MySwal = withReactContent(Swal);
 
@@ -136,6 +146,66 @@ const CadastrarUsuario = () => {
       toast.error(parseErrors(error));
     },
   });
+
+  const { data: institutionData, refetch } = useQuery<
+    IPaginate<InstitutionProps>,
+    AxiosError<ResponseErrors>,
+    IPaginate<InstitutionProps>
+  >(
+    ['getAllInstitutions'],
+    () => getAllInstitutions({ limit: 999, offset: 0 }),
+    {
+      // onSuccess: () => {
+      //   setOptionsTeste(
+      //     institutionData?.results.map((institution) => {
+      //       return {
+      //         ...institution,
+      //         label: institution?.corporate_name,
+      //       };
+      //     }),
+      //   );
+      // },
+      onError: (error) => toast.error(parseErrors(error)),
+      refetchOnMount: 'always',
+    },
+  );
+
+  // const { data: institutionData, refetch } = useQuery<
+  //   InstitutionProps[],
+  //   AxiosError<ResponseErrors>,
+  //   InstitutionProps[]
+  // >(['getAllInstitutions'], () => getAllInstitutions2(), {
+  //   onSuccess: (data) => {
+  //     data.forEach((institution: InstitutionProps) =>
+  //       institutions.current.push({
+  //         id: institution.id,
+  //         corporate_name: institution.corporate_name,
+  //         creation_date: institution.creation_date,
+  //         modified_date: institution.modified_date,
+  //         cnpj: institution.cnpj,
+  //         responsible: institution.responsible,
+  //         mobile_number: institution.mobile_number,
+  //         postal_code: institution.postal_code,
+  //         address: institution.address,
+  //         number: institution.number,
+  //         neighborhood: institution.neighborhood,
+  //         complement: institution.complement,
+  //         state: institution.state,
+  //         city: institution.city,
+  //         is_active: institution.is_active,
+  //       }),
+  //     );
+  //   },
+  //   onError: (error) => toast.error(parseErrors(error)),
+  //   refetchOnMount: 'always',
+  // });
+
+  console.log(institutions);
+
+  // institutionData?.results?.map((institutionTeste) => {
+  //   const institutionLabel = institutionTeste.corporate_name;
+  //   return institutionLabel;
+  // });
 
   const rules = yup.object().shape({
     name: yup.string().required('Campo obrigatório.'),
@@ -498,21 +568,22 @@ const CadastrarUsuario = () => {
                 >
                   Instituição
                 </Text>
-                <FormInput
+                {/* <FormInput
                   type="text"
                   label=""
                   register={methods.register}
                   validationName="institution"
                   errors={methods.formState.errors?.institution}
                   width="100%"
-                />
-                {/* <FormSelect
-                  label=""
-                  options={instituitions.current}
-                  formContext={methods}
-                  validationName="instituition"
-                  errors={methods.formState.errors?.instituition}
                 /> */}
+                <FormSelect
+                  label=""
+                  // options={institutions.current}
+                  options={optionsTeste as FormSelectOption[]}
+                  formContext={methods}
+                  validationName="institution"
+                  errors={methods.formState.errors?.institution}
+                />
               </Label>
             </Grid>
             <Grid gridTemplateColumns={{ lg: '66.6% 33.3%' }}>
