@@ -20,7 +20,7 @@ import PersonalLicenses from 'pages/PersonalLicenses';
 import Notifications from 'pages/Notifications';
 import ProtectedRoute from 'Routes/ProtectedRoute';
 import Registrations from 'pages/Registrations';
-import Instituition from 'pages/Registrations/Pages/Instituition';
+import Institution from 'pages/Registrations/Pages/Institution';
 import ApplicantType from 'pages/Registrations/Pages/ApplicantType';
 import Licenses from 'pages/Licenses';
 import TaskCenter from 'pages/TaskCenter';
@@ -81,7 +81,7 @@ function Routing() {
               element={<ActivityDocuments />}
             />
 
-            <Route path="instituition" element={<Instituition />} />
+            <Route path="institution" element={<Institution />} />
             <Route path="applicant-type" element={<ApplicantType />} />
             <Route path="license-type" element={<LicenseType />} />
             <Route path="position" element={<Position />} />

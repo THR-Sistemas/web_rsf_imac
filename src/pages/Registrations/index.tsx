@@ -11,7 +11,7 @@ const Registrations = () => {
   const navigate = useNavigate();
 
   return (
-    <Div mt="1rem">
+    <Div mt="1rem" mb="3rem">
       <Text
         as="h1"
         // mt={{
@@ -177,7 +177,7 @@ const Registrations = () => {
           borderRadius="0.5rem"
           cursor="pointer"
           className="registrations_list__hover"
-          onClick={() => navigate('/registrations/instituition')}
+          onClick={() => navigate('/registrations/institution')}
         >
           <Text
             as="h6"

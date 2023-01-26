@@ -1,3 +1,6 @@
+import { InstitutionProps } from './Institution';
+import { ISupportTable } from './SupportTable';
+
 type User = {
   uuid: string;
   id: number;
@@ -16,9 +19,16 @@ type User = {
   birth_date: string;
   email: string;
   mobile_number: string;
-  institution?: any;
-  function?: any;
-  position?: any;
+  registration: string;
+
+  position: Partial<ISupportTable>;
+
+  function: Partial<ISupportTable>;
+
+  institution: Partial<InstitutionProps>;
+  organizationUnit: string;
+  firstPeriod: string;
+  finalPeriod: string;
 };
 
 export default User;

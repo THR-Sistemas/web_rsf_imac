@@ -56,7 +56,7 @@ export const getAllUsers = async (query: IGetAllUsersQuery) => {
 export const getUserById = async (id: string) => {
   const usersApi = getAxios();
 
-  const response = await usersApi.get<Partial<User>>(ENDPOINTS.getUserById(id));
+  const response = await usersApi.get<User>(ENDPOINTS.getUserById(id));
 
   return response.data;
 };
