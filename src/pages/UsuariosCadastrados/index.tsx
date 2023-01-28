@@ -533,7 +533,7 @@ const UsuariosCadastrados = () => {
                       />
                     </Label>
 
-                    <Flex py="1rem" justifyContent="space-between">
+                    <Flex py="1rem" justifyContent="flex-end">
                       {/* <DefaultButtonBlack
                         type="button"
                         width="6rem"
