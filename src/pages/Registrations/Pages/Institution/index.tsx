@@ -56,6 +56,8 @@ const Institution = () => {
     shouldEdit: false,
   });
 
+  const [isSubmitDisabled, setIsSubmitDisabled] = useState(false);
+
   const MySwal = withReactContent(Swal);
 
   const { data: institutionData, refetch } = useQuery<
@@ -77,6 +79,8 @@ const Institution = () => {
     Partial<InstitutionProps>
   >((institution) => newInstitution(institution), {
     onSuccess: () => {
+      setIsSubmitDisabled(true);
+
       MySwal.fire({
         title: <p>Cadastro realizado com sucesso!</p>,
         icon: 'success',
@@ -376,11 +380,36 @@ const Institution = () => {
                 gridColumn={{
                   xxsm: '1 / span 10',
                   xsm: '1 / span 10',
-                  md: '1 / span 6',
+                  md: '1 / span 2',
+                }}
+              >
+                <MaskedInput
+                  label="CEP"
+                  register={methods.register}
+                  validationName="postal_code"
+                  errors={methods.formState.errors?.postal_code}
+                  mask="00000-000"
+                  bg="dark-primary-50"
+                  border="1px solid #DCDCDC"
+                  borderRadius="0.6rem"
+                  fontSize="1rem"
+                />
+              </Div>
+              <Div
+                as="label"
+                gridColumn={{
+                  xxsm: '1 / span 10',
+                  xsm: '1 / span 10',
+                  md: '3 / span 4',
+                }}
+                pl={{
+                  xxsm: '0rem',
+                  xsm: '0rem',
+                  md: '1rem',
                 }}
               >
                 <FormInput
-                  label="Endereço"
+                  label="Rua"
                   register={methods.register}
                   validationName="address"
                   errors={methods.formState.errors?.address}
@@ -419,7 +448,7 @@ const Institution = () => {
                 gridColumn={{
                   xxsm: '1 / span 10',
                   xsm: '1 / span 10',
-                  md: '1 / span 5',
+                  md: '1 / span 4',
                 }}
               >
                 <FormInput
@@ -438,52 +467,7 @@ const Institution = () => {
                 gridColumn={{
                   xxsm: '1 / span 10',
                   xsm: '1 / span 10',
-                  md: '6 / span 8',
-                }}
-                pl={{
-                  xxsm: '0rem',
-                  xsm: '0rem',
-                  md: '1rem',
-                }}
-              >
-                <MaskedInput
-                  label="CEP"
-                  register={methods.register}
-                  validationName="postal_code"
-                  errors={methods.formState.errors?.postal_code}
-                  mask="00000-000"
-                  bg="dark-primary-50"
-                  border="1px solid #DCDCDC"
-                  borderRadius="0.6rem"
-                  fontSize="1rem"
-                />
-              </Div>
-
-              <Div
-                as="label"
-                gridColumn={{
-                  xxsm: '1 / span 10',
-                  xsm: '1 / span 10',
-                  md: '1 / span 2',
-                }}
-              >
-                <FormInput
-                  label="Complemento"
-                  register={methods.register}
-                  validationName="complement"
-                  errors={methods.formState.errors?.complement}
-                  bg="dark-primary-50"
-                  border="1px solid #DCDCDC"
-                  borderRadius="0.6rem"
-                  fontSize="1rem"
-                />
-              </Div>
-              <Div
-                as="label"
-                gridColumn={{
-                  xxsm: '1 / span 10',
-                  xsm: '1 / span 10',
-                  md: '3 / span 3',
+                  md: '5 / span 8',
                 }}
                 pl={{
                   xxsm: '0rem',
@@ -502,12 +486,33 @@ const Institution = () => {
                   fontSize="1rem"
                 />
               </Div>
+
               <Div
                 as="label"
                 gridColumn={{
                   xxsm: '1 / span 10',
                   xsm: '1 / span 10',
-                  md: '6 / span 8',
+                  md: '1 / span 2',
+                }}
+              >
+                <FormInput
+                  label="Estado"
+                  register={methods.register}
+                  validationName="state"
+                  errors={methods.formState.errors?.state}
+                  bg="dark-primary-50"
+                  border="1px solid #DCDCDC"
+                  borderRadius="0.6rem"
+                  fontSize="1rem"
+                />
+              </Div>
+
+              <Div
+                as="label"
+                gridColumn={{
+                  xxsm: '1 / span 10',
+                  xsm: '1 / span 10',
+                  md: '3 / span 8',
                 }}
                 pl={{
                   xxsm: '0rem',
@@ -516,10 +521,10 @@ const Institution = () => {
                 }}
               >
                 <FormInput
-                  label="Estado"
+                  label="Complemento"
                   register={methods.register}
-                  validationName="state"
-                  errors={methods.formState.errors?.state}
+                  validationName="complement"
+                  errors={methods.formState.errors?.complement}
                   bg="dark-primary-50"
                   border="1px solid #DCDCDC"
                   borderRadius="0.6rem"
@@ -585,6 +590,11 @@ const Institution = () => {
                   xxsm: '1rem',
                   xsm: '1rem',
                   md: '0rem',
+                }}
+                onClick={() => {
+                  if (isSubmitDisabled) {
+                    return;
+                  }
                 }}
               >
                 {showModal.shouldEdit ? 'EDITAR' : 'CADASTRAR'}
@@ -783,6 +793,9 @@ const Institution = () => {
                 lg: '1.2rem',
               }}
               my="1rem"
+              onClick={() => {
+                setShowModal({ show: false, shouldEdit: false });
+              }}
             >
               + Adicionar novo item
             </Text>
