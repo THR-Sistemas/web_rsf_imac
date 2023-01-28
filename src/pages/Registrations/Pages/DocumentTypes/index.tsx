@@ -100,7 +100,7 @@ const DocumentTypes = () => {
   // };
 
   return (
-    <Div mt="1rem">
+    <Div mt="1rem" minHeight="90vh" overflowY="hidden">
       <Text
         as="h1"
         // mt={{
@@ -132,7 +132,7 @@ const DocumentTypes = () => {
             borderBottom="1px solid #353D49"
           >
             <Div as="tr" display="inline-flex" mb="1rem">
-              <Div as="td">
+              <Div as="td" mr="0.25rem">
                 <Link
                   to="/registrations"
                   style={{
@@ -152,7 +152,7 @@ const DocumentTypes = () => {
                   }}
                 />
               </Div>
-              <Div as="td">
+              <Div as="td" ml="0.25rem">
                 <Text fontWeight="700">Tipos de Documento</Text>
               </Div>
             </Div>
