@@ -1,11 +1,10 @@
-/* eslint-disable @typescript-eslint/no-unused-vars */
 import DivCenter from '../../components/styled/Containers/CenterDiv';
 import Text from '../../components/styled/Texts/Text';
 import Flex from '../../components/styled/Containers/Flex';
 import './meu.css';
 // import SearchBar from '../../components/SearchBar';
 import Button from '../../components/Buttons/DefaultButton';
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { AxiosError } from 'axios';
 import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
@@ -21,26 +20,19 @@ import { Pagination, TableHeader } from 'components/Tables/DataTable/types';
 import EditarIcon from '../../images/Icons/editarIcon.png';
 import x from '../../images/Icons/x.png';
 import { useForm } from 'react-hook-form';
-// import * as yup from 'yup';
-// import { yupResolver } from '@hookform/resolvers/yup';
-// import { validateCPF } from 'validations-br';
-import { getAllInstitutions } from 'services/http/institution';
-import { InstitutionProps } from 'types/Institution';
 import FormInput from 'components/Inputs/FormInput';
 import MaskedInput from 'components/Inputs/MaskedInput';
-import FormSelect, { FormSelectOption } from 'components/Selects/FormSelect';
+import FormSelect from 'components/Selects/FormSelect';
 import Label from 'components/styled/Containers/Labels';
 import Input from 'components/styled/Inputs/Input';
 import Div from 'components/styled/Containers/Div';
-import DefaultButtonBlack from 'components/Buttons/DefaultButtonBlack';
-import { string } from 'yup';
+// import DefaultButtonBlack from 'components/Buttons/DefaultButtonBlack';
 
 interface IUsersDataTable {
   id: string;
   name: string;
   cpf: string;
   institution?: string;
-  // organizationalUnit: string;
   organizationalUnit: JSX.Element;
   status: JSX.Element;
   actions: JSX.Element;
@@ -85,17 +77,10 @@ const UsuariosCadastrados = () => {
         width="8rem"
         height="2rem"
         ml="0.75rem"
-        // bg={isActive ? 'blue-positive' : 'dark-primary-200'}
         border="0px"
         borderRadius="1rem"
         color={isActive ? 'blue-positive' : 'dark-primary-200'}
       >
-        {/*  !!!!!!!! THIS IS HOW TO USE THE QUERY
-        <DefaultButton
-          onClick={() => setQuery({ ...query, is_active: !isActive })}
-        >
-          TEsteee
-        </DefaultButton> */}
         <Text fontWeight="600">{isActive ? 'Ativo' : 'Inativo'}</Text>
       </Flex>
     );
@@ -106,10 +91,7 @@ const UsuariosCadastrados = () => {
       <Flex
         alignItems="center"
         justifyContent="flex-start"
-        width="8rem"
         height="2rem"
-        ml="0.75rem"
-        // bg={isActive ? 'blue-positive' : 'dark-primary-200'}
         border="0px"
         borderRadius="1rem"
       >
@@ -122,7 +104,7 @@ const UsuariosCadastrados = () => {
                 color: '#000',
               }}
             >
-              {user_organization_units} <Text>...ver mais</Text>
+              {user_organization_units} ...ver mais
             </Link>
           ) : (
             ''
@@ -180,8 +162,6 @@ const UsuariosCadastrados = () => {
               name,
               cpf: username,
               institution: institution?.corporate_name,
-              // organizationalUnit:
-              //   user_organization_units[0]?.organization_unit?.name,
               organizationalUnit: organization(
                 user_organization_units[0]?.organization_unit?.name,
                 unmaskValue(username),
@@ -225,7 +205,6 @@ const UsuariosCadastrados = () => {
 
   const handleFilter = (data: IFilter) => {
     const cnpjCpfUnmasked = unmaskValue(data.cnpjCpf);
-    console.log(data);
 
     let orderingFormatted;
     if (data.ordering) {
@@ -376,7 +355,7 @@ const UsuariosCadastrados = () => {
                     </Label>
                     <Label>
                       <Text fontSize="0.9rem" fontWeight="600" color="#353D49">
-                        CPF:
+                        CNPJ/CPF:
                       </Text>
                       <MaskedInput
                         type="text"
