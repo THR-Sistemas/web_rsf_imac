@@ -29,6 +29,7 @@ import {
 import { unmaskValue } from 'utils/mask';
 import { InstitutionProps } from 'types/Institution';
 import { IPaginate } from 'types/Pagination';
+import { LoadingModal } from 'components/LoadingModal';
 
 interface InstitutionForm {
   cnpj: string;
@@ -56,7 +57,7 @@ const Institution = () => {
     shouldEdit: false,
   });
 
-  const [isSubmitDisabled, setIsSubmitDisabled] = useState(false);
+  // const [isSubmitDisabled, setIsSubmitDisabled] = useState(false);
 
   const MySwal = withReactContent(Swal);
 
@@ -73,42 +74,15 @@ const Institution = () => {
     },
   );
 
-  const { mutate: createInstitutionsMutation } = useMutation<
-    Partial<InstitutionProps>,
-    AxiosError<ResponseErrors>,
-    Partial<InstitutionProps>
-  >((institution) => newInstitution(institution), {
-    onSuccess: () => {
-      setIsSubmitDisabled(true);
-
-      MySwal.fire({
-        title: <p>Cadastro realizado com sucesso!</p>,
-        icon: 'success',
-        showConfirmButton: true,
-        didClose: () => {
-          setShowModal({ show: false, shouldEdit: false });
-        },
-      });
-    },
-    onError: (error) => {
-      toast.error(parseErrors(error));
-    },
-    onSettled: () => {
-      refetch();
-    },
-  });
-
-  const { mutate: putInstitutionsMutation } = useMutation<
-    Partial<InstitutionProps>,
-    AxiosError<ResponseErrors>,
-    Partial<InstitutionProps>
-  >(
-    (institution) =>
-      putInstitution(institution!.id || selectedInstituition!.id, institution),
-    {
+  const { mutate: createInstitutionsMutation, isLoading: creationLoading } =
+    useMutation<
+      Partial<InstitutionProps>,
+      AxiosError<ResponseErrors>,
+      Partial<InstitutionProps>
+    >((institution) => newInstitution(institution), {
       onSuccess: () => {
         MySwal.fire({
-          title: <p>Edição realizada com sucesso!</p>,
+          title: <p>Cadastro realizado com sucesso!</p>,
           icon: 'success',
           showConfirmButton: true,
           didClose: () => {
@@ -122,8 +96,38 @@ const Institution = () => {
       onSettled: () => {
         refetch();
       },
-    },
-  );
+    });
+
+  const { mutate: putInstitutionsMutation, isLoading: putLoading } =
+    useMutation<
+      Partial<InstitutionProps>,
+      AxiosError<ResponseErrors>,
+      Partial<InstitutionProps>
+    >(
+      (institution) =>
+        putInstitution(
+          institution!.id || selectedInstituition!.id,
+          institution,
+        ),
+      {
+        onSuccess: () => {
+          MySwal.fire({
+            title: <p>Edição realizada com sucesso!</p>,
+            icon: 'success',
+            showConfirmButton: true,
+            didClose: () => {
+              setShowModal({ show: false, shouldEdit: false });
+            },
+          });
+        },
+        onError: (error) => {
+          toast.error(parseErrors(error));
+        },
+        onSettled: () => {
+          refetch();
+        },
+      },
+    );
 
   const { mutate: updateStatusMutation } = useMutation<
     Partial<InstitutionProps>,
@@ -224,6 +228,8 @@ const Institution = () => {
     }
 
     createInstitutionsMutation(dataCreation);
+
+    methods.reset();
   };
 
   useEffect(() => {
@@ -246,7 +252,9 @@ const Institution = () => {
     methods.setValue('city', selectedInstituition?.city);
   }, [methods, selectedInstituition, showModal.shouldEdit]);
 
-  return (
+  return creationLoading || putLoading ? (
+    <LoadingModal />
+  ) : (
     <Div mt="1rem" minHeight="90vh" overflowY="hidden">
       <Modal show={showModal.show} width="900px" height="600px">
         <Flex
@@ -590,11 +598,6 @@ const Institution = () => {
                   xxsm: '1rem',
                   xsm: '1rem',
                   md: '0rem',
-                }}
-                onClick={() => {
-                  if (isSubmitDisabled) {
-                    return;
-                  }
                 }}
               >
                 {showModal.shouldEdit ? 'EDITAR' : 'CADASTRAR'}
