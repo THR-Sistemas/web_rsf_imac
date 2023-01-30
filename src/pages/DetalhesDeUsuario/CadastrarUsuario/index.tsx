@@ -155,17 +155,17 @@ const CadastrarUsuario = () => {
       message: 'Ao menos uma opção precisa ser escolhida',
       test: (value) => !!value,
     }),
-    institution: yup.object().test({
-      message: 'Ao menos uma opção precisa ser escolhida',
-      test: (value) => !!value,
-    }),
+    // institution: yup.object().test({
+    //   message: 'Ao menos uma opção precisa ser escolhida',
+    //   test: (value) => !!value,
+    // }),
     organizationUnit: yup.string().required('Campo obrigatório.'),
     function: yup.object().test({
       message: 'Ao menos uma opção precisa ser escolhida',
       test: (value) => !!value,
     }),
-    firstPeriod: yup.string().required('Campo obrigatório.'),
-    finalPeriod: yup.string().required('Campo obrigatório.'),
+    // firstPeriod: yup.string().required('Campo obrigatório.'),
+    // finalPeriod: yup.string().required('Campo obrigatório.'),
 
     permissions: yup.object().required('Campo obrigatório.'),
     is_active: yup.object().required('Campo obrigatório.'),
