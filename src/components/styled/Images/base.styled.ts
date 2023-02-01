@@ -16,6 +16,7 @@ import {
 
 interface Props {
   cursor?: string;
+  transition?: string;
 }
 
 const BaseImage = styled.img<
@@ -33,7 +34,8 @@ ${layout}
 ${border}
 ${opacity}
 ${background}
-cursor: ${(props: Props) => props.cursor ?? 'default'}
+cursor: ${(props: Props) => props.cursor ?? 'default'};
+transition: ${({ transition }: Props) => transition};
 `;
 
 export default BaseImage;

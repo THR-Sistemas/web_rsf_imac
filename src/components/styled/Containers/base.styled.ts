@@ -30,12 +30,20 @@ import {
   justifyContent,
   DisplayProps,
   GridRowGapProps,
+  FontSizeProps,
+  FontWeightProps,
+  fontSize,
+  fontWeight,
+  letterSpacing,
+  typography,
+  TypographyProps,
 } from 'styled-system';
 
 interface Props {
   cursor?: string;
   float?: string;
   hover?: string;
+  transform?: string;
 }
 
 const BaseContainer = styled.div<
@@ -54,9 +62,13 @@ const BaseContainer = styled.div<
     ZIndexProps &
     DisplayProps &
     GridRowGapProps &
+    FontSizeProps &
+    FontWeightProps &
+    TypographyProps &
     Props
 >`
 ${space}
+${typography}
 ${color}
 ${layout}
 ${gridRow}
@@ -71,8 +83,12 @@ ${background}
 ${zIndex}
 ${display}
 ${gridRowGap}
+${fontWeight}
+${fontSize}
+${letterSpacing}
 cursor: ${({ cursor }: Props) => cursor ?? 'default'};
 float: ${({ float }: Props) => float ?? 'none'};
+transform: ${({ transform }: Props) => transform};
 `;
 
 export default BaseContainer;
