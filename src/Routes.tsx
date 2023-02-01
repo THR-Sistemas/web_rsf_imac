@@ -35,6 +35,7 @@ import ActivityDocuments from 'pages/Registrations/Pages/ActivityDocuments';
 import RedefinePassword from 'pages/RedefinePassword';
 import Position from 'pages/Registrations/Pages/Positions';
 import Role from 'pages/Registrations/Pages/Roles';
+import OrganizationChartPage from 'pages/OrganizationChart';
 
 function Routing() {
   return (
@@ -102,6 +103,7 @@ function Routing() {
             element={<RegisterPropertyForm />}
           />
           <Route path="/profile" element={<Profile />} />
+          <Route path="/organograma" element={<OrganizationChartPage />} />
         </Route>
       </Route>
     </Routes>
