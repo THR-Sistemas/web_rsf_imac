@@ -109,7 +109,10 @@ const OrganizationChartPage = () => {
             isSearchable={true}
             name="institution"
             options={institutionOptions}
-            onChange={(e) => setActiveIstitution(e)}
+            onChange={(e) => {
+              setOrganizationUnitsDictionary([]);
+              setActiveIstitution(e);
+            }}
             styles={{ container: (css) => ({ ...css, minWidth: '150px' }) }}
             placeholder="Selecione uma instituição"
           />

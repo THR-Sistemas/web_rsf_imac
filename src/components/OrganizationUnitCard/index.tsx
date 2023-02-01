@@ -43,6 +43,7 @@ const OrganizationUnitCard = ({
   const MySwal = withReactContent(Swal);
 
   const nameText = watch('name');
+  const [nameState, setNameState] = useState(nameText);
 
   return (
     <>
@@ -52,6 +53,7 @@ const OrganizationUnitCard = ({
         position="relative"
         hover="{background-color: #556275 !important;}"
         onClick={() => {
+          if (isEditingState) return;
           onClick?.();
           if (!organizationUnit) {
             setIsEditingState(true);
@@ -145,6 +147,7 @@ const OrganizationUnitCard = ({
 
               if (organizationUnit) {
                 onEdit?.({ name: nameText }, organizationUnit.id);
+                setNameState(nameText);
               } else {
                 onPost?.(nameText);
               }
@@ -153,7 +156,7 @@ const OrganizationUnitCard = ({
             }}
           ></FormInput>
         ) : (
-          <>{nameText}</>
+          <>{nameState}</>
         )}
       </OrganizationUnitCardStyle>
     </>
