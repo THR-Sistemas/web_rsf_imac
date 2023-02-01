@@ -11,7 +11,7 @@ const Registrations = () => {
   const navigate = useNavigate();
 
   return (
-    <Div mt="1rem" mb="3rem">
+    <Div mt="1rem" minHeight="90vh" overflowY="hidden">
       <Text
         as="h1"
         // mt={{
