@@ -148,7 +148,8 @@ const UsuariosCadastrados = () => {
         setOrganizationUnits(
           data?.results?.map((organizationUnit) => {
             return {
-              value: organizationUnit,
+              value: organizationUnit.id,
+              id: organizationUnit.id,
               label: organizationUnit.name,
             };
           }),
@@ -215,15 +216,20 @@ const UsuariosCadastrados = () => {
     const rgUnmasked = unmaskValue(methods.getValues('rg')!);
     const phoneUnmasked = unmaskValue(methods.getValues('phone')!);
 
-    // const organizationFormatted = data.organizationUnit.map((org: IOrganizationUnit) => {
-    //   return {
-    //     organization_unit: org.id,
-    //   };
-    // });
+    const organizationFormatted = data.organizationUnit.map(
+      (org: IOrganizationUnit) => {
+        return {
+          organization_unit: org.id,
+        };
+      },
+    );
+
+    console.log(data.organizationUnit);
+    console.log(organizationFormatted);
 
     const isActive = data?.is_active ? false : true;
 
-    const formattedDataForApi: Partial<IRegisterUser> = {
+    const formattedDataForApi = {
       username: cnpjCpfUnmasked,
       name: data.name,
       email: data.email,
@@ -234,13 +240,15 @@ const UsuariosCadastrados = () => {
       registration: data.registration,
       position: data?.position?.id,
       institution: data?.institution?.id,
-      // user_organization_units: organizationFormatted,
+      user_organization_units: organizationFormatted,
       function: data?.function?.id,
       firstPeriod: data.firstPeriod,
       finalPeriod: data.finalPeriod,
       // is_superuser: data.user === 'superuser',
       is_active: isActive,
     };
+
+    console.log(formattedDataForApi);
 
     putUserMutation(formattedDataForApi);
   };
@@ -311,7 +319,8 @@ const UsuariosCadastrados = () => {
       'organizationUnit',
       user.user_organization_units.map((org: IUserOrganizationUnit) => {
         return {
-          value: org,
+          value: org.organization_unit.id,
+          id: org.organization_unit.id,
           label: org.organization_unit.name,
         };
       }),
