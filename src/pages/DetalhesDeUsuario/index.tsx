@@ -1,12 +1,10 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import Div from '../../components/styled/Containers/Div';
 import Text from '../../components/styled/Texts/Text';
 import Flex from '../../components/styled/Containers/Flex';
 import Grid from '../../components/styled/Containers/Grid';
 import Label from '../../components/styled/Containers/Labels/index';
 import { Link, useParams } from 'react-router-dom';
-// import InputSelect from '../../components/styled/Inputs/InputSelect/InputSelect';
-// import picIcon from '../../images/Icons/pickIcon.svg';
 import Img from 'components/styled/Images/Img';
 import DefaultButtonBlack from 'components/Buttons/DefaultButtonBlack';
 import EditarIcon from '../../images/Icons/editarIcon.png';
@@ -20,7 +18,7 @@ import { useQuery } from '@tanstack/react-query';
 import { AxiosError } from 'axios';
 import { toast } from 'react-toastify';
 import { getUserById } from 'services/http/user';
-import User from 'types/User';
+import User, { IUserOrganizationUnit } from 'types/User';
 import { ResponseErrors, parseErrors } from 'utils/parseErrors';
 import { IPermissions } from 'types/Permissions';
 import DefaultButton from 'components/styled/Buttons/DefaultButton';
@@ -36,6 +34,11 @@ import { ISupportTable } from 'types/SupportTable';
 import { getAllInstitutions } from 'services/http/institution';
 import { InstitutionProps } from 'types/Institution';
 import { IPaginate } from 'types/Pagination';
+import Select from 'react-select';
+import { getOrganizationUnits } from 'services/http/organizationUnit';
+import { IOrganizationUnit } from 'types/OrganizationUnit';
+import { LoadingModal } from 'components/LoadingModal';
+import { ISelectOption } from 'types/Select';
 
 interface IUserForm {
   name: string;
@@ -49,7 +52,7 @@ interface IUserForm {
   position: FormSelectOption;
   function: FormSelectOption;
   institution: FormSelectOption | InstitutionProps;
-  organizationUnit: string;
+  organizationUnit: any;
   firstPeriod: string;
   finalPeriod: string;
   permissions: IPermissions;
@@ -63,6 +66,9 @@ const UsuariosCadastrados = () => {
   const [institutions, setInstitutions] = useState<
     Array<InstitutionProps | FormSelectOption>
   >([]);
+  const [organizationUnits, setOrganizationUnits] = useState<
+    Array<ISelectOption>
+  >([]);
   const [functions, setFunctions] = useState<Array<FormSelectOption>>([]);
 
   const supportTableQueryPosition: ISupportTableQuery = {
@@ -74,15 +80,6 @@ const UsuariosCadastrados = () => {
     type: SupportTableEnum.Funcao,
     active: true,
   };
-
-  const { data: userData, isLoading: isUserLoading } = useQuery<
-    User,
-    AxiosError<ResponseErrors>,
-    User
-  >(['getUserById'], () => getUserById(id!), {
-    onError: (error) => toast.error(parseErrors(error)),
-    refetchOnMount: 'always',
-  });
 
   useQuery<
     IPaginate<InstitutionProps>,
@@ -96,6 +93,29 @@ const UsuariosCadastrados = () => {
         setInstitutions(
           data?.results?.map((institution: InstitutionProps) => {
             return { ...institution, label: institution.label };
+          }),
+        );
+      },
+      onError: (error) => toast.error(parseErrors(error)),
+      refetchOnMount: 'always',
+    },
+  );
+
+  useQuery<
+    IPaginate<IOrganizationUnit>,
+    AxiosError<ResponseErrors>,
+    IPaginate<IOrganizationUnit>
+  >(
+    ['getUserOrganizationUnits'],
+    () => getOrganizationUnits({ limit: 999, offset: 0 }),
+    {
+      onSuccess: (data) => {
+        setOrganizationUnits(
+          data?.results?.map((organizationUnit) => {
+            return {
+              value: organizationUnit,
+              label: organizationUnit.name,
+            };
           }),
         );
       },
@@ -131,7 +151,13 @@ const UsuariosCadastrados = () => {
       message: 'Ao menos uma opção precisa ser escolhida',
       test: (value) => !!value,
     }),
-    organizationUnit: yup.string().required('Campo obrigatório.'),
+    organizationUnit: yup
+      .array()
+      .nullable()
+      .test({
+        message: 'Ao menos uma opção precisa ser escolhida',
+        test: (value) => !!value,
+      }),
     function: yup.object().test({
       message: 'Ao menos uma opção precisa ser escolhida',
       test: (value) => !!value,
@@ -140,7 +166,7 @@ const UsuariosCadastrados = () => {
     finalPeriod: yup.string().required('Campo obrigatório.'),
 
     permissions: yup.object().required('Campo obrigatório.'),
-    is_active: yup.object().required('Campo obrigatório.'),
+    is_active: yup.boolean().required('Campo obrigatório.'),
   });
 
   const methods = useForm<IUserForm>({
@@ -149,47 +175,65 @@ const UsuariosCadastrados = () => {
 
   // const userRole = methods.watch('user');
 
-  useEffect(() => {
-    if (!userData) return;
+  const handleSets = (user: User) => {
+    if (!user) return;
 
-    console.log(userData);
-
-    methods.setValue('phone', userData.mobile_number!);
-    methods.setValue('cpfCnpj', userData.username!);
-    methods.setValue('birthDate', userData.birth_date!);
-    methods.setValue('email', userData.email!);
-    methods.setValue('name', userData.name!);
+    methods.setValue('phone', user.mobile_number!);
+    methods.setValue('cpfCnpj', user.username!);
+    methods.setValue('birthDate', user.birth_date!);
+    methods.setValue('email', user.email!);
+    methods.setValue('name', user.name!);
     // methods.setValue(
     //   'user',
-    //   userData?.is_staff
+    //   user?.is_staff
     //     ? 'staff'
-    //     : userData?.is_superuser
+    //     : user?.is_superuser
     //     ? 'superuser'
     //     : 'user',
     // );
-    methods.setValue('rg', userData.identity_document!);
+    methods.setValue('rg', user.identity_document!);
 
-    methods.setValue('registration', userData.registration!);
+    methods.setValue('registration', user.registration!);
     methods.setValue('position', {
-      ...userData?.position,
-      id: userData?.position?.id || '',
-      label: userData?.position?.name || '',
+      ...user?.position,
+      id: user?.position?.id || '',
+      label: user?.position?.name || '',
     });
     methods.setValue('institution', {
-      ...userData?.institution,
-      id: userData?.institution?.id || '',
-      label: userData?.institution?.label || '',
+      ...user?.institution,
+      id: user?.institution?.id || '',
+      label: user?.institution?.label || '',
     });
-    methods.setValue('organizationUnit', userData.organizationUnit!);
+    methods.setValue(
+      'organizationUnit',
+      user.user_organization_units.map((org: IUserOrganizationUnit) => {
+        return {
+          value: org,
+          label: org.organization_unit.name,
+        };
+      }),
+    );
     methods.setValue('function', {
-      ...userData?.function,
-      id: userData?.function?.id || '',
-      label: userData?.function?.name || '',
+      ...user?.function,
+      id: user?.function?.id || '',
+      label: user?.function?.name || '',
     });
-    methods.setValue('firstPeriod', userData.firstPeriod!);
-    methods.setValue('finalPeriod', userData.finalPeriod!);
-    methods.setValue('is_active', userData.is_active!);
-  }, [methods, userData]);
+    methods.setValue('firstPeriod', user.firstPeriod!);
+    methods.setValue('finalPeriod', user.finalPeriod!);
+    methods.setValue('is_active', user.is_active!);
+  };
+
+  const { data: userData, isLoading: isUserLoading } = useQuery<
+    User,
+    AxiosError<ResponseErrors>,
+    User
+  >(['getUserById'], () => getUserById(id!), {
+    onSuccess: (res) => {
+      handleSets(res);
+    },
+    onError: (error) => toast.error(parseErrors(error)),
+    refetchOnMount: 'always',
+  });
 
   useQuery<ISupportTable[], AxiosError<ResponseErrors>, ISupportTable[]>(
     ['supportTablePosition'],
@@ -198,7 +242,7 @@ const UsuariosCadastrados = () => {
       onSuccess: (data) => {
         setPositions(
           data?.map((position) => {
-            return { ...position, label: position.name };
+            return { ...position, id: position.id, label: position.name };
           }),
         );
       },
@@ -214,7 +258,7 @@ const UsuariosCadastrados = () => {
       onSuccess: (data) => {
         setFunctions(
           data?.map((role) => {
-            return { ...role, label: role.name };
+            return { ...role, id: role.id, label: role.name };
           }),
         );
       },
@@ -226,7 +270,7 @@ const UsuariosCadastrados = () => {
   const permissions = methods.watch('permissions');
 
   return isUserLoading ? (
-    <>Loading...</>
+    <LoadingModal />
   ) : (
     <Flex
       width="100%"
@@ -485,15 +529,31 @@ const UsuariosCadastrados = () => {
                 <Text fontSize="0.9rem" fontWeight="600" color="#353D49">
                   Unidade Organizacional
                 </Text>
-                <FormInput
-                  type="text"
-                  width="100%"
-                  label=""
-                  register={methods.register}
-                  validationName="organizationUnit"
-                  errors={methods.formState.errors?.organizationUnit}
-                  backgroundColor="dark-primary-100"
-                  disabled
+                <Controller
+                  name="organizationUnit"
+                  control={methods.control}
+                  render={({ field: { onChange, value } }) => (
+                    <Select
+                      options={organizationUnits}
+                      onChange={onChange}
+                      value={value}
+                      isMulti
+                      className="basic-multi-select"
+                      classNamePrefix="select"
+                      isDisabled
+                      styles={{
+                        control: (baseStyles) => ({
+                          ...baseStyles,
+                          backgroundColor: '#ced4db',
+                          height: '3rem',
+                          border: '1px solid #DCDCDC',
+                          borderRadius: '0.6rem',
+                          pl: '1rem',
+                          fontSize: '1rem',
+                        }),
+                      }}
+                    />
+                  )}
                 />
               </Label>
               <Label>

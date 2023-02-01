@@ -1,7 +1,8 @@
 import { getAxios } from 'hooks/useAxios';
 import { ENDPOINTS } from 'services/endpoints';
+import { IOrganizationUnit } from 'types/OrganizationUnit';
 import { IPaginate } from 'types/Pagination';
-import User from 'types/User';
+import User, { IRegisterUser } from 'types/User';
 
 export interface IUserPut {
   name?: string;
@@ -79,6 +80,31 @@ export const newUser = async (userBody: Partial<User>) => {
   return response.data;
 };
 
+export const registerUser = async (userBody: Partial<IRegisterUser>) => {
+  const usersApi = getAxios();
+
+  const response = await usersApi.post<Partial<IRegisterUser>>(
+    ENDPOINTS.users,
+    userBody,
+  );
+
+  return response.data;
+};
+
+export const putNewUser = async (
+  username: string,
+  dataToChange: Partial<IRegisterUser>,
+) => {
+  const usersApi = getAxios();
+
+  const response = await usersApi.put<Partial<IRegisterUser>>(
+    ENDPOINTS.putUser(username),
+    dataToChange,
+  );
+
+  return response.data;
+};
+
 export const redefineUserPassword = async (userBody: IRedefinePasswordBody) => {
   const usersApi = getAxios();
 
@@ -98,6 +124,16 @@ export const resetPasswordConfirm = async (
   const response = await usersApi.post<IResetPasswordConfirmBody>(
     ENDPOINTS.resetPasswordConfirm,
     userBody,
+  );
+
+  return response.data;
+};
+
+export const getOrganizationById = async (organizationUnitId: string) => {
+  const organizationUnitApi = getAxios();
+
+  const response = await organizationUnitApi.get<IOrganizationUnit[]>(
+    ENDPOINTS.organizationById(organizationUnitId),
   );
 
   return response.data;

@@ -16,6 +16,7 @@ import DefaultButtonBlack from 'components/Buttons/DefaultButtonBlack';
 import * as yup from 'yup';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { useForm, Controller } from 'react-hook-form';
+import { ErrorMessage } from '@hookform/error-message';
 import FormInput from 'components/Inputs/FormInput';
 import MaskedInput from 'components/Inputs/MaskedInput';
 import { unmaskValue } from 'utils/mask';
@@ -23,11 +24,11 @@ import { useNavigate } from 'react-router-dom';
 import FlexGap from '../../../components/styled/Containers/FlexGap';
 import { validateCPF } from 'validations-br';
 import { validateCNPJ } from 'validations-br/lib/validations/validateCNPJ';
-import { newUser } from 'services/http/user';
+import { registerUser } from 'services/http/user';
 import { parseErrors, ResponseErrors } from 'utils/parseErrors';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { toast } from 'react-toastify';
-import User from 'types/User';
+import { IRegisterUser } from 'types/User';
 import Swal from 'sweetalert2';
 import withReactContent from 'sweetalert2-react-content';
 import FormSelect, { FormSelectOption } from 'components/Selects/FormSelect';
@@ -43,6 +44,9 @@ import { IPermissions } from 'types/Permissions';
 import { getAllInstitutions } from 'services/http/institution';
 import { InstitutionProps } from 'types/Institution';
 import { IPaginate } from 'types/Pagination';
+import Select from 'react-select';
+import { IOrganizationUnit } from 'types/OrganizationUnit';
+import { getOrganizationUnits } from 'services/http/organizationUnit';
 
 interface IUserForm {
   name: string;
@@ -55,14 +59,11 @@ interface IUserForm {
   user: string;
   registration: string;
 
-  // position: FormSelectOption;
-  position: ISupportTable;
-
-  // role: FormSelectOption;
-  function: ISupportTable;
-
+  position: FormSelectOption | ISupportTable;
+  function: FormSelectOption | ISupportTable;
   institution: FormSelectOption | InstitutionProps;
-  organizationUnit: string;
+  organizationUnit: any;
+
   firstPeriod: string;
   finalPeriod: string;
 
@@ -76,6 +77,9 @@ const CadastrarUsuario = () => {
   const [positions, setPositions] = useState<Array<FormSelectOption>>([]);
   const [institutions, setInstitutions] = useState<
     Array<InstitutionProps | FormSelectOption>
+  >([]);
+  const [organizationUnits, setOrganizationUnits] = useState<
+    Array<IOrganizationUnit | FormSelectOption>
   >([]);
   const [functions, setFunctions] = useState<Array<FormSelectOption>>([]);
 
@@ -91,11 +95,59 @@ const CadastrarUsuario = () => {
     active: true,
   };
 
-  const { mutate: createUserMutation } = useMutation<
-    Partial<User>,
+  useQuery<
+    IPaginate<InstitutionProps>,
     AxiosError<ResponseErrors>,
-    Partial<User>
-  >((user) => newUser(user), {
+    IPaginate<InstitutionProps>
+  >(
+    ['getAllInstitutions'],
+    () => getAllInstitutions({ limit: 999, offset: 0 }),
+    {
+      onSuccess: (data) => {
+        setInstitutions(
+          data?.results?.map((institution: InstitutionProps) => {
+            return {
+              ...institution,
+              id: institution.id,
+              label: institution.label,
+            };
+          }),
+        );
+      },
+      onError: (error) => toast.error(parseErrors(error)),
+      refetchOnMount: 'always',
+    },
+  );
+
+  useQuery<
+    IPaginate<IOrganizationUnit>,
+    AxiosError<ResponseErrors>,
+    IPaginate<IOrganizationUnit>
+  >(
+    ['getUserOrganizationUnits'],
+    () => getOrganizationUnits({ limit: 999, offset: 0 }),
+    {
+      onSuccess: (data) => {
+        setOrganizationUnits(
+          data?.results?.map((organizationUnit: IOrganizationUnit) => {
+            return {
+              ...organizationUnit,
+              value: organizationUnit.id,
+              label: organizationUnit.name,
+            };
+          }),
+        );
+      },
+      onError: (error) => toast.error(parseErrors(error)),
+      refetchOnMount: 'always',
+    },
+  );
+
+  const { mutate: createUserMutation } = useMutation<
+    Partial<IRegisterUser>,
+    AxiosError<ResponseErrors>,
+    Partial<IRegisterUser>
+  >((user) => registerUser(user), {
     onSuccess: () => {
       MySwal.fire({
         title: <p>Cadastro realizado com sucesso!</p>,
@@ -110,26 +162,6 @@ const CadastrarUsuario = () => {
       toast.error(parseErrors(error));
     },
   });
-
-  useQuery<
-    IPaginate<InstitutionProps>,
-    AxiosError<ResponseErrors>,
-    IPaginate<InstitutionProps>
-  >(
-    ['getAllInstitutions'],
-    () => getAllInstitutions({ limit: 999, offset: 0 }),
-    {
-      onSuccess: (data) => {
-        setInstitutions(
-          data?.results?.map((institution: InstitutionProps) => {
-            return { ...institution, label: institution.label };
-          }),
-        );
-      },
-      onError: (error) => toast.error(parseErrors(error)),
-      refetchOnMount: 'always',
-    },
-  );
 
   const rules = yup.object().shape({
     name: yup.string().required('Campo obrigatório.'),
@@ -155,30 +187,44 @@ const CadastrarUsuario = () => {
       message: 'Ao menos uma opção precisa ser escolhida',
       test: (value) => !!value,
     }),
-    // institution: yup.object().test({
-    //   message: 'Ao menos uma opção precisa ser escolhida',
-    //   test: (value) => !!value,
-    // }),
-    organizationUnit: yup.string().required('Campo obrigatório.'),
+    institution: yup.object().test({
+      message: 'Ao menos uma opção precisa ser escolhida',
+      test: (value) => !!value,
+    }),
+    organizationUnit: yup
+      .array()
+      .nullable()
+      .test({
+        message: 'Ao menos uma opção precisa ser escolhida',
+        test: (value) => !!value,
+      }),
     function: yup.object().test({
       message: 'Ao menos uma opção precisa ser escolhida',
       test: (value) => !!value,
     }),
-    // firstPeriod: yup.string().required('Campo obrigatório.'),
-    // finalPeriod: yup.string().required('Campo obrigatório.'),
+    firstPeriod: yup.string().required('Campo obrigatório.'),
+    finalPeriod: yup.string().required('Campo obrigatório.'),
 
     permissions: yup.object().required('Campo obrigatório.'),
-    is_active: yup.object().required('Campo obrigatório.'),
+    is_active: yup.boolean().required('Campo obrigatório.'),
   });
 
   const methods = useForm<IUserForm>({
     resolver: yupResolver(rules),
   });
 
-  const handleLogin = async (data: IUserForm) => {
+  const onSubmit = async (data: IUserForm) => {
     const cnpjCpfUnmasked = unmaskValue(data.cpfCnpj);
     const rgUnmasked = unmaskValue(data.rg);
     const numberUnmasked = unmaskValue(data.phone);
+
+    const organizationFormatted = data.organizationUnit.map(
+      (org: IOrganizationUnit) => {
+        return {
+          organization_unit: org.id,
+        };
+      },
+    );
 
     const dataCreation = {
       username: cnpjCpfUnmasked,
@@ -189,10 +235,10 @@ const CadastrarUsuario = () => {
       birth_date: data.birthDate,
       mobile_number: numberUnmasked,
       registration: data.registration,
-      position: data.position,
-      institution: data.institution,
-      organizationUnit: data.organizationUnit,
-      function: data.function,
+      position: data?.position?.id,
+      institution: data?.institution?.id,
+      user_organization_units: organizationFormatted,
+      function: data?.function?.id,
       firstPeriod: data.firstPeriod,
       finalPeriod: data.finalPeriod,
       is_superuser: data.user === 'superuser',
@@ -209,7 +255,7 @@ const CadastrarUsuario = () => {
       onSuccess: (data) => {
         setPositions(
           data?.map((position) => {
-            return { ...position, label: position.name };
+            return { ...position, id: position.id, label: position.name };
           }),
         );
       },
@@ -225,7 +271,7 @@ const CadastrarUsuario = () => {
       onSuccess: (data) => {
         setFunctions(
           data?.map((role) => {
-            return { ...role, label: role.name };
+            return { ...role, id: role.id, label: role.name };
           }),
         );
       },
@@ -235,7 +281,6 @@ const CadastrarUsuario = () => {
   );
 
   const permissions = methods.watch('permissions');
-
   const checked = methods.watch('is_active');
 
   return (
@@ -289,7 +334,7 @@ const CadastrarUsuario = () => {
             />
           </Div> */}
       </Flex>
-      <form onSubmit={methods.handleSubmit(handleLogin)} className="form">
+      <form onSubmit={methods.handleSubmit(onSubmit)} className="form">
         <FlexGap
           width="100%"
           maxWidth="90rem"
@@ -457,7 +502,7 @@ const CadastrarUsuario = () => {
                 </Text>
                 <FormSelect
                   label=""
-                  options={positions}
+                  options={positions as FormSelectOption[]}
                   formContext={methods}
                   validationName="position"
                   errors={methods.formState.errors?.position}
@@ -486,13 +531,44 @@ const CadastrarUsuario = () => {
                 <Text fontSize="0.9rem" fontWeight="600" color="#353D49">
                   Unidade Organizacional
                 </Text>
-                <FormInput
-                  type="text"
-                  width="100%"
-                  label=""
-                  register={methods.register}
-                  validationName="organizationUnit"
-                  errors={methods.formState.errors?.organizationUnit}
+                <Controller
+                  name="organizationUnit"
+                  control={methods.control}
+                  render={({ field: { onChange, value } }) => (
+                    <Select
+                      options={organizationUnits as IOrganizationUnit[]}
+                      onChange={onChange}
+                      value={value as any}
+                      isMulti
+                      className="basic-multi-select"
+                      classNamePrefix="select"
+                      styles={{
+                        control: (baseStyles) => ({
+                          ...baseStyles,
+                          height: '3rem',
+                          border: '1px solid #DCDCDC',
+                          borderRadius: '0.6rem',
+                          pl: '1rem',
+                          fontSize: '1rem',
+                        }),
+                      }}
+                    />
+                  )}
+                />
+
+                <ErrorMessage
+                  errors={methods.formState.errors}
+                  name="organizationUnit"
+                  render={({ message }) => (
+                    <Text
+                      fontSize="1rem"
+                      fontWeight="500"
+                      textAlign="left"
+                      color="red-negative"
+                    >
+                      {message}
+                    </Text>
+                  )}
                 />
               </Label>
               <Label>
@@ -501,7 +577,7 @@ const CadastrarUsuario = () => {
                 </Text>
                 <FormSelect
                   label=""
-                  options={functions}
+                  options={functions as FormSelectOption[]}
                   formContext={methods}
                   validationName="function"
                   errors={methods.formState.errors?.function}
@@ -745,6 +821,7 @@ const CadastrarUsuario = () => {
             }}
             name="cadastrarUsuario"
             color="dark-primary-900"
+            // onClick={() => console.log(methods.formState)}
           >
             SALVAR
           </Button>
