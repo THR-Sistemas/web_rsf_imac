@@ -18,10 +18,12 @@ import { toast } from 'react-toastify';
 import { ResponseErrors, parseErrors } from 'utils/parseErrors';
 import useViewport from 'hooks/useViewPort';
 import { InstitutionProps } from 'types/Institution';
+import { OrganizationUnitLevelsEnumArray } from 'utils/enums/organizationUnitLevels.enum';
 
 interface Props {
   organizationUnitsArray: IOrganizationUnit[][];
   institution: InstitutionProps;
+  firstSelectedCard?: IOrganizationUnit;
   onClick: UseMutateFunction<
     IOrganizationUnit[],
     AxiosError<ResponseErrors, any>,
@@ -32,6 +34,7 @@ interface Props {
 
 const OrganizationChart = ({
   organizationUnitsArray,
+  firstSelectedCard,
   institution,
   onClick,
 }: Props) => {
@@ -40,6 +43,7 @@ const OrganizationChart = ({
   );
 
   const [selectedCards, setSelectedCards] = useState<string[]>([]);
+  const [cardParentNames, setCardParentNames] = useState<string[]>([]);
 
   const { width } = useViewport();
 
@@ -55,7 +59,12 @@ const OrganizationChart = ({
     IOrganizationUnitPostBody
   >((organizationUnit) => postOrganizationUnit(organizationUnit), {
     onSuccess: (res) => {
-      organizationUnitsArray[res?.level - 1].unshift(res);
+      if (organizationUnitsArray[res?.level - 1]?.length) {
+        organizationUnitsArray[res?.level - 1].unshift(res);
+      } else {
+        organizationUnitsArray[res?.level - 1] = [];
+        organizationUnitsArray[res?.level - 1].push(res);
+      }
       toast.success('Cadastro realizado com sucesso! ');
     },
     onError: (error) => {
@@ -95,11 +104,11 @@ const OrganizationChart = ({
     setAddCardsVisibilityArr([...tempCardsArr]);
   };
 
-  const addNewCard = (text: string, parent: string) => {
+  const addNewCard = (text: string, parent?: string) => {
     createOrganizationUnitMutation({
       name: text,
       institution: institution.id,
-      parent,
+      parent: parent ? parent : null,
     });
   };
 
@@ -158,7 +167,9 @@ const OrganizationChart = ({
           >
             <hr style={{ width: '100%', marginBottom: '0.5rem' }} />
             <Text mb="1rem" color="#353D49" style={{ alignSelf: 'start' }}>
-              Level Name
+              {`${OrganizationUnitLevelsEnumArray[line]}: ${
+                line === 0 ? firstSelectedCard?.name : cardParentNames?.[line]
+              }`}
             </Text>
             <Flex
               position="absolute"
@@ -204,7 +215,10 @@ const OrganizationChart = ({
                 cursor="pointer"
                 key={`new${line}`}
                 onPost={(text: string) => {
-                  addNewCard(text, selectedCards[line - 1]);
+                  addNewCard(
+                    text,
+                    selectedCards[line - 1] || firstSelectedCard?.id,
+                  );
                   setAddCardVisible(line);
                 }}
               ></OrganizationUnitCard>
@@ -229,8 +243,12 @@ const OrganizationChart = ({
                       onClick(organizationUnit, {
                         onSuccess: () => {
                           const tempSelectedCards = selectedCards;
+                          const tempCardParentNames = cardParentNames;
                           tempSelectedCards[line] = organizationUnit?.id;
                           setSelectedCards([...tempSelectedCards]);
+                          tempCardParentNames[line + 1] =
+                            organizationUnit?.name;
+                          setCardParentNames([...tempCardParentNames]);
                         },
                       });
                     }}

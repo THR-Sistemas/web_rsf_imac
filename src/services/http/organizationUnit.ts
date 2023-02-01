@@ -5,7 +5,7 @@ import { IPaginate } from 'types/Pagination';
 
 export interface IOrganizationUnitPostBody {
   name: string;
-  parent: string;
+  parent: string | null;
   institution: string;
 }
 

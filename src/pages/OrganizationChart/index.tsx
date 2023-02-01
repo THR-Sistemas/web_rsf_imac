@@ -30,6 +30,8 @@ const OrganizationChartPage = () => {
 
   const [activeIstitution, setActiveIstitution] = useState<any>();
   const [isFirstLevelSelected, setIsFirstLevelSelected] = useState(false);
+  const [firstCardSelected, setFirstCardSelected] =
+    useState<IOrganizationUnit>();
 
   const { width } = useViewport();
 
@@ -138,8 +140,12 @@ const OrganizationChartPage = () => {
                   getOrganizationUnitChildrenMutation(
                     (firstLevel as IOrganizationUnit[])[0],
                     {
-                      onSuccess: () =>
-                        setIsFirstLevelSelected(!isFirstLevelSelected),
+                      onSuccess: () => {
+                        setIsFirstLevelSelected(!isFirstLevelSelected);
+                        setFirstCardSelected(
+                          (firstLevel as IOrganizationUnit[])[0],
+                        );
+                      },
                     },
                   );
                 }}
@@ -149,6 +155,7 @@ const OrganizationChartPage = () => {
             </Flex>
             <OrganizationChart
               organizationUnitsArray={organizationUnitsDictionary}
+              firstSelectedCard={firstCardSelected}
               institution={activeIstitution}
               onClick={getOrganizationUnitChildrenMutation}
             ></OrganizationChart>
