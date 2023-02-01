@@ -1,7 +1,16 @@
 import { getAxios } from 'hooks/useAxios';
 import { ENDPOINTS } from 'services/endpoints';
+import { IOrganizationUnit } from 'types/OrganizationUnit';
 import { IPaginate } from 'types/Pagination';
 import User from 'types/User';
+
+export interface IUserOrganizationalUnity {
+  id: string;
+
+  organization_unit: IOrganizationUnit;
+
+  user: number;
+}
 
 export interface IUserPut {
   name?: string;
@@ -15,9 +24,15 @@ export interface IUserPut {
   is_active?: boolean;
 }
 
-interface IGetAllUsersQuery {
+export interface IGetAllUsersQuery {
   limit?: number;
   offset?: number;
+  username?: string;
+  institution__corporate_name?: string;
+  user_organization_units__organization_unit__name?: string;
+  ordering?: string;
+  name?: string;
+  is_active?: boolean | null;
 }
 
 export interface IRedefinePasswordBody {

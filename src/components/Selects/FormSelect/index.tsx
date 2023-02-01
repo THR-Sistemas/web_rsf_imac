@@ -23,6 +23,7 @@ interface Props {
   labelStyles?: IStyledObject;
   inputStyles?: IStyledObject;
   errorStyles?: IStyledObject;
+  optionStyles?: IStyledObject;
 }
 
 const FormSelect = ({
@@ -37,6 +38,7 @@ const FormSelect = ({
   labelStyles,
   inputStyles,
   errorStyles,
+  optionStyles,
 }: Props) => {
   const [isOptionsVisible, setIsOptionsVisible] = useState<boolean>(false);
   const [selectedOption, setSelectedOption] = useState<FormSelectOption | null>(
@@ -112,6 +114,7 @@ const FormSelect = ({
             borderBottomRightRadius="0.6rem"
             bg="white"
             className="shadow_md scroll_table"
+            {...optionStyles}
           >
             {options!.map((option) => (
               <Div

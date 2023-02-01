@@ -102,6 +102,13 @@
   align-items: center;
 }
 
-/* .bordaPerfil {
-  z-index: 100;
-} */
+.shadow {
+  box-shadow: 0px 0px 9px 4px rgba(0, 0, 0, 0.21);
+}
+
+.formFilter {
+  z-index: 1000 !important;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
