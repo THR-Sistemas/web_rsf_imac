@@ -90,76 +90,6 @@ const CadastrarUsuario = () => {
     active: true,
   };
 
-  useQuery<
-    IPaginate<InstitutionProps>,
-    AxiosError<ResponseErrors>,
-    IPaginate<InstitutionProps>
-  >(
-    ['getAllInstitutions'],
-    () => getAllInstitutions({ limit: 999, offset: 0, is_active: false }),
-    {
-      onSuccess: (data) => {
-        setInstitutions(
-          data?.results?.map((institution: InstitutionProps) => {
-            return {
-              ...institution,
-              id: institution.id,
-              label: institution.label,
-            };
-          }),
-        );
-      },
-      onError: (error) => toast.error(parseErrors(error)),
-      refetchOnMount: 'always',
-    },
-  );
-
-  useQuery<
-    IPaginate<IOrganizationUnit> | IOrganizationUnit[],
-    AxiosError<ResponseErrors>,
-    IPaginate<IOrganizationUnit> | IOrganizationUnit[]
-  >(
-    ['getOrganizationUnits'],
-    () => getOrganizationUnits({ limit: 999, offset: 0 }),
-    {
-      onSuccess: (data) => {
-        setOrganizationUnits(
-          (data as IPaginate<IOrganizationUnit>)?.results?.map(
-            (organizationUnit) => {
-              return {
-                value: organizationUnit.id,
-                id: organizationUnit.id,
-                label: organizationUnit.name,
-              };
-            },
-          ),
-        );
-      },
-      onError: (error) => toast.error(parseErrors(error)),
-      refetchOnMount: 'always',
-    },
-  );
-
-  const { mutate: createUserMutation } = useMutation<
-    Partial<IRegisterUser>,
-    AxiosError<ResponseErrors>,
-    Partial<IRegisterUser>
-  >((user) => registerUser(user), {
-    onSuccess: () => {
-      MySwal.fire({
-        title: <p>Cadastro realizado com sucesso!</p>,
-        icon: 'success',
-        showConfirmButton: true,
-        didClose: () => {
-          navigate('/UsuariosCadastrados');
-        },
-      });
-    },
-    onError: (error) => {
-      toast.error(parseErrors(error));
-    },
-  });
-
   const rules = yup.object().shape({
     name: yup.string().required('Campo obrigatório.'),
     rg: yup.string().required('Campo obrigatório.'),
@@ -239,6 +169,83 @@ const CadastrarUsuario = () => {
 
   const methods = useForm<IUserForm>({
     resolver: yupResolver(rules),
+  });
+
+  useQuery<
+    IPaginate<InstitutionProps>,
+    AxiosError<ResponseErrors>,
+    IPaginate<InstitutionProps>
+  >(
+    ['getAllInstitutions'],
+    () => getAllInstitutions({ limit: 999, offset: 0, is_active: false }),
+    {
+      onSuccess: (data) => {
+        setInstitutions(
+          data?.results?.map((institution: InstitutionProps) => {
+            return {
+              ...institution,
+              id: institution.id,
+              label: institution.label,
+            };
+          }),
+        );
+      },
+      onError: (error) => toast.error(parseErrors(error)),
+      refetchOnMount: 'always',
+    },
+  );
+
+  const institutionId = methods.watch('institution');
+
+  useQuery<
+    IPaginate<IOrganizationUnit> | IOrganizationUnit[],
+    AxiosError<ResponseErrors>,
+    IPaginate<IOrganizationUnit> | IOrganizationUnit[]
+  >(
+    ['getOrganizationUnits', institutionId],
+    () =>
+      getOrganizationUnits({
+        limit: 999,
+        offset: 0,
+        institution: institutionId ? institutionId.id : undefined,
+      }),
+    {
+      onSuccess: (data) => {
+        setOrganizationUnits(
+          (data as IPaginate<IOrganizationUnit>)?.results?.map(
+            (organizationUnit) => {
+              return {
+                value: organizationUnit.id,
+                id: organizationUnit.id,
+                label: organizationUnit.name,
+              };
+            },
+          ),
+        );
+      },
+      onError: (error) => toast.error(parseErrors(error)),
+      refetchOnMount: 'always',
+    },
+  );
+
+  const { mutate: createUserMutation } = useMutation<
+    Partial<IRegisterUser>,
+    AxiosError<ResponseErrors>,
+    Partial<IRegisterUser>
+  >((user) => registerUser(user), {
+    onSuccess: () => {
+      MySwal.fire({
+        title: <p>Cadastro realizado com sucesso!</p>,
+        icon: 'success',
+        showConfirmButton: true,
+        didClose: () => {
+          navigate('/UsuariosCadastrados');
+        },
+      });
+    },
+    onError: (error) => {
+      toast.error(parseErrors(error));
+    },
   });
 
   const onSubmit = async (data: IUserForm) => {
@@ -495,7 +502,7 @@ const CadastrarUsuario = () => {
               </Label>
             </Grid>
 
-            {permissions?.superUser && (
+            {permissions?.superUser ? (
               <>
                 <Grid gridTemplateColumns={{ lg: '33.3% 33.3% 33.3%' }}>
                   <Label>
@@ -551,6 +558,7 @@ const CadastrarUsuario = () => {
                       control={methods.control}
                       render={({ field: { onChange, value } }) => (
                         <Select
+                          isDisabled={!institutionId}
                           options={organizationUnits as IOrganizationUnit[]}
                           onChange={onChange}
                           value={value as any}
@@ -652,6 +660,31 @@ const CadastrarUsuario = () => {
                   </Flex>
                 </Grid>
               </>
+            ) : (
+              <Flex alignItems="center" mt="1rem" ml="1rem">
+                <Controller
+                  name="is_active"
+                  control={methods.control}
+                  defaultValue={false}
+                  render={({ field: { onChange, value } }) => (
+                    <Switch
+                      onChange={onChange}
+                      checked={value}
+                      className="react-switch"
+                    />
+                  )}
+                />
+                <label>
+                  <Text
+                    fontSize="0.9rem"
+                    fontWeight="600"
+                    color="#353D49"
+                    ml="1rem"
+                  >
+                    {checked ? 'Ativado' : 'Desativado'}
+                  </Text>
+                </label>
+              </Flex>
             )}
           </Div>
 
@@ -685,7 +718,7 @@ const CadastrarUsuario = () => {
                       type="button"
                       // textAlign="left"
                       name="superUser"
-                      value="Administrador"
+                      value="Atendente"
                       fontSize={{ lg: '16px', xsm: '11px', xxsm: '11px' }}
                       width="76.5%"
                       height="85px"
@@ -701,7 +734,7 @@ const CadastrarUsuario = () => {
                         })
                       }
                     >
-                      Administrador
+                      Atendente
                     </DefaultButton>
                   </Label>
                 </Div>
@@ -716,7 +749,7 @@ const CadastrarUsuario = () => {
                       type="button"
                       // textAlign="left"
                       name="clerk"
-                      value="Atendente"
+                      value="Usuário"
                       fontSize={{ lg: '16px', xsm: '11px', xxsm: '11px' }}
                       width="76.5%"
                       height="85px"
@@ -733,7 +766,7 @@ const CadastrarUsuario = () => {
                         })
                       }
                     >
-                      Atendente
+                      Usuário
                     </DefaultButton>
                   </Label>
                 </Div>

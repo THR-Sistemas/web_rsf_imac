@@ -742,8 +742,8 @@ const Institution = () => {
                         height="2rem"
                         bg={
                           institution?.is_active
-                            ? 'dark-primary-200'
-                            : 'blue-positive'
+                            ? 'blue-positive'
+                            : 'dark-primary-200'
                         }
                         border="0px"
                         borderRadius="1rem"
@@ -753,7 +753,7 @@ const Institution = () => {
                         }}
                       >
                         <Text color="white" fontSize="0.9rem">
-                          {!institution.is_active ? 'Ativo' : 'Inativo'}
+                          {institution.is_active ? 'Ativo' : 'Inativo'}
                         </Text>
                       </DefaultButton>
                     </Div>
