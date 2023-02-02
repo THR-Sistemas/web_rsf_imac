@@ -1,7 +1,16 @@
 import { getAxios } from 'hooks/useAxios';
 import { ENDPOINTS } from 'services/endpoints';
+import { IOrganizationUnit } from 'types/OrganizationUnit';
 import { IPaginate } from 'types/Pagination';
-import User from 'types/User';
+import User, { IRegisterUser } from 'types/User';
+
+export interface IUserOrganizationalUnit {
+  id: string;
+
+  organization_unit: IOrganizationUnit;
+
+  user: number;
+}
 
 export interface IUserPut {
   name?: string;
@@ -15,9 +24,15 @@ export interface IUserPut {
   is_active?: boolean;
 }
 
-interface IGetAllUsersQuery {
+export interface IGetAllUsersQuery {
   limit?: number;
   offset?: number;
+  username?: string;
+  institution__corporate_name?: string;
+  user_organization_units__organization_unit__name?: string;
+  ordering?: string;
+  name?: string;
+  is_active?: boolean | null;
 }
 
 export interface IRedefinePasswordBody {
@@ -52,7 +67,7 @@ export const getAllUsers = async (query: IGetAllUsersQuery) => {
 export const getUserById = async (id: string) => {
   const usersApi = getAxios();
 
-  const response = await usersApi.get<Partial<User>>(ENDPOINTS.getUserById(id));
+  const response = await usersApi.get<User>(ENDPOINTS.getUserById(id));
 
   return response.data;
 };
@@ -79,6 +94,31 @@ export const newUser = async (userBody: Partial<User>) => {
   return response.data;
 };
 
+export const registerUser = async (userBody: Partial<IRegisterUser>) => {
+  const usersApi = getAxios();
+
+  const response = await usersApi.post<Partial<IRegisterUser>>(
+    ENDPOINTS.users,
+    userBody,
+  );
+
+  return response.data;
+};
+
+export const putNewUser = async (
+  username: string,
+  dataToChange: Partial<IRegisterUser>,
+) => {
+  const usersApi = getAxios();
+
+  const response = await usersApi.put<Partial<IRegisterUser>>(
+    ENDPOINTS.putUser(username),
+    dataToChange,
+  );
+
+  return response.data;
+};
+
 export const redefineUserPassword = async (userBody: IRedefinePasswordBody) => {
   const usersApi = getAxios();
 
@@ -98,6 +138,16 @@ export const resetPasswordConfirm = async (
   const response = await usersApi.post<IResetPasswordConfirmBody>(
     ENDPOINTS.resetPasswordConfirm,
     userBody,
+  );
+
+  return response.data;
+};
+
+export const getUserOrganizationById = async (organizationUnitId: string) => {
+  const organizationUnitApi = getAxios();
+
+  const response = await organizationUnitApi.get<IOrganizationUnit[]>(
+    ENDPOINTS.userOrganizationsById(organizationUnitId),
   );
 
   return response.data;

@@ -9,7 +9,7 @@ border: 1px solid #DCDCDC;
 height: 85px;
 font-weight: 700;
 line-height: 24px;
-color: #CED4DB;
+/* color: #CED4DB; */
 
 `;
 

@@ -13,6 +13,10 @@ import {
   JustifyContentProps,
   AlignItemsProps,
   justifyContent,
+  PositionProps,
+  position,
+  fontWeight,
+  FontWeightProps,
 } from 'styled-system';
 
 const Buttom = styled.button<
@@ -22,6 +26,8 @@ const Buttom = styled.button<
     SpaceProps &
     BorderProps &
     JustifyContentProps &
+    PositionProps &
+    FontWeightProps &
     AlignItemsProps
 >`
 ${layout}
@@ -29,7 +35,9 @@ ${border}
 ${space}
 ${color}
 ${fontSize}
+${fontWeight}
 ${justifyContent}
+${position}
 `;
 
 export default Buttom;

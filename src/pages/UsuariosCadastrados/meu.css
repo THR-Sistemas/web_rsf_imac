@@ -5,7 +5,7 @@
   color: rgb(255, 255, 255);
 }
 
-#DivSelectPerfil:hover {
+.DivSelectPerfil:hover {
   transition: 0.5s;
   opacity: 1;
   font-weight: bolder;
@@ -16,9 +16,11 @@
   background-position: 5%;
   background-color: #909aaa;
   padding-left: 5rem;
+  text-align: left;
+  font-weight: bolder;
 }
 
-#DivSelectPerfil:active {
+.DivSelectPerfil:active {
   transition: 0.5s;
   opacity: 1;
   font-weight: bolder;
@@ -29,27 +31,21 @@
   background-position: 5%;
   background-color: #909aaa;
   padding-left: 5rem;
+  text-align: left;
 }
 
-#DivSelectPerfil {
+.DivSelectPerfil {
   background: url('../../images/Icons/usuarioSelect.png') no-repeat left / 3em;
   background-size: 3rem;
   background-position: 5%;
   padding-left: 6rem;
   background-color: #ecedf1;
   color: #444f5e;
+  text-align: left;
+  font-weight: bolder;
 }
 
-#DivdetalhestPerfil,
-#DivdetalhestPerfil2 {
-  background: url('../../images/Icons/usuarioSelect.png') no-repeat left / 3em;
-  background-size: 3rem;
-  background-position: 5%;
-  padding-left: 6rem;
-  background-color: #ecedf1;
-}
-
-#DivdetalhestPerfilSelected {
+.DivdetalhestPerfilSelected {
   background: url('../../images/Icons/UsuarioSelectGreeen.png') no-repeat left /
     3em;
   background-size: 3rem;
@@ -57,6 +53,8 @@
   background-color: #d6df24;
   padding-left: 6rem;
   color: #006424;
+  text-align: left;
+  font-weight: bolder;
 }
 
 #DivPicIcon {
@@ -88,7 +86,12 @@
   left: 0.25rem;
   padding-right: 0.75rem;
   padding-left: 0.75rem;
-  background: linear-gradient(90deg, rgba(2,0,36,1) 0%, rgba(251,251,252,1) 0%, rgba(255,255,255,1) 100%);
+  background: linear-gradient(
+    90deg,
+    rgba(2, 0, 36, 1) 0%,
+    rgba(251, 251, 252, 1) 0%,
+    rgba(255, 255, 255, 1) 100%
+  );
 }
 
 .form {
@@ -99,6 +102,13 @@
   align-items: center;
 }
 
-/* .bordaPerfil {
-  z-index: 100;
-} */
+.shadow {
+  box-shadow: 0px 0px 9px 4px rgba(0, 0, 0, 0.21);
+}
+
+.formFilter {
+  z-index: 1000 !important;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}

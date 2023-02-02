@@ -311,6 +311,12 @@ input[type='checkbox']:checked {
   }
 }
 
+@media screen and (max-height: 800px) {
+  .logoImac {
+    width: 10rem;
+  }
+}
+
 @media screen and (max-width: 300px) {
   .logoImac {
     width: 8rem;
