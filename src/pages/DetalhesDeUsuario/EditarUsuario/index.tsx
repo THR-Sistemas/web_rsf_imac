@@ -190,7 +190,7 @@ const UsuariosCadastrados = () => {
     IPaginate<InstitutionProps>
   >(
     ['getAllInstitutions'],
-    () => getAllInstitutions({ limit: 999, offset: 0, is_active: false }),
+    () => getAllInstitutions({ limit: 999, offset: 0, is_active: true }),
     {
       onSuccess: (data) => {
         setInstitutions(
