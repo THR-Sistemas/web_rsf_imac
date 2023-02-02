@@ -52,7 +52,6 @@ interface IUserForm {
   birthDate: string;
   phone: string;
   email: string;
-  user: string;
   registration: string;
 
   position: FormSelectOption;
@@ -118,7 +117,7 @@ const UsuariosCadastrados = () => {
     IPaginate<InstitutionProps>
   >(
     ['getAllInstitutions'],
-    () => getAllInstitutions({ limit: 999, offset: 0 }),
+    () => getAllInstitutions({ limit: 999, offset: 0, is_active: false }),
     {
       onSuccess: (data) => {
         setInstitutions(
@@ -177,57 +176,70 @@ const UsuariosCadastrados = () => {
       .string()
       .email('Digite um Email válido')
       .required('Campo obrigatório.'),
-    user: yup.string().required('Campo obrigatório.'),
-    registration: yup.string().required('Campo obrigatório.'),
-    position: yup.object().test({
-      message: 'Ao menos uma opção precisa ser escolhida',
-      test: (value) => !!value,
+    registration: yup.string().when('permissions.superUser', {
+      is: true,
+      then: yup.string().required('Campo obrigatório.'),
     }),
-    institution: yup.object().test({
-      message: 'Ao menos uma opção precisa ser escolhida',
-      test: (value) => !!value,
-    }),
-    organizationUnit: yup
-      .array()
-      .nullable()
-      .test({
+    position: yup.object().when('permissions.superUser', {
+      is: true,
+      then: yup.object().test({
         message: 'Ao menos uma opção precisa ser escolhida',
         test: (value) => !!value,
       }),
-    function: yup.object().test({
-      message: 'Ao menos uma opção precisa ser escolhida',
-      test: (value) => !!value,
     }),
-    firstPeriod: yup.string().required('Campo obrigatório.'),
-    finalPeriod: yup.string().required('Campo obrigatório.'),
+
+    institution: yup.object().when('permissions.superUser', {
+      is: true,
+      then: yup.object().test({
+        message: 'Ao menos uma opção precisa ser escolhida',
+        test: (value) => !!value,
+      }),
+    }),
+    organizationUnit: yup.array().when('permissions.superUser', {
+      is: true,
+      then: yup.array().test({
+        message: 'Ao menos uma opção precisa ser escolhida',
+        test: (value) => !!value,
+      }),
+    }),
+    function: yup.object().when('permissions.superUser', {
+      is: true,
+      then: yup.object().test({
+        message: 'Ao menos uma opção precisa ser escolhida',
+        test: (value) => !!value,
+      }),
+    }),
+    firstPeriod: yup.string().when('permissions.superUser', {
+      is: true,
+      then: yup.string().required('Campo obrigatório.'),
+    }),
+    finalPeriod: yup.string().when('permissions.superUser', {
+      is: true,
+      then: yup.string().required('Campo obrigatório.'),
+    }),
 
     permissions: yup.object().required('Campo obrigatório.'),
-    is_active: yup.boolean().required('Campo obrigatório.'),
+    is_active: yup.boolean().when('permissions.superUser', {
+      is: true,
+      then: yup.boolean().required('Campo obrigatório.'),
+    }),
   });
-
   const methods = useForm<IUserForm>({
     resolver: yupResolver(rules),
   });
-
-  // const userRole = methods.watch('user');
 
   const onSubmit = async (data: IUserForm) => {
     const cnpjCpfUnmasked = unmaskValue(methods.getValues('cpfCnpj')!);
     const rgUnmasked = unmaskValue(methods.getValues('rg')!);
     const phoneUnmasked = unmaskValue(methods.getValues('phone')!);
 
-    const organizationFormatted = data.organizationUnit.map(
-      (org: IOrganizationUnit) => {
-        return {
-          organization_unit: org.id,
-        };
-      },
-    );
-
-    console.log(data.organizationUnit);
-    console.log(organizationFormatted);
-
-    const isActive = data?.is_active ? false : true;
+    const organizationFormatted = data.organizationUnit
+      ? data.organizationUnit.map((org: IOrganizationUnit) => {
+          return {
+            organization_unit: org.id,
+          };
+        })
+      : undefined;
 
     const formattedDataForApi = {
       username: cnpjCpfUnmasked,
@@ -244,11 +256,9 @@ const UsuariosCadastrados = () => {
       function: data?.function?.id,
       firstPeriod: data.firstPeriod,
       finalPeriod: data.finalPeriod,
-      // is_superuser: data.user === 'superuser',
-      is_active: isActive,
+      is_superuser: data.permissions.superUser,
+      is_active: data?.is_active,
     };
-
-    console.log(formattedDataForApi);
 
     putUserMutation(formattedDataForApi);
   };
@@ -294,14 +304,22 @@ const UsuariosCadastrados = () => {
     methods.setValue('birthDate', user.birth_date!);
     methods.setValue('email', user.email!);
     methods.setValue('name', user.name!);
-    // methods.setValue(
-    //   'user',
-    //   user?.is_staff
-    //     ? 'staff'
-    //     : user?.is_superuser
-    //     ? 'superuser'
-    //     : 'user',
-    // );
+    methods.setValue(
+      'permissions',
+      user?.is_superuser
+        ? {
+            superUser: true,
+            clerk: false,
+            user: false,
+            technician: false,
+          }
+        : {
+            superUser: false,
+            clerk: true,
+            user: false,
+            technician: false,
+          },
+    );
     methods.setValue('rg', user.identity_document!);
 
     methods.setValue('registration', user.registration!);
@@ -497,7 +515,7 @@ const UsuariosCadastrados = () => {
                 />
               </Label>
             </Grid>
-            <Grid gridTemplateColumns={{ lg: '66.6% 33.3%' }}>
+            <Grid gridTemplateColumns={{ lg: '100%' }}>
               <Label>
                 <Text fontSize="0.9rem" fontWeight="600" color="#353D49">
                   E-mail
@@ -511,198 +529,189 @@ const UsuariosCadastrados = () => {
                   errors={methods.formState.errors?.email}
                 />
               </Label>
-              <Label>
-                <Text fontSize="0.9rem" fontWeight="600" color="#353D49">
-                  Usuário
-                </Text>
-                <FormInput
-                  type="text"
-                  width="100%"
-                  label=""
-                  register={methods.register}
-                  validationName="user"
-                  errors={methods.formState.errors?.user}
-                />
-              </Label>
             </Grid>
-            <Grid gridTemplateColumns={{ lg: '33.3% 33.3% 33.3%' }}>
-              <Label>
-                <Text fontSize="0.9rem" fontWeight="600" color="#353D49">
-                  Matrícula
-                </Text>
-                <FormInput
-                  type="text"
-                  label=""
-                  register={methods.register}
-                  validationName="registration"
-                  errors={methods.formState.errors?.registration}
-                  width="100%"
-                />
-              </Label>
-              <Label>
-                <Text fontSize="0.9rem" fontWeight="600" color="#353D49">
-                  Cargo
-                </Text>
-                <FormSelect
-                  label=""
-                  options={positions as FormSelectOption[]}
-                  defaultValue={
-                    userData
-                      ? {
-                          ...userData.position,
-                          label: userData?.position?.name || '',
-                        }
-                      : undefined
-                  }
-                  formContext={methods}
-                  validationName="position"
-                  errors={methods.formState.errors?.position}
-                />
-              </Label>
-              <Label>
-                <Text
-                  fontSize="0.9rem"
-                  fontWeight="600"
-                  color="#353D49"
-                  mt={{ xsm: '1.1rem', sm: '0', md: '0' }}
-                >
-                  Instituição
-                </Text>
-                <FormSelect
-                  label=""
-                  options={institutions as FormSelectOption[]}
-                  defaultValue={
-                    userData
-                      ? {
-                          ...userData.institution,
-                          label: userData?.institution?.label || '',
-                        }
-                      : undefined
-                  }
-                  formContext={methods}
-                  validationName="institution"
-                  errors={methods.formState.errors?.institution}
-                />
-              </Label>
-            </Grid>
-            <Grid gridTemplateColumns={{ lg: '66.6% 33.3%' }}>
-              <Label>
-                <Text fontSize="0.9rem" fontWeight="600" color="#353D49">
-                  Unidade Organizacional
-                </Text>
-                <Controller
-                  name="organizationUnit"
-                  control={methods.control}
-                  render={({ field: { onChange, value } }) => (
-                    <Select
-                      options={organizationUnits}
-                      onChange={onChange}
-                      value={value}
-                      isMulti
-                      className="basic-multi-select"
-                      classNamePrefix="select"
-                      styles={{
-                        control: (baseStyles) => ({
-                          ...baseStyles,
-                          height: '3rem',
-                          border: '1px solid #DCDCDC',
-                          borderRadius: '0.6rem',
-                          pl: '1rem',
-                          fontSize: '1rem',
-                        }),
-                      }}
-                    />
-                  )}
-                />
-
-                <ErrorMessage
-                  errors={methods.formState.errors}
-                  name="organizationUnit"
-                  render={({ message }) => (
-                    <Text
-                      fontSize="1rem"
-                      fontWeight="500"
-                      textAlign="left"
-                      color="red-negative"
-                    >
-                      {message}
+            {permissions?.superUser && (
+              <>
+                <Grid gridTemplateColumns={{ lg: '33.3% 33.3% 33.3%' }}>
+                  <Label>
+                    <Text fontSize="0.9rem" fontWeight="600" color="#353D49">
+                      Matrícula
                     </Text>
-                  )}
-                />
-              </Label>
-              <Label>
-                <Text fontSize="0.9rem" fontWeight="600" color="#353D49">
-                  Função
-                </Text>
-                <FormSelect
-                  label=""
-                  options={functions as FormSelectOption[]}
-                  defaultValue={
-                    userData
-                      ? {
-                          ...userData.function,
-                          label: userData?.function?.name,
-                        }
-                      : undefined
-                  }
-                  formContext={methods}
-                  validationName="function"
-                  errors={methods.formState.errors?.function}
-                />
-              </Label>
-            </Grid>
-            <Grid gridTemplateColumns={{ lg: '33.3% 33.3% 33.3%' }}>
-              <Label>
-                <Text fontSize="0.9rem" fontWeight="600" color="#353D49">
-                  Período Inicial
-                </Text>
-                <FormInput
-                  type="date"
-                  label=""
-                  register={methods.register}
-                  validationName="firstPeriod"
-                  errors={methods.formState.errors?.firstPeriod}
-                  width="100%"
-                />
-              </Label>
-              <Label>
-                <Text fontSize="0.9rem" fontWeight="600" color="#353D49">
-                  Período Final
-                </Text>
-                <FormInput
-                  type="date"
-                  width="100%"
-                  label={''}
-                  register={methods.register}
-                  validationName="finalPeriod"
-                  errors={methods.formState.errors?.finalPeriod}
-                />
-              </Label>
-              <Flex alignItems="center" mt="1rem" ml="1rem">
-                <Controller
-                  name="is_active"
-                  control={methods.control}
-                  defaultValue={false}
-                  render={({ field: { onChange, value } }) => (
-                    <Switch
-                      onChange={onChange}
-                      checked={value}
-                      className="react-switch"
+                    <FormInput
+                      type="text"
+                      label=""
+                      register={methods.register}
+                      validationName="registration"
+                      errors={methods.formState.errors?.registration}
+                      width="100%"
                     />
-                  )}
-                />
-                <label>
-                  <Text
-                    fontSize="0.9rem"
-                    fontWeight="600"
-                    color="#353D49"
-                    ml="1rem"
-                  >
-                    {checked ? 'Ativado' : 'Desativado'}
-                  </Text>
-                </label>
-              </Flex>
-            </Grid>
+                  </Label>
+                  <Label>
+                    <Text fontSize="0.9rem" fontWeight="600" color="#353D49">
+                      Cargo
+                    </Text>
+                    <FormSelect
+                      label=""
+                      options={positions as FormSelectOption[]}
+                      defaultValue={
+                        userData
+                          ? {
+                              ...userData.position,
+                              label: userData?.position?.name || '',
+                            }
+                          : undefined
+                      }
+                      formContext={methods}
+                      validationName="position"
+                      errors={methods.formState.errors?.position}
+                    />
+                  </Label>
+                  <Label>
+                    <Text
+                      fontSize="0.9rem"
+                      fontWeight="600"
+                      color="#353D49"
+                      mt={{ xsm: '1.1rem', sm: '0', md: '0' }}
+                    >
+                      Instituição
+                    </Text>
+                    <FormSelect
+                      label=""
+                      options={institutions as FormSelectOption[]}
+                      defaultValue={
+                        userData
+                          ? {
+                              ...userData.institution,
+                              label: userData?.institution?.label || '',
+                            }
+                          : undefined
+                      }
+                      formContext={methods}
+                      validationName="institution"
+                      errors={methods.formState.errors?.institution}
+                    />
+                  </Label>
+                </Grid>
+                <Grid gridTemplateColumns={{ lg: '66.6% 33.3%' }}>
+                  <Label>
+                    <Text fontSize="0.9rem" fontWeight="600" color="#353D49">
+                      Unidade Organizacional
+                    </Text>
+                    <Controller
+                      name="organizationUnit"
+                      control={methods.control}
+                      render={({ field: { onChange, value } }) => (
+                        <Select
+                          options={organizationUnits}
+                          onChange={onChange}
+                          value={value}
+                          isMulti
+                          className="basic-multi-select"
+                          classNamePrefix="select"
+                          styles={{
+                            control: (baseStyles) => ({
+                              ...baseStyles,
+                              height: '3rem',
+                              border: '1px solid #DCDCDC',
+                              borderRadius: '0.6rem',
+                              pl: '1rem',
+                              fontSize: '1rem',
+                            }),
+                          }}
+                        />
+                      )}
+                    />
+
+                    <ErrorMessage
+                      errors={methods.formState.errors}
+                      name="organizationUnit"
+                      render={({ message }) => (
+                        <Text
+                          fontSize="1rem"
+                          fontWeight="500"
+                          textAlign="left"
+                          color="red-negative"
+                        >
+                          {message}
+                        </Text>
+                      )}
+                    />
+                  </Label>
+                  <Label>
+                    <Text fontSize="0.9rem" fontWeight="600" color="#353D49">
+                      Função
+                    </Text>
+                    <FormSelect
+                      label=""
+                      options={functions as FormSelectOption[]}
+                      defaultValue={
+                        userData
+                          ? {
+                              ...userData.function,
+                              label: userData?.function?.name,
+                            }
+                          : undefined
+                      }
+                      formContext={methods}
+                      validationName="function"
+                      errors={methods.formState.errors?.function}
+                    />
+                  </Label>
+                </Grid>
+                <Grid gridTemplateColumns={{ lg: '33.3% 33.3% 33.3%' }}>
+                  <Label>
+                    <Text fontSize="0.9rem" fontWeight="600" color="#353D49">
+                      Período Inicial
+                    </Text>
+                    <FormInput
+                      type="date"
+                      label=""
+                      register={methods.register}
+                      validationName="firstPeriod"
+                      errors={methods.formState.errors?.firstPeriod}
+                      width="100%"
+                    />
+                  </Label>
+                  <Label>
+                    <Text fontSize="0.9rem" fontWeight="600" color="#353D49">
+                      Período Final
+                    </Text>
+                    <FormInput
+                      type="date"
+                      width="100%"
+                      label={''}
+                      register={methods.register}
+                      validationName="finalPeriod"
+                      errors={methods.formState.errors?.finalPeriod}
+                    />
+                  </Label>
+                  <Flex alignItems="center" mt="1rem" ml="1rem">
+                    <Controller
+                      name="is_active"
+                      control={methods.control}
+                      defaultValue={false}
+                      render={({ field: { onChange, value } }) => (
+                        <Switch
+                          onChange={onChange}
+                          checked={value}
+                          className="react-switch"
+                        />
+                      )}
+                    />
+                    <label>
+                      <Text
+                        fontSize="0.9rem"
+                        fontWeight="600"
+                        color="#353D49"
+                        ml="1rem"
+                      >
+                        {checked ? 'Ativado' : 'Desativado'}
+                      </Text>
+                    </label>
+                  </Flex>
+                </Grid>
+              </>
+            )}
           </Div>
 
           <Flex
@@ -728,7 +737,7 @@ const UsuariosCadastrados = () => {
                   <Label>
                     <DefaultButton
                       className={
-                        permissions?.superUser
+                        permissions?.superUser && !permissions?.clerk
                           ? 'DivdetalhestPerfilSelected'
                           : 'DivSelectPerfil'
                       }
@@ -743,8 +752,11 @@ const UsuariosCadastrados = () => {
                       borderRadius="8px"
                       onClick={() =>
                         methods.setValue('permissions', {
-                          ...permissions,
+                          // ...permissions,
                           superUser: !permissions?.superUser,
+                          clerk: false,
+                          user: false,
+                          technician: false,
                         })
                       }
                     >
@@ -756,7 +768,7 @@ const UsuariosCadastrados = () => {
                   <Label>
                     <DefaultButton
                       className={
-                        permissions?.clerk
+                        permissions?.clerk && !permissions?.superUser
                           ? 'DivdetalhestPerfilSelected'
                           : 'DivSelectPerfil'
                       }
@@ -772,68 +784,15 @@ const UsuariosCadastrados = () => {
                       box-sizing="border-box"
                       onClick={() =>
                         methods.setValue('permissions', {
-                          ...permissions,
+                          // ...permissions,
                           clerk: !permissions?.clerk,
+                          user: false,
+                          superUser: false,
+                          technician: false,
                         })
                       }
                     >
                       Atendente
-                    </DefaultButton>
-                  </Label>
-                </Div>
-                <Div>
-                  <Label>
-                    <DefaultButton
-                      className={
-                        permissions?.user
-                          ? 'DivdetalhestPerfilSelected'
-                          : 'DivSelectPerfil'
-                      }
-                      type="button"
-                      // textAlign="left"
-                      name="user"
-                      value="Usuário"
-                      fontSize={{ lg: '16px', xsm: '11px', xxsm: '11px' }}
-                      width="76.5%"
-                      height="85px"
-                      border="0"
-                      borderRadius="8px"
-                      onClick={() =>
-                        methods.setValue('permissions', {
-                          ...permissions,
-                          user: !permissions?.user,
-                        })
-                      }
-                    >
-                      Usuário
-                    </DefaultButton>
-                  </Label>
-                </Div>
-                <Div>
-                  <Label>
-                    <DefaultButton
-                      className={
-                        permissions?.technician
-                          ? 'DivdetalhestPerfilSelected'
-                          : 'DivSelectPerfil'
-                      }
-                      type="button"
-                      // textAlign="left"
-                      name="technician"
-                      value="Técnico"
-                      fontSize={{ lg: '16px', xsm: '11px', xxsm: '11px' }}
-                      width="76.5%"
-                      height="85px"
-                      border="0"
-                      borderRadius="8px"
-                      onClick={() =>
-                        methods.setValue('permissions', {
-                          ...permissions,
-                          technician: !permissions?.technician,
-                        })
-                      }
-                    >
-                      Técnico
                     </DefaultButton>
                   </Label>
                 </Div>

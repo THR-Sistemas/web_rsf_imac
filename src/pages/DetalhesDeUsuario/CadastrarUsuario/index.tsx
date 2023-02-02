@@ -6,13 +6,9 @@ import Grid from '../../../components/styled/Containers/Grid';
 import Button from '../../../components/Buttons/DefaultButton';
 import Label from '../../../components/styled/Containers/Labels/index';
 import { Link } from 'react-router-dom';
-// import InputSelect from '../../../components/styled/Inputs/InputSelect/InputSelect';
-// import picIcon from '../../../images/Icons/pickIcon.svg';
-
 import { AxiosError } from 'axios';
 import DefaultButtonBlack from 'components/Buttons/DefaultButtonBlack';
 // import SearchBar from 'components/SearchBar';
-// import Img from 'components/styled/Images/Img';
 import * as yup from 'yup';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { useForm, Controller } from 'react-hook-form';
@@ -56,7 +52,6 @@ interface IUserForm {
   phone: string;
   email: string;
   password: string;
-  user: string;
   registration: string;
 
   position: FormSelectOption | ISupportTable;
@@ -101,7 +96,7 @@ const CadastrarUsuario = () => {
     IPaginate<InstitutionProps>
   >(
     ['getAllInstitutions'],
-    () => getAllInstitutions({ limit: 999, offset: 0 }),
+    () => getAllInstitutions({ limit: 999, offset: 0, is_active: false }),
     {
       onSuccess: (data) => {
         setInstitutions(
@@ -181,32 +176,53 @@ const CadastrarUsuario = () => {
       .email('Digite um Email válido')
       .required('Campo obrigatório.'),
     password: yup.string().required('Campo obrigatório.'),
-    user: yup.string().required('Campo obrigatório.'),
-    registration: yup.string().required('Campo obrigatório.'),
-    position: yup.object().test({
-      message: 'Ao menos uma opção precisa ser escolhida',
-      test: (value) => !!value,
+    registration: yup.string().when('permissions.superUser', {
+      is: true,
+      then: yup.string().required('Campo obrigatório.'),
     }),
-    institution: yup.object().test({
-      message: 'Ao menos uma opção precisa ser escolhida',
-      test: (value) => !!value,
-    }),
-    organizationUnit: yup
-      .array()
-      .nullable()
-      .test({
+    position: yup.object().when('permissions.superUser', {
+      is: true,
+      then: yup.object().test({
         message: 'Ao menos uma opção precisa ser escolhida',
         test: (value) => !!value,
       }),
-    function: yup.object().test({
-      message: 'Ao menos uma opção precisa ser escolhida',
-      test: (value) => !!value,
     }),
-    firstPeriod: yup.string().required('Campo obrigatório.'),
-    finalPeriod: yup.string().required('Campo obrigatório.'),
+
+    institution: yup.object().when('permissions.superUser', {
+      is: true,
+      then: yup.object().test({
+        message: 'Ao menos uma opção precisa ser escolhida',
+        test: (value) => !!value,
+      }),
+    }),
+    organizationUnit: yup.array().when('permissions.superUser', {
+      is: true,
+      then: yup.array().test({
+        message: 'Ao menos uma opção precisa ser escolhida',
+        test: (value) => !!value,
+      }),
+    }),
+    function: yup.object().when('permissions.superUser', {
+      is: true,
+      then: yup.object().test({
+        message: 'Ao menos uma opção precisa ser escolhida',
+        test: (value) => !!value,
+      }),
+    }),
+    firstPeriod: yup.string().when('permissions.superUser', {
+      is: true,
+      then: yup.string().required('Campo obrigatório.'),
+    }),
+    finalPeriod: yup.string().when('permissions.superUser', {
+      is: true,
+      then: yup.string().required('Campo obrigatório.'),
+    }),
 
     permissions: yup.object().required('Campo obrigatório.'),
-    is_active: yup.boolean().required('Campo obrigatório.'),
+    is_active: yup.boolean().when('permissions.superUser', {
+      is: true,
+      then: yup.boolean().required('Campo obrigatório.'),
+    }),
   });
 
   const methods = useForm<IUserForm>({
@@ -218,15 +234,13 @@ const CadastrarUsuario = () => {
     const rgUnmasked = unmaskValue(data.rg);
     const numberUnmasked = unmaskValue(data.phone);
 
-    const organizationFormatted = data.organizationUnit.map(
-      (org: IOrganizationUnit) => {
-        return {
-          organization_unit: org.id,
-        };
-      },
-    );
-
-    console.log(data.permissions);
+    const organizationFormatted = data.organizationUnit
+      ? data.organizationUnit.map((org: IOrganizationUnit) => {
+          return {
+            organization_unit: org.id,
+          };
+        })
+      : undefined;
 
     const dataCreation = {
       username: cnpjCpfUnmasked,
@@ -243,7 +257,7 @@ const CadastrarUsuario = () => {
       function: data?.function?.id,
       firstPeriod: data.firstPeriod,
       finalPeriod: data.finalPeriod,
-      is_superuser: data.user === 'superuser',
+      is_superuser: data.permissions.superUser,
       is_active: data.is_active,
     };
 
@@ -283,9 +297,7 @@ const CadastrarUsuario = () => {
   );
 
   const permissions = methods.watch('permissions');
-  console.log(permissions);
   const checked = methods.watch('is_active');
-  // const userRole = methods.watch('user');
 
   return (
     <Flex
@@ -467,21 +479,6 @@ const CadastrarUsuario = () => {
                   register={methods.register}
                   validationName="password"
                   errors={methods.formState.errors?.password}
-                />
-              </Label>
-            </Grid>
-            <Grid gridTemplateColumns="100%">
-              <Label>
-                <Text fontSize="0.9rem" fontWeight="600" color="#353D49">
-                  Usuário
-                </Text>
-                <FormInput
-                  type="text"
-                  width="100%"
-                  label=""
-                  register={methods.register}
-                  validationName="user"
-                  errors={methods.formState.errors?.user}
                 />
               </Label>
             </Grid>
@@ -669,7 +666,7 @@ const CadastrarUsuario = () => {
                   <Label>
                     <DefaultButton
                       className={
-                        permissions?.superUser
+                        permissions?.superUser && !permissions?.clerk
                           ? 'DivdetalhestPerfilSelected'
                           : 'DivSelectPerfil'
                       }
@@ -684,8 +681,11 @@ const CadastrarUsuario = () => {
                       borderRadius="8px"
                       onClick={() =>
                         methods.setValue('permissions', {
-                          ...permissions,
+                          // ...permissions,
                           superUser: !permissions?.superUser,
+                          clerk: false,
+                          user: false,
+                          technician: false,
                         })
                       }
                     >
@@ -697,7 +697,7 @@ const CadastrarUsuario = () => {
                   <Label>
                     <DefaultButton
                       className={
-                        permissions?.clerk
+                        permissions?.clerk && !permissions?.superUser
                           ? 'DivdetalhestPerfilSelected'
                           : 'DivSelectPerfil'
                       }
@@ -713,8 +713,11 @@ const CadastrarUsuario = () => {
                       box-sizing="border-box"
                       onClick={() =>
                         methods.setValue('permissions', {
-                          ...permissions,
+                          // ...permissions,
                           clerk: !permissions?.clerk,
+                          user: false,
+                          superUser: false,
+                          technician: false,
                         })
                       }
                     >
@@ -724,134 +727,6 @@ const CadastrarUsuario = () => {
                 </Div>
               </Grid>
             </Div>
-            {/* <Div className="bordaPerfil">
-              <Text
-                as="span"
-                fontSize="0.9rem"
-                fontWeight="600"
-                color="#353D49"
-                marginLeft="4%"
-                marginTop="2%"
-                className="textPerfil"
-              >
-                Perfil do usuário
-              </Text>
-              <Grid gridTemplateColumns="130%">
-                <Div>
-                  <Label>
-                    <DefaultButton
-                      className={
-                        permissions?.superUser
-                          ? 'DivdetalhestPerfilSelected'
-                          : 'DivSelectPerfil'
-                      }
-                      type="button"
-                      // textAlign="left"
-                      name="superUser"
-                      value="Administrador"
-                      fontSize={{ lg: '16px', xsm: '11px', xxsm: '11px' }}
-                      width="76.5%"
-                      height="85px"
-                      border="0"
-                      borderRadius="8px"
-                      onClick={() =>
-                        methods.setValue('permissions', {
-                          ...permissions,
-                          superUser: !permissions?.superUser,
-                        })
-                      }
-                    >
-                      Administrador
-                    </DefaultButton>
-                  </Label>
-                </Div>
-                <Div>
-                  <Label>
-                    <DefaultButton
-                      className={
-                        permissions?.clerk
-                          ? 'DivdetalhestPerfilSelected'
-                          : 'DivSelectPerfil'
-                      }
-                      type="button"
-                      // textAlign="left"
-                      name="clerk"
-                      value="Atendente"
-                      fontSize={{ lg: '16px', xsm: '11px', xxsm: '11px' }}
-                      width="76.5%"
-                      height="85px"
-                      border="0"
-                      borderRadius="8px"
-                      box-sizing="border-box"
-                      onClick={() =>
-                        methods.setValue('permissions', {
-                          ...permissions,
-                          clerk: !permissions?.clerk,
-                        })
-                      }
-                    >
-                      Atendente
-                    </DefaultButton>
-                  </Label>
-                </Div>
-                <Div>
-                  <Label>
-                    <DefaultButton
-                      className={
-                        permissions?.user
-                          ? 'DivdetalhestPerfilSelected'
-                          : 'DivSelectPerfil'
-                      }
-                      type="button"
-                      // textAlign="left"
-                      name="user"
-                      value="Usuário"
-                      fontSize={{ lg: '16px', xsm: '11px', xxsm: '11px' }}
-                      width="76.5%"
-                      height="85px"
-                      border="0"
-                      borderRadius="8px"
-                      onClick={() =>
-                        methods.setValue('permissions', {
-                          ...permissions,
-                          user: !permissions?.user,
-                        })
-                      }
-                    >
-                      Usuário
-                    </DefaultButton>
-                  </Label>
-                </Div>
-                <Div>
-                  <Label>
-                    <DefaultButton
-                      className={
-                        permissions?.technician
-                          ? 'DivdetalhestPerfilSelected'
-                          : 'DivSelectPerfil'
-                      }
-                      type="button"
-                      // textAlign="left"
-                      name="technician"
-                      value="Técnico"
-                      fontSize={{ lg: '16px', xsm: '11px', xxsm: '11px' }}
-                      width="76.5%"
-                      height="85px"
-                      border="0"
-                      borderRadius="8px"
-                      onClick={() =>
-                        methods.setValue('permissions', {
-                          ...permissions,
-                          technician: !permissions?.technician,
-                        })
-                      }
-                    >
-                      Técnico
-                    </DefaultButton>
-                  </Label>
-                </Div>
-              </Grid>
-            </Div> */}
           </Flex>
         </FlexGap>
         <Flex

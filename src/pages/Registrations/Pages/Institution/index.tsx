@@ -728,8 +728,8 @@ const Institution = () => {
                       height="2rem"
                       bg={
                         institution?.is_active
-                          ? 'blue-positive'
-                          : 'dark-primary-200'
+                          ? 'dark-primary-200'
+                          : 'blue-positive'
                       }
                       border="0px"
                       borderRadius="1rem"
