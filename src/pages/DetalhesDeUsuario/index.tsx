@@ -101,21 +101,24 @@ const UsuariosCadastrados = () => {
   );
 
   useQuery<
-    IPaginate<IOrganizationUnit>,
+    IPaginate<IOrganizationUnit> | IOrganizationUnit[],
     AxiosError<ResponseErrors>,
-    IPaginate<IOrganizationUnit>
+    IPaginate<IOrganizationUnit> | IOrganizationUnit[]
   >(
-    ['getUserOrganizationUnits'],
+    ['getOrganizationUnits'],
     () => getOrganizationUnits({ limit: 999, offset: 0 }),
     {
       onSuccess: (data) => {
         setOrganizationUnits(
-          data?.results?.map((organizationUnit) => {
-            return {
-              value: organizationUnit,
-              label: organizationUnit.name,
-            };
-          }),
+          (data as IPaginate<IOrganizationUnit>)?.results?.map(
+            (organizationUnit) => {
+              return {
+                value: organizationUnit.id,
+                id: organizationUnit.id,
+                label: organizationUnit.name,
+              };
+            },
+          ),
         );
       },
       onError: (error) => toast.error(parseErrors(error)),

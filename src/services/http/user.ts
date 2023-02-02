@@ -4,7 +4,7 @@ import { IOrganizationUnit } from 'types/OrganizationUnit';
 import { IPaginate } from 'types/Pagination';
 import User, { IRegisterUser } from 'types/User';
 
-export interface IUserOrganizationalUnity {
+export interface IUserOrganizationalUnit {
   id: string;
 
   organization_unit: IOrganizationUnit;
@@ -143,11 +143,11 @@ export const resetPasswordConfirm = async (
   return response.data;
 };
 
-export const getOrganizationById = async (organizationUnitId: string) => {
+export const getUserOrganizationById = async (organizationUnitId: string) => {
   const organizationUnitApi = getAxios();
 
   const response = await organizationUnitApi.get<IOrganizationUnit[]>(
-    ENDPOINTS.organizationById(organizationUnitId),
+    ENDPOINTS.userOrganizationsById(organizationUnitId),
   );
 
   return response.data;

@@ -40,10 +40,11 @@ import { getAllInstitutions } from 'services/http/institution';
 import { InstitutionProps } from 'types/Institution';
 import { IPaginate } from 'types/Pagination';
 import Select from 'react-select';
-import { getOrganizationUnits } from 'services/http/organizationUnit';
+
 import { IOrganizationUnit } from 'types/OrganizationUnit';
 import { LoadingModal } from 'components/LoadingModal';
 import { ISelectOption } from 'types/Select';
+import { getOrganizationUnits } from 'services/http/organizationUnit';
 
 interface IUserForm {
   name: string;
@@ -136,22 +137,24 @@ const UsuariosCadastrados = () => {
   );
 
   useQuery<
-    IPaginate<IOrganizationUnit>,
+    IPaginate<IOrganizationUnit> | IOrganizationUnit[],
     AxiosError<ResponseErrors>,
-    IPaginate<IOrganizationUnit>
+    IPaginate<IOrganizationUnit> | IOrganizationUnit[]
   >(
-    ['getUserOrganizationUnits'],
+    ['getOrganizationUnits'],
     () => getOrganizationUnits({ limit: 999, offset: 0 }),
     {
       onSuccess: (data) => {
         setOrganizationUnits(
-          data?.results?.map((organizationUnit) => {
-            return {
-              value: organizationUnit.id,
-              id: organizationUnit.id,
-              label: organizationUnit.name,
-            };
-          }),
+          (data as IPaginate<IOrganizationUnit>)?.results?.map(
+            (organizationUnit) => {
+              return {
+                value: organizationUnit.id,
+                id: organizationUnit.id,
+                label: organizationUnit.name,
+              };
+            },
+          ),
         );
       },
       onError: (error) => toast.error(parseErrors(error)),
@@ -176,10 +179,13 @@ const UsuariosCadastrados = () => {
       .string()
       .email('Digite um Email válido')
       .required('Campo obrigatório.'),
-    registration: yup.string().when('permissions.superUser', {
-      is: true,
-      then: yup.string().required('Campo obrigatório.'),
-    }),
+    registration: yup
+      .string()
+      .nullable()
+      .when('permissions.superUser', {
+        is: true,
+        then: yup.string().required('Campo obrigatório.'),
+      }),
     position: yup.object().when('permissions.superUser', {
       is: true,
       then: yup.object().test({

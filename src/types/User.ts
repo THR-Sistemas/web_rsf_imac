@@ -1,4 +1,3 @@
-import { IUserOrganizationalUnity } from 'services/http/user';
 import { InstitutionProps } from './Institution';
 import { IOrganizationUnit } from './OrganizationUnit';
 import { ISupportTable } from './SupportTable';
@@ -26,8 +25,6 @@ type User = {
   position: Partial<ISupportTable>;
 
   function: Partial<ISupportTable>;
-
-  user_organization_units: IUserOrganizationalUnity[];
 
   institution: Partial<InstitutionProps>;
   user_organization_units: IUserOrganizationUnit[];
