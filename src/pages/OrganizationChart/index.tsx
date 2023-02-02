@@ -59,10 +59,15 @@ const OrganizationChartPage = () => {
     IPaginate<IOrganizationUnit> | IOrganizationUnit[],
     AxiosError<ResponseErrors>,
     IPaginate<IOrganizationUnit> | IOrganizationUnit[]
-  >(['getOrganizationUnits'], () => getOrganizationUnits({ level: 0 }), {
-    onError: (error) => toast.error(parseErrors(error)),
-    refetchOnMount: 'always',
-  });
+  >(
+    ['getOrganizationUnits', activeIstitution],
+    () =>
+      getOrganizationUnits({ level: 0, institution: activeIstitution?.value }),
+    {
+      onError: (error) => toast.error(parseErrors(error)),
+      refetchOnMount: 'always',
+    },
+  );
 
   const { mutate: getOrganizationUnitChildrenMutation, isLoading } =
     useMutation<
@@ -114,6 +119,7 @@ const OrganizationChartPage = () => {
             onChange={(e) => {
               setOrganizationUnitsDictionary([]);
               setActiveIstitution(e);
+              setIsFirstLevelSelected(false);
             }}
             styles={{ container: (css) => ({ ...css, minWidth: '150px' }) }}
             placeholder="Selecione uma instituição"
@@ -125,6 +131,7 @@ const OrganizationChartPage = () => {
           <Div
             width={(cardWidthInRem + cardGapInRem) * cardsQuant + 'rem'}
             margin="auto"
+            paddingBottom="5rem"
           >
             <Flex mb="1.125rem" key={0} width="100%" alignItems="start">
               <OrganizationUnitCard
@@ -137,6 +144,8 @@ const OrganizationChartPage = () => {
                     : 'background-color: #556275 !important'
                 }
                 onClick={() => {
+                  if (!(firstLevel as IOrganizationUnit[])[0])
+                    return toast.error('Unidade não cadastrada!');
                   getOrganizationUnitChildrenMutation(
                     (firstLevel as IOrganizationUnit[])[0],
                     {
