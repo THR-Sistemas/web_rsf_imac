@@ -155,6 +155,7 @@ const OrganizationChartPage = () => {
             </Flex>
             <OrganizationChart
               organizationUnitsArray={organizationUnitsDictionary}
+              setOrganizationUnitsDictionary={setOrganizationUnitsDictionary}
               firstSelectedCard={firstCardSelected}
               institution={activeIstitution}
               onClick={getOrganizationUnitChildrenMutation}
