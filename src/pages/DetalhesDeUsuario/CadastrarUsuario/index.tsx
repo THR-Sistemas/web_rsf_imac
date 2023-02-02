@@ -175,7 +175,17 @@ const CadastrarUsuario = () => {
       .string()
       .email('Digite um Email válido')
       .required('Campo obrigatório.'),
-    password: yup.string().required('Campo obrigatório.'),
+    password: yup
+      .string()
+      .required('A senha é obrigatória')
+      .min(8, 'A senha deve ter no mínimo 8 caracteres')
+      .matches(/[a-z]/, 'A senha deve conter pelo menos uma letra minúscula')
+      .matches(/[A-Z]/, 'A senha deve conter pelo menos uma letra maiúscula')
+      .matches(/\d/, 'A senha deve conter pelo menos um número')
+      .matches(
+        /[^a-zA-Z\d]/,
+        'A senha deve conter pelo menos um caractere especial',
+      ),
     registration: yup.string().when('permissions.superUser', {
       is: true,
       then: yup.string().required('Campo obrigatório.'),
