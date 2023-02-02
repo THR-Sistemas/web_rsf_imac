@@ -18,6 +18,7 @@ export interface IUserPut {
 interface IGetAllInstitutionQuery {
   limit?: number;
   offset?: number;
+  is_active?: boolean;
 }
 
 export const getAllInstitutions = async (query: IGetAllInstitutionQuery) => {

@@ -1,5 +1,5 @@
 export interface ISelectOption {
-  value: string | number;
+  value: any;
   label: string;
   color?: string;
   isFixed?: boolean;
