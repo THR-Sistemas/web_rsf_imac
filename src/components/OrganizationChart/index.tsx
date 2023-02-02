@@ -155,6 +155,11 @@ const OrganizationChart = ({
     if (width > 1000) setCardsQuant(4);
   }, [width]);
 
+  useEffect(() => {
+    setCardParentNames([]);
+    setSelectedCards([]);
+  }, [institution]);
+
   return (
     <>
       {organizationUnitsArray?.map((organizationUnits, line) => {
