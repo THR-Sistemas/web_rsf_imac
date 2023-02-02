@@ -5,7 +5,7 @@ import { IPaginate } from 'types/Pagination';
 
 export interface IOrganizationUnitPostBody {
   name: string;
-  parent: number;
+  parent: string | null;
   institution: string;
 }
 
@@ -19,14 +19,9 @@ interface IGetAllOrganizationUnits {
 
 export const getOrganizationUnits = async (query: IGetAllOrganizationUnits) => {
   const organizationUnitsApi = getAxios();
-
-  const response = await organizationUnitsApi.get<IPaginate<IOrganizationUnit>>(
-    ENDPOINTS.organizationUnit,
-    {
-      params: { ...query },
-    },
-  );
-
+  const response = await organizationUnitsApi.get<
+    IPaginate<IOrganizationUnit> | IOrganizationUnit[]
+  >(ENDPOINTS.organizationUnit, { params: { ...query } });
   return response.data;
 };
 

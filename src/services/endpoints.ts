@@ -27,5 +27,5 @@ export const ENDPOINTS = {
   organizationUnitById: (id: string) => `support/organization_unit/${id}/`,
   organizationUnitChildrenById: (id: string) =>
     `support/organization_unit/children/${id}/`,
-  organizationById: (id: string) => `users_organization/unit/${id}`,
+  userOrganizationsById: (id: string) => `users_organization/unit/${id}`,
 };

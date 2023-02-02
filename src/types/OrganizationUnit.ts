@@ -1,7 +1,5 @@
 export interface IOrganizationUnit {
   id: string;
-  value: string;
-  uuid: string;
   creation_date: string;
   modified_date: string;
   name: string;
