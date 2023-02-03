@@ -485,7 +485,7 @@ const UsuariosCadastrados = () => {
                             label: 'Instituição',
                           },
                           {
-                            id: 'user_organization_units__organization_unit__name',
+                            id: 'user_organization_units__organization_unit__institution__corporate_name',
                             label: 'Unid. Organizacional',
                           },
                         ]}
