@@ -625,7 +625,7 @@ const UsuariosCadastrados = () => {
                           styles={{
                             control: (baseStyles) => ({
                               ...baseStyles,
-                              height: '3rem',
+                              minHeight: '3rem',
                               border: '1px solid #DCDCDC',
                               borderRadius: '0.6rem',
                               pl: '1rem',
