@@ -75,24 +75,6 @@ const PropertyData = ({ methods }: Props) => {
     }
   }, [car]);
 
-  // const { isLoading, isRefetching } =
-  // useQuery<ISupportTable[], AxiosError<ResponseErrors>, ISupportTable[]>(
-  //   ['supportTable'],
-  //   () => getSupportTable(supportTableQuery),
-  //   {
-  //     onSuccess: (data) => {
-  //       data.forEach((instituition: any) => {
-  //         instituitions.current.push({
-  //           id: instituition.id,
-  //           label: instituition.name,
-  //         });
-  //       });
-  //     },
-  //     onError: (error) => toast.error(error.message),
-  //     refetchOnMount: 'always',
-  //   },
-  // );
-
   useQuery<
     IPaginate<InstitutionProps>,
     AxiosError<ResponseErrors>,
@@ -265,19 +247,13 @@ const PropertyData = ({ methods }: Props) => {
           md: '4 / span 1',
         }}
       >
-        <FormInput
-          label="Instituição"
-          register={register}
-          validationName="propertyData.institution"
-          errors={methods.formState.errors?.propertyData?.institution}
-        />
-        {/* <FormSelect
+        <FormSelect
           label="Instituição"
           options={institutions as FormSelectOption[]}
           validationName="propertyData.institution"
           formContext={methods}
           errors={methods.formState.errors?.propertyData?.institution}
-        /> */}
+        />
       </Div>
 
       <Div

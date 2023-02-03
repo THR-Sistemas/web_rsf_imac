@@ -15,11 +15,10 @@ export const PropertyDataRules = yup.object().shape({
     }),
     name: yup.string().required('Campo obrigatório.'),
     mobile_number: yup.string().required('Campo obrigatório.'),
-    institution: yup.string().required('Campo obrigatório.'),
-    // institution: yup.object().test({
-    //   message: 'Ao menos uma opção precisa ser escolhida',
-    //   test: (value) => !!value,
-    // }),
+    institution: yup.object().test({
+      message: 'Ao menos uma opção precisa ser escolhida',
+      test: (value) => !!value,
+    }),
     postal_code: yup.string().required('Campo obrigatório.'),
     address: yup.string().required('Campo obrigatório.'),
     number: yup.string().required('Campo obrigatório.'),
