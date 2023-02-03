@@ -87,6 +87,10 @@ function Routing() {
             <Route path="license-type" element={<LicenseType />} />
             <Route path="position" element={<Position />} />
             <Route path="role" element={<Role />} />
+            <Route
+              path="organization-chart"
+              element={<OrganizationChartPage />}
+            />
           </Route>
 
           <Route
@@ -103,7 +107,6 @@ function Routing() {
             element={<RegisterPropertyForm />}
           />
           <Route path="/profile" element={<Profile />} />
-          <Route path="/organograma" element={<OrganizationChartPage />} />
         </Route>
       </Route>
     </Routes>
