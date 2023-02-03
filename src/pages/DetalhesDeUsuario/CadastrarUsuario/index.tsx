@@ -426,12 +426,12 @@ const CadastrarUsuario = () => {
                 <Text fontSize="0.9rem" fontWeight="600" color="#353D49">
                   RG/SSP
                 </Text>
-                <MaskedInput
+                <FormInput
                   label=""
                   register={methods.register}
                   validationName="rg"
                   errors={methods.formState.errors?.rg}
-                  mask={'00.000.000-0'}
+                  // mask="**.***.***-*"
                   type="text"
                   width="100%"
                 />
@@ -608,7 +608,7 @@ const CadastrarUsuario = () => {
                   </Label>
                 </Grid>
                 <Grid gridTemplateColumns={{ lg: '33.3% 33.3% 33.3%' }}>
-                  <Label>
+                  {/* <Label>
                     <Text fontSize="0.9rem" fontWeight="600" color="#353D49">
                       Período Inicial
                     </Text>
@@ -633,7 +633,7 @@ const CadastrarUsuario = () => {
                       validationName="finalPeriod"
                       errors={methods.formState.errors?.finalPeriod}
                     />
-                  </Label>
+                  </Label> */}
                   <Flex alignItems="center" mt="1rem" ml="1rem">
                     <Controller
                       name="is_active"

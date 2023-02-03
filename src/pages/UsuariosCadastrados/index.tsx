@@ -104,7 +104,9 @@ const UsuariosCadastrados = () => {
                 color: '#000',
               }}
             >
-              {user_organization_units} ...ver mais
+              {user_organization_units.length > 20
+                ? user_organization_units.substring(0, 20) + '...'
+                : user_organization_units}
             </Link>
           ) : (
             ''
@@ -234,6 +236,11 @@ const UsuariosCadastrados = () => {
         ordering: orderingFormatted,
       });
     }
+
+    setPages({
+      currentPage: 1,
+      totalPages: 0,
+    });
 
     openModal();
   };
