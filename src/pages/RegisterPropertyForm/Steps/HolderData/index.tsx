@@ -164,12 +164,12 @@ const HolderData = ({ methods }: Props) => {
             lg: '5 / span 1',
           }}
         >
-          <MaskedInput
+          <FormInput
             label="RG/SSP"
             register={register}
             validationName="holderData.identity_document"
             errors={methods.formState.errors?.holderData?.identity_document}
-            mask={'00.000.000-0'}
+            // mask={'00.000.000-0'}
           />
         </Div>
         <Div
