@@ -42,6 +42,7 @@ interface ILogin {
 
 interface IForgotPassword {
   cpfCnpjRecuperacao: string;
+  emailRecuperacao: string;
 }
 
 function SingIn() {
@@ -56,30 +57,6 @@ function SingIn() {
 
   const [showInvalidCredentialsMessage, setShowInvalidCredentialsMessage] =
     useState<boolean>(false);
-
-  const { mutate } = useMutation<
-    IRedefinePasswordBody,
-    AxiosError<ResponseErrors>,
-    IRedefinePasswordBody
-  >((mutation) => redefineUserPassword(mutation), {
-    onSuccess: () => {
-      if (showModal2) {
-        setIsResendEmailDisabled(true);
-        toast.success('E-mail reenviado com sucesso!', { autoClose: 10000 });
-
-        setTimeout(() => {
-          setIsResendEmailDisabled(false);
-        }, 10000);
-        return;
-      }
-
-      setShowModal2((prev) => !prev);
-      setShowModal((prev) => !prev);
-    },
-    onError: (error) => {
-      toast.error(parseErrors(error));
-    },
-  });
 
   // rules
   const rules = yup.object().shape({
@@ -104,6 +81,7 @@ function SingIn() {
         'Digite um CPF ou CNPJ válido',
         (value) => validateCPF(value || '') || validateCNPJ(value || ''),
       ),
+    emailRecuperacao: yup.string(),
   });
 
   // methods
@@ -115,10 +93,38 @@ function SingIn() {
     resolver: yupResolver(rulesForgotPassword),
   });
 
-  const enviarCpfRecupercao = () => {
+  const { mutate } = useMutation<
+    IRedefinePasswordBody,
+    AxiosError<ResponseErrors>,
+    IRedefinePasswordBody
+  >((mutation) => redefineUserPassword(mutation), {
+    onSuccess: (data: IRedefinePasswordBody) => {
+      if (showModal2) {
+        setIsResendEmailDisabled(true);
+        toast.success('E-mail reenviado com sucesso!', { autoClose: 10000 });
+
+        setTimeout(() => {
+          setIsResendEmailDisabled(false);
+        }, 10000);
+        return;
+      }
+
+      methodsForgotPassword.setValue('emailRecuperacao', data!.email!);
+
+      setShowModal2((prev) => !prev);
+      setShowModal((prev) => !prev);
+    },
+    onError: (error) => {
+      toast.error(parseErrors(error));
+    },
+  });
+
+  const enviarCpfRecupercao = (data: any) => {
     const cpfRecuperacaoTosend = unmaskValue(
       methodsForgotPassword.getValues('cpfCnpjRecuperacao'),
     );
+
+    console.log(data);
 
     const username = {
       username: cpfRecuperacaoTosend,
@@ -160,6 +166,8 @@ function SingIn() {
     }, 4000);
     return () => clearTimeout(id);
   }, []);
+
+  const email = methodsForgotPassword.getValues('emailRecuperacao');
 
   return (
     <>
@@ -293,9 +301,11 @@ function SingIn() {
                       justifyContent="center"
                       alignItems="center"
                     >
-                      <Text fontSize="0.8rem" fontWeight="300">
+                      <Text fontSize="0.8rem" fontWeight="400">
                         Enviamos um e-mail com o link de acesso para você.
-                        Confira sua caixa de entrada ******@*****.com.br
+                      </Text>
+                      <Text fontSize="0.8rem" fontWeight="400">
+                        Confira sua caixa de entrada {email}.
                       </Text>
                     </Flex>
 

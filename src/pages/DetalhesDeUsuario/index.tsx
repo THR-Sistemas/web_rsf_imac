@@ -472,7 +472,7 @@ const UsuariosCadastrados = () => {
                 />
               </Label>
             </Grid>
-            {permissions?.superUser && (
+            {permissions?.superUser ? (
               <>
                 <Grid gridTemplateColumns={{ lg: '33.3% 33.3% 33.3%' }}>
                   <Label>
@@ -651,40 +651,99 @@ const UsuariosCadastrados = () => {
                       </Text>
                     </label>
                   </Flex>
+                  <Flex
+                    justifyContent="flex-start"
+                    flexDirection="row"
+                    ml="0.75rem"
+                    mb={{ xxsm: '2rem', xsm: '4rem', lg: '0' }}
+                  >
+                    <Link
+                      to={`/EditarUsuario/${id}`}
+                      style={{
+                        display: 'flex',
+                        textDecoration: 'none',
+                        marginTop: '0.75rem',
+                      }}
+                    >
+                      <Img
+                        id="editarIcon"
+                        src={EditarIcon}
+                        width="1.25rem"
+                        height="1.25rem"
+                        alt="editarIcon"
+                      />
+                      <Text
+                        fontSize="1rem"
+                        fontWeight="600"
+                        color="dark-primary-600"
+                        ml="1rem"
+                      >
+                        Editar
+                      </Text>
+                    </Link>
+                  </Flex>
                 </Grid>
               </>
+            ) : (
+              <>
+                <Flex alignItems="center" mt="1rem">
+                  <Controller
+                    name="is_active"
+                    control={methods.control}
+                    defaultValue={false}
+                    render={({ field: { onChange, value } }) => (
+                      <Switch
+                        onChange={onChange}
+                        checked={value}
+                        className="react-switch"
+                        disabled
+                      />
+                    )}
+                  />
+                  <label>
+                    <Text
+                      fontSize="0.9rem"
+                      fontWeight="600"
+                      color="#353D49"
+                      ml="1rem"
+                    >
+                      {userData?.is_active ? 'Ativado' : 'Desativado'}
+                    </Text>
+                  </label>
+                  <Flex
+                    justifyContent="flex-start"
+                    flexDirection="row"
+                    ml="0.75rem"
+                    mb={{ xxsm: '2rem', xsm: '4rem', lg: '0' }}
+                  >
+                    <Link
+                      to={`/EditarUsuario/${id}`}
+                      style={{
+                        display: 'flex',
+                        textDecoration: 'none',
+                        marginLeft: '0.75rem',
+                      }}
+                    >
+                      <Img
+                        id="editarIcon"
+                        src={EditarIcon}
+                        width="1.25rem"
+                        height="1.25rem"
+                        alt="editarIcon"
+                      />
+                      <Text
+                        fontSize="1rem"
+                        fontWeight="600"
+                        color="dark-primary-600"
+                        ml="1rem"
+                      >
+                        Editar
+                      </Text>
+                    </Link>
+                  </Flex>
+                </Flex>
+              </>
             )}
-            <Flex
-              justifyContent="flex-start"
-              flexDirection="row"
-              ml="0.75rem"
-              mb={{ xxsm: '2rem', xsm: '4rem', lg: '0' }}
-            >
-              <Link
-                to={`/EditarUsuario/${id}`}
-                style={{
-                  display: 'flex',
-                  textDecoration: 'none',
-                  marginTop: '0.75rem',
-                }}
-              >
-                <Img
-                  id="editarIcon"
-                  src={EditarIcon}
-                  width="1.25rem"
-                  height="1.25rem"
-                  alt="editarIcon"
-                />
-                <Text
-                  fontSize="1rem"
-                  fontWeight="600"
-                  color="dark-primary-600"
-                  ml="1rem"
-                >
-                  Editar
-                </Text>
-              </Link>
-            </Flex>
           </Div>
 
           <Flex
@@ -718,7 +777,7 @@ const UsuariosCadastrados = () => {
                       type="button"
                       // textAlign="left"
                       name="superUser"
-                      value="Administrador"
+                      value="Atendente"
                       fontSize={{ lg: '16px', xsm: '11px', xxsm: '11px' }}
                       width="76.5%"
                       height="85px"
@@ -734,7 +793,7 @@ const UsuariosCadastrados = () => {
                         })
                       }
                     >
-                      Administrador
+                      Atendente
                     </DefaultButton>
                   </Label>
                 </Div>
@@ -750,7 +809,7 @@ const UsuariosCadastrados = () => {
                       type="button"
                       // textAlign="left"
                       name="clerk"
-                      value="Atendente"
+                      value="Usuário"
                       fontSize={{ lg: '16px', xsm: '11px', xxsm: '11px' }}
                       width="76.5%"
                       height="85px"
@@ -767,7 +826,7 @@ const UsuariosCadastrados = () => {
                         })
                       }
                     >
-                      Atendente
+                      Usuário
                     </DefaultButton>
                   </Label>
                 </Div>

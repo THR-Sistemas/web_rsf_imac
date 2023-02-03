@@ -37,6 +37,7 @@ export interface IGetAllUsersQuery {
 
 export interface IRedefinePasswordBody {
   username: string;
+  email?: string;
 }
 
 export interface IResetPasswordConfirmBody {

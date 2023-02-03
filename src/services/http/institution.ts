@@ -74,3 +74,13 @@ export const patchInstitution = async (
 
   return response.data;
 };
+
+export const deleteInstitution = async (id: string) => {
+  const institutionsApi = getAxios();
+
+  const response = await institutionsApi.delete<{}>(
+    ENDPOINTS.institutionById(id),
+  );
+
+  return response.data;
+};

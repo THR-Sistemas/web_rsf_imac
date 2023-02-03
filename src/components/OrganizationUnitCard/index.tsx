@@ -75,6 +75,7 @@ const OrganizationUnitCard = ({
             fontWeight="700 !important"
             onMouseEnter={() => setAreOptionsVisible(true)}
             onMouseLeave={() => setAreOptionsVisible(false)}
+            onClick={(e) => e.stopPropagation()}
           >
             ...
             <Flex
