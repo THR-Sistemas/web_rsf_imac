@@ -138,8 +138,9 @@ const RegisterPropertyForm = () => {
       ownerData.map(async (owner: any) => {
         const ownerFiles = await Promise.all(
           owner.files.map(async (file: any) => {
-            const fileBase64 = await toBase64(file.file);
-            return { name: file.file.name, file: fileBase64 };
+            // const fileBase64 = await toBase64(file.file);
+            // TODO CHANGE THE LOGIC OF SENDING FILE
+            return { name: file.file.name, file: 'fileBase64' };
           }),
         );
 
