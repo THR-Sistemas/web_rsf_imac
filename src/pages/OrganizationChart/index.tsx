@@ -43,7 +43,7 @@ const OrganizationChartPage = () => {
     IPaginate<InstitutionProps>,
     AxiosError<ResponseErrors>,
     IPaginate<InstitutionProps>
-  >(['getAllInstitutions'], () => getAllInstitutions({}), {
+  >(['getAllInstitutions'], () => getAllInstitutions({ is_active: true }), {
     onSuccess: (res) => {
       setInstitutionOptions([
         ...(res as unknown as InstitutionProps[]).map((institution) => {

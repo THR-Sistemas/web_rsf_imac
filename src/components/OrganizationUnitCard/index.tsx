@@ -9,11 +9,19 @@ import { useForm } from 'react-hook-form';
 import { IOrganizationUnitPostBody } from 'services/http/organizationUnit';
 import Swal from 'sweetalert2';
 import withReactContent from 'sweetalert2-react-content';
+import { UseMutateFunction } from '@tanstack/react-query';
+import { AxiosError } from 'axios';
+import { ResponseErrors } from 'utils/parseErrors';
 
 interface Props {
   onPost?: (text: string) => void;
   onEdit?: (body: Partial<IOrganizationUnitPostBody>, id: string) => void;
-  onDelete?: (id: string) => void;
+  onDelete?: UseMutateFunction<
+    {},
+    AxiosError<ResponseErrors, any>,
+    string,
+    unknown
+  >;
   onClick?: () => void;
   organizationUnit?: IOrganizationUnit;
   isEditing?: boolean;
