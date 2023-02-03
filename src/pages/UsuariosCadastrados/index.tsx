@@ -219,9 +219,8 @@ const UsuariosCadastrados = () => {
         name: data.name,
         username: cnpjCpfUnmasked,
         is_active: null,
-        institution__corporate_name: data.institution,
-        user_organization_units__organization_unit__name:
-          data.organizationalUnit,
+        institution: data.institution,
+        organization: data.organizationalUnit,
         ordering: orderingFormatted,
       });
     } else {
@@ -230,9 +229,8 @@ const UsuariosCadastrados = () => {
         name: data.name,
         username: cnpjCpfUnmasked,
         is_active: data.active,
-        institution__corporate_name: data.institution,
-        user_organization_units__organization_unit__name:
-          data.organizationalUnit,
+        institution: data.institution,
+        organization: data.organizationalUnit,
         ordering: orderingFormatted,
       });
     }

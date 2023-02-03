@@ -107,7 +107,7 @@
 }
 
 .formFilter {
-  z-index: 1000 !important;
+  z-index: 998 !important;
   display: flex;
   justify-content: center;
   align-items: center;

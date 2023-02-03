@@ -28,8 +28,8 @@ export interface IGetAllUsersQuery {
   limit?: number;
   offset?: number;
   username?: string;
-  institution__corporate_name?: string;
-  user_organization_units__organization_unit__name?: string;
+  institution?: string;
+  organization?: string;
   ordering?: string;
   name?: string;
   is_active?: boolean | null;
