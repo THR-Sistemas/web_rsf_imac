@@ -60,8 +60,8 @@ interface IUserForm {
   institution: FormSelectOption | InstitutionProps;
   organizationUnit: any;
 
-  firstPeriod: string;
-  finalPeriod: string;
+  // firstPeriod: string;
+  // finalPeriod: string;
   permissions: IPermissions;
   is_active: boolean;
 }
@@ -145,14 +145,14 @@ const UsuariosCadastrados = () => {
         test: (value) => !!value,
       }),
     }),
-    firstPeriod: yup.string().when('permissions.superUser', {
-      is: true,
-      then: yup.string().required('Campo obrigatório.'),
-    }),
-    finalPeriod: yup.string().when('permissions.superUser', {
-      is: true,
-      then: yup.string().required('Campo obrigatório.'),
-    }),
+    // firstPeriod: yup.string().when('permissions.superUser', {
+    //   is: true,
+    //   then: yup.string().required('Campo obrigatório.'),
+    // }),
+    // finalPeriod: yup.string().when('permissions.superUser', {
+    //   is: true,
+    //   then: yup.string().required('Campo obrigatório.'),
+    // }),
 
     permissions: yup.object().required('Campo obrigatório.'),
     is_active: yup.boolean().when('permissions.superUser', {
@@ -267,8 +267,8 @@ const UsuariosCadastrados = () => {
       institution: data?.institution?.id,
       user_organization_units: organizationFormatted,
       function: data?.function?.id,
-      firstPeriod: data.firstPeriod,
-      finalPeriod: data.finalPeriod,
+      // firstPeriod: data.firstPeriod,
+      // finalPeriod: data.finalPeriod,
       is_superuser: data.permissions.superUser,
       is_active: data?.is_active,
     };
@@ -361,8 +361,8 @@ const UsuariosCadastrados = () => {
       id: user?.function?.id || '',
       label: user?.function?.name || '',
     });
-    methods.setValue('firstPeriod', user.firstPeriod!);
-    methods.setValue('finalPeriod', user.finalPeriod!);
+    // methods.setValue('firstPeriod', user.firstPeriod!);
+    // methods.setValue('finalPeriod', user.finalPeriod!);
     methods.setValue('is_active', user.is_active!);
   };
 
