@@ -33,7 +33,7 @@ const Registrations = () => {
       </Text>
 
       <Flex as="main" flexDirection="column" alignItems="center">
-        <Flex
+        {/* <Flex
           width={{
             xxsm: '90%',
             xsm: '90%',
@@ -72,7 +72,7 @@ const Registrations = () => {
             Área (Divisão de Atendimento)
           </Text>
           <Img src="/images/arrow_icon.svg" cursor="pointer" />
-        </Flex>
+        </Flex> */}
         <Flex
           width={{
             xxsm: '90%',
