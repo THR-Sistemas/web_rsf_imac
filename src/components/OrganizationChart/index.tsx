@@ -127,7 +127,21 @@ const OrganizationChart = ({
     organizationUnit: Partial<IOrganizationUnitPostBody>,
     id: string,
   ) => {
-    patchOrganizationUnitMutation({ body: organizationUnit, id });
+    patchOrganizationUnitMutation(
+      { body: organizationUnit, id },
+      {
+        onSuccess: (res) => {
+          organizationUnitsArray.forEach((line, lineIndex) => {
+            if (selectedCards[lineIndex] === res?.id) {
+              const tempCardParentNames = cardParentNames;
+              tempCardParentNames[lineIndex + 1] = res?.name;
+              setCardParentNames([...tempCardParentNames]);
+              return;
+            }
+          });
+        },
+      },
+    );
   };
 
   const nextPage = (line: number) => {
