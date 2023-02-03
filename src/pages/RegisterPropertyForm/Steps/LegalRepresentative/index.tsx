@@ -161,14 +161,14 @@ const LegalRepresentative = ({ methods }: Props) => {
           md: '4 / span 1',
         }}
       >
-        <MaskedInput
+        <FormInput
           label="RG"
           register={register}
           validationName="legalRepresentative.identity_document"
           errors={
             methods.formState.errors?.legalRepresentative?.identity_document
           }
-          mask={'00.000.000-0'}
+          // mask={'00.000.000-0'}
         />
       </Div>
       <Div
