@@ -183,6 +183,7 @@ const RegisterPropertyForm = () => {
       state: propertyData.state,
       city: propertyData.city,
       owners,
+      holder: owners[0],
     };
     await createPropertyMutationAsync(property, {
       onSuccess: (res) => {
