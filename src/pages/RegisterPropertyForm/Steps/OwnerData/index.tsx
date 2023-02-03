@@ -302,7 +302,7 @@ const OwnerData = ({ methods }: Props) => {
               lg: '5 / span 1',
             }}
           >
-            <MaskedInput
+            <FormInput
               label="RG/SSP"
               register={register}
               validationName={`ownerData[${currentOwnerIndex}].identity_document`}
@@ -310,7 +310,7 @@ const OwnerData = ({ methods }: Props) => {
                 methods.formState.errors?.ownerData?.[currentOwnerIndex]
                   ?.identity_document
               }
-              mask={'00.000.000-0'}
+              // mask={'00.000.000-0'}
             />
           </Div>
           <Div

@@ -17,15 +17,15 @@ import { AxiosError } from 'axios';
 import { toast } from 'react-toastify';
 import { ResponseErrors, parseErrors } from 'utils/parseErrors';
 import useViewport from 'hooks/useViewPort';
-import { InstitutionProps } from 'types/Institution';
 import { OrganizationUnitLevelsEnumArray } from 'utils/enums/organizationUnitLevels.enum';
+import { ISelectOption } from 'types/Select';
 
 interface Props {
   organizationUnitsArray: IOrganizationUnit[][];
   setOrganizationUnitsDictionary: React.Dispatch<
     React.SetStateAction<IOrganizationUnit[][]>
   >;
-  institution: InstitutionProps;
+  institution: ISelectOption;
   firstSelectedCard?: IOrganizationUnit;
   onClick: UseMutateFunction<
     IOrganizationUnit[],
@@ -94,8 +94,15 @@ const OrganizationChart = ({
     AxiosError<ResponseErrors>,
     string
   >((id) => deleteOrganizationUnit(id), {
-    onSuccess: () => {
+    onSuccess: (res, id) => {
       toast.success('Deletado com sucesso! ');
+      organizationUnitsArray.forEach((line, lineIndex) => {
+        const indexOfDeleted = line.findIndex((found) => found?.id === id);
+        const tempOrganizationUnitsArr = organizationUnitsArray;
+        delete tempOrganizationUnitsArr[lineIndex][indexOfDeleted];
+        setOrganizationUnitsDictionary([...tempOrganizationUnitsArr]);
+        return;
+      });
     },
     onError: (error) => {
       toast.error(parseErrors(error));
@@ -111,7 +118,7 @@ const OrganizationChart = ({
   const addNewCard = (text: string, parent?: string) => {
     createOrganizationUnitMutation({
       name: text,
-      institution: institution.id,
+      institution: institution.value,
       parent: parent ? parent : null,
     });
   };
@@ -120,7 +127,21 @@ const OrganizationChart = ({
     organizationUnit: Partial<IOrganizationUnitPostBody>,
     id: string,
   ) => {
-    patchOrganizationUnitMutation({ body: organizationUnit, id });
+    patchOrganizationUnitMutation(
+      { body: organizationUnit, id },
+      {
+        onSuccess: (res) => {
+          organizationUnitsArray.forEach((line, lineIndex) => {
+            if (selectedCards[lineIndex] === res?.id) {
+              const tempCardParentNames = cardParentNames;
+              tempCardParentNames[lineIndex + 1] = res?.name;
+              setCardParentNames([...tempCardParentNames]);
+              return;
+            }
+          });
+        },
+      },
+    );
   };
 
   const nextPage = (line: number) => {

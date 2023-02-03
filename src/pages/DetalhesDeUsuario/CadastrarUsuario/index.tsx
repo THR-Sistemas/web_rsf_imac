@@ -59,8 +59,8 @@ interface IUserForm {
   institution: FormSelectOption | InstitutionProps;
   organizationUnit: any;
 
-  firstPeriod: string;
-  finalPeriod: string;
+  // firstPeriod: string;
+  // finalPeriod: string;
 
   permissions: IPermissions;
   is_active: boolean;
@@ -151,14 +151,14 @@ const CadastrarUsuario = () => {
         test: (value) => !!value,
       }),
     }),
-    firstPeriod: yup.string().when('permissions.superUser', {
-      is: true,
-      then: yup.string().required('Campo obrigatório.'),
-    }),
-    finalPeriod: yup.string().when('permissions.superUser', {
-      is: true,
-      then: yup.string().required('Campo obrigatório.'),
-    }),
+    // firstPeriod: yup.string().when('permissions.superUser', {
+    //   is: true,
+    //   then: yup.string().required('Campo obrigatório.'),
+    // }),
+    // finalPeriod: yup.string().when('permissions.superUser', {
+    //   is: true,
+    //   then: yup.string().required('Campo obrigatório.'),
+    // }),
 
     permissions: yup.object().required('Campo obrigatório.'),
     is_active: yup.boolean().when('permissions.superUser', {
@@ -274,8 +274,8 @@ const CadastrarUsuario = () => {
       institution: data?.institution?.id,
       user_organization_units: organizationFormatted,
       function: data?.function?.id,
-      firstPeriod: data.firstPeriod,
-      finalPeriod: data.finalPeriod,
+      // firstPeriod: data.firstPeriod,
+      // finalPeriod: data.finalPeriod,
       is_superuser: data.permissions.superUser,
       is_active: data.is_active,
     };
@@ -426,12 +426,12 @@ const CadastrarUsuario = () => {
                 <Text fontSize="0.9rem" fontWeight="600" color="#353D49">
                   RG/SSP
                 </Text>
-                <MaskedInput
+                <FormInput
                   label=""
                   register={methods.register}
                   validationName="rg"
                   errors={methods.formState.errors?.rg}
-                  mask={'00.000.000-0'}
+                  // mask="**.***.***-*"
                   type="text"
                   width="100%"
                 />
@@ -568,7 +568,7 @@ const CadastrarUsuario = () => {
                           styles={{
                             control: (baseStyles) => ({
                               ...baseStyles,
-                              height: '3rem',
+                              minHeight: '3rem',
                               border: '1px solid #DCDCDC',
                               borderRadius: '0.6rem',
                               pl: '1rem',
@@ -608,7 +608,7 @@ const CadastrarUsuario = () => {
                   </Label>
                 </Grid>
                 <Grid gridTemplateColumns={{ lg: '33.3% 33.3% 33.3%' }}>
-                  <Label>
+                  {/* <Label>
                     <Text fontSize="0.9rem" fontWeight="600" color="#353D49">
                       Período Inicial
                     </Text>
@@ -633,7 +633,7 @@ const CadastrarUsuario = () => {
                       validationName="finalPeriod"
                       errors={methods.formState.errors?.finalPeriod}
                     />
-                  </Label>
+                  </Label> */}
                   <Flex alignItems="center" mt="1rem" ml="1rem">
                     <Controller
                       name="is_active"

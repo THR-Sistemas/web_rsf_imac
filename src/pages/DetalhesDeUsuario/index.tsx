@@ -52,8 +52,8 @@ interface IUserForm {
   function: FormSelectOption;
   institution: FormSelectOption | InstitutionProps;
   organizationUnit: any;
-  firstPeriod: string;
-  finalPeriod: string;
+  // firstPeriod: string;
+  // finalPeriod: string;
   permissions: IPermissions;
   is_active: boolean;
 }
@@ -176,14 +176,14 @@ const UsuariosCadastrados = () => {
         test: (value) => !!value,
       }),
     }),
-    firstPeriod: yup.string().when('permissions.superUser', {
-      is: true,
-      then: yup.string().required('Campo obrigatório.'),
-    }),
-    finalPeriod: yup.string().when('permissions.superUser', {
-      is: true,
-      then: yup.string().required('Campo obrigatório.'),
-    }),
+    // firstPeriod: yup.string().when('permissions.superUser', {
+    //   is: true,
+    //   then: yup.string().required('Campo obrigatório.'),
+    // }),
+    // finalPeriod: yup.string().when('permissions.superUser', {
+    //   is: true,
+    //   then: yup.string().required('Campo obrigatório.'),
+    // }),
 
     permissions: yup.object().required('Campo obrigatório.'),
     is_active: yup.boolean().when('permissions.superUser', {
@@ -247,8 +247,8 @@ const UsuariosCadastrados = () => {
       id: user?.function?.id || '',
       label: user?.function?.name || '',
     });
-    methods.setValue('firstPeriod', user.firstPeriod!);
-    methods.setValue('finalPeriod', user.finalPeriod!);
+    // methods.setValue('firstPeriod', user.firstPeriod!);
+    // methods.setValue('finalPeriod', user.finalPeriod!);
     methods.setValue('is_active', user.is_active!);
   };
 
@@ -402,12 +402,12 @@ const UsuariosCadastrados = () => {
                 <Text fontSize="0.9rem" fontWeight="600" color="#353D49">
                   RG/SSP
                 </Text>
-                <MaskedInput
+                <FormInput
                   label=""
                   register={methods.register}
                   validationName="rg"
                   errors={methods.formState.errors?.rg}
-                  mask={'00.000.000-0'}
+                  // mask={'00.000.000-0'}
                   type="text"
                   width="100%"
                   backgroundColor="dark-primary-100"
@@ -561,7 +561,7 @@ const UsuariosCadastrados = () => {
                             control: (baseStyles) => ({
                               ...baseStyles,
                               backgroundColor: '#ced4db',
-                              height: '3rem',
+                              minHeight: '3rem',
                               border: '1px solid #DCDCDC',
                               borderRadius: '0.6rem',
                               pl: '1rem',
@@ -596,7 +596,7 @@ const UsuariosCadastrados = () => {
                   </Label>
                 </Grid>
                 <Grid gridTemplateColumns={{ lg: '33.3% 33.3% 33.3%' }}>
-                  <Label>
+                  {/* <Label>
                     <Text fontSize="0.9rem" fontWeight="600" color="#353D49">
                       Período Inicial
                     </Text>
@@ -625,7 +625,7 @@ const UsuariosCadastrados = () => {
                       backgroundColor="dark-primary-100"
                       disabled
                     />
-                  </Label>
+                  </Label> */}
                   <Flex alignItems="center" mt="1rem" ml="1rem">
                     <Controller
                       name="is_active"
