@@ -131,7 +131,13 @@ export const LegalRepresentativeRules = yup.object().shape({
         validateCPF(value || ''),
       ),
     identity_document: yup.string().required('Campo obrigatório.'),
-    representation_function: yup.string().required('Campo obrigatório.'),
+    representation_function: yup.object().when('permissions.superUser', {
+      is: true,
+      then: yup.object().test({
+        message: 'Ao menos uma opção precisa ser escolhida',
+        test: (value) => !!value,
+      }),
+    }),
     mobile_number: yup.string().required('Campo obrigatório.'),
     email: yup.string().required('Campo obrigatório.'),
     postal_code: yup.string().required('Campo obrigatório.'),

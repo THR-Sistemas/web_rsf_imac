@@ -96,8 +96,6 @@ const HolderData = ({ methods }: Props) => {
     }
   }, []);
 
-  console.log(methods.formState);
-
   return (
     <>
       <Grid
@@ -152,7 +150,6 @@ const HolderData = ({ methods }: Props) => {
             validationName="holderData.cpfCnpj"
             errors={methods.formState.errors?.holderData?.cpfCnpj}
             mask={[{ mask: '000.000.000-00' }, { mask: '00.000.000/0000-00' }]}
-            onClick={() => console.log(methods.formState)}
           />
         </Div>
         <Div
