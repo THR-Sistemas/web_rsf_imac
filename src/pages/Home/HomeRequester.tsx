@@ -13,6 +13,7 @@ const HomeRequester = () => {
       width="100%"
       mt="2rem"
       justifyContent={{
+        xxsm: 'center',
         xsm: 'center',
         sm: 'space-between',
       }}
@@ -20,11 +21,13 @@ const HomeRequester = () => {
     >
       <Flex
         width={{
+          xxsm: '90%',
           xsm: '90%',
           sm: '45%',
           lg: '24%',
         }}
         height={{
+          xxsm: '15rem',
           xsm: '22rem',
           lg: '25rem',
           '2xl': '30rem',
@@ -61,8 +64,11 @@ const HomeRequester = () => {
           as="h1"
           mt="1rem"
           textAlign="center"
-          fontWeight="bolder"
-          fontSize="1.75rem"
+          fontWeight="600"
+          fontSize={{
+            xxsm: '1rem',
+            xsm: '1.75rem',
+          }}
         >
           Caixa de Entrada
         </Text>
@@ -70,16 +76,19 @@ const HomeRequester = () => {
 
       <Flex
         width={{
+          xxsm: '90%',
           xsm: '90%',
           sm: '45%',
           lg: '24%',
         }}
         height={{
+          xxsm: '15rem',
           xsm: '22rem',
           lg: '25rem',
           '2xl': '30rem',
         }}
         mt={{
+          xxsm: '2rem',
           xsm: '2rem',
           sm: '0',
         }}
@@ -134,8 +143,11 @@ const HomeRequester = () => {
           as="h1"
           mt="1rem"
           textAlign="center"
-          fontWeight="bolder"
-          fontSize="1.75rem"
+          fontWeight="600"
+          fontSize={{
+            xxsm: '1rem',
+            xsm: '1.75rem',
+          }}
         >
           Minhas Propriedades
         </Text>
@@ -143,16 +155,19 @@ const HomeRequester = () => {
 
       <Flex
         width={{
+          xxsm: '90%',
           xsm: '90%',
           sm: '45%',
           lg: '24%',
         }}
         height={{
+          xxsm: '15rem',
           xsm: '22rem',
           lg: '25rem',
           '2xl': '30rem',
         }}
         mt={{
+          xxsm: '2rem',
           xsm: '2rem',
           sm: '3rem',
           lg: '0',
@@ -208,8 +223,11 @@ const HomeRequester = () => {
           as="h1"
           mt="1rem"
           textAlign="center"
-          fontWeight="bolder"
-          fontSize="1.75rem"
+          fontWeight="600"
+          fontSize={{
+            xxsm: '1rem',
+            xsm: '1.75rem',
+          }}
         >
           Minhas solicitações
         </Text>
@@ -217,16 +235,19 @@ const HomeRequester = () => {
 
       <Flex
         width={{
+          xxsm: '90%',
           xsm: '90%',
           sm: '45%',
           lg: '24%',
         }}
         height={{
+          xxsm: '15rem',
           xsm: '22rem',
           lg: '25rem',
           '2xl': '30rem',
         }}
         mt={{
+          xxsm: '2rem',
           xsm: '2rem',
           sm: '3rem',
           lg: '0',
@@ -284,8 +305,11 @@ const HomeRequester = () => {
           as="h1"
           mt="1rem"
           textAlign="center"
-          fontWeight="bolder"
-          fontSize="1.75rem"
+          fontWeight="600"
+          fontSize={{
+            xxsm: '1rem',
+            xsm: '1.75rem',
+          }}
         >
           Minhas Licenças
         </Text>

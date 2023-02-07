@@ -22,7 +22,11 @@ const SpatialData = () => {
     <Flex width="100%" height="100%" flexDirection="column" alignItems="center">
       <Flex
         height="225px"
-        width="441px"
+        width={{
+          xxsm: '10rem',
+          xsm: '18rem',
+          md: '27.5rem',
+        }}
         bg="white"
         borderRadius="0.75rem"
         justifyContent="center"
@@ -91,10 +95,12 @@ const SpatialData = () => {
           <Flex
             as="label"
             mt={{
+              xxsm: '1rem',
               xsm: '1rem',
               md: '0rem',
             }}
             ml={{
+              xxsm: '0rem',
               xsm: '0rem',
               md: '1rem',
             }}

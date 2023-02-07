@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-unused-vars */
 import React, { useContext, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { getProperties } from 'services/http/properties';
@@ -15,6 +16,13 @@ import {
 import useViewport from '../../hooks/useViewPort';
 import { format } from 'date-fns';
 import { AuthContext } from 'contexts/Auth/AuthContext';
+import { useQuery } from '@tanstack/react-query';
+import { AxiosError } from 'axios';
+import { toast } from 'react-toastify';
+import { IPaginate } from 'types/Pagination';
+import { IProperties } from 'types/Properties';
+import { ResponseErrors, parseErrors } from 'utils/parseErrors';
+import { LoadingModal } from 'components/LoadingModal';
 
 interface PropertiesDataTable {
   id: string;
@@ -33,12 +41,12 @@ const Properties = () => {
   const { isMobile } = useViewport();
   const [properties, setProperties] = useState<Array<PropertiesDataTable>>([]);
   const [pages, setPages] = useState<Pagination>({
-    currentPage: 0,
+    currentPage: 1,
     totalPages: 1,
   });
   const navigate = useNavigate();
   const maxRowNumber = 10;
-  const { user } = useContext(AuthContext);
+  const { getUser } = useContext(AuthContext);
 
   const tableHeader: Array<TableHeader> = [
     { label: 'Data de registro' },
@@ -51,9 +59,7 @@ const Properties = () => {
 
   const handleSearchTerm = async (searchTerm: string) => {
     try {
-      console.log(searchTerm);
       // const response = await axios.get(`approval-panel?term${searchTerm}`)
-
       // approvalItems(response.data)
     } catch (error) {
       // Handle response error
@@ -73,12 +79,12 @@ const Properties = () => {
     }
 
     return (
-      <button
+      <DefaultButton
         className="w-full py-1 rounded-lg bg-blue-positive text-white"
         onClick={() => navigate(`/`)}
       >
         Detalhes
-      </button>
+      </DefaultButton>
     );
   };
 
@@ -89,10 +95,15 @@ const Properties = () => {
           width="100%"
           height="2rem"
           py="0.25rem"
-          borderRadius="0.75rem"
+          borderRadius="1rem"
           bg="green-primary-200"
           color="white"
-          fontSize="1rem"
+          fontSize={{
+            xxsm: '0.75rem',
+            xsm: '0.75rem',
+            sm: '0.75rem',
+            md: '0.9rem',
+          }}
           border="none"
           cursor="pointer"
           onClick={() => navigate(`/properties/${row.id}/licenses`)}
@@ -106,74 +117,75 @@ const Properties = () => {
       <DefaultButton
         width="100%"
         py="0.25rem"
-        borderRadius="0.75rem"
+        borderRadius="1rem"
         bg="green-primary-200"
         color="white"
         border="0px"
-        onClick={() => navigate(`/`)}
+        fontSize={{
+          xxsm: '0.75rem',
+          xsm: '0.75rem',
+          sm: '0.75rem',
+          md: '0.9rem',
+        }}
+        // onClick={() => navigate(`/`)}
+        onClick={() => navigate(`/properties/${row.id}/licenses`)}
       >
         SOLICITAR
       </DefaultButton>
     );
   };
 
-  const fetchData = async (orderBy?: string) => {
-    try {
-      // const response = await axios.get(`approval-panel${orderBy ? `?order${orderBy}` : ''}`)
-      const response = await getProperties({
+  const { isLoading: getPropertiesLoading, isRefetching } = useQuery<
+    IPaginate<IProperties>,
+    AxiosError<ResponseErrors>,
+    IPaginate<IProperties>
+  >(
+    ['propertiesList', pages],
+    () =>
+      getProperties({
         limit: maxRowNumber,
-        offset: pages.currentPage * maxRowNumber,
-      });
-      const data: Array<PropertiesDataTable> = [];
+        offset: (pages.currentPage - 1) * maxRowNumber,
+      }),
+    {
+      onSuccess: (res) => {
+        const dataForTable: Array<PropertiesDataTable> = [];
+        res?.results.forEach(
+          ({ id, creation_date, car_number, name, type, city }) => {
+            const temp = {
+              id,
+              registerDate: format(new Date(creation_date), 'dd/MM/yyyy'),
+              car: car_number,
+              name,
+              type: type === 'U' ? 'Urbana' : 'Rural',
+              city,
+              register,
+              requestLicense,
+            };
 
-      response?.results.forEach(
-        ({ id, creation_date, car_number, name, type, city }) => {
-          const temp = {
-            id,
-            registerDate: format(new Date(creation_date), 'dd/MM/yyyy'),
-            car: car_number,
-            name,
-            type: type === 'U' ? 'Urbana' : 'Rural',
-            city,
-            register,
-            requestLicense,
-          };
-
-          data.push(temp);
-        },
-      );
-
-      setProperties((previous) => [...previous, ...data]);
-
-      const pagination = {
-        currentPage: pages.currentPage + 1,
-        totalPages: +response?.count / maxRowNumber,
-      };
-      console.log(orderBy);
-
-      // if (orderBy) {
-      //   setProperties(data)
-      // } else {
-      //   setProperties(prevState => [...prevState, ...data])
-      // }
-
-      setPages({
-        currentPage: pagination.currentPage,
-        totalPages: pagination.totalPages,
-      });
-    } catch (error) {
-      //
-    }
-  };
+            dataForTable.push(temp);
+          },
+          setProperties(dataForTable),
+        );
+        setPages({
+          currentPage: pages.currentPage,
+          totalPages: Math.ceil(res?.count / maxRowNumber),
+        });
+      },
+      onError: (error) => toast.error(parseErrors(error)),
+      refetchOnMount: 'always',
+    },
+  );
 
   return (
     <>
+      {(getPropertiesLoading || isRefetching) && <LoadingModal />}
       <Div width="100%" px="1.25rem">
         <Flex
           width="100%"
           my="1rem"
           justifyContent="space-between"
           flexDirection={{
+            xxsm: 'column',
             xsm: 'column',
             md: 'row',
           }}
@@ -188,16 +200,20 @@ const Properties = () => {
               xl: '15rem',
             }}
             fontSize={{
+              xxsm: '1.2rem',
               xsm: '1.5rem',
               sm: '1.7rem',
               lg: '2rem',
             }}
             textAlign="center"
           >
-            {user?.is_superuser ? 'PROPRIEDADES' : 'MINHAS PROPRIEDADES'}
+            {getUser()?.is_superuser ? 'Propriedades' : 'Minhas Propriedades'}
           </Text>
 
-          <Flex alignItems="center" mt={{ xsm: '1rem', md: '0rem' }}>
+          <Flex
+            alignItems="center"
+            mt={{ xxsm: '1rem', xsm: '1rem', md: '0rem' }}
+          >
             <SearchBar
               handleSearch={handleSearchTerm}
               activeOnMobile={setShowSearchBarInMobile}
@@ -219,7 +235,7 @@ const Properties = () => {
             'city',
             'requestLicense',
           ]}
-          fetchData={fetchData}
+          hasPagination={true}
           pagination={pages}
           setPagination={setPages}
         ></DataTable>
@@ -229,6 +245,7 @@ const Properties = () => {
         justifyContent="center"
         mt="1.25rem"
         mb={{
+          xxsm: '1rem',
           xsm: '1rem',
           md: '0rem',
         }}
@@ -236,20 +253,25 @@ const Properties = () => {
         <Div></Div>
         <DefaultButton
           width={{
-            xsm: '17rem',
-            sm: '19rem',
-            md: '23rem',
+            xxsm: '12rem',
+            xsm: '18rem',
+            sm: '20rem',
+            md: '26rem',
           }}
-          height="2.75rem"
-          bg="green-primary-700"
+          height="2.5rem"
+          bg="green-primary-300"
           color="white"
           border="0px"
-          borderRadius="100px"
+          borderRadius="2rem"
           fontSize={{
-            xsm: '1rem',
-            sm: '1.10rem',
-            md: '1.25rem',
+            xxsm: '0.75rem',
+            xsm: '0.75rem',
+            sm: '0.75rem',
+            md: '0.9rem',
           }}
+          letterSpacing="0.25rem"
+          padding="0.5rem"
+          fontWeight="100"
           cursor="pointer"
           onClick={() => navigate('/register/property')}
         >
@@ -261,6 +283,7 @@ const Properties = () => {
           right="2rem"
           bottom="1rem"
           display={{
+            xxsm: 'none',
             xsm: 'none',
             md: 'inline',
           }}

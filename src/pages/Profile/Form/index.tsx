@@ -6,12 +6,14 @@ import Text from 'components/styled/Texts/Text';
 import * as yup from 'yup';
 import { yupResolver } from '@hookform/resolvers/yup';
 import Flex from 'components/styled/Containers/Flex';
-import FormInput from 'components/Inputs/FormInput';
 import { CELLPHONE_MASK, CPF_MASK } from 'utils/constants';
 import { unmaskValue } from 'utils/mask';
 import { IUserPut } from 'services/http/user';
 import User from 'types/User';
 import { useEffect } from 'react';
+import { validateCPF } from 'validations-br';
+import FormInput from 'components/Inputs/FormInput';
+import MaskedInput from 'components/Inputs/MaskedInput';
 
 export interface UserData {
   name: string;
@@ -30,16 +32,21 @@ interface Props {
 
 const UserForm = ({ userData, onSubmit }: Props) => {
   const rules = yup.object().shape({
-    name: yup.string().required('Campo obrigatorio.'),
-    cpf: yup.string().required('Campo obrigatorio.'),
-    identity_document: yup.string().required('Campo obrigatorio.'),
-    birth_date: yup.string().required('Campo obrigatorio.'),
-    mobile_number: yup.string().required('Campo obrigatorio.'),
+    name: yup.string().required('Campo obrigatório.'),
+    cpf: yup
+      .string()
+      .required('Campo obrigatório.')
+      .test('is-cpf', 'Digite um CPF válido', (value) =>
+        validateCPF(value || ''),
+      ),
+    identity_document: yup.string().required('Campo obrigatório.'),
+    birth_date: yup.string().required('Campo obrigatório.'),
+    mobile_number: yup.string().required('Campo obrigatório.'),
     email: yup
       .string()
       .email('Digite um Email válido')
-      .required('Campo obrigatorio.'),
-    password: yup.string().required('Campo obrigatorio.'),
+      .required('Campo obrigatório.'),
+    password: yup.string().required('Campo obrigatório.'),
   });
 
   const methods = useForm<UserData>({
@@ -82,6 +89,7 @@ const UserForm = ({ userData, onSubmit }: Props) => {
         <Grid
           gridTemplateColumns="repeat(3, 1fr)"
           gridTemplateRows={{
+            xxsm: 'repeat(7, 1fr)',
             xsm: 'repeat(7, 1fr)',
             md: 'repeat(4, 1fr)',
           }}
@@ -91,6 +99,7 @@ const UserForm = ({ userData, onSubmit }: Props) => {
           <Div
             as="label"
             gridColumn={{
+              xxsm: '1 / span 3',
               xsm: '1 / span 3',
               md: '1 / span 3',
             }}
@@ -100,11 +109,13 @@ const UserForm = ({ userData, onSubmit }: Props) => {
               register={methods.register}
               validationName="name"
               errors={methods.formState.errors?.name}
+              errorStyles={{ fontWeight: '400' }}
             />
           </Div>
           <Div
             as="label"
             gridColumn={{
+              xxsm: '1 / span 3',
               xsm: '1 / span 3',
               md: '1 / span 1',
             }}
@@ -116,25 +127,30 @@ const UserForm = ({ userData, onSubmit }: Props) => {
               errors={methods.formState.errors?.cpf}
               mask={CPF_MASK}
               disabled={true}
+              errorStyles={{ fontWeight: '400' }}
             />
           </Div>
           <Div
             as="label"
             gridColumn={{
+              xxsm: '1 / span 3',
               xsm: '1 / span 3',
               md: '2 / span 1',
             }}
           >
-            <FormInput
+            <MaskedInput
               label="RG"
               register={methods.register}
               validationName="identity_document"
               errors={methods.formState.errors?.identity_document}
+              mask={'00.000.000-0'}
+              errorStyles={{ fontWeight: '400' }}
             />
           </Div>
           <Div
             as="label"
             gridColumn={{
+              xxsm: '1 / span 3',
               xsm: '1 / span 3',
               md: '3 / span 1',
             }}
@@ -145,11 +161,13 @@ const UserForm = ({ userData, onSubmit }: Props) => {
               validationName="birth_date"
               errors={methods.formState.errors?.birth_date}
               type="date"
+              errorStyles={{ fontWeight: '400' }}
             />
           </Div>
           <Div
             as="label"
             gridColumn={{
+              xxsm: '1 / span 3',
               xsm: '1 / span 3',
               md: '1 / span 1',
             }}
@@ -160,26 +178,30 @@ const UserForm = ({ userData, onSubmit }: Props) => {
               validationName="mobile_number"
               errors={methods.formState.errors?.mobile_number}
               mask={CELLPHONE_MASK}
+              errorStyles={{ fontWeight: '400' }}
             />
           </Div>
           <Div
             as="label"
             gridColumn={{
+              xxsm: '1 / span 3',
               xsm: '1 / span 3',
               md: '2 / span 2',
             }}
           >
             <FormInput
-              label="Email"
+              label="E-mail"
               register={methods.register}
               validationName="email"
               errors={methods.formState.errors?.email}
+              errorStyles={{ fontWeight: '400' }}
             />
           </Div>
           <Div
             as="label"
             mt="1rem"
             gridColumn={{
+              xxsm: '1 / span 3',
               xsm: '1 / span 3',
               md: '1 / span 2',
             }}
@@ -189,45 +211,54 @@ const UserForm = ({ userData, onSubmit }: Props) => {
               register={methods.register}
               validationName="password"
               errors={methods.formState.errors?.password}
+              errorStyles={{ fontWeight: '400' }}
             />
           </Div>
           <Div
             alignSelf="center"
             justifySelf="center"
             gridColumn={{
+              xxsm: '1 / span 3',
               xsm: '1 / span 3',
               md: '3 / span 1',
             }}
             mt={{
+              xxsm: '1rem',
               xsm: '1rem',
               md: '1.5rem',
             }}
             cursor="pointer"
           >
-            <Text fontWeight="bolder" color="green-primary-700">
+            <Text fontWeight="700" color="green-primary-400">
               Alterar Senha
             </Text>
           </Div>
         </Grid>
         <Flex
           justifyContent={{
+            xxsm: 'center',
             xsm: 'center',
             md: 'start',
           }}
         >
           <DefaultButton
             width={{
-              xsm: '16rem',
-              md: '18.5rem',
+              xxsm: '17rem',
+              xsm: '17rem',
+              md: '19rem',
             }}
             height="2.8rem"
-            mt="2rem"
+            mt="4rem"
             bg="green-primary-700"
             color="white"
             fontSize={{
-              xsm: '1rem',
-              md: '1.2rem',
+              xxsm: '0.75rem',
+              xsm: '0.75rem',
+              sm: '0.75rem',
+              md: '0.9rem',
             }}
+            letterSpacing="0.25rem"
+            fontWeight="300"
             border="0px"
             borderRadius="100px"
             cursor="pointer"

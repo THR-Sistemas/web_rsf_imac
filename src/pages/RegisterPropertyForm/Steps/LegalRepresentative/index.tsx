@@ -7,7 +7,13 @@ import Flex from 'components/styled/Containers/Flex';
 import Grid from 'components/styled/Containers/Grid';
 import Img from 'components/styled/Images/Img';
 import Text from 'components/styled/Texts/Text';
-import axios from 'axios';
+import axios, { AxiosError } from 'axios';
+import { SupportTableEnum } from 'utils/enums/supportTable.enum';
+import { getSupportTable } from 'services/http/supportTable';
+import { useQuery } from '@tanstack/react-query';
+import { ISupportTable } from 'types/SupportTable';
+import { ResponseErrors } from 'utils/parseErrors';
+import { toast } from 'react-toastify';
 
 interface Props {
   methods: any;
@@ -27,8 +33,6 @@ const LegalRepresentative = ({ methods }: Props) => {
 
   const postalCode = watch('legalRepresentative.postal_code');
 
-  const token = localStorage.getItem('accessToken');
-
   const searchAddressBypostalCode = (postalCodeSearch: string) => {
     try {
       axios
@@ -37,7 +41,7 @@ const LegalRepresentative = ({ methods }: Props) => {
           if (status !== 200) return;
 
           const { logradouro, complemento, bairro, localidade, uf } = data;
-          console.log({ logradouro, complemento, bairro, localidade, uf });
+
           setValue('legalRepresentative.address', logradouro);
           setValue('legalRepresentative.complement', complemento);
           setValue('legalRepresentative.neighborhood', bairro);
@@ -58,57 +62,62 @@ const LegalRepresentative = ({ methods }: Props) => {
     }
   }, [postalCode]);
 
-  useEffect(() => {
-    register('legalRepresentative.files');
-
-    const getData = async () => {
-      try {
-        const { data } = await axios.get(
-          `${process.env.REACT_APP_BACKEND_URL}support-table/?type=2`,
-          {
-            headers: {
-              Authorization: `Bearer ${token}`,
-            },
-            params: {
-              active: true,
-            },
-          },
-        );
-
+  useQuery<ISupportTable[], AxiosError<ResponseErrors>, ISupportTable[]>(
+    ['getLegalRepresentative'],
+    () =>
+      getSupportTable({
+        type: SupportTableEnum.Proprietario,
+        active: true,
+      }),
+    {
+      onSuccess: (res) => {
+        register('legalRepresentative.files');
         const temp: Array<IFile> = [];
-
-        data.forEach((item: any) =>
+        res?.forEach((item: any) =>
           temp.push({ wasUploaded: false, name: item.name, file: null }),
         );
-
         setFiles(temp);
-      } catch (error) {}
-    };
+        const values = getValues('legalRepresentative');
 
-    const values = getValues('legalRepresentative');
-
-    if (values.files) {
-      setFiles(values.files);
-    } else {
-      getData();
-    }
-  }, []);
+        if (values.files) {
+          setFiles(values.files);
+        }
+      },
+      onError: (error) => toast.error(error.message),
+      refetchOnMount: 'always',
+    },
+  );
 
   return (
     <Grid
       height="100%"
       width="100%"
-      gridTemplateRows="repeat(8, 5rem)"
+      gridTemplateRows={{
+        xxsm: 'repeat(12, 1fr)',
+        xsm: 'repeat(12, 1fr)',
+        md: 'repeat(8, 1fr)',
+      }}
       gridTemplateColumns="repeat(4, 1fr)"
-      mt="1rem"
+      gridRowGap="0.5rem"
+      mt="2rem"
     >
       <Div
         as="label"
         ml={{
+          xxsm: '0rem',
           xsm: '0rem',
-          md: '1rem',
+          md: '0rem',
         }}
-        gridColumn="1 / span 2"
+        gridColumn={{
+          xxsm: '1 / span 10',
+          xsm: '1 / span 10',
+          md: '1 / span 2',
+        }}
+        // gridRow={{
+        //   xxsm: '1 / span 2',
+        //   xsm: '19 / span 10',
+        //   md: '6 / span 2',
+        // }}
       >
         <FormInput
           label="Nome do Representante Legal"
@@ -121,45 +130,59 @@ const LegalRepresentative = ({ methods }: Props) => {
       <Div
         as="label"
         ml={{
+          xxsm: '0rem',
           xsm: '0rem',
           md: '1rem',
         }}
-        gridColumn="3 / span 1"
+        gridColumn={{
+          xxsm: '1 / span 10',
+          xsm: '1 / span 10',
+          md: '3 / span 1',
+        }}
       >
         <MaskedInput
           label="CPF"
           register={register}
-          validationName="legalRepresentative.document_number"
-          errors={
-            methods.formState.errors?.legalRepresentative?.document_number
-          }
+          validationName="legalRepresentative.cpf"
+          errors={methods.formState.errors?.legalRepresentative?.cpf}
           mask={'000.000.000-00'}
         />
       </Div>
       <Div
         as="label"
         ml={{
+          xxsm: '0rem',
           xsm: '0rem',
           md: '1rem',
         }}
-        gridColumn="4 / span 1"
+        gridColumn={{
+          xxsm: '1 / span 10',
+          xsm: '1 / span 10',
+          md: '4 / span 1',
+        }}
       >
-        <FormInput
+        <MaskedInput
           label="RG"
           register={register}
           validationName="legalRepresentative.identity_document"
           errors={
             methods.formState.errors?.legalRepresentative?.identity_document
           }
+          mask={'00.000.000-0'}
         />
       </Div>
       <Div
         as="label"
         ml={{
+          xxsm: '0rem',
           xsm: '0rem',
-          md: '1rem',
+          md: '0rem',
         }}
-        gridColumn="1 / span 3"
+        gridColumn={{
+          xxsm: '1 / span 10',
+          xsm: '1 / span 10',
+          md: '1 / span 3',
+        }}
       >
         <FormInput
           label="Função"
@@ -174,10 +197,15 @@ const LegalRepresentative = ({ methods }: Props) => {
       <Div
         as="label"
         ml={{
+          xxsm: '0rem',
           xsm: '0rem',
           md: '1rem',
         }}
-        gridColumn="4 / span 1"
+        gridColumn={{
+          xxsm: '1 / span 10',
+          xsm: '1 / span 10',
+          md: '4 / span 1',
+        }}
       >
         <FormInput
           label="Celular"
@@ -191,10 +219,15 @@ const LegalRepresentative = ({ methods }: Props) => {
       <Div
         as="label"
         ml={{
+          xxsm: '0rem',
           xsm: '0rem',
-          md: '1rem',
+          md: '0rem',
         }}
-        gridColumn="1 / span 1"
+        gridColumn={{
+          xxsm: '1 / span 10',
+          xsm: '1 / span 10',
+          md: '1 / span 1',
+        }}
       >
         <FormInput
           label="E-mail"
@@ -206,10 +239,15 @@ const LegalRepresentative = ({ methods }: Props) => {
       <Div
         as="label"
         ml={{
+          xxsm: '0rem',
           xsm: '0rem',
           md: '1rem',
         }}
-        gridColumn="2 / span 1"
+        gridColumn={{
+          xxsm: '1 / span 10',
+          xsm: '1 / span 10',
+          md: '2 / span 1',
+        }}
       >
         <MaskedInput
           label="CEP"
@@ -222,10 +260,15 @@ const LegalRepresentative = ({ methods }: Props) => {
       <Div
         as="label"
         ml={{
+          xxsm: '0rem',
           xsm: '0rem',
           md: '1rem',
         }}
-        gridColumn="3 / span 2"
+        gridColumn={{
+          xxsm: '1 / span 10',
+          xsm: '1 / span 10',
+          md: '3 / span 2',
+        }}
       >
         <FormInput
           label="Endereço"
@@ -238,10 +281,15 @@ const LegalRepresentative = ({ methods }: Props) => {
       <Div
         as="label"
         ml={{
+          xxsm: '0rem',
           xsm: '0rem',
-          md: '1rem',
+          md: '0rem',
         }}
-        gridColumn="1 / span 1"
+        gridColumn={{
+          xxsm: '1 / span 10',
+          xsm: '1 / span 10',
+          md: '1 / span 1',
+        }}
       >
         <FormInput
           label="Número"
@@ -253,10 +301,15 @@ const LegalRepresentative = ({ methods }: Props) => {
       <Div
         as="label"
         ml={{
+          xxsm: '0rem',
           xsm: '0rem',
           md: '1rem',
         }}
-        gridColumn="2 / span 3"
+        gridColumn={{
+          xxsm: '1 / span 10',
+          xsm: '1 / span 10',
+          md: '2 / span 3',
+        }}
       >
         <FormInput
           label="Bairro"
@@ -268,10 +321,15 @@ const LegalRepresentative = ({ methods }: Props) => {
       <Div
         as="label"
         ml={{
+          xxsm: '0rem',
           xsm: '0rem',
-          md: '1rem',
+          md: '0rem',
         }}
-        gridColumn="1 / span 2"
+        gridColumn={{
+          xxsm: '1 / span 10',
+          xsm: '1 / span 10',
+          md: '1 / span 2',
+        }}
       >
         <FormInput
           label="Complemento"
@@ -283,10 +341,15 @@ const LegalRepresentative = ({ methods }: Props) => {
       <Div
         as="label"
         ml={{
+          xxsm: '0rem',
           xsm: '0rem',
           md: '1rem',
         }}
-        gridColumn="3 / span 1"
+        gridColumn={{
+          xxsm: '1 / span 10',
+          xsm: '1 / span 10',
+          md: '3 / span 1',
+        }}
       >
         <FormInput
           label="Estado"
@@ -299,10 +362,15 @@ const LegalRepresentative = ({ methods }: Props) => {
       <Div
         as="label"
         ml={{
+          xxsm: '0rem',
           xsm: '0rem',
           md: '1rem',
         }}
-        gridColumn="4 / span 1"
+        gridColumn={{
+          xxsm: '1 / span 10',
+          xsm: '1 / span 10',
+          md: '4 / span 1',
+        }}
       >
         <FormInput
           label="Cidade"
@@ -314,13 +382,21 @@ const LegalRepresentative = ({ methods }: Props) => {
 
       <Div
         height="175px"
-        gridColumn="1 / span 5"
-        gridRow="6 / span 2"
+        gridColumn={{
+          xxsm: '1 / span 10',
+          xsm: '1 / span 10',
+          md: '1 / span 5',
+        }}
+        gridRow={{
+          xxsm: '19 / span 10',
+          xsm: '19 / span 10',
+          md: '6 / span 2',
+        }}
         mt="1rem"
-        pl="1rem"
+        pl="0rem"
         overflow="auto"
       >
-        <Text as="strong" fontSize="1.2rem" fontWeight="bolder">
+        <Text as="strong" fontSize="1.2rem" fontWeight="700">
           Upload de documentos
         </Text>
 
@@ -336,11 +412,17 @@ const LegalRepresentative = ({ methods }: Props) => {
               return (
                 <Flex key={index + file.name} width="100%" mt="1rem">
                   <Flex
-                    width="90%"
-                    height="3.5rem"
+                    width={{
+                      md: '90%',
+                    }}
+                    height={{
+                      xxsm: '3.8rem',
+                      xsm: '3.8rem',
+                      md: '3.5rem',
+                    }}
                     alignItems="center"
                     bg="green-primary-200"
-                    opacity="0.5"
+                    opacity="1"
                     borderRadius="0.75rem"
                   >
                     <Img
@@ -350,11 +432,14 @@ const LegalRepresentative = ({ methods }: Props) => {
                       ml="1rem"
                       mr="1rem"
                     />
-                    <Text fontSize="1.1rem" fontWeight="bolder">
+                    <Text fontSize="1.1rem" fontWeight="700">
                       Tipo do Documento: {file.name}
                     </Text>
-                    <Text fontSize="1.1rem" fontWeight="bolder" mr="1rem">
-                      Especificação do Documento: {file.file!.name}
+                    <Text fontSize="1.1rem" fontWeight="700" mr="1rem">
+                      {''}
+                      Especificação do Documento:
+                      {''}
+                      {file.file!.name}
                     </Text>
                   </Flex>
                   <Img
@@ -391,16 +476,22 @@ const LegalRepresentative = ({ methods }: Props) => {
               <Flex key={index + file.name} width="100%" mt="1rem">
                 <Flex
                   alignItems="center"
-                  width="90%"
-                  height="3.5rem"
+                  width={{
+                    md: '90%',
+                  }}
+                  height={{
+                    xxsm: '3.8rem',
+                    xsm: '3.8rem',
+                    md: '3.5rem',
+                  }}
                   bg="dark-primary-50"
-                  opacity="0.5"
+                  opacity="1"
                   borderRadius="0.75rem"
                 >
                   <Grid width="100%" gridTemplateColumns={'1fr 1fr'}>
                     <Flex flexDirection="row" alignItems="center" pl="1.5rem">
                       <Img src="/images/file_rounded_blue_icon.svg" mr="1rem" />
-                      <Text fontWeight="bolder" fontSize="1.1rem">
+                      <Text fontWeight="700" fontSize="1.1rem">
                         {' '}
                         Documento: {file.name}
                       </Text>
@@ -409,7 +500,7 @@ const LegalRepresentative = ({ methods }: Props) => {
                     <Flex flexDirection="row" alignItems="center">
                       <Text
                         fontSize="1.1rem"
-                        fontWeight="bolder"
+                        fontWeight="700"
                         color="blue-positive"
                         mr="0.2rem"
                         style={{
@@ -440,7 +531,7 @@ const LegalRepresentative = ({ methods }: Props) => {
                       >
                         Clique aqui
                       </Text>
-                      <Text fontSize="1.1rem" fontWeight="bolder">
+                      <Text fontSize="1.1rem" fontWeight="700">
                         para inserir o documento
                       </Text>
                     </Flex>

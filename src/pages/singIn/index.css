@@ -2,6 +2,25 @@
   text-align: center;
 }
 
+.backgroundYellow {
+  z-index: 0;
+  width: 100vw;
+  height: 100vh;
+  background-image: url(../../images/background-amarelo.svg);
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: cover;
+}
+
+.formForgotPassword {
+  width: 100%;
+  z-index: 100;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  position: fixed;
+}
+
 .startBackground {
   z-index: 10;
   flex-direction: column;
@@ -12,7 +31,6 @@
 
   position: relative;
   align-self: center;
-  position: relative;
 
   background-size: cover;
   background-repeat: no-repeat;
@@ -20,28 +38,50 @@
   transition: all 3s;
   animation: channgeeeee 10s ease-in-out alternate;
   background-color: #006424;
-  background-image: url(../../images/imacLogo.png);
+  background-image: url(../../images/imacLogo.jpg);
 }
 
 @keyframes channgeeeee {
   0% {
-    background-size: 100%;
+    background-size: contain;
     transition-delay: 30s;
-    background-position: left;
-    background-image: url(../../images/backgroungGreen.png);
+    background-position: center;
+    background-image: url(../../images/backgroungGreen.jpg);
   }
+
   50% {
-    background-size: 100%;
+    background-size: contain;
     transition-delay: 30s;
-    background-position: left;
-    background-image: url(../../images/backgroundgreenImac.png);
+    background-image: url(../../images/backgroundgreenImac.jpg);
   }
 
   100% {
+    background-size: contain;
     transition-delay: 30s;
-    background-image: url(../../images/backgroundgreenImac.png);
+    background-image: url(../../images/backgroundgreenImac.jpg);
   }
 }
+
+/* @keyframes channgeeeee2 {
+  0% {
+    background-size: 150%;
+    transition-delay: 30s;
+    /* background-position: left; 
+    background-image: url(../../images/backgroungGreen.svg);
+  }
+
+  50% {
+    background-size: 150%;
+    transition-delay: 30s;
+    background-image: url(../../images/backgroundgreenImac.svg);
+  }
+
+  100% {
+    background-size: 150%;
+    transition-delay: 30s;
+    background-image: url(../../images/backgroundgreenImac.svg);
+  }
+} */
 
 /* 0e5513 */
 .App-header {
@@ -56,12 +96,57 @@
   max-width: 100%;
   max-height: 100%;
 
-  background-size: cover;
+  background-size: 100%;
   background-repeat: no-repeat;
   background-position: center;
-  transition: all 3s;
-  animation: slides1 28s ease-in-out alternate;
+  transition: all 10s;
+  animation: slides1 25s ease alternate;
   background-image: url(../../images/passaros.png);
+}
+
+@media (max-width: 1300px) {
+  .App-header {
+    background-size: cover;
+    animation: slides2 25s ease-in-out alternate;
+  }
+}
+
+/* @media (min-width: 500px) {
+  .startBackground {
+    display: block;
+    z-index: 0;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 50%;
+    width: 50%;
+
+    position: fixed;
+    align-self: auto;
+
+    background-size: 1000px;
+    background-repeat: repeat;
+    background-position: 100%;
+    transition: all 3s;
+    animation: channgeeeee2 20s ease-in-out;
+    background-color: #006424;
+    background-image: url(../../images/imacLogo.svg);
+  }
+} */
+
+@keyframes slides2 {
+  0% {
+    background-size: cover;
+    background-position: left;
+    background-image: url(../../images/backgroundLogin.png);
+  }
+
+  100% {
+    background-size: cover;
+    animation-delay: 180;
+    animation-play-state: running;
+    background-image: url(../../images/passaros.png);
+  }
 }
 
 @keyframes slides1 {
@@ -94,7 +179,7 @@
   align-self: flex-end;
   max-width: 100%;
   max-height: 100%;
-  filter: blur(200px);
+  filter: blur(50px);
   position: absolute;
 }
 
@@ -135,12 +220,11 @@
   position: absolute;
   width: 30%;
   height: 20%;
-  left: 50%px;
-  top: 80%;
+  top: 71%;
   font-family: 'Montserrat';
   font-style: normal;
   font-weight: 500;
-  font-size: 13px;
+  font-size: 1rem;
   line-height: 17px;
   text-align: center;
   color: #ffffff;
@@ -186,4 +270,65 @@ input[type='number']::-webkit-inner-spin-button,
 input[type='number']::-webkit-outer-spin-button {
   -webkit-appearance: none;
   margin: 0;
+}
+
+input[type='checkbox'] {
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  appearance: none;
+
+  width: 1.5rem;
+  height: 1.5rem;
+  padding: 0.5rem;
+  margin-top: 1rem;
+
+  background-size: cover;
+  background-repeat: no-repeat;
+  background-position: center;
+  background-image: url(../../images/checkbox.svg);
+}
+
+input[type='checkbox']:checked {
+  background-size: cover;
+  background-repeat: no-repeat;
+  background-position: center;
+  background-image: url(../../images/checkboxFull.svg);
+}
+
+.logoImac {
+  width: 16rem;
+}
+
+@media screen and (max-width: 800px) {
+  .logoImac {
+    width: 16rem;
+  }
+}
+
+@media screen and (min-height: 1200px) {
+  .logoImac {
+    width: 16rem;
+  }
+}
+
+@media screen and (max-height: 800px) {
+  .logoImac {
+    width: 10rem;
+  }
+}
+
+@media screen and (max-width: 300px) {
+  .logoImac {
+    width: 8rem;
+  }
+
+  input[type='checkbox'] {
+    width: 1.6rem;
+  }
+}
+
+@media screen and (min-width: 420px) {
+  input[type='checkbox'] {
+    width: 1.5rem;
+  }
 }

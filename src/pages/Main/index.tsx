@@ -1,4 +1,4 @@
-import Routing from '../../Routes';
+import Routing from '../../routes';
 
 function App() {
   return <Routing />;

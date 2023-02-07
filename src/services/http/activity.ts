@@ -1,9 +1,32 @@
 import { getAxios } from 'hooks/useAxios';
 import { ENDPOINTS } from 'services/endpoints';
-import { IActivity } from 'types/Activity';
+import { IActivity, IActivityPost } from 'types/Activity';
 
 interface IActivityQuery {
   group?: string;
+}
+
+export interface IActivityDocument {
+  name: string;
+  format?: string;
+  active?: boolean;
+  activity: string;
+}
+
+export interface IActivityGroupPost {
+  name: string;
+  active?: boolean;
+  division: string;
+}
+
+export interface IActivityGroupRes {
+  id: string;
+  activities: IActivity[];
+  creation_date: string;
+  modified_date: string;
+  name: string;
+  active: boolean;
+  division: string;
 }
 
 export const getActivityList = async (queryParams?: IActivityQuery) => {
@@ -14,6 +37,83 @@ export const getActivityList = async (queryParams?: IActivityQuery) => {
       ...queryParams,
     },
   });
+
+  return response.data;
+};
+
+export const postActivity = async (activity?: IActivityPost) => {
+  const activityApi = getAxios();
+
+  const response = await activityApi.post<IActivity>(
+    ENDPOINTS.activityList,
+    activity,
+  );
+
+  return response.data;
+};
+
+export const patchActivity = async (
+  activity: Partial<IActivityPost>,
+  activityId: string,
+) => {
+  const activityApi = getAxios();
+
+  const response = await activityApi.patch<IActivity>(
+    ENDPOINTS.activityById(activityId),
+    activity,
+  );
+
+  return response.data;
+};
+
+export const postActivityDocument = async (
+  activityDocument?: IActivityDocument,
+) => {
+  const activityApi = getAxios();
+
+  const response = await activityApi.post<IActivity>(
+    ENDPOINTS.activityDocumentList,
+    activityDocument,
+  );
+
+  return response.data;
+};
+
+export const patchActivityDocument = async (
+  activity: Partial<IActivityDocument>,
+  activityId: string,
+) => {
+  const activityApi = getAxios();
+
+  const response = await activityApi.patch<IActivity>(
+    ENDPOINTS.activityDocumentById(activityId),
+    activity,
+  );
+
+  return response.data;
+};
+
+export const postActivityGroup = async (activityGroup?: IActivityGroupPost) => {
+  const activityApi = getAxios();
+
+  const response = await activityApi.post<IActivityGroupRes>(
+    ENDPOINTS.activityGroupList,
+    activityGroup,
+  );
+
+  return response.data;
+};
+
+export const patchActivityGroup = async (
+  activity: Partial<IActivityGroupPost>,
+  activityId: string,
+) => {
+  const activityApi = getAxios();
+
+  const response = await activityApi.patch<IActivityGroupRes>(
+    ENDPOINTS.activityGroupById(activityId),
+    activity,
+  );
 
   return response.data;
 };

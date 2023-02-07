@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import Modal from 'components/Modal';
 import DefaultButton from 'components/styled/Buttons/DefaultButton';
 import Div from 'components/styled/Containers/Div';
@@ -7,8 +7,20 @@ import Grid from 'components/styled/Containers/Grid';
 import Img from 'components/styled/Images/Img';
 import Input from 'components/styled/Inputs/Input';
 import Text from 'components/styled/Texts/Text';
-import axios from 'axios';
+import { AxiosError } from 'axios';
 import { Link } from 'react-router-dom';
+import { useQuery, useMutation } from '@tanstack/react-query';
+import { toast } from 'react-toastify';
+import {
+  getSupportTable,
+  IPostSupportTable,
+  postSupportTable,
+  patchSupportTable,
+} from 'services/http/supportTable';
+import { ISupportTable } from 'types/SupportTable';
+import { SupportTableEnum } from 'utils/enums/supportTable.enum';
+import { ResponseErrors, parseErrors } from 'utils/parseErrors';
+import GridNone from 'components/styled/Containers/GridNone';
 
 interface LicenseTypeListItem {
   id?: string;
@@ -16,7 +28,7 @@ interface LicenseTypeListItem {
   active?: boolean;
   creation_date?: string;
   modified_date?: string;
-  type?: number;
+  type?: string;
   validity?: number;
 }
 
@@ -28,130 +40,111 @@ const LicenseType = () => {
   const [selectedLicenseType, setSelectedLicenseType] =
     useState<LicenseTypeListItem | null>(null);
 
-  const token = localStorage.getItem('accessToken');
-
   const [showModal, setShowModal] = useState<boolean>(false);
 
-  const createLicenseType = async (newLicenseType: LicenseTypeListItem) => {
-    try {
-      const { data, status } = await axios.post(
-        `${process.env.REACT_APP_BACKEND_URL}support-table/`,
-        {
-          name: newLicenseType.name,
-          type: 12,
-          validity: newLicenseType.validity,
-          active: true,
-        },
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        },
-      );
+  useQuery<ISupportTable[], AxiosError<ResponseErrors>, ISupportTable[]>(
+    ['getLicenseTypes'],
+    () =>
+      getSupportTable({
+        type: SupportTableEnum.TipologiaDaLicenca,
+        active: true,
+      }),
+    {
+      onSuccess: (res) => {
+        setLicenseTypes(res);
+      },
+      onError: (error) => toast.error(parseErrors(error)),
+      refetchOnMount: 'always',
+    },
+  );
 
-      if (status > 300) {
-        throw Error(
-          'Ocorreu um erro tentar salvar a nova Tipologia de Licença',
-        );
-      }
-
-      setLicenseTypes([...licenseTypes, data]);
+  const { mutate: createSupportTableMutation } = useMutation<
+    ISupportTable,
+    AxiosError<ResponseErrors>,
+    IPostSupportTable
+  >((supportTable) => postSupportTable(supportTable), {
+    onSuccess: (res) => {
+      setLicenseTypes([...licenseTypes, res]);
 
       setSelectedLicenseType(null);
       setShowModal(false);
-    } catch (error) {
-      console.log(error);
-    }
+    },
+    onError: (error) => {
+      toast.error(parseErrors(error));
+    },
+  });
+
+  const { mutate: updateLicenseTypeMutation } = useMutation<
+    ISupportTable,
+    AxiosError<ResponseErrors>,
+    { supportTable: Partial<IPostSupportTable>; id: string }
+  >((mutation) => patchSupportTable(mutation.supportTable, mutation.id), {
+    onError: (error) => {
+      toast.error(parseErrors(error));
+    },
+  });
+
+  const createLicenseType = async (newLicenseType: LicenseTypeListItem) => {
+    createSupportTableMutation({
+      name: newLicenseType.name!,
+      type: SupportTableEnum.TipologiaDaLicenca,
+      validity: newLicenseType.validity!,
+      active: true,
+    });
   };
 
   const updatedLicenseType = async (
     edittedLicenseType: LicenseTypeListItem,
   ) => {
-    try {
-      const { status } = await axios.patch(
-        `${process.env.REACT_APP_BACKEND_URL}support-table/${edittedLicenseType.id}/`,
-        {
-          name: edittedLicenseType.name,
-          validity: edittedLicenseType.validity,
+    updateLicenseTypeMutation(
+      {
+        supportTable: {
+          name: edittedLicenseType.name!,
+          validity: edittedLicenseType.validity!,
         },
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
+        id: edittedLicenseType.id!,
+      },
+      {
+        onSuccess: () => {
+          const changedlicenseTypes = [...licenseTypes];
+
+          const index = licenseTypes.findIndex(
+            (applicantType) => applicantType.id === edittedLicenseType.id,
+          );
+
+          changedlicenseTypes.splice(index, 1, edittedLicenseType);
+
+          setLicenseTypes(changedlicenseTypes);
+
+          setSelectedLicenseType(null);
+          setShowModal(false);
         },
-      );
-
-      if (status > 300) {
-        throw Error('Ocorreu um erro ao tentar editar a Tipologia de Licença');
-      }
-
-      const changedlicenseTypes = [...licenseTypes];
-
-      const index = licenseTypes.findIndex(
-        (applicantType) => applicantType.id === edittedLicenseType.id,
-      );
-
-      changedlicenseTypes.splice(index, 1, edittedLicenseType);
-
-      setLicenseTypes(changedlicenseTypes);
-
-      setSelectedLicenseType(null);
-      setShowModal(false);
-    } catch (error) {
-      console.log(error);
-    }
+      },
+    );
   };
 
   const updatedLicenseTypeStatus = async (id: string, index: number) => {
-    try {
-      const updatedlicenseTypes = { ...licenseTypes[index] };
+    const updatedlicenseTypes = { ...licenseTypes[index] };
+    updateLicenseTypeMutation(
+      {
+        supportTable: { active: !updatedlicenseTypes.active! },
+        id: id,
+      },
+      {
+        onSuccess: (res) => {
+          const changedlicenseTypes = [...licenseTypes];
 
-      const { status } = await axios.patch(
-        `${process.env.REACT_APP_BACKEND_URL}support-table/${id}/`,
-        {
-          active: !updatedlicenseTypes.active,
+          updatedlicenseTypes.active = res.active;
+          changedlicenseTypes.splice(index, 1, updatedlicenseTypes);
+
+          setLicenseTypes(changedlicenseTypes);
         },
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        },
-      );
-
-      if (status > 300) {
-        throw Error('Ocorreu um erro ao tentar editar a Tipologia da Licença');
-      }
-
-      const changedlicenseTypes = [...licenseTypes];
-
-      updatedlicenseTypes.active = !updatedlicenseTypes.active;
-      changedlicenseTypes.splice(index, 1, updatedlicenseTypes);
-
-      setLicenseTypes(changedlicenseTypes);
-    } catch (error) {}
+      },
+    );
   };
 
-  useEffect(() => {
-    const getLicenseTypes = async () => {
-      try {
-        const { data } = await axios.get(
-          `${process.env.REACT_APP_BACKEND_URL}support-table/?type=12`,
-          {
-            headers: {
-              Authorization: `Bearer ${token}`,
-            },
-          },
-        );
-
-        setLicenseTypes(data);
-      } catch (error) {}
-    };
-
-    getLicenseTypes();
-  }, []);
-
   return (
-    <Div mt="1rem">
+    <Div mt="1rem" minHeight="90vh" overflowY="hidden">
       <Modal show={!!showModal} width="400px" height="400px">
         <Flex
           width="100%"
@@ -161,13 +154,21 @@ const LicenseType = () => {
           justifyContent="center"
           alignItems="center"
         >
-          <Text fontSize="1.8rem" textAlign="center" fontWeight="900">
+          <Text
+            fontSize={{
+              xxsm: '1.5rem',
+              xsm: '1.5rem',
+              md: '1.8rem',
+            }}
+            textAlign="center"
+            fontWeight="700"
+          >
             Tipologia da Licença:{' '}
             {selectedLicenseType?.id ? 'Edição' : 'Criação'}
           </Text>
 
           <Div mt="1.5rem">
-            <Text as="label" mt="1.5rem" fontWeight="bolder">
+            <Text as="label" mt="1.5rem" fontWeight="600">
               Tipologia da Licença
             </Text>
             <Input
@@ -179,7 +180,7 @@ const LicenseType = () => {
                   name: e.target.value,
                 });
               }}
-              width="20rem"
+              width="100%"
               height="2.5rem"
               pl="1rem"
               bg="dark-primary-50"
@@ -190,7 +191,7 @@ const LicenseType = () => {
           </Div>
 
           <Div mt="1.5rem">
-            <Text as="label" mt="1.5rem" fontWeight="bolder">
+            <Text as="label" mt="1.5rem" fontWeight="600">
               Vigência (em dias)
             </Text>
             <Input
@@ -202,7 +203,7 @@ const LicenseType = () => {
                   validity: +e.target.value,
                 })
               }
-              width="20rem"
+              width="100%"
               height="2.5rem"
               pl="1rem"
               bg="dark-primary-50"
@@ -211,15 +212,26 @@ const LicenseType = () => {
               fontSize="1rem"
             />
           </Div>
-          <Flex width="100%" mt="2rem" justifyContent="space-around">
+          <Flex
+            width="100%"
+            mt="2rem"
+            justifyContent="space-around"
+            alignItems="center"
+            flexDirection={{
+              xxsm: 'column',
+              xsm: 'column',
+              md: 'row',
+            }}
+          >
             <DefaultButton
               width="8rem"
               height="2rem"
               cursor="pointer"
               border="0"
-              borderRadius="0.6rem"
+              borderRadius="2rem"
+              letterSpacing="0.25rem"
               bg="dark-primary-100"
-              fontSize="1.1rem"
+              fontSize="1rem"
               color="black"
               onClick={() => {
                 setSelectedLicenseType(null);
@@ -233,10 +245,16 @@ const LicenseType = () => {
               height="2rem"
               cursor="pointer"
               border="0"
-              borderRadius="0.6rem"
+              borderRadius="2rem"
+              letterSpacing="0.25rem"
               bg="green-primary-600"
-              fontSize="1.1rem"
+              fontWeight="300"
               color="white"
+              mt={{
+                xxsm: '1rem',
+                xsm: '1rem',
+                md: '0rem',
+              }}
               onClick={() =>
                 selectedLicenseType?.id
                   ? updatedLicenseType(selectedLicenseType!)
@@ -251,11 +269,14 @@ const LicenseType = () => {
 
       <Text
         as="h1"
-        mt={{
-          xsm: '1rem',
-          sm: '2rem',
-          '2xl': '3rem',
-        }}
+        // mt={{
+        //   xxsm: '0.9rem',
+        //   xsm: '1rem',
+        //   sm: '2rem',
+        //   '2xl': '3rem',
+        // }}
+        my="2rem"
+        mb="3rem"
         textAlign="center"
         fontSize="28px"
         fontWeight="700"
@@ -270,20 +291,21 @@ const LicenseType = () => {
           <Div
             as="thead"
             display={{
-              xsm: 'none',
+              // xxsm: 'none',
+              // xsm: 'none',
               md: 'grid',
             }}
             pb="0.5rem"
             borderBottom="1px solid #353D49"
           >
             <Div as="tr" display="inline-flex" mb="1rem">
-              <Div as="td">
+              <Div as="td" mr="0.25rem">
                 <Link
                   to="/registrations"
                   style={{
                     textDecoration: 'none',
                     color: '#909AAA',
-                    fontWeight: 'bolder',
+                    fontWeight: '700',
                   }}
                 >
                   Cadastros
@@ -297,11 +319,11 @@ const LicenseType = () => {
                   }}
                 />
               </Div>
-              <Div as="td">
-                <Text fontWeight="bolder">Tipologias de Licença</Text>
+              <Div as="td" ml="0.25rem">
+                <Text fontWeight="700">Tipologias de Licença</Text>
               </Div>
             </Div>
-            <Grid as="tr" gridTemplateColumns="repeat(4, 1fr)">
+            <GridNone as="tr" gridTemplateColumns="repeat(4, 1fr)">
               <Div as="th" justifySelf="start">
                 Tipo do Licença
               </Div>
@@ -314,7 +336,7 @@ const LicenseType = () => {
               <Div as="th" justifySelf="end" mr="1.5rem">
                 Editar
               </Div>
-            </Grid>
+            </GridNone>
           </Div>
 
           <Div
@@ -331,10 +353,12 @@ const LicenseType = () => {
                   key={licenseType.id}
                   as="tr"
                   gridTemplateColumns={{
+                    xxsm: '100%',
                     xsm: '100%',
                     md: 'repeat(4, 1fr)',
                   }}
                   gridTemplateRows={{
+                    xxsm: 'repeat(4, 2rem)',
                     xsm: 'repeat(4, 2rem)',
                     md: '100%',
                   }}
@@ -343,38 +367,69 @@ const LicenseType = () => {
                   px="1.5rem"
                   py="0.3rem"
                   gridRowGap={{
-                    xsm: '0.6rem',
+                    xxsm: '1rem',
+                    xsm: '0rem',
                     md: '0rem',
                   }}
-                  maxHeight="11rem"
+                  maxHeight="15rem"
                   bg="dark-primary-50"
                   borderRadius="0.65rem"
                   className="registrations_list__hover"
                 >
-                  <Div as="td" justifySelf="start">
-                    <Text fontWeight="bolder" fontSize="1.2rem">
+                  <Div
+                    as="td"
+                    // height="100%"
+                    justifySelf={{
+                      xxsm: 'center',
+                      xsm: 'center',
+                      sm: 'center',
+                      md: 'left',
+                    }}
+                  >
+                    <Text
+                      fontWeight="700"
+                      fontSize={{
+                        xxsm: '0.75rem',
+                        xsm: '0.9rem',
+                        sm: '0.9rem',
+                        md: '1rem',
+                        lg: '1.2rem',
+                      }}
+                    >
                       {licenseType.name}
                     </Text>
                   </Div>
                   <Div
                     as="td"
                     justifySelf={{
-                      xsm: 'start',
+                      xxsm: 'center',
+                      xsm: 'center',
                       md: 'end',
                     }}
                     mr={{
+                      xxsm: '0rem',
                       xsm: '0rem',
                       md: '1rem',
                     }}
                   >
-                    <Text fontWeight="bolder" fontSize="1.2rem">
+                    <Text
+                      fontWeight="700"
+                      fontSize={{
+                        xxsm: '0.9rem',
+                        xsm: '0.9rem',
+                        sm: '0.9rem',
+                        md: '1rem',
+                        lg: '1.2rem',
+                      }}
+                    >
                       {licenseType.validity} Dias
                     </Text>
                   </Div>
                   <Div
                     as="td"
                     justifySelf={{
-                      xsm: 'start',
+                      xxsm: 'center',
+                      xsm: 'center',
                       md: 'end',
                     }}
                   >
@@ -393,7 +448,7 @@ const LicenseType = () => {
                         updatedLicenseTypeStatus(licenseType.id!, index)
                       }
                     >
-                      <Text color="white" fontSize="1.1rem">
+                      <Text color="white" fontSize="0.9rem">
                         {licenseType?.active ? 'Ativo' : 'Inativo'}
                       </Text>
                     </DefaultButton>
@@ -401,7 +456,8 @@ const LicenseType = () => {
                   <Div
                     as="td"
                     justifySelf={{
-                      xsm: 'start',
+                      xxsm: 'center',
+                      xsm: 'center',
                       md: 'end',
                     }}
                     onClick={() => {
@@ -425,7 +481,19 @@ const LicenseType = () => {
               setSelectedLicenseType({});
             }}
           >
-            <Text textAlign="right" color="blue-positive" fontWeight="bolder">
+            <Text
+              textAlign="right"
+              color="blue-positive"
+              fontWeight="700"
+              fontSize={{
+                xxsm: '0.9rem',
+                xsm: '0.9rem',
+                sm: '0.9rem',
+                md: '1rem',
+                lg: '1.2rem',
+              }}
+              my="1rem"
+            >
               + Adicionar novo item
             </Text>
           </Div>
@@ -434,6 +502,7 @@ const LicenseType = () => {
 
       <Div
         display={{
+          xxsm: 'none',
           xsm: 'none',
           md: 'block',
         }}

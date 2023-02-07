@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-unused-vars */
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import SearchBar from 'components/SearchBar';
@@ -8,6 +9,7 @@ import Text from 'components/styled/Texts/Text';
 import DataTable from 'components/Tables/DataTable';
 import { Pagination, TableHeader } from 'components/Tables/DataTable/types';
 import useViewport from '../../hooks/useViewPort';
+import DefaultButton from 'components/styled/Buttons/DefaultButton';
 
 interface PropertiesDataTable {
   id: number;
@@ -41,9 +43,7 @@ const PersonalLicenses = () => {
 
   const handleSearchTerm = async (searchTerm: string) => {
     try {
-      console.log(searchTerm);
       // const response = await axios.get(`approval-panel?term${searchTerm}`)
-
       // approvalItems(response.data)
     } catch (error) {
       // Handle response error
@@ -54,18 +54,35 @@ const PersonalLicenses = () => {
     if (!isMobile) {
       return (
         <Link to={`/${row.id}`}>
-          <img src="/images/document_download_icon.svg"></img>
+          <img
+            src="/images/document_download_icon.svg"
+            alt="Download icon"
+          ></img>
         </Link>
       );
     }
 
     return (
-      <button
-        className="w-full py-1 rounded-lg bg-blue-positive text-white"
+      <DefaultButton
+        width="100%"
+        height="2rem"
+        py="0.25rem"
+        borderRadius="1rem"
+        bg="green-primary-200"
+        color="white"
+        fontSize={{
+          xxsm: '0.75rem',
+          xsm: '0.75rem',
+          sm: '0.75rem',
+          md: '0.9rem',
+        }}
+        border="none"
+        cursor="pointer"
+        // className="w-full py-1 rounded-lg bg-blue-positive text-white"
         onClick={() => navigate(`/`)}
       >
         Detalhes
-      </button>
+      </DefaultButton>
     );
   };
 
@@ -99,7 +116,7 @@ const PersonalLicenses = () => {
           proccessNumber: '000000000000',
           dueDate: '10/10/2022',
           license: displayLinkColumn,
-          status: 'Vigente',
+          status: 'Vencida',
           requestRenewal: displayRequestRenewalColumn,
         };
 
@@ -109,8 +126,6 @@ const PersonalLicenses = () => {
       setPropertires((previous) => [...previous, ...data]);
 
       const pagination = { currentPage: pages.currentPage + 1, totalPages: 10 };
-      console.log(orderBy);
-
       // if (orderBy) {
       //   setPropertires(data)
       // } else {
@@ -134,6 +149,7 @@ const PersonalLicenses = () => {
           my="1rem"
           justifyContent="space-between"
           flexDirection={{
+            xxsm: 'column',
             xsm: 'column',
             md: 'row',
           }}
@@ -148,16 +164,20 @@ const PersonalLicenses = () => {
               xl: '15rem',
             }}
             fontSize={{
+              xxsm: '1.5rem',
               xsm: '1.5rem',
               sm: '1.7rem',
               lg: '2rem',
             }}
             textAlign="center"
           >
-            MINHAS LICENÇAS
+            Minhas Licenças
           </Text>
 
-          <Flex alignItems="center" mt={{ xsm: '1rem', md: '0rem' }}>
+          <Flex
+            alignItems="center"
+            mt={{ xxsm: '1rem', xsm: '1rem', md: '0rem' }}
+          >
             <SearchBar
               handleSearch={handleSearchTerm}
               activeOnMobile={setShowSearchBarInMobile}
@@ -180,6 +200,7 @@ const PersonalLicenses = () => {
             'requestRenewal',
           ]}
           fetchData={fetchData}
+          hasPagination={true}
           pagination={pages}
           setPagination={setPages}
         ></DataTable>
@@ -189,6 +210,7 @@ const PersonalLicenses = () => {
         justifyContent="center"
         mt="1.25rem"
         mb={{
+          xxsm: '1rem',
           xsm: '1rem',
           md: '0rem',
         }}
@@ -199,6 +221,7 @@ const PersonalLicenses = () => {
           right="2rem"
           bottom="1rem"
           display={{
+            xxsm: 'none',
             xsm: 'none',
             md: 'inline',
           }}

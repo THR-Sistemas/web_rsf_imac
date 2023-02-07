@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useFormContext } from 'react-hook-form';
 import Div from 'components/styled/Containers/Div';
 import Grid from 'components/styled/Containers/Grid';
@@ -6,10 +6,16 @@ import FormInput from 'components/Inputs/FormInput';
 import Toast from 'components/Toast';
 import FormSelect, { FormSelectOption } from 'components/Selects/FormSelect';
 import MaskedInput from 'components/Inputs/MaskedInput';
-import axios from 'axios';
+import axios, { AxiosError } from 'axios';
 import { useLocation } from 'react-router-dom';
 import Img from 'components/styled/Images/Img';
 import Text from 'components/styled/Texts/Text';
+import { useQuery } from '@tanstack/react-query';
+import { parseErrors, ResponseErrors } from 'utils/parseErrors';
+import { toast } from 'react-toastify';
+import { getAllInstitutions } from 'services/http/institution';
+import { InstitutionProps } from 'types/Institution';
+import { IPaginate } from 'types/Pagination';
 
 interface Props {
   methods: any;
@@ -20,15 +26,15 @@ const PropertyData = ({ methods }: Props) => {
   const postalCodeLastSearch = useRef<string>('');
   const [showInvalidCar, setShowInvalidCar] = useState<boolean>(false);
 
-  const instituitions = useRef<Array<FormSelectOption>>([]);
+  const [institutions, setInstitutions] = useState<
+    Array<InstitutionProps | FormSelectOption>
+  >([]);
 
   const location = useLocation();
   const isUrban = location.state?.propertyType?.URBAN || false;
 
   const postalCode = watch('propertyData.postal_code');
   const car = watch('propertyData.car_number');
-
-  const token = localStorage.getItem('accessToken');
 
   const searchAddressBypostalCode = (postalCodeSearch: string) => {
     try {
@@ -68,40 +74,55 @@ const PropertyData = ({ methods }: Props) => {
     }
   }, [car]);
 
-  useEffect(() => {
-    const getInstituitionType = async () => {
-      try {
-        const { data } = await axios.get(
-          `${process.env.REACT_APP_BACKEND_URL}support-table/?type=10`,
-          {
-            headers: {
-              Authorization: `Bearer ${token}`,
-            },
-            params: {
-              active: true,
-            },
-          },
+  // const { isLoading, isRefetching } =
+  // useQuery<ISupportTable[], AxiosError<ResponseErrors>, ISupportTable[]>(
+  //   ['supportTable'],
+  //   () => getSupportTable(supportTableQuery),
+  //   {
+  //     onSuccess: (data) => {
+  //       data.forEach((instituition: any) => {
+  //         instituitions.current.push({
+  //           id: instituition.id,
+  //           label: instituition.name,
+  //         });
+  //       });
+  //     },
+  //     onError: (error) => toast.error(error.message),
+  //     refetchOnMount: 'always',
+  //   },
+  // );
+
+  useQuery<
+    IPaginate<InstitutionProps>,
+    AxiosError<ResponseErrors>,
+    IPaginate<InstitutionProps>
+  >(
+    ['getAllInstitutions'],
+    () => getAllInstitutions({ limit: 999, offset: 0, is_active: true }),
+    {
+      onSuccess: (data) => {
+        setInstitutions(
+          data?.results?.map((institution: InstitutionProps) => {
+            return { ...institution, label: institution.label };
+          }),
         );
-
-        data.forEach((instituition: any) => {
-          instituitions.current.push({
-            id: instituition.id,
-            label: instituition.name,
-          });
-        });
-      } catch (error) {}
-    };
-
-    getInstituitionType();
-  }, []);
+      },
+      onError: (error) => toast.error(parseErrors(error)),
+      refetchOnMount: 'always',
+    },
+  );
 
   return (
     <Grid
-      height="100%"
       width="100%"
-      gridTemplateRows="repeat(5, 1fr)"
+      gridTemplateRows={{
+        xxsm: 'repeat(12, 1fr)',
+        xsm: 'repeat(12, 1fr)',
+        md: 'repeat(5, 1fr)',
+      }}
       gridTemplateColumns="repeat(4, 1fr)"
-      mt="1rem"
+      gridRowGap="0.5rem"
+      mt="2rem"
     >
       <Toast show={showInvalidCar} duration="9s">
         <Div
@@ -120,10 +141,16 @@ const PropertyData = ({ methods }: Props) => {
       <Div
         as="label"
         ml={{
+          xxsm: '0rem',
           xsm: '0rem',
-          md: '1rem',
+          md: '0rem',
         }}
-        gridColumn="1 / span 4"
+        gridColumn={{
+          xxsm: '1 / span 10',
+          xsm: '1 / span 10',
+          md: '1 / span 4',
+        }}
+        marginBottom="1rem"
       >
         <MaskedInput
           label="CAR"
@@ -137,10 +164,15 @@ const PropertyData = ({ methods }: Props) => {
       <Div
         as="label"
         ml={{
+          xxsm: '0rem',
           xsm: '0rem',
-          md: '1rem',
+          md: '0rem',
         }}
-        gridColumn="1 / span 3"
+        gridColumn={{
+          xxsm: '1 / span 10',
+          xsm: '1 / span 10',
+          md: '1 / span 3',
+        }}
       >
         <FormSelect
           label="Porte"
@@ -157,10 +189,15 @@ const PropertyData = ({ methods }: Props) => {
       <Div
         as="label"
         ml={{
+          xxsm: '0rem',
           xsm: '0rem',
           md: '1rem',
         }}
-        gridColumn="4 / span 1"
+        gridColumn={{
+          xxsm: '1 / span 10',
+          xsm: '1 / span 10',
+          md: '4 / span 1',
+        }}
       >
         <FormSelect
           label="Tipo"
@@ -176,10 +213,15 @@ const PropertyData = ({ methods }: Props) => {
       <Div
         as="label"
         ml={{
+          xxsm: '0rem',
           xsm: '0rem',
-          md: '1rem',
+          md: '0rem',
         }}
-        gridColumn="1 / span 2"
+        gridColumn={{
+          xxsm: '1 / span 10',
+          xsm: '1 / span 10',
+          md: '1 / span 2',
+        }}
       >
         <FormInput
           label="Nome da Propriedade"
@@ -191,10 +233,15 @@ const PropertyData = ({ methods }: Props) => {
       <Div
         as="label"
         ml={{
+          xxsm: '0rem',
           xsm: '0rem',
           md: '1rem',
         }}
-        gridColumn="3 / span 1"
+        gridColumn={{
+          xxsm: '1 / span 10',
+          xsm: '1 / span 10',
+          md: '3 / span 1',
+        }}
       >
         <MaskedInput
           label="Celular"
@@ -207,14 +254,19 @@ const PropertyData = ({ methods }: Props) => {
       <Div
         as="label"
         ml={{
+          xxsm: '0rem',
           xsm: '0rem',
           md: '1rem',
         }}
-        gridColumn="4 / span 1"
+        gridColumn={{
+          xxsm: '1 / span 10',
+          xsm: '1 / span 10',
+          md: '4 / span 1',
+        }}
       >
         <FormSelect
-          label="Intituição"
-          options={instituitions.current}
+          label="Instituição"
+          options={institutions as FormSelectOption[]}
           validationName="propertyData.institution"
           formContext={methods}
           errors={methods.formState.errors?.propertyData?.institution}
@@ -224,10 +276,15 @@ const PropertyData = ({ methods }: Props) => {
       <Div
         as="label"
         ml={{
+          xxsm: '0rem',
           xsm: '0rem',
-          md: '1rem',
+          md: '0rem',
         }}
-        gridColumn="1 / span 1"
+        gridColumn={{
+          xxsm: '1 / span 10',
+          xsm: '1 / span 10',
+          md: '1 / span 1',
+        }}
       >
         <MaskedInput
           label="CEP"
@@ -240,10 +297,15 @@ const PropertyData = ({ methods }: Props) => {
       <Div
         as="label"
         ml={{
+          xxsm: '0rem',
           xsm: '0rem',
           md: '1rem',
         }}
-        gridColumn="2 / span 2"
+        gridColumn={{
+          xxsm: '1 / span 10',
+          xsm: '1 / span 10',
+          md: '2 / span 2',
+        }}
       >
         <FormInput
           label="Endereço"
@@ -255,10 +317,15 @@ const PropertyData = ({ methods }: Props) => {
       <Div
         as="label"
         ml={{
+          xxsm: '0rem',
           xsm: '0rem',
           md: '1rem',
         }}
-        gridColumn="4 / span 1"
+        gridColumn={{
+          xxsm: '1 / span 10',
+          xsm: '1 / span 10',
+          md: '4 / span 1',
+        }}
       >
         <FormInput
           label="Número"
@@ -270,10 +337,15 @@ const PropertyData = ({ methods }: Props) => {
       <Div
         as="label"
         ml={{
+          xxsm: '0rem',
           xsm: '0rem',
-          md: '1rem',
+          md: '0rem',
         }}
-        gridColumn="1 / span 1"
+        gridColumn={{
+          xxsm: '1 / span 10',
+          xsm: '1 / span 10',
+          md: '1 / span 1',
+        }}
       >
         <FormInput
           label="Bairro"
@@ -285,10 +357,15 @@ const PropertyData = ({ methods }: Props) => {
       <Div
         as="label"
         ml={{
+          xxsm: '0rem',
           xsm: '0rem',
           md: '1rem',
         }}
-        gridColumn="2 / span 1"
+        gridColumn={{
+          xxsm: '1 / span 10',
+          xsm: '1 / span 10',
+          md: '2 / span 1',
+        }}
       >
         <FormInput
           label="Complemento"
@@ -300,10 +377,15 @@ const PropertyData = ({ methods }: Props) => {
       <Div
         as="label"
         ml={{
+          xxsm: '0rem',
           xsm: '0rem',
           md: '1rem',
         }}
-        gridColumn="3 / span 1"
+        gridColumn={{
+          xxsm: '1 / span 10',
+          xsm: '1 / span 10',
+          md: '3 / span 1',
+        }}
       >
         <FormInput
           label="Estado"
@@ -316,10 +398,15 @@ const PropertyData = ({ methods }: Props) => {
       <Div
         as="label"
         ml={{
+          xxsm: '0rem',
           xsm: '0rem',
           md: '1rem',
         }}
-        gridColumn="4 / span 1"
+        gridColumn={{
+          xxsm: '1 / span 10',
+          xsm: '1 / span 10',
+          md: '4 / span 1',
+        }}
       >
         <FormInput
           label="Cidade"

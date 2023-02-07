@@ -5,10 +5,11 @@ interface Props {
   show: boolean;
   width?: string;
   height?: string;
+  styleBody?: any;
   children: React.ReactNode;
 }
 
-const Modal = ({ show, children, width, height }: Props) => {
+const Modal = ({ show, children, width, height, styleBody }: Props) => {
   useEffect(() => {
     const body = document.querySelector('body');
     body!.style.overflowY = show ? 'hidden' : 'auto';
@@ -37,11 +38,16 @@ const Modal = ({ show, children, width, height }: Props) => {
       right="0px"
       bottom="0px"
       zIndex="1000"
-      overflow="hidden"
+      overflow="auto"
       bg="rgba(0,0,0,0.5)"
     >
       <Div width={`${width ?? '33%'}`} height={`${height ?? 'auto'}`}>
-        <Div bg="white" borderRadius="0.5rem" className="shadow_md">
+        <Div
+          bg="white"
+          borderRadius="0.5rem"
+          className="shadow_md"
+          {...styleBody}
+        >
           {children}
         </Div>
       </Div>

@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-unused-vars */
 import { useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { getPropertyLicenses } from 'services/http/properties';
@@ -13,6 +14,13 @@ import {
   TableHeader,
 } from '../../components/Tables/DataTable/types';
 import { format } from 'date-fns';
+import { useQuery } from '@tanstack/react-query';
+import { AxiosError } from 'axios';
+import { toast } from 'react-toastify';
+import { IPaginate } from 'types/Pagination';
+import { IPropertyLicenses } from 'types/Properties';
+import { ResponseErrors, parseErrors } from 'utils/parseErrors';
+import { LoadingModal } from 'components/LoadingModal';
 
 interface PropertyLicenseDataTable {
   id: string;
@@ -30,7 +38,7 @@ const PropertyLicenses = () => {
     Array<PropertyLicenseDataTable>
   >([]);
   const [pages, setPages] = useState<Pagination>({
-    currentPage: 0,
+    currentPage: 1,
     totalPages: 1,
   });
   const navigate = useNavigate();
@@ -47,77 +55,75 @@ const PropertyLicenses = () => {
 
   const handleSearchTerm = async (searchTerm: string) => {
     try {
-      console.log(searchTerm);
       // const response = await axios.get(`approval-panel?term${searchTerm}`)
-
       // approvalItems(response.data)
     } catch (error) {
       // Handle response error
     }
   };
 
-  const fetchData = async (orderBy?: string) => {
-    try {
-      const response = await getPropertyLicenses({
+  const {
+    data,
+    isLoading: getPropertyLicensesLoading,
+    isRefetching,
+    refetch,
+  } = useQuery<
+    IPaginate<IPropertyLicenses>,
+    AxiosError<ResponseErrors>,
+    IPaginate<IPropertyLicenses>
+  >(
+    ['propertyLicensesList', pages],
+    () =>
+      getPropertyLicenses({
         property: id,
         limit: maxRowNumber,
-        offset: pages.currentPage * maxRowNumber,
-      });
-
-      const data: Array<PropertyLicenseDataTable> = [];
-
-      response?.results.forEach(
-        ({
-          id: responseId,
-          creation_date,
-          modified_date,
-          typology,
-          activity,
-        }) => {
-          const temp: PropertyLicenseDataTable = {
+        offset: (pages.currentPage - 1) * maxRowNumber,
+      }),
+    {
+      onSuccess: (res) => {
+        const dataForTable: Array<PropertyLicenseDataTable> = [];
+        res?.results.forEach(
+          ({
             id: responseId,
-            requestDate: format(new Date(creation_date), 'dd/MM/yyyy'),
-            licenseTypology: typology?.name,
-            activity: activity?.name,
-            dueDate: format(new Date(modified_date), 'dd/MM/yyyy'),
-            status: 'Pendente',
-          };
+            creation_date,
+            modified_date,
+            typology,
+            activity,
+          }) => {
+            const temp: PropertyLicenseDataTable = {
+              id: responseId,
+              requestDate: format(new Date(creation_date), 'dd/MM/yyyy'),
+              licenseTypology: typology?.name,
+              activity: activity?.name,
+              dueDate: format(new Date(modified_date), 'dd/MM/yyyy'),
+              status: 'Pendente',
+            };
 
-          data.push(temp);
-        },
-      );
+            dataForTable.push(temp);
+          },
+          setPropertires(dataForTable),
+        );
 
-      setPropertires((previous) => [...previous, ...data]);
-
-      const pagination = {
-        currentPage: pages.currentPage + 1,
-        totalPages: +response?.count / maxRowNumber,
-      };
-      console.log(orderBy);
-
-      // if (orderBy) {
-      //   setPropertires(data)
-      // } else {
-      //   setPropertires(prevState => [...prevState, ...data])
-      // }
-
-      setPages({
-        currentPage: pagination.currentPage,
-        totalPages: pagination.totalPages,
-      });
-    } catch (error) {
-      //
-    }
-  };
+        setPages({
+          currentPage: pages.currentPage,
+          totalPages: Math.ceil(+res?.count / maxRowNumber),
+        });
+      },
+      onError: (error) => toast.error(parseErrors(error)),
+      refetchOnMount: 'always',
+    },
+  );
 
   return (
     <>
+      {(getPropertyLicensesLoading || isRefetching) && <LoadingModal />}
       <Div width="100%" px="1.25rem">
         <Flex
           width="100%"
           my="1rem"
           justifyContent="space-between"
           flexDirection={{
+            xxsm: 'column',
             xsm: 'column',
             md: 'row',
           }}
@@ -132,6 +138,7 @@ const PropertyLicenses = () => {
               xl: '15rem',
             }}
             fontSize={{
+              xxsm: '1.5rem',
               xsm: '1.5rem',
               sm: '1.7rem',
               lg: '2rem',
@@ -141,7 +148,10 @@ const PropertyLicenses = () => {
             Licenças da Propriedade
           </Text>
 
-          <Flex alignItems="center" mt={{ xsm: '1rem', md: '0rem' }}>
+          <Flex
+            alignItems="center"
+            mt={{ xxsm: '1rem', xsm: '1rem', md: '0rem' }}
+          >
             <SearchBar
               handleSearch={handleSearchTerm}
               activeOnMobile={setShowSearchBarInMobile}
@@ -162,7 +172,7 @@ const PropertyLicenses = () => {
             'dueDate',
             'status',
           ]}
-          fetchData={fetchData}
+          hasPagination={true}
           pagination={pages}
           setPagination={setPages}
         ></DataTable>
@@ -172,6 +182,7 @@ const PropertyLicenses = () => {
         justifyContent="center"
         mt="1.25rem"
         mb={{
+          xxsm: '1rem',
           xsm: '1rem',
           md: '0rem',
         }}
@@ -179,19 +190,23 @@ const PropertyLicenses = () => {
         <Div></Div>
         <DefaultButton
           width={{
-            xsm: '17rem',
-            sm: '19rem',
-            md: '23rem',
+            xxsm: '19rem',
+            xsm: '19rem',
+            sm: '21rem',
+            md: '25rem',
           }}
           height="2.75rem"
-          bg="green-primary-300"
+          bg="green-primary-700"
           color="white"
           border="0px"
-          borderRadius="100px"
+          borderRadius="2rem"
+          letterSpacing="0.25rem"
+          fontWeight="100"
           fontSize={{
-            xsm: '1rem',
-            sm: '1.10rem',
-            md: '1.25rem',
+            xxsm: '0.75rem',
+            xsm: '0.75rem',
+            sm: '0.75rem',
+            md: '0.9rem',
           }}
           cursor="pointer"
           onClick={() => navigate(`/properties/${id}/licenses/register`)}
@@ -204,6 +219,7 @@ const PropertyLicenses = () => {
           right="2rem"
           bottom="1rem"
           display={{
+            xxsm: 'none',
             xsm: 'none',
             md: 'inline',
           }}

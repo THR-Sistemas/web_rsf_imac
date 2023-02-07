@@ -10,10 +10,31 @@ import Text from 'components/styled/Texts/Text';
 import Div from 'components/styled/Containers/Div';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { mergeValidationSchemas } from 'utils/yup';
+import {
+  ILegalRepresentativeDocumentRes,
+  postLegalRepresentative,
+  postLegalRepresentativeDocument,
+} from 'services/http/legalRepresentative';
+import { postProperties } from 'services/http/properties';
+import { useMutation } from '@tanstack/react-query';
+import { AxiosError } from 'axios';
+import { toast } from 'react-toastify';
+import { IPropertiesRegister } from 'types/Properties';
+import { ResponseErrors, parseErrors } from 'utils/parseErrors';
+import Swal from 'sweetalert2';
+import withReactContent from 'sweetalert2-react-content';
+import { IOwners } from 'types/Owner';
+import { toBase64 } from 'utils/file';
+import {
+  ILegalRepresentative,
+  ILegalRepresentativeDocument,
+} from 'types/LegalRepresentative';
+import { LoadingModal } from 'components/LoadingModal';
 
 const RegisterPropertyForm = () => {
   const { state } = useLocation();
   const navigate = useNavigate();
+  const MySwal = withReactContent(Swal);
 
   const initialState = (pages: Array<IpageCustom>) => {
     return pages[0];
@@ -25,6 +46,73 @@ const RegisterPropertyForm = () => {
     resolver: yupResolver(mergeValidationSchemas(steps)),
   });
 
+  const {
+    mutateAsync: createPropertyMutationAsync,
+    isLoading: createPropertyLoading,
+  } = useMutation<
+    IPropertiesRegister,
+    AxiosError<ResponseErrors>,
+    IPropertiesRegister
+  >((property) => postProperties(property), {
+    onError: (error) => {
+      toast.error(parseErrors(error));
+    },
+  });
+
+  const {
+    mutateAsync: createLegalRepresentativeDocumentMutationAsync,
+    isLoading: createLegalRepresentativeDocumentsLoading,
+  } = useMutation<
+    ILegalRepresentativeDocumentRes,
+    AxiosError<ResponseErrors>,
+    ILegalRepresentativeDocument
+  >((document) => postLegalRepresentativeDocument(document), {
+    onError: (error) => {
+      toast.error(parseErrors(error));
+    },
+  });
+
+  const {
+    mutateAsync: createLegalRepresentativeMutationAsync,
+    isLoading: createLegalRepresentativeLoading,
+  } = useMutation<
+    ILegalRepresentative,
+    AxiosError<ResponseErrors>,
+    { body: ILegalRepresentative; files: any[] }
+  >(
+    (legalRepresentative) => postLegalRepresentative(legalRepresentative.body),
+    {
+      onSuccess: async (legalRepresentativeRes, legalRepresentative) => {
+        await Promise.all(
+          legalRepresentative.files?.map(async (file: any) => {
+            const fileBase64 = await toBase64(file.file);
+            const formattedFileForApi: ILegalRepresentativeDocument = {
+              file: fileBase64 as string,
+              name: file.file.name,
+              local_representative: legalRepresentativeRes.id!,
+              format: file.file.type,
+            };
+            await createLegalRepresentativeDocumentMutationAsync(
+              formattedFileForApi,
+            );
+            return fileBase64;
+          }),
+        );
+        MySwal.fire({
+          title: <p>Cadastro realizado com sucesso!</p>,
+          icon: 'success',
+          showConfirmButton: true,
+          didClose: () => {
+            navigate('/properties');
+          },
+        });
+      },
+      onError: (error) => {
+        toast.error(parseErrors(error));
+      },
+    },
+  );
+
   const redirectIfPropertyTypeNotInformed = () => {
     if (
       !state &&
@@ -34,50 +122,163 @@ const RegisterPropertyForm = () => {
     }
   };
 
+  function FormatStringDate(date: string) {
+    var day = date.split('/')[0];
+    var month = date.split('/')[1];
+    var year = date.split('/')[2];
+
+    return year + '-' + ('0' + month).slice(-2) + '-' + ('0' + day).slice(-2);
+  }
+
+  const onSubmit = async () => {
+    const { propertyData, ownerData, legalRepresentative } =
+      methods.getValues();
+
+    const owners: IOwners[] = await Promise.all(
+      ownerData.map(async (owner: any) => {
+        const ownerFiles = await Promise.all(
+          owner.files.map(async (file: any) => {
+            // const fileBase64 = await toBase64(file.file);
+            // TODO CHANGE THE LOGIC OF SENDING FILE
+            return { name: file.file.name, file: 'fileBase64' };
+          }),
+        );
+
+        return {
+          application_type: owner.application_type.label,
+          name: owner.name,
+          document_number: owner.cpfCnpj.replace(/\D/g, ''),
+          identity_document: owner.identity_document,
+          ssp: 'string',
+          email: owner.email,
+          birth_date: FormatStringDate(owner.birth_date),
+          mobile_number: owner.mobile_number.replace(/\D/g, ''),
+          nationality: 'BR',
+          marital_status: owner.marital_status.id,
+          nativity: owner.nativity,
+          address_type: owner.address_type.label,
+          postal_code: owner.postal_code.replace(/\D/g, ''),
+          address: owner.address,
+          number: owner.number,
+          neighborhood: owner.neighborhood,
+          complement: owner.complement || 'Sem complemento',
+          state: owner.state,
+          city: owner.city,
+          owner_documents: ownerFiles,
+        };
+      }),
+    );
+    const property = {
+      type: propertyData.type.id,
+      name: propertyData.name,
+      car_number: propertyData.car_number || 'Sem CAR',
+      size: propertyData.size.id,
+      institution: null,
+      mobile_number: propertyData.mobile_number.replace(/\D/g, ''),
+      postal_code: propertyData.postal_code.replace(/\D/g, ''),
+      address: propertyData.address,
+      number: propertyData.number,
+      neighborhood: propertyData.neighborhood,
+      complement: propertyData.complement || 'Sem complemento',
+      state: propertyData.state,
+      city: propertyData.city,
+      owners,
+      holder: owners[0],
+    };
+    await createPropertyMutationAsync(property, {
+      onSuccess: (res) => {
+        console.log(legalRepresentative);
+
+        const legalRepresentativeForApi = {
+          name: legalRepresentative.name,
+          document_number: legalRepresentative.cpf.replace(/\D/g, ''),
+          identity_document: legalRepresentative.identity_document,
+          ssp: 'string',
+          representation_function: legalRepresentative.representation_function,
+          mobile_number: legalRepresentative.mobile_number.replace(/\D/g, ''),
+          email: legalRepresentative.email,
+          postal_code: legalRepresentative.postal_code.replace(/\D/g, ''),
+          address: legalRepresentative.address,
+          number: legalRepresentative.number,
+          neighborhood: legalRepresentative.neighborhood,
+          complement: legalRepresentative.complement || 'Sem complemento',
+          state: legalRepresentative.state,
+          city: legalRepresentative.city,
+          property: res.id!,
+        };
+
+        createLegalRepresentativeMutationAsync({
+          body: legalRepresentativeForApi,
+          files: legalRepresentative.files,
+        });
+      },
+    });
+  };
+
   useEffect(() => {
     redirectIfPropertyTypeNotInformed();
   }, []);
 
   return (
-    <Div
-      width="100vw"
-      height="calc(100vh - 70px)"
-      px={{
-        xms: '1rem',
-        sm: '3rem',
-        md: '8rem',
-        lg: '10rem',
-        xl: '12rem"',
-      }}
-    >
-      <Text
-        mt="1rem"
-        fontSize="1.5rem"
-        color="green-primary-700"
-        textAlign="center"
+    <>
+      {(createPropertyLoading ||
+        createLegalRepresentativeDocumentsLoading ||
+        createLegalRepresentativeLoading) && <LoadingModal />}
+      <Div
+        width={{
+          xxsm: '70vw',
+          xsm: '80vw',
+          md: '100vw',
+        }}
+        height="calc(100vh - 70px)"
+        px={{
+          xxsm: '0rem',
+          xsm: '1rem',
+          sm: '3rem',
+          md: '8rem',
+          lg: '10rem',
+          xl: '12rem"',
+        }}
       >
-        CADASTRAR PROPRIEDADE
-      </Text>
-      <FormProvider {...methods}>
-        <Div
-          width="100%"
-          maxHeight="3000px"
-          mt="1.5rem"
-          borderBottom="2px solid #afb7c2"
-          p="0.5rem"
+        <Text
+          as="h1"
+          mt="1rem"
+          fontSize="1.6rem"
+          color="green-primary-700"
+          textAlign="center"
         >
-          <Header pages={steps} currentPage={currentPage} />
-          <Flex width="100%" maxHeight="3000px" justifyContent="center" p="2">
-            {<currentPage.Component methods={methods}></currentPage.Component>}
-          </Flex>
-        </Div>
-        <Footer
-          currentPage={currentPage}
-          pages={steps}
-          pageReducer={dispatch}
-        />
-      </FormProvider>
-    </Div>
+          Cadastrar Propriedade
+        </Text>
+        <FormProvider {...methods}>
+          <Div
+            width="100%"
+            maxHeight="3000px"
+            mt={{
+              xxsm: '0rem',
+              xsm: '0rem',
+              md: '1.5rem',
+            }}
+            borderBottom="2px solid #afb7c2"
+            p="0.5rem"
+          >
+            <Header pages={steps} currentPage={currentPage} />
+            <Flex width="100%" maxHeight="3000px" justifyContent="center" p="2">
+              {
+                <currentPage.Component
+                  methods={methods}
+                ></currentPage.Component>
+              }
+            </Flex>
+          </Div>
+          <Footer
+            currentPage={currentPage}
+            pages={steps}
+            pageReducer={dispatch}
+            onSubmit={onSubmit}
+          />
+        </FormProvider>
+      </Div>
+    </>
   );
 };
 

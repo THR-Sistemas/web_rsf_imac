@@ -12,7 +12,7 @@ import { AuthContext } from 'contexts/Auth/AuthContext';
 import User from 'types/User';
 
 const Profile = () => {
-  const { user } = useContext(AuthContext);
+  const { getUser } = useContext(AuthContext);
   const [showModal, setShowModal] = useState(false);
   const onSubmit = async (cpf: string, userPutData: IUserPut) => {
     try {
@@ -68,6 +68,7 @@ const Profile = () => {
         width="100%"
         height="100%"
         gridTemplateColumns={{
+          xxsm: '100%',
           xsm: '100%',
           lg: '60% 40%',
           xl: '50% 50%',
@@ -77,16 +78,19 @@ const Profile = () => {
           as="main"
           flexDirection="column"
           pl={{
+            xxsm: '1rem',
             xsm: '1rem',
             md: '5rem',
             lg: '3rem',
           }}
           pr={{
+            xxsm: '1rem',
             xsm: '1rem',
             md: '5rem',
             lg: '0rem',
           }}
           pt={{
+            xxsm: '1.5rem',
             xsm: '1.5rem',
             md: '3rem',
           }}
@@ -94,6 +98,7 @@ const Profile = () => {
           <Text
             as="h1"
             textAlign={{
+              xxsm: 'center',
               xsm: 'center',
               md: 'start',
             }}
@@ -106,25 +111,26 @@ const Profile = () => {
           <Flex
             alignItems="center"
             justifyContent={{
+              xxsm: 'center',
               xsm: 'center',
               md: 'start',
             }}
             mt="1.5rem"
           >
-            <Div
+            {/* <Div
               borderRadius="50%"
               bg="green-primary-700"
               px="0.6rem"
               py="0.5rem"
-            >
-              <Img
-                src="/images/user_icon.svg"
-                alt="Ícone representando uma pessoa"
-                height="2.5rem"
-                width="2.5rem"
-              />
-            </Div>
-            <Flex alignItems="center" cursor="pointer">
+            > */}
+            {/* <Img
+              src="/images/meu-perfil.svg"
+              alt="Ícone representando uma pessoa"
+              height="4rem"
+              width="4rem"
+            /> */}
+            {/* </Div> */}
+            {/* <Flex alignItems="center" cursor="pointer">
               <Img
                 src="/images/camera_icon.svg"
                 alt="Ícone verde de camêra"
@@ -134,13 +140,14 @@ const Profile = () => {
               <Text ml="0.5rem" color="green-primary-700" fontWeight="bolder">
                 Alterar Foto
               </Text>
-            </Flex>
+            </Flex> */}
           </Flex>
 
-          <UserForm onSubmit={onSubmit} userData={user as User} />
+          <UserForm onSubmit={onSubmit} userData={getUser() as User} />
         </Flex>
         <Div
           display={{
+            xxsm: 'none',
             xsm: 'none',
             lg: 'block',
           }}

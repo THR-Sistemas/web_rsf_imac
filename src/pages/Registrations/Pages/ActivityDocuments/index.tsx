@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import Modal from 'components/Modal';
 import DefaultButton from 'components/styled/Buttons/DefaultButton';
 import Div from 'components/styled/Containers/Div';
@@ -7,8 +7,18 @@ import Grid from 'components/styled/Containers/Grid';
 import Img from 'components/styled/Images/Img';
 import Input from 'components/styled/Inputs/Input';
 import Text from 'components/styled/Texts/Text';
-import axios from 'axios';
+import { AxiosError } from 'axios';
 import { Link, useParams } from 'react-router-dom';
+import {
+  IActivityDocument,
+  patchActivityDocument,
+  postActivityDocument,
+} from 'services/http/activity';
+import { toast } from 'react-toastify';
+import { useQuery } from '@tanstack/react-query';
+import { getDocumentList } from 'services/http/document';
+import { ResponseErrors } from 'utils/parseErrors';
+import { ISupportTable } from 'types/SupportTable';
 
 // CORS ERROR
 
@@ -18,7 +28,7 @@ interface ActivityDocument {
   active?: boolean;
   creation_date?: string;
   modified_date?: string;
-  type?: number;
+  type?: string;
   validity?: number;
 }
 
@@ -31,39 +41,25 @@ const ActivityDocuments = () => {
     useState<ActivityDocument | null>(null);
   const [showModal, setShowModal] = useState<boolean>(false);
 
-  const token = localStorage.getItem('accessToken');
-
   const params = useParams();
-
-  console.log(params);
 
   const createDocument = async (newDocument: ActivityDocument) => {
     try {
-      const { data, status } = await axios.post(
-        `${process.env.REACT_APP_BACKEND_URL}activity/document/`,
-        {
-          name: newDocument.name,
-          format: 'image',
-          active: true,
-          activity: params.activityId,
-        },
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        },
-      );
+      const document: IActivityDocument = {
+        name: newDocument.name!,
+        format: 'image',
+        active: true,
+        activity: params.activityId!,
+      };
 
-      if (status > 300) {
-        throw Error('Ocorreu um erro tentar salvar o novo Documento');
-      }
+      const res = await postActivityDocument(document);
 
-      setActivityDocuments([...activityDocuments, data]);
+      setActivityDocuments([...activityDocuments, res]);
 
       setSelectedDocument(null);
       setShowModal(false);
-    } catch (error) {
-      console.log(error);
+    } catch (error: any) {
+      toast.error(error.message);
     }
   };
 
@@ -71,21 +67,7 @@ const ActivityDocuments = () => {
     try {
       const updatedDocument = { ...activityDocuments[index] };
 
-      const { status } = await axios.patch(
-        `${process.env.REACT_APP_BACKEND_URL}activity/document/${id}/`,
-        {
-          active: !updatedDocument.active,
-        },
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        },
-      );
-
-      if (status > 300) {
-        throw Error('Ocorreu um erro ao tentar editar o novo Documento');
-      }
+      await patchActivityDocument({ active: !updatedDocument.active }, id);
 
       const changedDocuments = [...activityDocuments];
 
@@ -93,30 +75,21 @@ const ActivityDocuments = () => {
       changedDocuments.splice(index, 1, updatedDocument);
 
       setActivityDocuments(changedDocuments);
-    } catch (error) {}
+    } catch (error: any) {
+      toast.error(error.message);
+    }
   };
 
-  useEffect(() => {
-    const getActivityDocumentsByType = async () => {
-      try {
-        const { data } = await axios.get(
-          `${process.env.REACT_APP_BACKEND_URL}activity/document/?activity=${params.activityId}`,
-          {
-            headers: {
-              Authorization: `Bearer ${token}`,
-            },
-            params: {
-              activity: params.activityId,
-            },
-          },
-        );
-
-        setActivityDocuments(data);
-      } catch (error) {}
-    };
-
-    getActivityDocumentsByType();
-  }, []);
+  //IDEAL ADICIONAR TODAS AS FUNÇÕES NESSE USEQUERY E REMOVER O USESTATE
+  useQuery<ISupportTable[], AxiosError<ResponseErrors>, ISupportTable[]>(
+    ['getActivityDocuments'],
+    () => getDocumentList({ activity: params.activityId }),
+    {
+      onSuccess: (res) => setActivityDocuments(res),
+      onError: (error) => toast.error(error.message),
+      refetchOnMount: 'always',
+    },
+  );
 
   return (
     <Div mt="1rem">
@@ -129,12 +102,12 @@ const ActivityDocuments = () => {
           justifyContent="center"
           alignItems="center"
         >
-          <Text fontSize="1.8rem" textAlign="center" fontWeight="900">
+          <Text fontSize="1.8rem" textAlign="center" fontWeight="700">
             Documento: {selectedDocument?.id ? 'Edição' : 'Criação'}
           </Text>
 
           <Div mt="1.5rem">
-            <Text as="label" mt="1.5rem" fontWeight="bolder">
+            <Text as="label" mt="1.5rem" fontWeight="600">
               Documento
             </Text>
             <Input
@@ -193,6 +166,7 @@ const ActivityDocuments = () => {
       <Text
         as="h1"
         mt={{
+          xxsm: '1rem',
           xsm: '1rem',
           sm: '2rem',
           '2xl': '3rem',
@@ -211,6 +185,7 @@ const ActivityDocuments = () => {
           <Div
             as="thead"
             display={{
+              xxsm: 'none',
               xsm: 'none',
               md: 'grid',
             }}
@@ -224,7 +199,7 @@ const ActivityDocuments = () => {
                   style={{
                     textDecoration: 'none',
                     color: '#909AAA',
-                    fontWeight: 'bolder',
+                    fontWeight: '700',
                   }}
                 >
                   Cadastros
@@ -244,7 +219,7 @@ const ActivityDocuments = () => {
                   style={{
                     textDecoration: 'none',
                     color: '#909AAA',
-                    fontWeight: 'bolder',
+                    fontWeight: '700',
                   }}
                 >
                   Divisões
@@ -264,7 +239,7 @@ const ActivityDocuments = () => {
                   style={{
                     textDecoration: 'none',
                     color: '#909AAA',
-                    fontWeight: 'bolder',
+                    fontWeight: '700',
                   }}
                 >
                   Grupos
@@ -284,7 +259,7 @@ const ActivityDocuments = () => {
                   style={{
                     textDecoration: 'none',
                     color: '#909AAA',
-                    fontWeight: 'bolder',
+                    fontWeight: '700',
                   }}
                 >
                   Atividades
@@ -299,7 +274,7 @@ const ActivityDocuments = () => {
                 />
               </Div>
               <Div as="td">
-                <Text fontWeight="bolder">Documentos</Text>
+                <Text fontWeight="700">Documentos</Text>
               </Div>
             </Div>
             <Grid as="tr" gridTemplateColumns="repeat(2, 1fr)">
@@ -326,10 +301,12 @@ const ActivityDocuments = () => {
                   key={activityDocument.id}
                   as="tr"
                   gridTemplateColumns={{
+                    xxsm: '100%',
                     xsm: '100%',
                     md: 'repeat(2, 1fr)',
                   }}
                   gridTemplateRows={{
+                    xxsm: 'repeat(2, 2rem)',
                     xsm: 'repeat(2, 2rem)',
                     md: '100%',
                   }}
@@ -338,6 +315,7 @@ const ActivityDocuments = () => {
                   px="1.5rem"
                   py="0.3rem"
                   gridRowGap={{
+                    xxsm: '0.6rem',
                     xsm: '0.6rem',
                     md: '0rem',
                   }}
@@ -347,13 +325,14 @@ const ActivityDocuments = () => {
                   className="registrations_list__hover"
                 >
                   <Div as="td" justifySelf="start">
-                    <Text fontWeight="bolder" fontSize="1.2rem">
+                    <Text fontWeight="700" fontSize="1.2rem">
                       {activityDocument.name}
                     </Text>
                   </Div>
                   <Div
                     as="td"
                     justifySelf={{
+                      xxsm: 'start',
                       xsm: 'start',
                       md: 'end',
                     }}
@@ -392,7 +371,7 @@ const ActivityDocuments = () => {
               setSelectedDocument({});
             }}
           >
-            <Text textAlign="right" color="blue-positive" fontWeight="bolder">
+            <Text textAlign="right" color="blue-positive" fontWeight="700">
               + Adicionar novo item
             </Text>
           </Div>
@@ -401,6 +380,7 @@ const ActivityDocuments = () => {
 
       <Div
         display={{
+          xxsm: 'none',
           xsm: 'none',
           md: 'block',
         }}

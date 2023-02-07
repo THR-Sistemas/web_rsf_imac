@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-unused-vars */
 import React, { useState } from 'react';
 import useViewport from '../../../../hooks/useViewPort';
 import Flex from '../../../styled/Containers/Flex';
@@ -39,14 +40,15 @@ const Body = ({ columns, tableData }: Props) => {
           return (
             <Flex
               as="td"
-              key={typeof value === 'function' ? Math.random() * 1000 : value}
+              key={Math.random() * 1000}
               justifyContent="space-between"
+              alignItems="center"
               width={tableColumnWidthPercentage + '%'}
               cursor="pointer"
               style={{
                 wordWrap: 'break-word',
                 wordBreak: 'break-all',
-                fontWeight: 'bold',
+                fontWeight: '400',
               }}
             >
               {typeof value === 'function' ? value(row, index) : value}
@@ -91,12 +93,15 @@ const Body = ({ columns, tableData }: Props) => {
               selectedRow?.id === row.id ? 'rotate-90' : ''
             }`}
             src="/images/chevron_right.svg"
+            ml={{
+              xxsm: '2rem',
+            }}
           />
         </Flex>
         {selectedRow?.id === row.id && (
           <Grid as="td" gridColumn="span 2 / span 2" gridGap="0.5rem">
             {values.map(([col, val]) => (
-              <Text as="span" key={val + col}>
+              <Text as="span" key={Math.random()}>
                 {typeof val === 'function' ? val(row) : val}
               </Text>
             ))}

@@ -1,6 +1,8 @@
 .sidebar {
-  transition: width 0.3s ease-in;
+  transition: margin-left 5s ease-in;
   cursor: pointer;
+  /* position: fixed;
+  top: 65px; */
 }
 
 .sidebar p {
@@ -24,8 +26,6 @@
   }
 
   .sidebar:hover {
-    position: relative;
-    z-index: 100;
     width: 250px;
     filter: drop-shadow(0 10px 8px rgb(0 0 0 / 0.04))
       drop-shadow(0 4px 3px rgb(0 0 0 / 0.1));

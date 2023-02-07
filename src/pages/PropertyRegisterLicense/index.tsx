@@ -16,14 +16,19 @@ import { IDivision } from 'types/Division';
 import { IGroup } from 'types/Group';
 import { getActivityList } from 'services/http/activity';
 import { IActivity } from 'types/Activity';
-import { ITypology } from 'types/Typology';
-import { getTypologyList } from 'services/http/typology';
+import { ISupportTable } from 'types/SupportTable';
+import { getSupportTable } from 'services/http/supportTable';
 import { useForm } from 'react-hook-form';
 import SelectField from 'components/Selects/SelectField';
 import { getDocumentList, postDocument } from 'services/http/document';
 import { toBase64 } from 'utils/file';
 import { postPropertyLicenses } from 'services/http/properties';
 import { IPropertyLicenses } from 'types/Properties';
+import { SupportTableEnum } from 'utils/enums/supportTable.enum';
+import { useQuery } from '@tanstack/react-query';
+import { AxiosError } from 'axios';
+import { ResponseErrors } from 'utils/parseErrors';
+import { toast } from 'react-toastify';
 
 interface RequiredFile {
   id: string;
@@ -70,16 +75,6 @@ const PropertyRegisterLicense = () => {
     licenseType: true,
   });
 
-  const loadDivisionList = useCallback(async () => {
-    const divisionList = await getDivisionList();
-    setDivisionOptions([
-      divisionOptions,
-      ...divisionList.map((res: IDivision) => {
-        return { id: res.id, label: res.name };
-      }),
-    ]);
-  }, []);
-
   const loadGroupList = useCallback(async (divisionId: string) => {
     const groupList = await getGroupList({ division: divisionId });
     return setGroupOptions([
@@ -101,10 +96,13 @@ const PropertyRegisterLicense = () => {
   }, []);
 
   const loadTypologyList = useCallback(async () => {
-    const typologyList = await getTypologyList();
+    const typologyList = await getSupportTable({
+      type: SupportTableEnum.TipologiaDaLicenca,
+      active: true,
+    });
     return setLicenseTypeOptions([
       licenseTypeOptions,
-      ...typologyList.map((res: ITypology) => {
+      ...typologyList.map((res: ISupportTable) => {
         return { id: res.id, label: res.name };
       }),
     ]);
@@ -187,7 +185,6 @@ const PropertyRegisterLicense = () => {
         typology: getValues('licenseType'),
       };
 
-      console.log(formattedDataForApi);
       try {
         const response = await postPropertyLicenses(
           formattedDataForApi as Partial<IPropertyLicenses>,
@@ -219,9 +216,26 @@ const PropertyRegisterLicense = () => {
     }
   };
 
-  useEffect(() => {
-    loadDivisionList();
-  }, [loadDivisionList]);
+  const {
+    data,
+    isLoading: divisionListLoading,
+    isRefetching,
+  } = useQuery<IDivision[], AxiosError<ResponseErrors>, IDivision[]>(
+    ['divisionList'],
+    () => getDivisionList(),
+    {
+      onSuccess: (divisionList) => {
+        setDivisionOptions([
+          divisionOptions,
+          ...divisionList.map((res: IDivision) => {
+            return { id: res.id, label: res.name };
+          }),
+        ]);
+      },
+      onError: (error) => toast.error(error.message),
+      refetchOnMount: 'always',
+    },
+  );
 
   const onDivisionChange = (divisionId: string) => {
     loadGroupList(divisionId);
@@ -277,7 +291,7 @@ const PropertyRegisterLicense = () => {
           alignItems="center"
         >
           <Img src="/gifs/green_check.gif" width="20.5rem" height="15.6rem" />
-          <Text fontSize="2rem" textAlign="center" fontWeight="900">
+          <Text fontSize="2rem" textAlign="center" fontWeight="600">
             Pedido de Licença enviado com sucesso!
           </Text>
         </Flex>
@@ -294,8 +308,9 @@ const PropertyRegisterLicense = () => {
           mt="2rem"
           textAlign="center"
           color="green-primary-700"
-          fontWeight="bolder"
+          fontWeight="700"
           fontSize={{
+            xxsm: '1rem',
             xsm: '1.5rem',
             md: '2rem',
           }}
@@ -305,12 +320,14 @@ const PropertyRegisterLicense = () => {
 
         <Flex
           maxHeight={{
+            xxsm: '40rem',
             xsm: '40rem',
             md: '35rem',
             lg: '25rem',
           }}
           width={{
             xsm: '90%',
+            xxsm: '90%',
             md: '90%',
             lg: '90%',
             xl: '80%',
@@ -326,6 +343,7 @@ const PropertyRegisterLicense = () => {
             flexDirection="row"
             justifyContent="space-around"
             flexWrap={{
+              xxsm: 'wrap',
               xsm: 'wrap',
               lg: 'nowrap',
             }}
@@ -333,9 +351,18 @@ const PropertyRegisterLicense = () => {
             <Div
               as="label"
               width={{
-                md: '35%',
+                xxsm: '80%',
+                xsm: '80%',
+                sm: '40%',
+                md: '40%',
                 lg: '22%',
-                xl: 'auto',
+                xl: '20%',
+              }}
+              mt={{
+                xxsm: '0rem',
+                xsm: '0rem',
+                md: '0rem',
+                lg: '0rem',
               }}
             >
               <SelectField
@@ -350,12 +377,16 @@ const PropertyRegisterLicense = () => {
             <Div
               as="label"
               width={{
-                md: '35%',
+                xxsm: '80%',
+                xsm: '80%',
+                sm: '40%',
+                md: '40%',
                 lg: '22%',
-                xl: 'auto',
+                xl: '20%',
               }}
               mt={{
-                xsm: '1.5rem',
+                xxsm: '0rem',
+                xsm: '0rem',
                 md: '0rem',
                 lg: '0rem',
               }}
@@ -373,11 +404,15 @@ const PropertyRegisterLicense = () => {
             <Div
               as="label"
               width={{
-                md: '35%',
+                xxsm: '80%',
+                xsm: '80%',
+                sm: '40%',
+                md: '40%',
                 lg: '22%',
-                xl: 'auto',
+                xl: '20%',
               }}
               mt={{
+                xxsm: '1.5rem',
                 xsm: '1.5rem',
                 md: '1rem',
                 lg: '0rem',
@@ -392,15 +427,19 @@ const PropertyRegisterLicense = () => {
                 disabled={disabledFields.activity}
                 onChange={(e: any) => onActivityChange(e.target.value)}
               />
-            </Div>
+            </Div>{' '}
             <Div
               as="label"
               width={{
-                md: '35%',
+                xxsm: '80%',
+                xsm: '80%',
+                sm: '40%',
+                md: '40%',
                 lg: '22%',
-                xl: 'auto',
+                xl: '20%',
               }}
               mt={{
+                xxsm: '1.5rem',
                 xsm: '1.5rem',
                 md: '1rem',
                 lg: '0rem',
@@ -419,7 +458,7 @@ const PropertyRegisterLicense = () => {
 
           {isLoading && (
             <Flex mt="1.5rem" flexDirection="column" alignItems="center">
-              <Text fontWeight="bolder" mb="0.5rem" textAlign="center">
+              <Text fontWeight="700" mb="0.5rem" textAlign="center">
                 Um momento, os documentos necessários estão sendo carregados.
               </Text>
               <Load
@@ -439,7 +478,8 @@ const PropertyRegisterLicense = () => {
               <Text
                 mt="1.5rem"
                 color="red-negative"
-                fontWeight="bolder"
+                fontWeight="500"
+                fontSize="0.9rem"
                 textAlign="center"
               >
                 Cada arquivo só pode conter no máximo 15 megabytes.
@@ -457,7 +497,11 @@ const PropertyRegisterLicense = () => {
                     gridTemplateColumns="repeat(3, 1fr)"
                     bg="dark-primary-100"
                     mb="1rem"
-                    px="0.5rem"
+                    px={{
+                      xxsm: '0',
+                      xsm: '0',
+                      sm: '0.5rem',
+                    }}
                     borderRadius="0.5rem"
                   >
                     <Flex alignItems="center">
@@ -467,21 +511,42 @@ const PropertyRegisterLicense = () => {
                             ? '/images/green_circle_check_icon.svg'
                             : '/images/file_rounded_blue_icon.svg'
                         }`}
-                        width="35px"
+                        width="1.5rem"
                         height="45px"
                       />
-                      <Text ml="0.5rem">{requiredFile.name}</Text>
+                      <Text
+                        ml="0.5rem"
+                        fontSize={{
+                          xxsm: '0.6rem',
+                          xsm: '0.9rem',
+                          sm: '0.9rem',
+                          md: '0.9rem',
+                          lg: '0.9rem',
+                          xl: '0.9rem',
+                        }}
+                      >
+                        {requiredFile.name}
+                      </Text>
                     </Flex>
 
                     <Div justifySelf="center">
                       {requiredFile.fileUploaded && (
                         <Text
                           display={{
+                            xxsm: 'none',
                             xsm: 'none',
                             md: 'block',
                           }}
                           pt="0.8rem"
                           fontWeight="bolder"
+                          fontSize={{
+                            xxsm: '0.6rem',
+                            xsm: '0.9rem',
+                            sm: '0.9rem',
+                            md: '0.9rem',
+                            lg: '0.9rem',
+                            xl: '0.9rem',
+                          }}
                         >
                           {requiredFile.fileUploaded.name}
                         </Text>
@@ -493,12 +558,28 @@ const PropertyRegisterLicense = () => {
                       cursor="pointer"
                       onClick={() => handleFileUpload(index)}
                     >
-                      <Text mr="0.5rem" fontWeight="bolder" fontSize="0.8rem">
+                      <Text
+                        // display={{
+                        //   xxsm: 'none',
+                        //   xsm: 'none',
+                        //   md: 'block',
+                        // }}
+                        mr="0.5rem"
+                        fontWeight="bolder"
+                        fontSize={{
+                          xxsm: '0.5rem',
+                          xsm: '0.9rem',
+                          sm: '0.9rem',
+                          md: '0.9rem',
+                          lg: '0.9rem',
+                          xl: '0.9rem',
+                        }}
+                      >
                         Clique aqui para realizar upload
                       </Text>
                       <Img
                         src="/images/file_upload_icon.svg"
-                        width="20px"
+                        width="1.15rem"
                         height="23px"
                         cursor="pointer"
                       />
@@ -511,43 +592,67 @@ const PropertyRegisterLicense = () => {
         </Flex>
 
         <Flex
-          mt="3rem"
+          mt="1rem"
+          alignItems="center"
           justifyContent="center"
           flexWrap={{
+            xxsm: 'wrap',
             xsm: 'wrap',
-            md: 'nowrap',
+            sm: 'wrap',
+            md: 'wrap',
+            lg: 'nowrap',
+            xl: 'nowrap',
           }}
         >
           <DefaultButton
-            width="15rem"
+            width={{
+              xxsm: '10rem',
+              xsm: '10rem',
+              sm: '10rem',
+              md: '10rem',
+              lg: '15rem',
+              xl: '15rem',
+            }}
             height="2.5rem"
+            mt="1rem"
             border="0px"
-            borderRadius="1rem"
+            borderRadius="2rem"
+            letterSpacing="0.25rem"
+            fontWeight="300"
             bg="dark-primary-100"
             cursor="pointer"
-            fontSize="1.3rem"
-            color="white"
+            fontSize="0.9rem"
+            color="black"
             onClick={() => navigate(`/properties/${params.id}/licenses`)}
           >
             CANCELAR
           </DefaultButton>
           <DefaultButton
-            width="15rem"
-            height="2.5rem"
-            mt={{
-              xms: '2rem',
-              md: '0rem',
+            width={{
+              xxsm: '10rem',
+              xsm: '10rem',
+              sm: '10rem',
+              md: '10rem',
+              lg: '15rem',
+              xl: '15rem',
             }}
+            height="2.5rem"
+            mt="1rem"
             ml={{
+              xxsm: '0rem',
               xsm: '0rem',
+              sm: '3rem',
               md: '3rem',
+              lg: '3rem',
             }}
             border="0px"
-            borderRadius="1rem"
-            bg="green-primary-700"
+            borderRadius="2rem"
+            bg="blue-positive"
+            letterSpacing="0.25rem"
+            fontWeight="300"
             opacity={`${!canSubmitLicense ? '0.7' : '1'}`}
             cursor={`${!canSubmitLicense ? 'not-allowed' : 'pointer'}`}
-            fontSize="1.3rem"
+            fontSize="0.9rem"
             color="white"
             disabled={!canSubmitLicense}
             onClick={handleSubmit}

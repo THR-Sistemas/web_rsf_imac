@@ -20,7 +20,7 @@ import PersonalLicenses from 'pages/PersonalLicenses';
 import Notifications from 'pages/Notifications';
 import ProtectedRoute from 'Routes/ProtectedRoute';
 import Registrations from 'pages/Registrations';
-import Instituition from 'pages/Registrations/Pages/Instituition';
+import Institution from 'pages/Registrations/Pages/Institution';
 import ApplicantType from 'pages/Registrations/Pages/ApplicantType';
 import Licenses from 'pages/Licenses';
 import TaskCenter from 'pages/TaskCenter';
@@ -32,6 +32,10 @@ import Divisions from 'pages/Registrations/Pages/Divisions';
 import Groups from 'pages/Registrations/Pages/Groups';
 import Activities from 'pages/Registrations/Pages/Activities';
 import ActivityDocuments from 'pages/Registrations/Pages/ActivityDocuments';
+import RedefinePassword from 'pages/RedefinePassword';
+import Position from 'pages/Registrations/Pages/Positions';
+import Role from 'pages/Registrations/Pages/Roles';
+import OrganizationChartPage from 'pages/OrganizationChart';
 
 function Routing() {
   return (
@@ -39,6 +43,10 @@ function Routing() {
       <Route path="/singUp" element={<SingUp />} />
       <Route path="/login" element={<SingIn />} />
       <Route path="/singUP2" element={<SingUP2 />} />
+      <Route
+        path="/redefinir-senha/:uuid/:token"
+        element={<RedefinePassword />}
+      />
       <Route path="/visao" element={<Visao />} />
       <Route element={<ProtectedRoute />}>
         <Route element={<Navbar />}>
@@ -54,8 +62,8 @@ function Routing() {
             path="/UsuariosCadastrados"
             element={<UsuariosCadastrados />}
           />
-          <Route path="/DetalhesUsuario" element={<DetalhesUsuario />} />
-          <Route path="/EditarUsuario" element={<EditarUsuario />} />
+          <Route path="/DetalhesUsuario/:id" element={<DetalhesUsuario />} />
+          <Route path="/EditarUsuario/:id" element={<EditarUsuario />} />
           <Route path="/CadastrarUsuario" element={<CadastrarUsuario />} />
 
           <Route path="/registrations">
@@ -74,9 +82,15 @@ function Routing() {
               element={<ActivityDocuments />}
             />
 
-            <Route path="instituition" element={<Instituition />} />
+            <Route path="institution" element={<Institution />} />
             <Route path="applicant-type" element={<ApplicantType />} />
             <Route path="license-type" element={<LicenseType />} />
+            <Route path="position" element={<Position />} />
+            <Route path="role" element={<Role />} />
+            <Route
+              path="organization-chart"
+              element={<OrganizationChartPage />}
+            />
           </Route>
 
           <Route

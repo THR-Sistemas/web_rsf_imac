@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import Modal from 'components/Modal';
 import DefaultButton from 'components/styled/Buttons/DefaultButton';
 import Div from 'components/styled/Containers/Div';
@@ -7,8 +7,18 @@ import Grid from 'components/styled/Containers/Grid';
 import Img from 'components/styled/Images/Img';
 import Input from 'components/styled/Inputs/Input';
 import Text from 'components/styled/Texts/Text';
-import axios from 'axios';
+import { AxiosError } from 'axios';
 import { Link, useNavigate, useParams } from 'react-router-dom';
+import { useMutation, useQuery } from '@tanstack/react-query';
+import { toast } from 'react-toastify';
+import {
+  IActivityGroupRes,
+  IActivityGroupPost,
+  postActivityGroup,
+  patchActivityGroup,
+} from 'services/http/activity';
+import { ResponseErrors, parseErrors } from 'utils/parseErrors';
+import { getGroupList } from 'services/http/group';
 
 // PENDING: CREATE AN ENDPOINT THAT CAN GET A GROUP BY DIVISION ID
 
@@ -33,118 +43,88 @@ const Groups = () => {
   const params = useParams();
   const navigate = useNavigate();
 
-  const token = localStorage.getItem('accessToken');
-
-  const createGroup = async (newGroup: GroupsListItem) => {
-    try {
-      const { data, status } = await axios.post(
-        `${process.env.REACT_APP_BACKEND_URL}activity/group/`,
-        {
-          name: newGroup.name,
-          active: true,
-          division: params.id,
-        },
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        },
-      );
-
-      if (status > 300) {
-        throw Error('Ocorreu um erro tentar salvar o novo Grupo');
-      }
-
-      setGroups([...groups, data]);
+  const { mutate: createActivityGroupMutation } = useMutation<
+    IActivityGroupRes,
+    AxiosError<ResponseErrors>,
+    IActivityGroupPost
+  >((group) => postActivityGroup(group), {
+    onSuccess: (res) => {
+      setGroups([...groups, res]);
       setSelectedGroup(null);
       setShowModal(false);
-    } catch (error) {
-      console.log(error);
-    }
+    },
+    onError: (error) => {
+      toast.error(parseErrors(error));
+    },
+  });
+
+  const { mutate: patchActivityGroupMutation } = useMutation<
+    IActivityGroupRes,
+    AxiosError<ResponseErrors>,
+    { body: Partial<IActivityGroupPost>; id: string; index?: number }
+  >((group) => patchActivityGroup(group.body, group.id), {
+    onError: (error) => {
+      toast.error(parseErrors(error));
+    },
+  });
+
+  useQuery<
+    IActivityGroupRes[],
+    AxiosError<ResponseErrors>,
+    IActivityGroupRes[]
+  >(['groupsList'], () => getGroupList({ division: params.id! }), {
+    onSuccess: (res) => {
+      setGroups(res);
+    },
+    onError: (error) => toast.error(parseErrors(error)),
+    refetchOnMount: 'always',
+  });
+
+  const createGroup = async (newGroup: GroupsListItem) => {
+    createActivityGroupMutation({
+      name: newGroup.name!,
+      active: true,
+      division: params.id!,
+    });
   };
 
   const updateGroup = async (editedGroup: GroupsListItem) => {
-    try {
-      const { status } = await axios.patch(
-        `${process.env.REACT_APP_BACKEND_URL}activity/group/${editedGroup.id}/`,
-        {
-          name: editedGroup.name,
+    patchActivityGroupMutation(
+      {
+        body: { name: editedGroup.name },
+        id: editedGroup.id!,
+      },
+      {
+        onSuccess: () => {
+          const changedGroups = [...groups];
+          const index = groups.findIndex((d) => d.id === editedGroup.id);
+
+          changedGroups.splice(index, 1, editedGroup);
+          setGroups(changedGroups);
+          setSelectedGroup(null);
+          setShowModal(false);
         },
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        },
-      );
-
-      if (status > 300) {
-        throw Error('Ocorreu um erro ao tentar editar o Grupo');
-      }
-
-      const changedGroups = [...groups];
-
-      const index = groups.findIndex((d) => d.id === editedGroup.id);
-
-      changedGroups.splice(index, 1, editedGroup);
-
-      setGroups(changedGroups);
-      setSelectedGroup(null);
-      setShowModal(false);
-    } catch (error) {
-      console.log(error);
-    }
+      },
+    );
   };
 
   const updateGroupStatus = async (id: string, index: number) => {
-    try {
-      const updatedGroups = { ...groups[index] };
-
-      const { status } = await axios.patch(
-        `${process.env.REACT_APP_BACKEND_URL}activity/group/${id}/`,
-        {
-          active: !updatedGroups.active,
+    const updatedGroup = { ...groups[index] };
+    patchActivityGroupMutation(
+      {
+        body: { active: !updatedGroup.active },
+        id: id!,
+      },
+      {
+        onSuccess: (res) => {
+          const changedGroups = [...groups];
+          updatedGroup.active = res.active;
+          changedGroups.splice(index, 1, updatedGroup);
+          setGroups(changedGroups);
         },
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        },
-      );
-
-      if (status > 300) {
-        throw Error('Ocorreu um erro ao tentar editar o Grupo');
-      }
-
-      const changedGroups = [...groups];
-
-      updatedGroups.active = !updatedGroups.active;
-      changedGroups.splice(index, 1, updatedGroups);
-
-      setGroups(changedGroups);
-    } catch (error) {}
+      },
+    );
   };
-
-  useEffect(() => {
-    const getGroups = async () => {
-      try {
-        const { data } = await axios.get(
-          `${process.env.REACT_APP_BACKEND_URL}activity/group/?division=${params.id}`,
-          {
-            headers: {
-              Authorization: `Bearer ${token}`,
-            },
-            params: {
-              division: params.id,
-            },
-          },
-        );
-
-        setGroups(data);
-      } catch (error) {}
-    };
-
-    getGroups();
-  }, []);
 
   return (
     <Div mt="1rem">
@@ -221,11 +201,13 @@ const Groups = () => {
 
       <Text
         as="h1"
-        mt={{
-          xsm: '1rem',
-          sm: '2rem',
-          '2xl': '3rem',
-        }}
+        // mt={{
+        //   xsm: '1rem',
+        //   sm: '2rem',
+        //   '2xl': '3rem',
+        // }}
+        my="2rem"
+        mb="3rem"
         textAlign="center"
         fontSize="28px"
         fontWeight="700"

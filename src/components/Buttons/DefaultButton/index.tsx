@@ -7,11 +7,13 @@ padding-top: 5px;
 cursor: pointer;
 color: white;
 border: none;
-cursor: pointer;
 align-items: center;
 justify-content: center;
 align-self: center;
 border-radius: 100px;
+letter-spacing: 0.25rem;
+font-weight: 300;
+font-size: 0.9rem;
 `;
 
 export default DefaultButton;

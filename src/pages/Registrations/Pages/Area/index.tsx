@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useRef, useState } from 'react';
 import Modal from 'components/Modal';
 import DefaultButton from 'components/styled/Buttons/DefaultButton';
 import Div from 'components/styled/Containers/Div';
@@ -7,8 +7,20 @@ import Grid from 'components/styled/Containers/Grid';
 import Img from 'components/styled/Images/Img';
 import Input from 'components/styled/Inputs/Input';
 import Text from 'components/styled/Texts/Text';
-import axios from 'axios';
+import { AxiosError } from 'axios';
 import { Link } from 'react-router-dom';
+import {
+  getSupportTable,
+  IPostSupportTable,
+  patchSupportTable,
+  postSupportTable,
+} from 'services/http/supportTable';
+import { toast } from 'react-toastify';
+import { ISupportTable } from 'types/SupportTable';
+import { useQuery } from '@tanstack/react-query';
+import { ResponseErrors } from 'utils/parseErrors';
+import { SupportTableEnum } from 'utils/enums/supportTable.enum';
+import GridNone from 'components/styled/Containers/GridNone';
 
 interface AreaListItem {
   id?: string;
@@ -16,7 +28,7 @@ interface AreaListItem {
   active?: boolean;
   creation_date?: string;
   modified_date?: string;
-  type?: number;
+  type?: string;
   validity?: number;
 }
 
@@ -25,62 +37,35 @@ const Area = () => {
 
   const [selectedArea, setSelectedArea] = useState<AreaListItem>({ name: '' });
 
-  const token = localStorage.getItem('accessToken');
   const [showModal, setShowModal] = useState<boolean>(false);
 
   const inputRef = useRef<HTMLInputElement>(null);
 
   const createArea = async (newArea: AreaListItem) => {
     try {
-      const { data, status } = await axios.post(
-        `${process.env.REACT_APP_BACKEND_URL}support-table/`,
-        {
-          name: newArea.name,
-          type: 9,
-          validity: 11,
-          active: true,
-        },
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        },
-      );
+      const supportTable: IPostSupportTable = {
+        name: newArea.name!,
+        type: SupportTableEnum.Area,
+        validity: 11,
+        active: true,
+      };
 
-      if (status > 300) {
-        throw Error('Ocorreu um erro tentar salvar a Divisão de Atendimento');
-      }
+      const res = await postSupportTable(supportTable);
 
-      setAreas([...areas, data]);
+      setAreas([...areas, res]);
 
       setSelectedArea((previous) => {
         return { ...previous, name: '', id: '' };
       });
       setShowModal(false);
-    } catch (error) {
-      console.log(error);
+    } catch (error: any) {
+      toast.error(error.message);
     }
   };
 
   const updatedArea = async (editedArea: AreaListItem) => {
     try {
-      const { status } = await axios.patch(
-        `${process.env.REACT_APP_BACKEND_URL}support-table/${editedArea.id}/`,
-        {
-          name: editedArea.name,
-        },
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        },
-      );
-
-      if (status > 300) {
-        throw Error(
-          'Ocorreu um erro ao tentar editar a Divisão de Atendimento',
-        );
-      }
+      await patchSupportTable({ name: editedArea.name }, editedArea.id!);
 
       const changedAreas = [...areas];
 
@@ -94,32 +79,15 @@ const Area = () => {
         return { ...previous, name: '', id: '' };
       });
       setShowModal(false);
-    } catch (error) {
-      console.log(error);
+    } catch (error: any) {
+      toast.error(error.message);
     }
   };
 
   const updatedAreaStatus = async (id: string, index: number) => {
     try {
       const updatedAreas = { ...areas[index] };
-
-      const { status } = await axios.patch(
-        `${process.env.REACT_APP_BACKEND_URL}support-table/${id}/`,
-        {
-          active: !updatedAreas.active,
-        },
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        },
-      );
-
-      if (status > 300) {
-        throw Error(
-          'Ocorreu um erro ao tentar editar a Divisão de Atendimento',
-        );
-      }
+      await patchSupportTable({ active: !updatedAreas.active }, id);
 
       const changedAreas = [...areas];
 
@@ -127,31 +95,25 @@ const Area = () => {
       changedAreas.splice(index, 1, updatedAreas);
 
       setAreas(changedAreas);
-    } catch (error) {}
+    } catch (error: any) {
+      toast.error(error.message);
+    }
   };
 
-  useEffect(() => {
-    const getAreas = async () => {
-      try {
-        const { data } = await axios.get(
-          `${process.env.REACT_APP_BACKEND_URL}support-table/?type=9`,
-          {
-            headers: {
-              Authorization: `Bearer ${token}`,
-            },
-          },
-        );
-
-        setAreas(data);
-      } catch (error) {}
-    };
-
-    getAreas();
-  }, []);
+  //IDEAL ADICIONAR TODAS AS FUNÇÕES NESSE USEQUERY E REMOVER O USESTATE
+  useQuery<ISupportTable[], AxiosError<ResponseErrors>, ISupportTable[]>(
+    ['getSupportTable'],
+    () => getSupportTable({ type: SupportTableEnum.Area }),
+    {
+      onSuccess: (res) => setAreas(res),
+      onError: (error) => toast.error(error.message),
+      refetchOnMount: 'always',
+    },
+  );
 
   return (
-    <Div mt="1rem">
-      <Modal show={showModal} width="400px" height="400px">
+    <Div mt="1rem" minHeight="90vh" overflowY="hidden">
+      <Modal show={showModal} width="25rem" height="25rem">
         <Flex
           width="100%"
           height="100%"
@@ -160,11 +122,19 @@ const Area = () => {
           justifyContent="center"
           alignItems="center"
         >
-          <Text fontSize="1.8rem" textAlign="center" fontWeight="900">
+          <Text
+            fontSize={{
+              xxsm: '1.5rem',
+              xsm: '1.5rem',
+              md: '1.8rem',
+            }}
+            textAlign="center"
+            fontWeight="700"
+          >
             Divisão de Atendimento: {selectedArea?.id ? 'Edição' : 'Criação'}
           </Text>
 
-          <Text as="label" mt="1.5rem" fontWeight="bolder">
+          <Text as="label" mt="1.5rem" fontWeight="600">
             Divisão de Atendimento
           </Text>
           <Input
@@ -177,7 +147,7 @@ const Area = () => {
                 name: e.target.value,
               })
             }
-            width="20rem"
+            width="80%"
             height="2.5rem"
             pl="1rem"
             bg="dark-primary-50"
@@ -185,15 +155,27 @@ const Area = () => {
             borderRadius="0.6rem"
             fontSize="1rem"
           />
-          <Flex width="100%" mt="2rem" justifyContent="space-around">
+          <Flex
+            width="100%"
+            mt="2rem"
+            justifyContent="space-around"
+            alignItems="center"
+            flexDirection={{
+              xxsm: 'column',
+              xsm: 'column',
+              md: 'row',
+            }}
+          >
             <DefaultButton
               width="8rem"
               height="2rem"
               cursor="pointer"
               border="0"
-              borderRadius="0.6rem"
+              borderRadius="2rem"
+              letterSpacing="0.25rem"
               bg="dark-primary-100"
-              fontSize="1.1rem"
+              fontSize="1rem"
+              fontWeight="300"
               color="black"
               onClick={() => {
                 setShowModal(false);
@@ -209,10 +191,17 @@ const Area = () => {
               height="2rem"
               cursor="pointer"
               border="0"
-              borderRadius="0.6rem"
+              borderRadius="2rem"
+              letterSpacing="0.25rem"
               bg="green-primary-600"
-              fontSize="1.1rem"
+              fontSize="1rem"
+              fontWeight="300"
               color="white"
+              mt={{
+                xxsm: '1rem',
+                xsm: '1rem',
+                md: '0rem',
+              }}
               onClick={() =>
                 selectedArea?.id
                   ? updatedArea(selectedArea!)
@@ -227,11 +216,14 @@ const Area = () => {
 
       <Text
         as="h1"
-        mt={{
-          xsm: '1rem',
-          sm: '2rem',
-          '2xl': '3rem',
-        }}
+        // mt={{
+        //   xxsm: '0.9rem',
+        //   xsm: '1rem',
+        //   sm: '2rem',
+        //   '2xl': '3rem',
+        // }}
+        my="2rem"
+        mb="3rem"
         textAlign="center"
         fontSize="28px"
         fontWeight="700"
@@ -246,20 +238,20 @@ const Area = () => {
           <Div
             as="thead"
             display={{
-              xsm: 'none',
+              // xsm: 'none',
               md: 'grid',
             }}
             pb="0.5rem"
             borderBottom="1px solid #353D49"
           >
             <Div as="tr" display="inline-flex" mb="1rem">
-              <Div as="td">
+              <Div as="td" mr="0.25rem">
                 <Link
                   to="/registrations"
                   style={{
                     textDecoration: 'none',
                     color: '#909AAA',
-                    fontWeight: 'bolder',
+                    fontWeight: '700',
                   }}
                 >
                   Cadastros
@@ -274,12 +266,12 @@ const Area = () => {
                 />
               </Div>
 
-              <Div as="td">
-                <Text fontWeight="bolder">Divisão de Atendimento</Text>
+              <Div as="td" ml="0.25rem">
+                <Text fontWeight="700">Divisão de Atendimento</Text>
               </Div>
             </Div>
 
-            <Grid as="tr" gridTemplateColumns="repeat(3, 1fr)">
+            <GridNone as="tr" gridTemplateColumns="repeat(3, 1fr)">
               <Div as="th" justifySelf="start">
                 Divisão de Atendimento
               </Div>
@@ -289,7 +281,7 @@ const Area = () => {
               <Div as="th" justifySelf="end" mr="1.5rem">
                 Editar
               </Div>
-            </Grid>
+            </GridNone>
           </Div>
 
           <Div
@@ -306,10 +298,12 @@ const Area = () => {
                   key={area.id}
                   as="tr"
                   gridTemplateColumns={{
+                    xxsm: '100%',
                     xsm: '100%',
                     md: 'repeat(3, 1fr)',
                   }}
                   gridTemplateRows={{
+                    xxsm: 'repeat(3, 2rem)',
                     xsm: 'repeat(3, 2rem)',
                     md: '100%',
                   }}
@@ -318,23 +312,42 @@ const Area = () => {
                   px="1.5rem"
                   py="0.3rem"
                   gridRowGap={{
-                    xsm: '0.6rem',
+                    xxsm: '1rem',
+                    xsm: '0rem',
                     md: '0rem',
                   }}
-                  maxHeight="8rem"
+                  maxHeight="10rem"
                   bg="dark-primary-50"
                   borderRadius="0.65rem"
                   className="registrations_list__hover"
                 >
-                  <Div as="td" justifySelf="start">
-                    <Text fontWeight="bolder" fontSize="1.2rem">
+                  <Div
+                    as="td"
+                    justifySelf={{
+                      xxsm: 'center',
+                      xsm: 'center',
+                      sm: 'center',
+                      md: 'start',
+                    }}
+                  >
+                    <Text
+                      fontWeight="700"
+                      fontSize={{
+                        xxsm: '0.75rem',
+                        xsm: '0.9rem',
+                        sm: '0.9rem',
+                        md: '1rem',
+                        lg: '1.2rem',
+                      }}
+                    >
                       {area.name}
                     </Text>
                   </Div>
                   <Div
                     as="td"
                     justifySelf={{
-                      xsm: 'start',
+                      xxsm: 'center',
+                      xsm: 'center',
                       md: 'end',
                     }}
                   >
@@ -347,7 +360,7 @@ const Area = () => {
                       cursor="pointer"
                       onClick={() => updatedAreaStatus(area.id!, index)}
                     >
-                      <Text color="white" fontSize="1.1rem">
+                      <Text color="white" fontSize="0.9rem">
                         {area?.active ? 'Ativo' : 'Inativo'}
                       </Text>
                     </DefaultButton>
@@ -355,7 +368,8 @@ const Area = () => {
                   <Div
                     as="td"
                     justifySelf={{
-                      xsm: 'start',
+                      xxsm: 'center',
+                      xsm: 'center',
                       md: 'end',
                     }}
                     onClick={() => {
@@ -381,7 +395,19 @@ const Area = () => {
               setShowModal(true);
             }}
           >
-            <Text textAlign="right" color="blue-positive" fontWeight="bolder">
+            <Text
+              textAlign="right"
+              color="blue-positive"
+              fontWeight="700"
+              fontSize={{
+                xxsm: '0.9rem',
+                xsm: '0.9rem',
+                sm: '0.9rem',
+                md: '1rem',
+                lg: '1.2rem',
+              }}
+              my="1rem"
+            >
               + Adicionar novo item
             </Text>
           </Div>
@@ -390,6 +416,7 @@ const Area = () => {
 
       <Div
         display={{
+          xxsm: 'none',
           xsm: 'none',
           md: 'block',
         }}

@@ -1,6 +1,6 @@
 import { IpageCustom } from '../../reducers/page';
 import PropertyData from './Steps/PropertyData';
-import OwnerInfo from './Steps/OwnerData';
+import OwnerData from './Steps/OwnerData';
 import LegalRepresentative from './Steps/LegalRepresentative';
 import SpatialData from './Steps/SpatialData';
 import {
@@ -19,7 +19,7 @@ const steps: Array<IpageCustom> = [
   {
     number: 2,
     title: 'Dados do Proprietário',
-    Component: OwnerInfo,
+    Component: OwnerData,
     validationsSchema: OwnerDataRules,
   },
   {

@@ -1,8 +1,9 @@
 import { IActivity } from './Activity';
 import { IDivision } from './Division';
 import { IGroup } from './Group';
+import { IOwners } from './Owner';
 import { IPaginate } from './Pagination';
-import { ITypology } from './Typology';
+import { ISupportTable } from './SupportTable';
 
 export interface IPropertiesRegister {
   id?: string;
@@ -10,7 +11,7 @@ export interface IPropertiesRegister {
   name: string;
   car_number: string;
   size: string;
-  institution: string;
+  institution: string | null;
   mobile_number: string;
   postal_code: string;
   address: string;
@@ -20,6 +21,7 @@ export interface IPropertiesRegister {
   state: string;
   city: string;
   file?: string;
+  owners?: IOwners[];
 }
 
 export interface IProperties {
@@ -49,7 +51,7 @@ export interface IPropertyLicenses {
   division: IDivision;
   group: IGroup;
   activity: IActivity;
-  typology: ITypology;
+  typology: ISupportTable;
   creation_date: string;
   modified_date: string;
 }

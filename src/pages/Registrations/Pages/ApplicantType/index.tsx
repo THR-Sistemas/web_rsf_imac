@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import Modal from 'components/Modal';
 import DefaultButton from 'components/styled/Buttons/DefaultButton';
 import Div from 'components/styled/Containers/Div';
@@ -7,8 +7,20 @@ import Grid from 'components/styled/Containers/Grid';
 import Img from 'components/styled/Images/Img';
 import Input from 'components/styled/Inputs/Input';
 import Text from 'components/styled/Texts/Text';
-import axios from 'axios';
+import { AxiosError } from 'axios';
 import { Link } from 'react-router-dom';
+import {
+  getSupportTable,
+  IPostSupportTable,
+  patchSupportTable,
+  postSupportTable,
+} from 'services/http/supportTable';
+import { toast } from 'react-toastify';
+import { SupportTableEnum } from 'utils/enums/supportTable.enum';
+import { useQuery } from '@tanstack/react-query';
+import { ISupportTable } from 'types/SupportTable';
+import { ResponseErrors } from 'utils/parseErrors';
+import GridNone from 'components/styled/Containers/GridNone';
 
 interface ApplicantTypeListItem {
   id?: string;
@@ -16,7 +28,7 @@ interface ApplicantTypeListItem {
   active?: boolean;
   creation_date?: string;
   modified_date?: string;
-  type?: number;
+  type?: string;
   validity?: number;
 }
 
@@ -28,38 +40,27 @@ const ApplicantType = () => {
   const [selectedApplicantType, setSelectedApplicantType] =
     useState<ApplicantTypeListItem | null>(null);
 
-  const token = localStorage.getItem('accessToken');
   const [showModal, setShowModal] = useState<boolean>(false);
 
   const createApplicantType = async (
     newApplicantType: ApplicantTypeListItem,
   ) => {
     try {
-      const { data, status } = await axios.post(
-        `${process.env.REACT_APP_BACKEND_URL}support-table/`,
-        {
-          name: newApplicantType.name,
-          type: 11,
-          validity: 11,
-          active: true,
-        },
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        },
-      );
+      const supportTable: IPostSupportTable = {
+        name: newApplicantType.name!,
+        type: SupportTableEnum.TipoDoRequerente,
+        validity: 11,
+        active: true,
+      };
 
-      if (status > 300) {
-        throw Error('Ocorreu um erro tentar salvar o tipo de requerente');
-      }
+      const res = await postSupportTable(supportTable);
 
-      setApplicantTypes([...applicantTypes, data]);
+      setApplicantTypes([...applicantTypes, res]);
 
       setSelectedApplicantType(null);
       setShowModal(false);
-    } catch (error) {
-      console.log(error);
+    } catch (error: any) {
+      toast.error(error.message);
     }
   };
 
@@ -67,22 +68,10 @@ const ApplicantType = () => {
     edittedApplicantType: ApplicantTypeListItem,
   ) => {
     try {
-      const { status } = await axios.patch(
-        `${process.env.REACT_APP_BACKEND_URL}support-table/${edittedApplicantType.id}/`,
-        {
-          name: edittedApplicantType.name,
-        },
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        },
+      await patchSupportTable(
+        { name: edittedApplicantType.name },
+        edittedApplicantType.id!,
       );
-
-      if (status > 300) {
-        throw Error('Ocorreu um erro ao tentar editar a instituição');
-      }
-
       const changedApplicantTypes = [...applicantTypes];
 
       const index = applicantTypes.findIndex(
@@ -95,8 +84,8 @@ const ApplicantType = () => {
 
       setSelectedApplicantType(null);
       setShowModal(false);
-    } catch (error) {
-      console.log(error);
+    } catch (error: any) {
+      toast.error(error.message);
     }
   };
 
@@ -104,21 +93,7 @@ const ApplicantType = () => {
     try {
       const updatedApplicantTypes = { ...applicantTypes[index] };
 
-      const { status } = await axios.patch(
-        `${process.env.REACT_APP_BACKEND_URL}support-table/${id}/`,
-        {
-          active: !updatedApplicantTypes.active,
-        },
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        },
-      );
-
-      if (status > 300) {
-        throw Error('Ocorreu um erro ao tentar editar o tipo de requerente');
-      }
+      await patchSupportTable({ active: !updatedApplicantTypes.active }, id);
 
       const changedApplicantTypes = [...applicantTypes];
 
@@ -126,30 +101,24 @@ const ApplicantType = () => {
       changedApplicantTypes.splice(index, 1, updatedApplicantTypes);
 
       setApplicantTypes(changedApplicantTypes);
-    } catch (error) {}
+    } catch (error: any) {
+      toast.error(error.message);
+    }
   };
 
-  useEffect(() => {
-    const getApplicantType = async () => {
-      try {
-        const { data } = await axios.get(
-          `${process.env.REACT_APP_BACKEND_URL}support-table/?type=11`,
-          {
-            headers: {
-              Authorization: `Bearer ${token}`,
-            },
-          },
-        );
-
-        setApplicantTypes(data);
-      } catch (error) {}
-    };
-
-    getApplicantType();
-  }, []);
+  //IDEAL ADICIONAR TODAS AS FUNÇÕES NESSE USEQUERY E REMOVER O USESTATE
+  useQuery<ISupportTable[], AxiosError<ResponseErrors>, ISupportTable[]>(
+    ['getSupportTable'],
+    () => getSupportTable({ type: SupportTableEnum.TipoDoRequerente }),
+    {
+      onSuccess: (res) => setApplicantTypes(res),
+      onError: (error) => toast.error(error.message),
+      refetchOnMount: 'always',
+    },
+  );
 
   return (
-    <Div mt="1rem">
+    <Div mt="1rem" minHeight="90vh" overflowY="hidden">
       <Modal show={showModal} width="400px" height="400px">
         <Flex
           width="100%"
@@ -159,12 +128,12 @@ const ApplicantType = () => {
           justifyContent="center"
           alignItems="center"
         >
-          <Text fontSize="1.8rem" textAlign="center" fontWeight="900">
+          <Text fontSize="1.5rem" textAlign="center" fontWeight="700">
             Tipo do requerente:{' '}
             {selectedApplicantType?.id ? 'Edição' : 'Criação'}
           </Text>
 
-          <Text as="label" mt="1.5rem" fontWeight="bolder">
+          <Text as="label" mt="1.5rem" fontWeight="600">
             Tipo do requerente
           </Text>
           <Input
@@ -176,7 +145,7 @@ const ApplicantType = () => {
                 name: e.target.value,
               })
             }
-            width="20rem"
+            width="80%"
             height="2.5rem"
             pl="1rem"
             bg="dark-primary-50"
@@ -184,15 +153,27 @@ const ApplicantType = () => {
             borderRadius="0.6rem"
             fontSize="1rem"
           />
-          <Flex width="100%" mt="2rem" justifyContent="space-around">
+          <Flex
+            width="100%"
+            mt="2rem"
+            justifyContent="space-around"
+            alignItems="center"
+            flexDirection={{
+              xxsm: 'column',
+              xsm: 'column',
+              md: 'row',
+            }}
+          >
             <DefaultButton
               width="8rem"
               height="2rem"
               cursor="pointer"
               border="0"
-              borderRadius="0.6rem"
+              borderRadius="2rem"
+              letterSpacing="0.25rem"
               bg="dark-primary-100"
-              fontSize="1.1rem"
+              fontSize="1rem"
+              fontWeight="300"
               color="black"
               onClick={() => {
                 setSelectedApplicantType(null);
@@ -206,10 +187,17 @@ const ApplicantType = () => {
               height="2rem"
               cursor="pointer"
               border="0"
-              borderRadius="0.6rem"
+              borderRadius="2rem"
+              letterSpacing="0.25rem"
               bg="green-primary-600"
-              fontSize="1.1rem"
+              fontSize="1rem"
+              fontWeight="300"
               color="white"
+              mt={{
+                xxsm: '1rem',
+                xsm: '1rem',
+                md: '0rem',
+              }}
               onClick={() =>
                 selectedApplicantType?.id
                   ? updatedApplicantType(selectedApplicantType!)
@@ -224,11 +212,14 @@ const ApplicantType = () => {
 
       <Text
         as="h1"
-        mt={{
-          xsm: '1rem',
-          sm: '2rem',
-          '2xl': '3rem',
-        }}
+        // mt={{
+        //   xxsm: '0.9rem',
+        //   xsm: '1rem',
+        //   sm: '2rem',
+        //   '2xl': '3rem',
+        // }}
+        my="2rem"
+        mb="3rem"
         textAlign="center"
         fontSize="28px"
         fontWeight="700"
@@ -243,20 +234,20 @@ const ApplicantType = () => {
           <Div
             as="thead"
             display={{
-              xsm: 'none',
+              // xsm: 'none',
               md: 'grid',
             }}
             pb="0.5rem"
             borderBottom="1px solid #353D49"
           >
             <Div as="tr" display="inline-flex" mb="1rem">
-              <Div as="td">
+              <Div as="td" mr="0.25rem">
                 <Link
                   to="/registrations"
                   style={{
                     textDecoration: 'none',
                     color: '#909AAA',
-                    fontWeight: 'bolder',
+                    fontWeight: '700',
                   }}
                 >
                   Cadastros
@@ -271,12 +262,12 @@ const ApplicantType = () => {
                 />
               </Div>
 
-              <Div as="td">
-                <Text fontWeight="bolder">Tipos de Requerente</Text>
+              <Div as="td" ml="0.25rem">
+                <Text fontWeight="700">Tipos de Requerente</Text>
               </Div>
             </Div>
 
-            <Grid as="tr" gridTemplateColumns="repeat(3, 1fr)">
+            <GridNone as="tr" gridTemplateColumns="repeat(3, 1fr)">
               <Div as="th" justifySelf="start">
                 Tipo do requerente
               </Div>
@@ -286,7 +277,7 @@ const ApplicantType = () => {
               <Div as="th" justifySelf="end" mr="1.5rem">
                 Editar
               </Div>
-            </Grid>
+            </GridNone>
           </Div>
 
           <Div
@@ -303,10 +294,12 @@ const ApplicantType = () => {
                   key={applicantType.id}
                   as="tr"
                   gridTemplateColumns={{
+                    xxsm: '100%',
                     xsm: '100%',
                     md: 'repeat(3, 1fr)',
                   }}
                   gridTemplateRows={{
+                    xxsm: 'repeat(3, 2rem)',
                     xsm: 'repeat(3, 2rem)',
                     md: '100%',
                   }}
@@ -315,23 +308,42 @@ const ApplicantType = () => {
                   px="1.5rem"
                   py="0.3rem"
                   gridRowGap={{
-                    xsm: '0.6rem',
+                    xxsm: '1rem',
+                    xsm: '0rem',
                     md: '0rem',
                   }}
-                  maxHeight="8rem"
+                  maxHeight="10rem"
                   bg="dark-primary-50"
                   borderRadius="0.65rem"
                   className="registrations_list__hover"
                 >
-                  <Div as="td" justifySelf="start">
-                    <Text fontWeight="bolder" fontSize="1.2rem">
+                  <Div
+                    as="td"
+                    justifySelf={{
+                      xxsm: 'center',
+                      xsm: 'center',
+                      sm: 'center',
+                      md: 'start',
+                    }}
+                  >
+                    <Text
+                      fontWeight="700"
+                      fontSize={{
+                        xxsm: '0.75rem',
+                        xsm: '0.9rem',
+                        sm: '0.9rem',
+                        md: '1rem',
+                        lg: '1.2rem',
+                      }}
+                    >
                       {applicantType.name}
                     </Text>
                   </Div>
                   <Div
                     as="td"
                     justifySelf={{
-                      xsm: 'start',
+                      xxsm: 'center',
+                      xsm: 'center',
                       md: 'end',
                     }}
                   >
@@ -350,7 +362,7 @@ const ApplicantType = () => {
                         updatedApplicantTypeStatus(applicantType.id!, index)
                       }
                     >
-                      <Text color="white" fontSize="1.1rem">
+                      <Text color="white" fontSize="0.9rem">
                         {applicantType?.active ? 'Ativo' : 'Inativo'}
                       </Text>
                     </DefaultButton>
@@ -358,7 +370,8 @@ const ApplicantType = () => {
                   <Div
                     as="td"
                     justifySelf={{
-                      xsm: 'start',
+                      xxsm: 'center',
+                      xsm: 'center',
                       md: 'end',
                     }}
                     onClick={() => {
@@ -382,7 +395,19 @@ const ApplicantType = () => {
               setSelectedApplicantType({});
             }}
           >
-            <Text textAlign="right" color="blue-positive" fontWeight="bolder">
+            <Text
+              textAlign="right"
+              color="blue-positive"
+              fontWeight="700"
+              fontSize={{
+                xxsm: '0.9rem',
+                xsm: '0.9rem',
+                sm: '0.9rem',
+                md: '1rem',
+                lg: '1.2rem',
+              }}
+              my="1rem"
+            >
               + Adicionar novo item
             </Text>
           </Div>
@@ -391,6 +416,7 @@ const ApplicantType = () => {
 
       <Div
         display={{
+          xxsm: 'none',
           xsm: 'none',
           md: 'block',
         }}

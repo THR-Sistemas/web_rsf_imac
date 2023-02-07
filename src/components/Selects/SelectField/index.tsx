@@ -34,7 +34,7 @@ const SelectField = ({
 }: Props) => {
   return (
     <>
-      <Text ml="0.5rem" fontWeight="900">
+      <Text ml="0.5rem" fontWeight="400">
         {label}
       </Text>
       <Select

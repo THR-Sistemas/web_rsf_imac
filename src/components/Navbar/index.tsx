@@ -5,48 +5,55 @@ import Div from '../styled/Containers/Div';
 import BackgroundImage from '../styled/Images/BackgroundImage';
 import Img from '../styled/Images/Img';
 import Text from '../styled/Texts/Text';
-import Grid from '../styled/Containers/Grid';
 import SideBarMenu from '../SideBarMenu';
 import { Link } from 'react-router-dom';
 import { AuthContext } from 'contexts/Auth/AuthContext';
 
 const Navbar = () => {
-  const { user } = useContext(AuthContext);
+  const { getUser } = useContext(AuthContext);
   return (
     <>
       <Flex
+        // position="fixed"
+        // zIndex="100"
         as="nav"
         width="100vw"
-        height="65px"
+        height="var(--navbar-height)"
         bg="dark-primary-100"
         alignItems="center"
         pl={{
+          xxsm: '0',
           xsm: '0',
         }}
         backgroundImage="url('/images/navbar_icon.svg')"
         backgroundSize="cover"
         backgroundRepeat="no-repeat"
         backgroundPosition="100% 0%"
+        position="fixed"
+        top="0"
+        zIndex="999"
       >
         <Link to="profile">
-          <Div
+          {/* <Div
             ml="1.25rem"
             p="0.5rem"
             bg="green-primary-300"
             borderRadius="50%"
             cursor="pointer"
-          >
-            <Img
-              src="/images/user_icon.svg"
-              height="1.5rem"
-              width="1.5rem"
-              cursor="pointer"
-            />
-          </Div>
+          > */}
+          <Img
+            src="/images/perfil.svg"
+            height="2.2rem"
+            width="2.2rem"
+            cursor="pointer"
+            ml="1.25rem"
+          />
+          {/* </Div> */}
         </Link>
 
         <Text
           display={{
+            xxsm: 'none',
             xsm: 'none',
             md: 'inline-block',
           }}
@@ -58,19 +65,21 @@ const Navbar = () => {
         </Text>
         <Text
           display={{
+            xxsm: 'none',
             xsm: 'none',
             md: 'inline-block',
           }}
           ml="0.3rem"
           fontSize="1.1rem"
           color="white"
-          fontWeight="bolder"
+          fontWeight="600"
         >
-          {user?.name}
+          {getUser()?.name}
         </Text>
         <Link to="/profile">
           <Img
             display={{
+              xxsm: 'none',
               xsm: 'none',
               md: 'inline-block',
             }}
@@ -85,13 +94,16 @@ const Navbar = () => {
 
       <BackgroundImage />
 
-      <Grid position="relative" gridTemplateColumns="70px auto">
+      <Div position="relative">
         <SideBarMenu />
 
-        <Div>
+        <Div
+          paddingTop="var(--navbar-height)"
+          paddingLeft="var(--sidebar-width)"
+        >
           <Outlet />
         </Div>
-      </Grid>
+      </Div>
     </>
   );
 };

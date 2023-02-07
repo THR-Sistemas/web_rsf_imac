@@ -13,7 +13,7 @@ import './style.css';
 const SideBarMenu = () => {
   const navigate = useNavigate();
 
-  const { user } = useContext(AuthContext);
+  const { getUser } = useContext(AuthContext);
   const { notificationsNumber } = useContext(NotificationContext);
   const { logout } = useContext(AuthContext);
 
@@ -28,10 +28,11 @@ const SideBarMenu = () => {
     <Grid
       as="aside"
       height={{
-        xsm: 'calc(100% + 75px)',
-        md: 'calc(100vh - 65px)',
+        xxsm: 'calc(100vh - var(--navbar-height))',
+        xsm: 'calc(100vh - var(--navbar-height))',
+        md: 'calc(100vh - var(--navbar-height))',
       }}
-      width="70px"
+      width="var(--sidebar-width)"
       gridTemplateRows={{
         xsm: '50px repeat(5, 70px) auto',
         md: 'repeat(5, 70px) auto',
@@ -39,6 +40,9 @@ const SideBarMenu = () => {
       gridGap="0.5rem"
       bg="dark-primary-50"
       className="sidebar"
+      position="fixed"
+      top="var(--navbar-height)"
+      zIndex="998"
     >
       <Div
         height="100%"
@@ -75,12 +79,12 @@ const SideBarMenu = () => {
           height="2rem"
           cursor="pointer"
         />
-        <Text as="p" fontWeight="bolder" ml="1rem" color="dark-primary-400">
+        <Text as="p" fontWeight="400" ml="1rem" color="dark-primary-400">
           Home
         </Text>
       </Flex>
 
-      {user?.is_superuser ? (
+      {getUser()?.is_superuser ? (
         <>
           <Flex
             alignItems="center"
@@ -98,7 +102,7 @@ const SideBarMenu = () => {
               height="2rem"
               cursor="pointer"
             />
-            <Text as="p" fontWeight="bolder" ml="1rem" color="dark-primary-400">
+            <Text as="p" fontWeight="400" ml="1rem" color="dark-primary-400">
               Propriedades
             </Text>
           </Flex>
@@ -118,7 +122,7 @@ const SideBarMenu = () => {
               height="2rem"
               cursor="pointer"
             />
-            <Text as="p" fontWeight="bolder" ml="1rem" color="dark-primary-400">
+            <Text as="p" fontWeight="400" ml="1rem" color="dark-primary-400">
               Central de Tarefas
             </Text>
           </Flex>
@@ -138,7 +142,7 @@ const SideBarMenu = () => {
               height="2rem"
               cursor="pointer"
             />
-            <Text as="p" fontWeight="bolder" ml="1rem" color="dark-primary-400">
+            <Text as="p" fontWeight="400" ml="1rem" color="dark-primary-400">
               Licenças
             </Text>
           </Flex>
@@ -158,7 +162,7 @@ const SideBarMenu = () => {
               height="2rem"
               cursor="pointer"
             />
-            <Text as="p" fontWeight="bolder" ml="1rem" color="dark-primary-400">
+            <Text as="p" fontWeight="400" ml="1rem" color="dark-primary-400">
               Cadastros
             </Text>
           </Flex>
@@ -194,14 +198,14 @@ const SideBarMenu = () => {
                 borderRadius="50%"
                 color="white"
                 style={{
-                  fontWeight: 'bolder',
+                  fontWeight: '400',
                   fontSize: '1rem',
                 }}
               >
                 {notificationsNumber}
               </Flex>
             )}
-            <Text as="p" fontWeight="bolder" ml="1rem" color="dark-primary-400">
+            <Text as="p" fontWeight="400" ml="1rem" color="dark-primary-400">
               Caixa de Entrada
             </Text>
           </Flex>
@@ -221,7 +225,7 @@ const SideBarMenu = () => {
               height="2rem"
               cursor="pointer"
             />
-            <Text as="p" fontWeight="bolder" ml="1rem" color="dark-primary-400">
+            <Text as="p" fontWeight="400" ml="1rem" color="dark-primary-400">
               Minhas Propriedades
             </Text>
           </Flex>
@@ -241,7 +245,7 @@ const SideBarMenu = () => {
               height="2rem"
               cursor="pointer"
             />
-            <Text as="p" fontWeight="bolder" ml="1rem" color="dark-primary-400">
+            <Text as="p" fontWeight="400" ml="1rem" color="dark-primary-400">
               Minhas Solicitações
             </Text>
           </Flex>
@@ -262,7 +266,7 @@ const SideBarMenu = () => {
               height="2rem"
               cursor="pointer"
             />
-            <Text as="p" fontWeight="bolder" ml="1rem" color="dark-primary-400">
+            <Text as="p" fontWeight="400" ml="1rem" color="dark-primary-400">
               Minhas Licenças
             </Text>
           </Flex>
@@ -289,7 +293,7 @@ const SideBarMenu = () => {
           <Text
             as="p"
             pt="0.5rem"
-            fontWeight="bolder"
+            fontWeight="400"
             ml="1rem"
             color="dark-primary-400"
           >
