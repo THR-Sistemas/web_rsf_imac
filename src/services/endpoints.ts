@@ -28,4 +28,10 @@ export const ENDPOINTS = {
   organizationUnitChildrenById: (id: string) =>
     `support/organization_unit/children/${id}/`,
   userOrganizationsById: (id: string) => `users_organization/unit/${id}`,
+  recommendation: 'support/recommendation/',
+  getRecommendationById: (id: string) => `support/recommendation/${id}/`,
+  putRecommendation: (id: string) => `support/recommendation/${id}/`,
+  conditional: 'support/conditional/',
+  getConditionalById: (id: string) => `support/conditional/${id}/`,
+  putConditional: (id: string) => `support/conditional/${id}/`,
 };

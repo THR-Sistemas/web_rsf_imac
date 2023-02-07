@@ -36,6 +36,10 @@ import RedefinePassword from 'pages/RedefinePassword';
 import Position from 'pages/Registrations/Pages/Positions';
 import Role from 'pages/Registrations/Pages/Roles';
 import OrganizationChartPage from 'pages/OrganizationChart';
+import RegisterConditionals from 'pages/Registrations/Pages/Conditionals/RegisterConditional';
+import EditConditionals from 'pages/Registrations/Pages/Conditionals/EditConditional';
+import RegisterRecommendation from 'pages/Registrations/Pages/Recommendations/RegisterRecommendation';
+import EditRecommendation from 'pages/Registrations/Pages/Recommendations/EditRecommendation';
 
 function Routing() {
   return (
@@ -90,6 +94,20 @@ function Routing() {
             <Route
               path="organization-chart"
               element={<OrganizationChartPage />}
+            />
+            <Route
+              path="conditional/register/:id"
+              element={<RegisterConditionals />}
+            />
+            <Route path="conditional/edit/:id" element={<EditConditionals />} />
+
+            <Route
+              path="recommendation/register"
+              element={<RegisterRecommendation />}
+            />
+            <Route
+              path="recommendation/edit/:id"
+              element={<EditRecommendation />}
             />
           </Route>
 
