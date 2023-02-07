@@ -9,11 +9,15 @@ import Img from 'components/styled/Images/Img';
 import Text from 'components/styled/Texts/Text';
 import axios, { AxiosError } from 'axios';
 import { SupportTableEnum } from 'utils/enums/supportTable.enum';
-import { getSupportTable } from 'services/http/supportTable';
+import {
+  getSupportTable,
+  ISupportTableQuery,
+} from 'services/http/supportTable';
 import { useQuery } from '@tanstack/react-query';
 import { ISupportTable } from 'types/SupportTable';
 import { ResponseErrors } from 'utils/parseErrors';
 import { toast } from 'react-toastify';
+import FormSelect, { FormSelectOption } from 'components/Selects/FormSelect';
 
 interface Props {
   methods: any;
@@ -29,6 +33,7 @@ const LegalRepresentative = ({ methods }: Props) => {
   const { register, setValue, watch, getValues } = methods;
 
   const [files, setFiles] = useState<Array<IFile>>([]);
+  const [functions, setFunctions] = useState<Array<FormSelectOption>>([]);
   const postalCodeLastSearch = useRef<string>('');
 
   const postalCode = watch('legalRepresentative.postal_code');
@@ -82,6 +87,27 @@ const LegalRepresentative = ({ methods }: Props) => {
         if (values.files) {
           setFiles(values.files);
         }
+      },
+      onError: (error) => toast.error(error.message),
+      refetchOnMount: 'always',
+    },
+  );
+
+  const supportTableQueryFunction: ISupportTableQuery = {
+    type: SupportTableEnum.Funcao,
+    active: true,
+  };
+
+  useQuery<ISupportTable[], AxiosError<ResponseErrors>, ISupportTable[]>(
+    ['supportTableFunction'],
+    () => getSupportTable(supportTableQueryFunction),
+    {
+      onSuccess: (data) => {
+        setFunctions(
+          data?.map((role) => {
+            return { ...role, id: role.id, label: role.name };
+          }),
+        );
       },
       onError: (error) => toast.error(error.message),
       refetchOnMount: 'always',
@@ -184,9 +210,19 @@ const LegalRepresentative = ({ methods }: Props) => {
           md: '1 / span 3',
         }}
       >
-        <FormInput
+        {/* <FormInput
           label="Função"
           register={register}
+          validationName="legalRepresentative.representation_function"
+          errors={
+            methods.formState.errors?.legalRepresentative
+              ?.representation_function
+          }
+        /> */}
+        <FormSelect
+          label="Função"
+          options={functions as FormSelectOption[]}
+          formContext={methods}
           validationName="legalRepresentative.representation_function"
           errors={
             methods.formState.errors?.legalRepresentative

@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-unused-vars */
 import { useEffect, useRef, useState } from 'react';
 import { useFormContext } from 'react-hook-form';
 import Div from 'components/styled/Containers/Div';
@@ -73,24 +74,6 @@ const PropertyData = ({ methods }: Props) => {
       setShowInvalidCar(false);
     }
   }, [car]);
-
-  // const { isLoading, isRefetching } =
-  // useQuery<ISupportTable[], AxiosError<ResponseErrors>, ISupportTable[]>(
-  //   ['supportTable'],
-  //   () => getSupportTable(supportTableQuery),
-  //   {
-  //     onSuccess: (data) => {
-  //       data.forEach((instituition: any) => {
-  //         instituitions.current.push({
-  //           id: instituition.id,
-  //           label: instituition.name,
-  //         });
-  //       });
-  //     },
-  //     onError: (error) => toast.error(error.message),
-  //     refetchOnMount: 'always',
-  //   },
-  // );
 
   useQuery<
     IPaginate<InstitutionProps>,
