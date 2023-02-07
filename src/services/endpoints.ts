@@ -31,4 +31,7 @@ export const ENDPOINTS = {
   recommendation: 'support/recommendation/',
   getRecommendationById: (id: string) => `support/recommendation/${id}/`,
   putRecommendation: (id: string) => `support/recommendation/${id}/`,
+  conditional: 'support/conditional/',
+  getConditionalById: (id: string) => `support/conditional/${id}/`,
+  putConditional: (id: string) => `support/conditional/${id}/`,
 };

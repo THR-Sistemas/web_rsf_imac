@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import Div from 'components/styled/Containers/Div';
 import Text from 'components/styled/Texts/Text';
 import Flex from 'components/styled/Containers/Flex';
@@ -25,17 +25,31 @@ export interface IConditionalForm {
 interface FormProps {
   validationSchema: any;
   onSubmit: (data: IConditionalForm) => void;
+  conditionalData?: IConditionalForm;
   pageTitle: string;
+  buttonTitle: string;
 }
 
 const ConditionalsForm: React.FC<FormProps> = ({
   validationSchema,
   onSubmit,
+  conditionalData,
   pageTitle,
+  buttonTitle,
 }) => {
   const methods = useForm<IConditionalForm>({
     resolver: yupResolver(validationSchema),
   });
+
+  useEffect(() => {
+    if (!conditionalData) return;
+
+    methods.setValue('file', conditionalData!.file!);
+    methods.setValue('deadline', conditionalData!.deadline!);
+    methods.setValue('type', conditionalData!.type!);
+    methods.setValue('frequency', conditionalData!.frequency!);
+    // methods.setValue('category', conditionalData!.category!);
+  }, [methods, conditionalData]);
 
   return (
     <Flex width="100%" flexDirection="column" justifyContent="center">
@@ -75,7 +89,12 @@ const ConditionalsForm: React.FC<FormProps> = ({
           }}
         >
           <Label pb="1rem">
-            <Text fontSize="0.9rem" fontWeight="600" color="#353D49">
+            <Text
+              fontSize="0.9rem"
+              fontWeight="600"
+              color="#353D49"
+              pb="0.5rem"
+            >
               Condicionante
             </Text>
             <Controller
@@ -326,9 +345,8 @@ const ConditionalsForm: React.FC<FormProps> = ({
             }}
             name="cadastrarUsuario"
             color="dark-primary-900"
-            onClick={() => console.log(methods.formState)}
           >
-            CADASTRAR
+            {buttonTitle}
           </Button>
         </Flex>
       </form>
