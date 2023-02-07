@@ -8,14 +8,12 @@ import { Link } from 'react-router-dom';
 import DefaultButtonBlack from 'components/Buttons/DefaultButtonBlack';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { Controller, useForm } from 'react-hook-form';
-import FormInput from 'components/Inputs/FormInput';
 import ReactQuill from 'react-quill';
 import 'react-quill/dist/quill.snow.css';
 import { ErrorMessage } from '@hookform/error-message';
 import { modules, formats } from 'utils/editor';
 
 export interface IRecommendationForm {
-  title: string;
   file: string;
 }
 
@@ -41,7 +39,6 @@ const RecommendationForm: React.FC<FormProps> = ({
   useEffect(() => {
     if (!recommendationData) return;
 
-    methods.setValue('title', recommendationData!.title!);
     methods.setValue('file', recommendationData!.file!);
   }, [methods, recommendationData]);
 
@@ -83,20 +80,12 @@ const RecommendationForm: React.FC<FormProps> = ({
           }}
         >
           <Label pb="1rem">
-            <Text fontSize="0.9rem" fontWeight="600" color="#353D49">
-              Código
-            </Text>
-            <FormInput
-              label=""
-              type="text"
-              register={methods.register}
-              validationName="title"
-              errors={methods.formState.errors?.title}
-            />
-          </Label>
-
-          <Label pb="1rem">
-            <Text fontSize="0.9rem" fontWeight="600" color="#353D49">
+            <Text
+              fontSize="0.9rem"
+              fontWeight="600"
+              color="#353D49"
+              pb="0.5rem"
+            >
               Descrição
             </Text>
             <Controller

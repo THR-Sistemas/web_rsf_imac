@@ -96,17 +96,17 @@ function Routing() {
               element={<OrganizationChartPage />}
             />
             <Route
-              path="registerConditionals"
+              path="conditional/register/:id"
               element={<RegisterConditionals />}
             />
-            <Route path="editConditionals" element={<EditConditionals />} />
+            <Route path="conditional/edit/:id" element={<EditConditionals />} />
 
             <Route
-              path="registerRecommendation"
+              path="recommendation/register"
               element={<RegisterRecommendation />}
             />
             <Route
-              path="editRecommendation/:id"
+              path="recommendation/edit/:id"
               element={<EditRecommendation />}
             />
           </Route>

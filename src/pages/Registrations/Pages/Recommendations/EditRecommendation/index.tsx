@@ -17,7 +17,6 @@ import {
 import { LoadingModal } from 'components/LoadingModal';
 
 const rules = yup.object().shape({
-  title: yup.string().required('Campo obrigatório.'),
   file: yup.string().required('Campo obrigatório.'),
 });
 
@@ -57,7 +56,6 @@ const EditRecommendation: React.FC = () => {
 
   const onSubmit = async (data: IRecommendationForm) => {
     const dataCreation = {
-      title: data.title,
       file: data.file,
     };
 
