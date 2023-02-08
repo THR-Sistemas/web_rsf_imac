@@ -37,6 +37,8 @@ const LicenseType = () => {
     [],
   );
 
+  const [file, setFile] = useState<File | null>(null);
+
   const [selectedLicenseType, setSelectedLicenseType] =
     useState<LicenseTypeListItem | null>(null);
 
@@ -212,6 +214,73 @@ const LicenseType = () => {
               fontSize="1rem"
             />
           </Div>
+          <Flex
+            height="225px"
+            width="15rem"
+            bg="white"
+            borderRadius="0.75rem"
+            justifyContent="center"
+            alignItems="center"
+            className="shadow_lg"
+            cursor="pointer"
+            onClick={async () => {
+              const tempInput = document.createElement('input');
+              tempInput.type = 'file';
+              tempInput.onchange = () => {
+                if (!tempInput.files) {
+                  return;
+                }
+
+                const newFile = tempInput.files[0];
+                setFile(newFile);
+              };
+              tempInput.click();
+            }}
+          >
+            <Flex
+              width="90%"
+              height="80%"
+              flexDirection="column"
+              alignItems="center"
+              justifyContent="center"
+              bg="dark-primary-50"
+              borderRadius="0.625rem"
+              border="2px dotted #ced4db"
+              cursor="pointer"
+            >
+              <Img
+                src="/images/file_upload_icon.svg"
+                height="65px"
+                width="65px"
+                cursor="pointer"
+              />
+              {file ? (
+                <Text
+                  mt="1rem"
+                  color="blue-positive"
+                  fontWeight="bolder"
+                  fontSize="1.2rem"
+                >
+                  {file.name}
+                </Text>
+              ) : (
+                <>
+                  <Text
+                    mt="1rem"
+                    color="blue-positive"
+                    fontWeight="bolder"
+                    fontSize="1.2rem"
+                  >
+                    Clique aqui
+                  </Text>
+                  <Text textAlign="center">
+                    ou arraste o arquivo do <br /> documento
+                  </Text>
+                </>
+              )}
+            </Flex>
+          </Flex>
+
           <Flex
             width="100%"
             mt="2rem"
