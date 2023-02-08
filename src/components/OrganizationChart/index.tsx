@@ -228,7 +228,7 @@ const OrganizationChart = ({
                   cursor="pointer"
                 >
                   <Img
-                    src="/images/add_icon.svg"
+                    src="/icons/add_icon.svg"
                     height="1.5rem"
                     width="1.5rem"
                     alt="+"
@@ -313,7 +313,7 @@ const OrganizationChart = ({
             </Flex>
             <Flex mt="6rem">
               <Img
-                src="/images/chevron_left.svg"
+                src="/icons/chevron_left.svg"
                 width="1.5rem"
                 height="20px"
                 cursor="pointer"
@@ -329,7 +329,7 @@ const OrganizationChart = ({
               </Text>
               {hasMorePages(line) && <Text>{(index[line] || 1) + 1}</Text>}
               <Img
-                src="/images/chevron_right.svg"
+                src="/icons/chevron_right.svg"
                 width="1.5rem"
                 height="20px"
                 cursor="pointer"

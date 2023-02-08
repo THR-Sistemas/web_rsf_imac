@@ -553,7 +553,7 @@ const HolderData = ({ methods }: Props) => {
                       borderRadius="0.75rem"
                     >
                       <Img
-                        src="/images/green_circle_check_icon.svg"
+                        src="/icons/green_circle_check_icon.svg"
                         height="50px"
                         width="50px"
                         ml="1rem"
@@ -570,7 +570,7 @@ const HolderData = ({ methods }: Props) => {
                       </Text>
                     </Flex>
                     <Img
-                      src="/images/eye_icon.svg"
+                      src="/icons/eye_icon.svg"
                       ml="1rem"
                       cursor="pointer"
                       onClick={() => {
@@ -578,7 +578,7 @@ const HolderData = ({ methods }: Props) => {
                       }}
                     />
                     <Img
-                      src="/images/trash_icon.svg"
+                      src="/icons/trash_icon.svg"
                       ml="1rem"
                       cursor="pointer"
                       onClick={() => {
@@ -618,7 +618,7 @@ const HolderData = ({ methods }: Props) => {
                     <Grid width="100%" gridTemplateColumns={'1fr 1fr'}>
                       <Flex flexDirection="row" alignItems="center" pl="1.5rem">
                         <Img
-                          src="/images/file_rounded_blue_icon.svg"
+                          src="/icons/file_rounded_blue_icon.svg"
                           mr="1rem"
                         />
                         <Text fontWeight="700" fontSize="1.1rem">

@@ -38,7 +38,7 @@ const Header = ({ tableHeader, orderBy, setOrderBy }: Props) => {
         >
           {header.canOrder && (
             <Img
-              src="/images/pink_arrow_down.svg"
+              src="/icons/pink_arrow_down.svg"
               className={`${
                 header.propName === orderBy.by ? 'rotate-180' : ''
               }`}
@@ -59,7 +59,7 @@ const Header = ({ tableHeader, orderBy, setOrderBy }: Props) => {
         justifyContent={header.align ?? null}
         key={header.label + header.label}
       >
-        {header.canOrder && <Img src="/images/pink_arrow_down.svg" />}
+        {header.canOrder && <Img src="/icons/pink_arrow_down.svg" />}
         <p>{header.label}</p>
       </Flex>
     );

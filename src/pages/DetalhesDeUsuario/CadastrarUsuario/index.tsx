@@ -821,7 +821,6 @@ const CadastrarUsuario = () => {
             }}
             name="cadastrarUsuario"
             color="dark-primary-900"
-            // onClick={() => console.log(methods.formState)}
           >
             SALVAR
           </Button>

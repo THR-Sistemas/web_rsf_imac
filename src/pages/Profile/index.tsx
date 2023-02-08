@@ -22,8 +22,8 @@ const Profile = () => {
       setTimeout(() => {
         setShowModal(false);
       }, 1900);
-    } catch (e) {
-      console.log(e);
+    } catch (error) {
+      console.log(error);
     }
   };
 
@@ -45,7 +45,7 @@ const Profile = () => {
             py="0.5rem"
           >
             <Img
-              src="/images/user_icon.svg"
+              src="/icons/user_icon.svg"
               alt="Ícone representando uma pessoa"
               height="2.5rem"
               width="2.5rem"
@@ -53,7 +53,7 @@ const Profile = () => {
           </Div>
           <Flex alignItems="center" cursor="pointer">
             {/* <Img
-              src="/images/camera_icon.svg"
+              src="/icons/camera_icon.svg"
               alt="Ícone verde de camêra"
               ml="1rem"
               cursor="pointer"
@@ -124,7 +124,7 @@ const Profile = () => {
               py="0.5rem"
             > */}
             {/* <Img
-              src="/images/meu-perfil.svg"
+              src="/icons/picProfile.svg"
               alt="Ícone representando uma pessoa"
               height="4rem"
               width="4rem"
@@ -132,7 +132,7 @@ const Profile = () => {
             {/* </Div> */}
             {/* <Flex alignItems="center" cursor="pointer">
               <Img
-                src="/images/camera_icon.svg"
+                src="/icons/camera_icon.svg"
                 alt="Ícone verde de camêra"
                 ml="1rem"
                 cursor="pointer"
