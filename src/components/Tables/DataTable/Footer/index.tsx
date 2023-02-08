@@ -100,7 +100,7 @@ const Footer = ({ pagination, setPagination, fetchData }: Props) => {
           <Img
             height="70%"
             cursor="pointer"
-            src="/images/chevron_left.svg"
+            src="/icons/chevron_left.svg"
             alt="Seta para voltar uma página"
             onClick={previousPage}
           />
@@ -126,7 +126,7 @@ const Footer = ({ pagination, setPagination, fetchData }: Props) => {
           <Img
             height="70%"
             cursor="pointer"
-            src="/images/chevron_right.svg"
+            src="/icons/chevron_right.svg"
             alt="Seta para avançar uma página"
             onClick={nextPage}
           />

@@ -1,13 +1,10 @@
 import Text from '../../components/styled/Texts/Text';
-import profileDataBackgroud from '../../images/Icons/Frame.svg';
 import Button from '../../components/Buttons/DefaultButton';
 import Div from '../../components/styled/Containers/Div';
 import H2 from '../../components/styled/Texts/H2';
 import { useParams, useNavigate } from 'react-router-dom';
 import Flex from '../../components/styled/Containers/Flex';
 import Grid from '../../components/styled/Containers/Grid';
-import background from '../../images/Icons/Group.png';
-import backgroundLightGreen from '../../images/Icons/backgroundLightGreen.png';
 import './index.css';
 import Img from 'components/styled/Images/Img';
 import FormInput from 'components/Inputs/FormInput';
@@ -99,7 +96,7 @@ function RedefinePassword() {
   return (
     <>
       <Img
-        src={background}
+        src={'/images/stripes.png'}
         zIndex="5"
         position="absolute"
         top="0"
@@ -108,7 +105,7 @@ function RedefinePassword() {
         className="main-background"
       />
       <Img
-        src={backgroundLightGreen}
+        src={'images/backgroundLightGreen.png'}
         alt=""
         opacity="0.5"
         className="background-green"
@@ -273,7 +270,7 @@ function RedefinePassword() {
             className="profileDataBackgroud"
           >
             <Img
-              src={profileDataBackgroud}
+              src={'/images/Frame.svg'}
               alt=""
               height="80%"
               width="80%"

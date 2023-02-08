@@ -71,7 +71,7 @@ const Properties = () => {
       return (
         <Link to={`/${row.id}`}>
           <img
-            src="/images/document_download_icon.svg"
+            src="/icons/document_download_icon.svg"
             alt="Download Icon"
           ></img>
         </Link>
@@ -278,7 +278,7 @@ const Properties = () => {
           CADASTRAR PROPRIEDADE
         </DefaultButton>
         <Img
-          src="/images/brasil_icon.svg"
+          src="/icons/brasil_icon.svg"
           position="absolute"
           right="2rem"
           bottom="1rem"

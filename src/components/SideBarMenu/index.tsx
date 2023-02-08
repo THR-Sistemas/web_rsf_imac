@@ -55,7 +55,7 @@ const SideBarMenu = () => {
         }}
       >
         <Img
-          src="/images/gray_chevron.svg"
+          src="/icons/gray_chevron.svg"
           width="2rem"
           height="2rem"
           cursor="pointer"
@@ -74,7 +74,7 @@ const SideBarMenu = () => {
         onClick={() => navigate('/')}
       >
         <Img
-          src="/images/home_icon.svg"
+          src="/icons/home_icon.svg"
           width="2rem"
           height="2rem"
           cursor="pointer"
@@ -97,7 +97,7 @@ const SideBarMenu = () => {
             onClick={() => navigate('/properties')}
           >
             <Img
-              src="/images/gray_location_icon.svg"
+              src="/icons/gray_location_icon.svg"
               width="2rem"
               height="2rem"
               cursor="pointer"
@@ -117,7 +117,7 @@ const SideBarMenu = () => {
             onClick={() => navigate('/task-center')}
           >
             <Img
-              src="/images/gray_clipboard_icon.svg"
+              src="/icons/gray_clipboard_icon.svg"
               width="2rem"
               height="2rem"
               cursor="pointer"
@@ -137,7 +137,7 @@ const SideBarMenu = () => {
             onClick={() => navigate('/licenses')}
           >
             <Img
-              src="/images/gray_file_icon.svg"
+              src="/icons/gray_file_icon.svg"
               width="2rem"
               height="2rem"
               cursor="pointer"
@@ -157,7 +157,7 @@ const SideBarMenu = () => {
             onClick={() => navigate('/registrations')}
           >
             <Img
-              src="/images/gray_registration_icon.svg"
+              src="/icons/gray_registration_icon.svg"
               width="2rem"
               height="2rem"
               cursor="pointer"
@@ -180,7 +180,7 @@ const SideBarMenu = () => {
             onClick={() => navigate('/notifications')}
           >
             <Img
-              src="/images/gray_bell_icon.svg"
+              src="/icons/gray_bell_icon.svg"
               width="2rem"
               height="2rem"
               cursor="pointer"
@@ -220,7 +220,7 @@ const SideBarMenu = () => {
             onClick={() => navigate('/properties')}
           >
             <Img
-              src="/images/gray_location_icon.svg"
+              src="/icons/gray_location_icon.svg"
               width="2rem"
               height="2rem"
               cursor="pointer"
@@ -240,7 +240,7 @@ const SideBarMenu = () => {
             onClick={() => navigate('/requests')}
           >
             <Img
-              src="/images/gray_file_list_icon.svg"
+              src="/icons/gray_file_list_icon.svg"
               width="2rem"
               height="2rem"
               cursor="pointer"
@@ -261,7 +261,7 @@ const SideBarMenu = () => {
             onClick={() => navigate('/personal-licenses')}
           >
             <Img
-              src="/images/gray_certificate_icon.svg"
+              src="/icons/gray_certificate_icon.svg"
               width="2rem"
               height="2rem"
               cursor="pointer"
@@ -285,7 +285,7 @@ const SideBarMenu = () => {
       >
         <Flex cursor="pointer" justifyContent="center" onClick={() => logout()}>
           <Img
-            src="/images/logout_icon.svg"
+            src="/icons/logout_icon.svg"
             width="2rem"
             height="2rem"
             cursor="pointer"

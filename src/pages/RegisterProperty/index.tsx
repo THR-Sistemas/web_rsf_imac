@@ -10,7 +10,6 @@ import MaskedInput from 'components/Inputs/MaskedInput';
 import * as yup from 'yup';
 import { useForm } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
-import { unmaskValue } from 'utils/mask';
 import { validateCPF } from 'validations-br';
 import { validateCNPJ } from 'validations-br/lib/validations/validateCNPJ';
 import FormInput from 'components/Inputs/FormInput';
@@ -50,11 +49,7 @@ const RegisterProperty = () => {
     resolver: yupResolver(rules),
   });
 
-  const handleRegister = async (data: IForm) => {
-    const cnpjCpfUnmasked = unmaskValue(data.cpfCnpj);
-
-    console.log(data);
-
+  const handleRegister = async () => {
     try {
       setShowValidatedModal(true);
       setTimeout(() => {
@@ -62,8 +57,6 @@ const RegisterProperty = () => {
           state: { propertyType },
         });
       }, 1900);
-
-      console.log(cnpjCpfUnmasked);
     } catch (error) {
       console.log(error);
     }
@@ -189,7 +182,7 @@ const RegisterProperty = () => {
                 cursor="pointer"
               >
                 {/* <Img
-                src="/images/rural_icon.svg"
+                src="/icons/rural_icon.svg"
                 width="1.5rem"
                 height="2rem"
                 position="relative"
@@ -262,7 +255,7 @@ const RegisterProperty = () => {
                 cursor="pointer"
               >
                 {/* <Img
-                src="/images/city_icon.svg"
+                src="/icons/city_icon.svg"
                 width="1.5rem"
                 height="2rem"
                 position="relative"
@@ -417,7 +410,7 @@ const RegisterProperty = () => {
               </Div>
             )}
             <Img
-              src="/images/brasil_icon.svg"
+              src="/icons/brasil_icon.svg"
               position="absolute"
               right="2rem"
               bottom="0.7rem"

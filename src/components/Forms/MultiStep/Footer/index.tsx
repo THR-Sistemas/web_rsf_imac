@@ -108,7 +108,7 @@ const Footer = ({ currentPage, pages, pageReducer, onSubmit }: Props) => {
             }}
           >
             <Img
-              src="/images/chevron_left.svg"
+              src="/icons/chevron_left.svg"
               width="1.5rem"
               height="20px"
               mt={{
@@ -164,7 +164,7 @@ const Footer = ({ currentPage, pages, pageReducer, onSubmit }: Props) => {
                 AVANÇAR
               </Text>
               <Img
-                src="/images/chevron_right.svg"
+                src="/icons/chevron_right.svg"
                 width="1.5rem"
                 height="20px"
                 mt={{
@@ -200,9 +200,6 @@ const Footer = ({ currentPage, pages, pageReducer, onSubmit }: Props) => {
               letterSpacing="0.25rem"
               padding="0.5rem"
               fontWeight="100"
-              onClick={() => {
-                console.log('Congratulations');
-              }}
             >
               CADASTRAR PROPRIEDADE
             </DefaultButton>
