@@ -36,8 +36,10 @@ import RedefinePassword from 'pages/RedefinePassword';
 import Position from 'pages/Registrations/Pages/Positions';
 import Role from 'pages/Registrations/Pages/Roles';
 import OrganizationChartPage from 'pages/OrganizationChart';
-import RegisterConditionals from 'pages/Registrations/Pages/Conditionals/RegisterConditional';
-import EditConditionals from 'pages/Registrations/Pages/Conditionals/EditConditional';
+import { ConditionalCategories } from 'pages/Registrations/Pages/Conditional/ConditionalCategoriesList';
+import { Conditional } from 'pages/Registrations/Pages/Conditional/ConditionalList';
+import RegisterConditionals from 'pages/Registrations/Pages/Conditional/RegisterConditional';
+import EditConditionals from 'pages/Registrations/Pages/Conditional/EditConditional';
 import RegisterRecommendation from 'pages/Registrations/Pages/Recommendations/RegisterRecommendation';
 import EditRecommendation from 'pages/Registrations/Pages/Recommendations/EditRecommendation';
 
@@ -91,6 +93,8 @@ function Routing() {
             <Route path="license-type" element={<LicenseType />} />
             <Route path="position" element={<Position />} />
             <Route path="role" element={<Role />} />
+            <Route path="conditional" element={<ConditionalCategories />} />
+            <Route path="conditional/:id" element={<Conditional />} />
             <Route
               path="organization-chart"
               element={<OrganizationChartPage />}

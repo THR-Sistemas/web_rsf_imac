@@ -1,0 +1,613 @@
+import React, { useState } from 'react';
+import Modal from 'components/Modal';
+import DefaultButton from 'components/styled/Buttons/DefaultButton';
+import Div from 'components/styled/Containers/Div';
+import Flex from 'components/styled/Containers/Flex';
+import Grid from 'components/styled/Containers/Grid';
+import Img from 'components/styled/Images/Img';
+import Input from 'components/styled/Inputs/Input';
+import Text from 'components/styled/Texts/Text';
+import { AxiosError } from 'axios';
+import { Link, useNavigate } from 'react-router-dom';
+import { toast } from 'react-toastify';
+import { useMutation, useQuery } from '@tanstack/react-query';
+import { parseErrors, ResponseErrors } from 'utils/parseErrors';
+import GridNone from 'components/styled/Containers/GridNone';
+import {
+  getConditionalCategories,
+  IConditionalBody,
+  IConditionalCategoriesQuery,
+  postConditionalCategory,
+  updateConditionalCategory,
+} from 'services/http/conditional';
+import { ICategory, IConditional } from 'types/Conditional';
+import { IPaginate } from 'types/Pagination';
+import { LoadingModal } from 'components/LoadingModal';
+import Button from 'components/Buttons/DefaultButton';
+import FormInput from 'components/Inputs/FormInput';
+import Label from 'components/styled/Containers/Labels';
+import { useForm } from 'react-hook-form';
+
+const ConditionalCategories = () => {
+  const navigate = useNavigate();
+  const [conditional, setConditional] = useState<IConditionalBody>();
+
+  const [showModal, setShowModal] = useState<boolean>(false);
+  const [showFilterModal, setShowFilterModal] = useState<boolean>(false);
+  const [isInactive, setIsInactive] = useState<boolean>(false);
+  const [isActive, setIsActive] = useState<boolean>(false);
+
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  const [query, setQuery] = useState<IConditionalCategoriesQuery>({
+    limit: 9999,
+    offset: 0,
+  });
+
+  const {
+    handleSubmit,
+    register,
+    formState: { errors },
+    setValue,
+    getValues,
+  } = useForm<IConditionalCategoriesQuery>();
+
+  const handleFilter = (data: IConditionalCategoriesQuery) => {
+    if (isActive !== isInactive) {
+      if (isActive) setValue('active', true);
+      if (isInactive) setValue('active', false);
+    } else {
+      setValue('active', null);
+    }
+
+    setQuery({ ...query, ...data, active: getValues('active') });
+    setShowFilterModal(false);
+  };
+
+  const {
+    data,
+    refetch,
+    isLoading: areCategoriesLoading,
+  } = useQuery<
+    IPaginate<ICategory>,
+    AxiosError<ResponseErrors>,
+    IPaginate<ICategory>
+  >(
+    ['getConditionalCategoriesList', query],
+    () => getConditionalCategories({ ...query }),
+    {
+      onError: (error) => toast.error(error.message),
+      refetchOnMount: 'always',
+    },
+  );
+
+  const { mutate: createConditionalCategoryMutation, isLoading } = useMutation<
+    IConditional,
+    AxiosError<ResponseErrors>,
+    IConditionalBody
+  >((mutation) => postConditionalCategory(mutation), {
+    onSuccess: () => {
+      refetch();
+    },
+    onError: (error) => {
+      toast.error(parseErrors(error));
+    },
+  });
+
+  const {
+    mutate: updateConditionalCategoryMutation,
+    isLoading: isUpdatingConditionalCategory,
+  } = useMutation<
+    IConditional,
+    AxiosError<ResponseErrors>,
+    { body: Partial<IConditionalBody>; id: string }
+  >((mutation) => updateConditionalCategory(mutation.body, mutation.id), {
+    onSuccess: () => {
+      refetch();
+    },
+    onError: (error) => {
+      toast.error(parseErrors(error));
+    },
+  });
+
+  return (
+    <>
+      {(isLoading || areCategoriesLoading || isUpdatingConditionalCategory) && (
+        <>
+          <LoadingModal />
+        </>
+      )}
+      <Div mt="1rem" minHeight="90vh" overflowY="hidden" paddingBottom="5rem">
+        <Modal show={showModal} width="400px" height="400px">
+          <Flex
+            width="100%"
+            height="100%"
+            py="2rem"
+            flexDirection="column"
+            justifyContent="center"
+            alignItems="center"
+          >
+            <Text fontSize="1.5rem" textAlign="center" fontWeight="700">
+              Categoria de Condicionantes: Criação
+            </Text>
+
+            <Text as="label" mt="1.5rem" fontWeight="600">
+              Categoria de Condicionantes
+            </Text>
+            <Input
+              type="text"
+              value={conditional?.name ?? ''}
+              onChange={(e) =>
+                setConditional({
+                  ...conditional,
+                  name: e.target.value,
+                })
+              }
+              width="80%"
+              height="2.5rem"
+              pl="1rem"
+              bg="dark-primary-50"
+              border="1px solid #DCDCDC"
+              borderRadius="0.6rem"
+              fontSize="1rem"
+            />
+            <Flex
+              width="100%"
+              mt="2rem"
+              justifyContent="space-around"
+              alignItems="center"
+              flexDirection={{
+                xxsm: 'column',
+                xsm: 'column',
+                md: 'row',
+              }}
+            >
+              <DefaultButton
+                width="8rem"
+                height="2rem"
+                cursor="pointer"
+                border="0"
+                borderRadius="2rem"
+                letterSpacing="0.25rem"
+                bg="dark-primary-100"
+                fontSize="1rem"
+                fontWeight="300"
+                color="black"
+                onClick={() => {
+                  setConditional(undefined);
+                  setShowModal(false);
+                }}
+              >
+                Cancelar
+              </DefaultButton>
+              <DefaultButton
+                width="8rem"
+                height="2rem"
+                cursor="pointer"
+                border="0"
+                borderRadius="2rem"
+                letterSpacing="0.25rem"
+                bg="green-primary-600"
+                fontSize="1rem"
+                fontWeight="300"
+                color="white"
+                mt={{
+                  xxsm: '1rem',
+                  xsm: '1rem',
+                  md: '0rem',
+                }}
+                onClick={() => {
+                  createConditionalCategoryMutation(conditional!);
+                  setShowModal(false);
+                }}
+              >
+                Salvar
+              </DefaultButton>
+            </Flex>
+          </Flex>
+        </Modal>
+        <Flex
+          marginX="auto"
+          alignItems="center"
+          justifyContent="center"
+          flexDirection={{
+            xxs: 'column',
+            lg: 'row',
+          }}
+          style={{ rowGap: '1rem' }}
+          my="2rem"
+          mb="3rem"
+        >
+          <Text
+            as="h1"
+            textAlign="center"
+            fontSize="28px"
+            fontWeight="700"
+            lineHeight="34px"
+            color="green-primary-700"
+          >
+            Categoria de Condicionantes
+          </Text>
+
+          <Flex
+            alignItems="center"
+            justifyContent="center"
+            marginLeft={{ lg: '1rem' }}
+            cursor="pointer"
+            height="fit-content"
+            position="relative"
+          >
+            <Flex onClick={() => setShowFilterModal(!showFilterModal)}>
+              <img
+                id="filterIcon"
+                src="/images/filter.svg"
+                height="20px"
+                alt="filter"
+              />
+
+              <Text fontWeight="700" color="dark-primary-600">
+                Filtro
+              </Text>
+            </Flex>
+            {showFilterModal && (
+              <form
+                onSubmit={handleSubmit(handleFilter)}
+                className="formFilter"
+              >
+                <Flex
+                  justifyContent="center"
+                  alignItems="center"
+                  width={{
+                    xxsm: '16rem',
+                    xsm: '19rem',
+                    md: '22rem',
+                    lg: '25rem',
+                  }}
+                  position="absolute"
+                  top="2rem"
+                  left={{
+                    xxsm: '-8rem',
+                    xsm: '-8rem',
+                    md: '-12rem',
+                    lg: '-10rem',
+                    xl: '0rem',
+                  }}
+                  background="#FFFFFF"
+                  borderRadius="0.5rem"
+                  className="shadow"
+                >
+                  <Div
+                    py="0.75rem"
+                    position="absolute"
+                    right="3%"
+                    top="0%"
+                    onClick={() => setShowFilterModal(false)}
+                    cursor="pointer"
+                  >
+                    x
+                  </Div>
+                  <Flex
+                    width="100%"
+                    height="100%"
+                    py="1rem"
+                    px="1rem"
+                    flexDirection="column"
+                    justifyContent="center"
+                  >
+                    <Label>
+                      <Text fontSize="0.9rem" fontWeight="600" color="#353D49">
+                        Nome da Categoria:
+                      </Text>
+                      <FormInput
+                        type="text"
+                        width="100%"
+                        height="2.5rem"
+                        label=""
+                        register={register}
+                        validationName="name"
+                        errors={errors?.name}
+                        border="1px solid #9CDBAD"
+                      />
+                    </Label>
+
+                    <Flex
+                      width="100%"
+                      justifyContent="space-between"
+                      alignItems="center"
+                      py="1rem"
+                    >
+                      <Text
+                        fontSize="0.9rem"
+                        fontWeight="600"
+                        color="#353D49"
+                        ml="1rem"
+                      >
+                        Status:
+                      </Text>
+
+                      <Flex
+                        width="100%"
+                        justifyContent="center"
+                        alignItems="center"
+                      >
+                        <Input
+                          className="checkbox"
+                          type="checkbox"
+                          mt="0rem !important"
+                          checked={isActive}
+                          onChange={(e) => {
+                            setIsActive(e.target.checked);
+                          }}
+                        />
+                        <Text
+                          fontSize="0.9rem"
+                          fontWeight="400"
+                          color="#353D49"
+                          ml="1rem"
+                        >
+                          Ativo
+                        </Text>
+                      </Flex>
+
+                      <Flex
+                        width="100%"
+                        justifyContent="center"
+                        alignItems="center"
+                      >
+                        <Input
+                          className="checkbox"
+                          type="checkbox"
+                          mt="0rem !important"
+                          checked={isInactive}
+                          onChange={(e) => {
+                            setIsInactive(e.target.checked);
+                          }}
+                        />
+                        <Text
+                          fontSize="0.9rem"
+                          fontWeight="400"
+                          color="#353D49"
+                          ml="1rem"
+                        >
+                          Inativo
+                        </Text>
+                      </Flex>
+                    </Flex>
+
+                    <Label>
+                      <Text
+                        fontSize="0.9rem"
+                        fontWeight="600"
+                        color="#353D49"
+                        mt={{ xsm: '1.1rem', sm: '0', md: '0' }}
+                      >
+                        Ordenar por:
+                      </Text>
+                    </Label>
+
+                    <Flex py="1rem" justifyContent="flex-end">
+                      {/* <DefaultButtonBlack
+                        type="button"
+                        width="6rem"
+                        onClick={() => methods.reset()}
+                      >
+                        Limpar
+                      </DefaultButtonBlack> */}
+                      <Button
+                        type="submit"
+                        backgroundColor="blue-positive"
+                        width="6rem"
+                      >
+                        Aceitar
+                      </Button>
+                    </Flex>
+                  </Flex>
+                </Flex>
+              </form>
+            )}
+          </Flex>
+        </Flex>
+
+        <Flex as="main" flexDirection="column" alignItems="center">
+          <Div as="table" width="80%">
+            <Div
+              as="thead"
+              display={{
+                md: 'grid',
+              }}
+              pb="0.5rem"
+              borderBottom="1px solid #353D49"
+            >
+              <Div as="tr" display="inline-flex" mb="1rem">
+                <Div as="td" mr="0.25rem">
+                  <Link
+                    to="/registrations"
+                    style={{
+                      textDecoration: 'none',
+                      color: '#909AAA',
+                      fontWeight: '700',
+                    }}
+                  >
+                    Cadastros
+                  </Link>
+                </Div>
+                <Div as="td">
+                  <Img
+                    src="/images/chevron_left.svg"
+                    style={{
+                      transform: 'rotate(180deg)',
+                    }}
+                  />
+                </Div>
+
+                <Div as="td" ml="0.25rem">
+                  <Text fontWeight="700">Categoria de Condicionantes</Text>
+                </Div>
+              </Div>
+
+              <GridNone as="tr" gridTemplateColumns="repeat(3, 1fr)">
+                <Div as="th" justifySelf="start">
+                  Categoria de Condicionante
+                </Div>
+                <Div as="th" justifySelf="end" mr="2.5rem">
+                  Status
+                </Div>
+                <Div as="th" justifySelf="end" mr="1.5rem">
+                  Acesso
+                </Div>
+              </GridNone>
+            </Div>
+
+            <Div
+              as="tbody"
+              display="block"
+              maxHeight="calc(100vh - 250px)"
+              overflow="auto"
+              mt="0.5rem"
+              className="scroll_table"
+            >
+              {data?.results?.map((category) => {
+                return (
+                  <Grid
+                    key={category.id}
+                    as="tr"
+                    gridTemplateColumns={{
+                      xxsm: '100%',
+                      xsm: '100%',
+                      md: 'repeat(3, 1fr)',
+                    }}
+                    gridTemplateRows={{
+                      xxsm: 'repeat(3, 2rem)',
+                      xsm: 'repeat(3, 2rem)',
+                      md: '100%',
+                    }}
+                    alignItems="center"
+                    mb="1rem"
+                    px="1.5rem"
+                    py="0.3rem"
+                    gridRowGap={{
+                      xxsm: '1rem',
+                      xsm: '0rem',
+                      md: '0rem',
+                    }}
+                    maxHeight="10rem"
+                    bg="dark-primary-50"
+                    borderRadius="0.65rem"
+                    className="registrations_list__hover"
+                  >
+                    <Div
+                      as="td"
+                      justifySelf={{
+                        xxsm: 'center',
+                        xsm: 'center',
+                        sm: 'center',
+                        md: 'start',
+                      }}
+                    >
+                      <Text
+                        fontWeight="700"
+                        fontSize={{
+                          xxsm: '0.75rem',
+                          xsm: '0.9rem',
+                          sm: '0.9rem',
+                          md: '1rem',
+                          lg: '1.2rem',
+                        }}
+                      >
+                        {category.name}
+                      </Text>
+                    </Div>
+                    <Div
+                      as="td"
+                      justifySelf={{
+                        xxsm: 'center',
+                        xsm: 'center',
+                        md: 'end',
+                      }}
+                    >
+                      <DefaultButton
+                        width="8rem"
+                        height="2rem"
+                        bg={
+                          category?.active
+                            ? 'blue-positive'
+                            : 'dark-primary-200'
+                        }
+                        border="0px"
+                        borderRadius="1rem"
+                        cursor="pointer"
+                        onClick={() =>
+                          updateConditionalCategoryMutation({
+                            body: { active: !category.active },
+                            id: category.id,
+                          })
+                        }
+                      >
+                        <Text color="white" fontSize="0.9rem">
+                          {category?.active ? 'Ativo' : 'Inativo'}
+                        </Text>
+                      </DefaultButton>
+                    </Div>
+                    <Div
+                      as="td"
+                      justifySelf={{
+                        xxsm: 'center',
+                        xsm: 'center',
+                        md: 'end',
+                      }}
+                      onClick={() => {
+                        navigate(`${category?.id}`);
+                      }}
+                    >
+                      <Img src="/images/arrow_icon.svg" cursor="pointer" />
+                    </Div>
+                  </Grid>
+                );
+              })}
+            </Div>
+          </Div>
+          <Flex width="80%" mt="0.5rem" justifyContent="end">
+            <Div
+              width="fit-content"
+              cursor="pointer"
+              onClick={() => {
+                setShowModal(true);
+                setConditional(undefined);
+              }}
+            >
+              <Text
+                textAlign="right"
+                color="blue-positive"
+                fontWeight="700"
+                fontSize={{
+                  xxsm: '0.9rem',
+                  xsm: '0.9rem',
+                  sm: '0.9rem',
+                  md: '1rem',
+                  lg: '1.2rem',
+                }}
+                my="1rem"
+              >
+                + Adicionar novo item
+              </Text>
+            </Div>
+          </Flex>
+        </Flex>
+
+        <Div
+          display={{
+            xxsm: 'none',
+            xsm: 'none',
+            md: 'block',
+          }}
+          position="absolute"
+          right="1.3rem"
+          bottom="1.3rem"
+        >
+          <Img src="/images/brasil_icon.svg" />
+        </Div>
+      </Div>
+    </>
+  );
+};
+
+export { ConditionalCategories };

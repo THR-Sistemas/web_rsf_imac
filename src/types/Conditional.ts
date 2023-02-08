@@ -7,6 +7,7 @@ export interface IConditional {
   deadline: number;
   frequency: number;
   category: ICategory;
+  title: string;
   file: string;
   active: boolean;
 }
