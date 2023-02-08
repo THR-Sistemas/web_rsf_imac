@@ -72,6 +72,7 @@ const RegisterConditionals: React.FC = () => {
       onSubmit={onSubmit}
       pageTitle="Cadastro de Condicionante"
       buttonTitle="CADASTRAR"
+      idButton={id!}
     />
   );
 };
