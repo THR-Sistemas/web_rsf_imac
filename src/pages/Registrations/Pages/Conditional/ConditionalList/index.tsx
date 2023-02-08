@@ -1,0 +1,641 @@
+import React, { useState } from 'react';
+import DefaultButton from 'components/styled/Buttons/DefaultButton';
+import Div from 'components/styled/Containers/Div';
+import Flex from 'components/styled/Containers/Flex';
+import Grid from 'components/styled/Containers/Grid';
+import Img from 'components/styled/Images/Img';
+import Text from 'components/styled/Texts/Text';
+import { AxiosError } from 'axios';
+import { Link, useNavigate, useParams } from 'react-router-dom';
+import { toast } from 'react-toastify';
+import { useMutation, useQuery } from '@tanstack/react-query';
+import { parseErrors, ResponseErrors } from 'utils/parseErrors';
+import GridNone from 'components/styled/Containers/GridNone';
+import {
+  deleteConditional,
+  getConditional,
+  IConditionalQuery,
+} from 'services/http/conditional';
+import { IConditional } from 'types/Conditional';
+import { IPaginate } from 'types/Pagination';
+import { LoadingModal } from 'components/LoadingModal';
+import Swal from 'sweetalert2';
+import withReactContent from 'sweetalert2-react-content';
+import Button from 'components/Button';
+import FormInput from 'components/Inputs/FormInput';
+import Label from 'components/styled/Containers/Labels';
+import Select from 'react-select';
+import { Controller, useForm } from 'react-hook-form';
+import { ISelectOption } from 'types/Select';
+
+interface IQueryForm {
+  code?: number;
+  offset?: number;
+  limit?: number;
+  category?: string;
+  type?: ISelectOption<'A' | 'M' | 'D'>;
+  frequency?: string;
+  deadline?: string;
+  file?: string;
+}
+
+const Conditional = () => {
+  const navigate = useNavigate();
+  const { id } = useParams();
+  const MySwal = withReactContent(Swal);
+
+  const [showModal, setShowModal] = useState<boolean>(false);
+
+  const [query, setQuery] = useState<IConditionalQuery>({
+    limit: 9999,
+    offset: 0,
+  });
+
+  const {
+    handleSubmit,
+    register,
+    formState: { errors },
+    control,
+  } = useForm<IQueryForm>();
+
+  const handleFilter = (data: IQueryForm) => {
+    setQuery({ ...query, ...data, type: data?.type?.value });
+    setShowModal(false);
+  };
+
+  const {
+    data,
+    refetch,
+    isLoading: areCategoriesLoading,
+  } = useQuery<
+    IPaginate<IConditional>,
+    AxiosError<ResponseErrors>,
+    IPaginate<IConditional>
+  >(['getConditionalList', query], () => getConditional({ ...query }), {
+    onError: (error) => toast.error(error.message),
+    refetchOnMount: 'always',
+  });
+
+  const {
+    mutate: deleteConditionalMutation,
+    isLoading: isDeletingConditional,
+  } = useMutation<{}, AxiosError<ResponseErrors>, string>(
+    (mutation) => deleteConditional(mutation),
+    {
+      onSuccess: () => {
+        refetch();
+      },
+      onError: (error) => {
+        toast.error(parseErrors(error));
+      },
+    },
+  );
+
+  return (
+    <>
+      {(areCategoriesLoading || isDeletingConditional) && (
+        <>
+          <LoadingModal />
+        </>
+      )}
+      <Div mt="1rem" minHeight="90vh" overflowY="hidden" paddingBottom="5rem">
+        <Flex
+          width={{
+            xxs: '90%',
+            sm: '80%',
+          }}
+          margin="auto"
+          alignItems="center"
+          my="2rem"
+          mb="3rem"
+          flexDirection={{
+            xxs: 'column',
+            lg: 'row',
+          }}
+          style={{ rowGap: '1rem' }}
+        >
+          <DefaultButton
+            height="2.125rem"
+            minWidth="5.75rem"
+            backgroundColor="#D4D8DE"
+            border="none"
+            borderRadius="100px"
+            onClick={() => navigate(-1)}
+            style={{ alignSelf: 'start' }}
+          >
+            <Img src="/images/arrow_left.svg" size="0.75rem" mr="0.25rem"></Img>
+            Voltar
+          </DefaultButton>
+
+          <Flex
+            marginX="auto"
+            alignItems="center"
+            flexDirection={{
+              xxs: 'column',
+              lg: 'row',
+            }}
+            style={{ rowGap: '1rem' }}
+          >
+            <Text
+              as="h1"
+              textAlign="center"
+              fontSize={{ xxs: '1.5rem', sm: '1.75rem' }}
+              fontWeight="700"
+              lineHeight="34px"
+              color="green-primary-700"
+              style={{ whiteSpace: 'nowrap' }}
+            >
+              Listagem Condicionantes
+            </Text>
+            <Flex
+              alignItems="center"
+              justifyContent="center"
+              marginLeft={{ lg: '20%' }}
+              cursor="pointer"
+              height="fit-content"
+              position="relative"
+            >
+              <Flex onClick={() => setShowModal(!showModal)}>
+                <img
+                  id="filterIcon"
+                  src="/images/filter.svg"
+                  height="20px"
+                  alt="filter"
+                />
+
+                <Text fontWeight="700" color="dark-primary-600">
+                  Filtro
+                </Text>
+              </Flex>
+              {showModal && (
+                <form
+                  onSubmit={handleSubmit(handleFilter)}
+                  className="formFilter"
+                >
+                  <Flex
+                    justifyContent="center"
+                    alignItems="center"
+                    width={{
+                      xxsm: '16rem',
+                      xsm: '19rem',
+                      md: '22rem',
+                      lg: '25rem',
+                    }}
+                    position="absolute"
+                    top="2rem"
+                    left={{
+                      xxsm: '-9rem',
+                      xsm: '-8rem',
+                      md: '-12rem',
+                      lg: '-10rem',
+                      xl: '0rem',
+                    }}
+                    background="#FFFFFF"
+                    borderRadius="0.5rem"
+                    className="shadow"
+                  >
+                    <Div
+                      py="0.75rem"
+                      position="absolute"
+                      right="3%"
+                      top="0%"
+                      onClick={() => setShowModal(false)}
+                      cursor="pointer"
+                    >
+                      x
+                    </Div>
+                    <Flex
+                      width="100%"
+                      height="100%"
+                      py="1rem"
+                      px="1rem"
+                      flexDirection="column"
+                      justifyContent="center"
+                    >
+                      <Label>
+                        <Text
+                          fontSize="0.9rem"
+                          fontWeight="600"
+                          color="#353D49"
+                        >
+                          Código:
+                        </Text>
+                        <FormInput
+                          type="text"
+                          width="100%"
+                          height="2.5rem"
+                          label=""
+                          register={register}
+                          validationName="code"
+                          errors={errors?.code}
+                          border="1px solid #9CDBAD"
+                        />
+                      </Label>
+                      <Label>
+                        <Text
+                          fontSize="0.9rem"
+                          fontWeight="600"
+                          color="#353D49"
+                        >
+                          Texto:
+                        </Text>
+                        <FormInput
+                          type="text"
+                          width="100%"
+                          height="2.5rem"
+                          label=""
+                          register={register}
+                          validationName="file"
+                          errors={errors?.file}
+                          border="1px solid #9CDBAD"
+                        />
+                      </Label>
+                      <Label>
+                        <Text
+                          fontSize="0.9rem"
+                          fontWeight="600"
+                          color="#353D49"
+                          mt={{ xsm: '1.1rem', sm: '0', md: '0' }}
+                        >
+                          Periodicidade:
+                        </Text>
+                        <FormInput
+                          type="text"
+                          width="100%"
+                          height="2.5rem"
+                          label=""
+                          register={register}
+                          validationName="frequency"
+                          errors={errors?.frequency}
+                          border="1px solid #9CDBAD"
+                        />
+                      </Label>
+                      <Label>
+                        <Text
+                          fontSize="0.9rem"
+                          fontWeight="600"
+                          color="#353D49"
+                        >
+                          Prazo:
+                        </Text>
+                        <FormInput
+                          type="text"
+                          width="100%"
+                          height="2.5rem"
+                          label=""
+                          register={register}
+                          validationName="deadline"
+                          errors={errors?.deadline}
+                          border="1px solid #9CDBAD"
+                        />
+                      </Label>
+
+                      <Label>
+                        <Text
+                          fontSize="0.9rem"
+                          fontWeight="600"
+                          color="#353D49"
+                          mt={{ xsm: '1.1rem', sm: '0', md: '0' }}
+                        >
+                          Tipo:
+                        </Text>
+                        <Controller
+                          name="type"
+                          control={control}
+                          render={({ field: { onChange, value } }) => (
+                            <Select
+                              onChange={onChange}
+                              value={value}
+                              isClearable={true}
+                              placeholder=""
+                              options={[
+                                { value: 'A', label: 'Ano(s)' },
+                                { value: 'M', label: 'Mes(es)' },
+                                { value: 'D', label: 'Dias(s)' },
+                              ]}
+                            />
+                          )}
+                        />
+                      </Label>
+
+                      <Flex py="1rem" justifyContent="flex-end">
+                        {/* <DefaultButtonBlack
+                        type="button"
+                        width="6rem"
+                        onClick={() => methods.reset()}
+                      >
+                        Limpar
+                      </DefaultButtonBlack> */}
+                        <Button
+                          type="submit"
+                          backgroundColor="blue-positive"
+                          width="6rem"
+                        >
+                          Aceitar
+                        </Button>
+                      </Flex>
+                    </Flex>
+                  </Flex>
+                </form>
+              )}
+            </Flex>
+          </Flex>
+        </Flex>
+
+        <Flex as="main" flexDirection="column" alignItems="center">
+          <Div as="table" width="80%">
+            <Div
+              as="thead"
+              display={{
+                md: 'grid',
+              }}
+              pb="0.5rem"
+              borderBottom="1px solid #353D49"
+            >
+              <Div as="tr" display="inline-flex" mb="1rem">
+                <Div as="td" mr="0.25rem">
+                  <Link
+                    to="/registrations"
+                    style={{
+                      textDecoration: 'none',
+                      color: '#909AAA',
+                      fontWeight: '700',
+                    }}
+                  >
+                    Cadastros
+                  </Link>
+                </Div>
+                <Div as="td">
+                  <Img
+                    src="/images/chevron_left.svg"
+                    style={{
+                      transform: 'rotate(180deg)',
+                    }}
+                  />
+                </Div>
+
+                <Div as="td" ml="0.25rem">
+                  <Text fontWeight="700">Listagem Condicionantes</Text>
+                </Div>
+              </Div>
+
+              <GridNone as="tr" gridTemplateColumns="1fr 3fr 1fr 1fr 1fr 1fr">
+                <Div as="th" paddingLeft="1.5rem" justifySelf="start">
+                  Código
+                </Div>
+                <Div as="th" justifySelf="start" mr="2.5rem">
+                  Texto
+                </Div>
+                <Div as="th" justifySelf="start" mr="1.5rem">
+                  Tipo Prazo
+                </Div>
+                <Div as="th" justifySelf="start" mr="1.5rem">
+                  Prazo de Execução
+                </Div>
+                <Div as="th" justifySelf="start" mr="1.5rem">
+                  Periodicidade
+                </Div>
+                <Div as="th" justifySelf="center" ml="1.5rem">
+                  Ações
+                </Div>
+              </GridNone>
+            </Div>
+
+            <Div
+              as="tbody"
+              display="block"
+              maxHeight="calc(100vh - 250px)"
+              overflow="auto"
+              mt="0.5rem"
+              className="scroll_table"
+            >
+              {data?.results?.map((conditional, index) => {
+                return (
+                  <Grid
+                    key={conditional?.title + index}
+                    as="tr"
+                    gridTemplateColumns={{
+                      xxsm: '100%',
+                      xsm: '100%',
+                      md: '1fr 3fr 1fr 1fr 1fr 1fr',
+                    }}
+                    gridTemplateRows={{
+                      xxsm: 'repeat(6, 2.5rem)',
+                      xsm: 'repeat(6, 2.5rem)',
+                      md: '100%',
+                    }}
+                    alignItems="center"
+                    mb="1rem"
+                    px="1.5rem"
+                    py="0.3rem"
+                    gridRowGap={{
+                      xxsm: '1rem',
+                      xsm: '0rem',
+                      md: '0rem',
+                    }}
+                    maxHeight={{ lg: '10rem' }}
+                    bg="dark-primary-50"
+                    borderRadius="0.65rem"
+                    className="registrations_list__hover"
+                  >
+                    <Div
+                      as="td"
+                      justifySelf={{
+                        xxsm: 'center',
+                        xsm: 'center',
+                        sm: 'center',
+                        md: 'start',
+                      }}
+                    >
+                      <Text
+                        fontWeight="700"
+                        fontSize={{
+                          xxsm: '0.75rem',
+                          xsm: '0.9rem',
+                          sm: '0.9rem',
+                        }}
+                        color="dark-primary-300"
+                      >
+                        {conditional?.code_str}
+                      </Text>
+                    </Div>
+                    <Div
+                      as="td"
+                      justifySelf={{
+                        xxsm: 'center',
+                        xsm: 'center',
+                        sm: 'center',
+                        md: 'start',
+                      }}
+                      overflow="hidden"
+                      maxWidth="100%"
+                      pr="1rem"
+                    >
+                      <Text
+                        display="-webkit-box"
+                        fontWeight="700"
+                        height="2.2rem"
+                        fontSize={{
+                          xxsm: '0.75rem',
+                          xsm: '0.9rem',
+                          sm: '0.9rem',
+                        }}
+                        color="dark-primary-300"
+                        style={{
+                          textOverflow: 'ellipsis',
+                          overflowWrap: 'break-word',
+                          WebkitLineClamp: 2,
+                          WebkitBoxOrient: 'vertical',
+                        }}
+                        overflow="hidden"
+                        dangerouslySetInnerHTML={{ __html: conditional?.file }}
+                      ></Text>
+                    </Div>
+                    <Div
+                      as="td"
+                      justifySelf={{
+                        xxsm: 'center',
+                        xsm: 'center',
+                        sm: 'center',
+                        md: 'start',
+                      }}
+                    >
+                      <Text
+                        fontWeight="700"
+                        fontSize={{
+                          xxsm: '0.75rem',
+                          xsm: '0.9rem',
+                          sm: '0.9rem',
+                        }}
+                        color="dark-primary-300"
+                      >
+                        {conditional?.type_name}
+                      </Text>
+                    </Div>
+                    <Div
+                      as="td"
+                      justifySelf={{
+                        xxsm: 'center',
+                        xsm: 'center',
+                        sm: 'center',
+                        md: 'start',
+                      }}
+                    >
+                      <Text
+                        fontWeight="700"
+                        fontSize={{
+                          xxsm: '0.75rem',
+                          xsm: '0.9rem',
+                        }}
+                        color="dark-primary-300"
+                      >
+                        {conditional?.deadline}
+                      </Text>
+                    </Div>
+                    <Div
+                      as="td"
+                      justifySelf={{
+                        xxsm: 'center',
+                        xsm: 'center',
+                        sm: 'center',
+                        md: 'start',
+                      }}
+                    >
+                      <Text
+                        fontWeight="700"
+                        fontSize={{
+                          xxsm: '0.75rem',
+                          xsm: '0.9rem',
+                        }}
+                        color="dark-primary-300"
+                      >
+                        {conditional?.frequency}
+                      </Text>
+                    </Div>
+                    <Div
+                      as="td"
+                      justifySelf={{
+                        xxsm: 'center',
+                        xsm: 'center',
+                        md: 'end',
+                      }}
+                      onClick={() =>
+                        navigate(
+                          `/registration/conditional/edit/${conditional.id}`,
+                        )
+                      }
+                    >
+                      <Img
+                        src="/images/trash_icon.svg"
+                        cursor="pointer"
+                        size="28px"
+                        mb="5px"
+                        onClick={() => {
+                          MySwal.fire({
+                            title: 'Tem certeza?',
+                            text: `A condicionante '${conditional?.title}' será deletada permanentemente!`,
+                            icon: 'warning',
+                            showCancelButton: true,
+                            confirmButtonColor: '#3085d6',
+                            cancelButtonColor: '#d33',
+                            confirmButtonText: 'Deletar',
+                            cancelButtonText: 'Cancelar',
+                          }).then((result) => {
+                            if (result.isConfirmed) {
+                              deleteConditionalMutation(conditional?.id);
+                            }
+                          });
+                        }}
+                      />
+                      <Img src="/images/black_edit_icon.svg" cursor="pointer" />
+                    </Div>
+                  </Grid>
+                );
+              })}
+            </Div>
+          </Div>
+          <Flex width="80%" mt="0.5rem" justifyContent="end">
+            <Div
+              width="fit-content"
+              cursor="pointer"
+              onClick={() =>
+                navigate(`/registration/conditional/register/${id}`)
+              }
+            >
+              <Text
+                textAlign="right"
+                color="blue-positive"
+                fontWeight="700"
+                fontSize={{
+                  xxsm: '0.9rem',
+                  xsm: '0.9rem',
+                  sm: '0.9rem',
+                  md: '1rem',
+                  lg: '1.2rem',
+                }}
+                my="1rem"
+              >
+                + Cadastrar nova condicionante
+              </Text>
+            </Div>
+          </Flex>
+        </Flex>
+
+        <Div
+          display={{
+            xxsm: 'none',
+            xsm: 'none',
+            md: 'block',
+          }}
+          position="absolute"
+          right="1.3rem"
+          bottom="1.3rem"
+        >
+          <Img src="/images/brasil_icon.svg" />
+        </Div>
+      </Div>
+    </>
+  );
+};
+
+export { Conditional };

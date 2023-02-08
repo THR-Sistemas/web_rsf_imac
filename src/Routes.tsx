@@ -36,6 +36,8 @@ import RedefinePassword from 'pages/RedefinePassword';
 import Position from 'pages/Registrations/Pages/Positions';
 import Role from 'pages/Registrations/Pages/Roles';
 import OrganizationChartPage from 'pages/OrganizationChart';
+import { ConditionalCategories } from 'pages/Registrations/Pages/Conditional/ConditionalCategoriesList';
+import { Conditional } from 'pages/Registrations/Pages/Conditional/ConditionalList';
 
 function Routing() {
   return (
@@ -87,6 +89,8 @@ function Routing() {
             <Route path="license-type" element={<LicenseType />} />
             <Route path="position" element={<Position />} />
             <Route path="role" element={<Role />} />
+            <Route path="conditional" element={<ConditionalCategories />} />
+            <Route path="conditional/:id" element={<Conditional />} />
           </Route>
 
           <Route

@@ -1,0 +1,88 @@
+import { getAxios } from 'hooks/useAxios';
+import { ENDPOINTS } from 'services/endpoints';
+import { ICategory, IConditional } from 'types/Conditional';
+import { IPaginate } from 'types/Pagination';
+
+export interface IConditionalQuery {
+  code?: number;
+  offset?: number;
+  limit?: number;
+  category?: string;
+  type?: 'A' | 'M' | 'D';
+  frequency?: string;
+  deadline?: string;
+  file?: string;
+}
+
+export interface IConditionalCategoriesQuery {
+  offset?: number;
+  limit?: number;
+  name?: string;
+  active?: boolean | null;
+}
+
+export interface IConditionalBody {
+  name: string;
+  active?: boolean;
+}
+
+export const getConditionalCategories = async (
+  query: IConditionalCategoriesQuery,
+) => {
+  const ownerApi = getAxios();
+
+  const response = await ownerApi.get<IPaginate<ICategory>>(
+    ENDPOINTS.conditionalCategories,
+    {
+      params: { ...query },
+    },
+  );
+
+  return response.data;
+};
+
+export const getConditional = async (query: IConditionalQuery) => {
+  const ownerApi = getAxios();
+
+  const response = await ownerApi.get<IPaginate<IConditional>>(
+    ENDPOINTS.conditional,
+    {
+      params: { ...query },
+    },
+  );
+
+  return response.data;
+};
+
+export const postConditionalCategory = async (body: IConditionalBody) => {
+  const ownerApi = getAxios();
+
+  const response = await ownerApi.post<IConditional>(
+    ENDPOINTS.conditionalCategories,
+    body,
+  );
+
+  return response.data;
+};
+
+export const updateConditionalCategory = async (
+  body: Partial<IConditionalBody>,
+  id: string,
+) => {
+  const ownerApi = getAxios();
+
+  const response = await ownerApi.patch<IConditional>(
+    ENDPOINTS.conditionalCategoriesById(id),
+    body,
+  );
+
+  return response.data;
+};
+
+export const deleteConditional = async (id: string) => {
+  const ownerApi = getAxios();
+
+  const response = await ownerApi.delete<{}>(ENDPOINTS.conditionalById(id));
+
+  return response.data;
+};
