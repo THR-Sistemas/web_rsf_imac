@@ -6,18 +6,18 @@ import Text from 'components/styled/Texts/Text';
 import * as yup from 'yup';
 import { yupResolver } from '@hookform/resolvers/yup';
 import Flex from 'components/styled/Containers/Flex';
-import { CELLPHONE_MASK, CPF_MASK } from 'utils/constants';
+import { CELLPHONE_MASK } from 'utils/constants';
 import { unmaskValue } from 'utils/mask';
 import { IUserPut } from 'services/http/user';
 import User from 'types/User';
 import { useEffect } from 'react';
-import { validateCPF } from 'validations-br';
+import { validateCNPJ, validateCPF } from 'validations-br';
 import FormInput from 'components/Inputs/FormInput';
 import MaskedInput from 'components/Inputs/MaskedInput';
 
 export interface UserData {
   name: string;
-  cpf: string;
+  cpfCnpj: string;
   identity_document: string;
   birth_date: string;
   mobile_number: string;
@@ -33,11 +33,13 @@ interface Props {
 const UserForm = ({ userData, onSubmit }: Props) => {
   const rules = yup.object().shape({
     name: yup.string().required('Campo obrigatório.'),
-    cpf: yup
+    cpfCnpj: yup
       .string()
       .required('Campo obrigatório.')
-      .test('is-cpf', 'Digite um CPF válido', (value) =>
-        validateCPF(value || ''),
+      .test(
+        'is-cpfCnpj',
+        'Digite um CPF ou CNPJ válido',
+        (value) => validateCPF(value || '') || validateCNPJ(value || ''),
       ),
     identity_document: yup.string().required('Campo obrigatório.'),
     birth_date: yup.string().required('Campo obrigatório.'),
@@ -53,7 +55,7 @@ const UserForm = ({ userData, onSubmit }: Props) => {
     resolver: yupResolver(rules),
     defaultValues: {
       name: userData?.name,
-      cpf: userData?.username,
+      cpfCnpj: userData?.username,
       identity_document: userData?.identity_document,
       birth_date: userData?.birth_date,
       email: userData?.email,
@@ -120,12 +122,15 @@ const UserForm = ({ userData, onSubmit }: Props) => {
               md: '1 / span 1',
             }}
           >
-            <FormInput
-              label="CPF"
+            <MaskedInput
+              label="CPF/CNPJ"
               register={methods.register}
-              validationName="cpf"
-              errors={methods.formState.errors?.cpf}
-              mask={CPF_MASK}
+              validationName="cpfCnpj"
+              errors={methods.formState.errors?.cpfCnpj}
+              mask={[
+                { mask: '000.000.000-00' },
+                { mask: '00.000.000/0000-00' },
+              ]}
               disabled={true}
               errorStyles={{ fontWeight: '400' }}
             />
@@ -138,12 +143,12 @@ const UserForm = ({ userData, onSubmit }: Props) => {
               md: '2 / span 1',
             }}
           >
-            <MaskedInput
+            <FormInput
               label="RG"
               register={methods.register}
               validationName="identity_document"
               errors={methods.formState.errors?.identity_document}
-              mask={'00.000.000-0'}
+              // mask={'00.000.000-0'}
               errorStyles={{ fontWeight: '400' }}
             />
           </Div>
