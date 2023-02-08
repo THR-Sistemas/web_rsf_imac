@@ -561,7 +561,7 @@ const Conditional = () => {
                       }}
                       onClick={() =>
                         navigate(
-                          `/registration/conditional/edit/${conditional.id}`,
+                          `/registrations/conditional/edit/${conditional.id}`,
                         )
                       }
                     >
@@ -599,7 +599,7 @@ const Conditional = () => {
               width="fit-content"
               cursor="pointer"
               onClick={() =>
-                navigate(`/registration/conditional/register/${id}`)
+                navigate(`/registrations/conditional/register/${id}`)
               }
             >
               <Text

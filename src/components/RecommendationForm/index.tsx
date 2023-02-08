@@ -134,7 +134,7 @@ const RecommendationForm: React.FC<FormProps> = ({
           marginTop="1%"
           mb="1rem"
         >
-          <Link to="/UsuariosCadastrados">
+          <Link to="/registrations/recommendation/">
             <DefaultButtonBlack
               mt="2rem"
               mb="1.5rem"
@@ -165,7 +165,6 @@ const RecommendationForm: React.FC<FormProps> = ({
               md: '12rem',
               lg: '15rem',
             }}
-            name="cadastrarUsuario"
             color="dark-primary-900"
           >
             {buttonTitle}

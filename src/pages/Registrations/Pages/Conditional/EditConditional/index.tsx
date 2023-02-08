@@ -82,6 +82,7 @@ const EditConditionals: React.FC = () => {
         conditionalData={conditionalData}
         pageTitle="Edição de Condicionante"
         buttonTitle="EDITAR"
+        idButton={id!}
       />
     </>
   );

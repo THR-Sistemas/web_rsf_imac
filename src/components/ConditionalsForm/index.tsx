@@ -28,6 +28,7 @@ interface FormProps {
   conditionalData?: IConditionalForm;
   pageTitle: string;
   buttonTitle: string;
+  idButton: string;
 }
 
 const ConditionalsForm: React.FC<FormProps> = ({
@@ -36,6 +37,7 @@ const ConditionalsForm: React.FC<FormProps> = ({
   conditionalData,
   pageTitle,
   buttonTitle,
+  idButton,
 }) => {
   const methods = useForm<IConditionalForm>({
     resolver: yupResolver(validationSchema),
@@ -312,7 +314,7 @@ const ConditionalsForm: React.FC<FormProps> = ({
           marginTop="1%"
           mb="1rem"
         >
-          <Link to="/UsuariosCadastrados">
+          <Link to={`/registrations/conditional/${idButton}`}>
             <DefaultButtonBlack
               mt="2rem"
               mb="1.5rem"
