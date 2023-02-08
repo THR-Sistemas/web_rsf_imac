@@ -59,7 +59,7 @@ const SpatialData = () => {
           cursor="pointer"
         >
           <Img
-            src="/images/file_upload_icon.svg"
+            src="/icons/file_upload_icon.svg"
             height="65px"
             width="65px"
             cursor="pointer"

@@ -123,7 +123,7 @@ const Conditional = () => {
             onClick={() => navigate(-1)}
             style={{ alignSelf: 'start' }}
           >
-            <Img src="/images/arrow_left.svg" size="0.75rem" mr="0.25rem"></Img>
+            <Img src="/icons/arrow_left.svg" size="0.75rem" mr="0.25rem"></Img>
             Voltar
           </DefaultButton>
 
@@ -158,7 +158,7 @@ const Conditional = () => {
               <Flex onClick={() => setShowModal(!showModal)}>
                 <img
                   id="filterIcon"
-                  src="/images/filter.svg"
+                  src="/icons/filter.svg"
                   height="20px"
                   alt="filter"
                 />
@@ -367,7 +367,7 @@ const Conditional = () => {
                 </Div>
                 <Div as="td">
                   <Img
-                    src="/images/chevron_left.svg"
+                    src="/icons/chevron_left.svg"
                     style={{
                       transform: 'rotate(180deg)',
                     }}
@@ -566,7 +566,7 @@ const Conditional = () => {
                       }
                     >
                       <Img
-                        src="/images/trash_icon.svg"
+                        src="/icons/trash_icon.svg"
                         cursor="pointer"
                         size="28px"
                         mb="5px"
@@ -587,7 +587,7 @@ const Conditional = () => {
                           });
                         }}
                       />
-                      <Img src="/images/black_edit_icon.svg" cursor="pointer" />
+                      <Img src="/icons/black_edit_icon.svg" cursor="pointer" />
                     </Div>
                   </Grid>
                 );
@@ -631,7 +631,7 @@ const Conditional = () => {
           right="1.3rem"
           bottom="1.3rem"
         >
-          <Img src="/images/brasil_icon.svg" />
+          <Img src="/icons/brasil_icon.svg" />
         </Div>
       </Div>
     </>

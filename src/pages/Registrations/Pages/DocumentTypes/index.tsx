@@ -146,7 +146,7 @@ const DocumentTypes = () => {
               </Div>
               <Div as="td">
                 <Img
-                  src="/images/chevron_left.svg"
+                  src="/icons/chevron_left.svg"
                   style={{
                     transform: 'rotate(180deg)',
                   }}
@@ -260,7 +260,7 @@ const DocumentTypes = () => {
                       )
                     }
                   >
-                    <Img src="/images/arrow_icon.svg" cursor="pointer" />
+                    <Img src="/icons/arrow_icon.svg" cursor="pointer" />
                   </Div>
                 </Grid>
               );
@@ -279,7 +279,7 @@ const DocumentTypes = () => {
         right="1.3rem"
         bottom="1.3rem"
       >
-        <Img src="/images/brasil_icon.svg" />
+        <Img src="/icons/brasil_icon.svg" />
       </Div>
     </Div>
   );

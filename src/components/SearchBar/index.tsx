@@ -61,7 +61,7 @@ const SearchBar = ({
           />
         ) : (
           <Img
-            src="/images/search_icon.svg"
+            src="/icons/search_icon.svg"
             alt="Ícone pesquisa"
             position="relative"
             left="28px"
@@ -105,7 +105,7 @@ const SearchBar = ({
         ) : (
           <>
             <Img
-              src="/images/search_icon.svg"
+              src="/icons/search_icon.svg"
               alt="Ícone pesquisa"
               p={{
                 xsm: '0.75rem',

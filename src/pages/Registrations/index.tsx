@@ -71,7 +71,7 @@ const Registrations = () => {
           >
             Área (Divisão de Atendimento)
           </Text>
-          <Img src="/images/arrow_icon.svg" cursor="pointer" />
+          <Img src="/icons/arrow_icon.svg" cursor="pointer" />
         </Flex> */}
         <Flex
           width={{
@@ -111,7 +111,7 @@ const Registrations = () => {
           >
             Recomendações
           </Text>
-          <Img src="/images/arrow_icon.svg" cursor="pointer" />
+          <Img src="/icons/arrow_icon.svg" cursor="pointer" />
         </Flex>
         <Flex
           width={{
@@ -151,7 +151,7 @@ const Registrations = () => {
           >
             Documentos
           </Text>
-          <Img src="/images/arrow_icon.svg" cursor="pointer" />
+          <Img src="/icons/arrow_icon.svg" cursor="pointer" />
         </Flex>
         <Flex
           width={{
@@ -191,7 +191,7 @@ const Registrations = () => {
           >
             Enquadramento de Atividades
           </Text>
-          <Img src="/images/arrow_icon.svg" cursor="pointer" />
+          <Img src="/icons/arrow_icon.svg" cursor="pointer" />
         </Flex>
         <Flex
           width={{
@@ -231,7 +231,7 @@ const Registrations = () => {
           >
             Instituição
           </Text>
-          <Img src="/images/arrow_icon.svg" cursor="pointer" />
+          <Img src="/icons/arrow_icon.svg" cursor="pointer" />
         </Flex>
         <Flex
           width={{
@@ -271,7 +271,7 @@ const Registrations = () => {
           >
             Tipos de Requerente
           </Text>
-          <Img src="/images/arrow_icon.svg" cursor="pointer" />
+          <Img src="/icons/arrow_icon.svg" cursor="pointer" />
         </Flex>
         <Flex
           width={{
@@ -311,7 +311,7 @@ const Registrations = () => {
           >
             Tipologia da Licença
           </Text>
-          <Img src="/images/arrow_icon.svg" cursor="pointer" />
+          <Img src="/icons/arrow_icon.svg" cursor="pointer" />
         </Flex>
         <Flex
           width={{
@@ -351,7 +351,7 @@ const Registrations = () => {
           >
             Usuários
           </Text>
-          <Img src="/images/arrow_icon.svg" cursor="pointer" />
+          <Img src="/icons/arrow_icon.svg" cursor="pointer" />
         </Flex>
         <Flex
           width={{
@@ -391,7 +391,7 @@ const Registrations = () => {
           >
             Funções
           </Text>
-          <Img src="/images/arrow_icon.svg" cursor="pointer" />
+          <Img src="/icons/arrow_icon.svg" cursor="pointer" />
         </Flex>
         <Flex
           width={{
@@ -431,7 +431,7 @@ const Registrations = () => {
           >
             Cargos
           </Text>
-          <Img src="/images/arrow_icon.svg" cursor="pointer" />
+          <Img src="/icons/arrow_icon.svg" cursor="pointer" />
         </Flex>
         <Flex
           width={{
@@ -471,7 +471,7 @@ const Registrations = () => {
           >
             Condicionantes
           </Text>
-          <Img src="/images/arrow_icon.svg" cursor="pointer" />
+          <Img src="/icons/arrow_icon.svg" cursor="pointer" />
         </Flex>
         <Flex
           width={{
@@ -511,7 +511,7 @@ const Registrations = () => {
           >
             Organograma
           </Text>
-          <Img src="/images/arrow_icon.svg" cursor="pointer" />
+          <Img src="/icons/arrow_icon.svg" cursor="pointer" />
         </Flex>
       </Flex>
 
@@ -525,7 +525,7 @@ const Registrations = () => {
         right="1.3rem"
         bottom="1.3rem"
       >
-        <Img src="/images/brasil_icon.svg" />
+        <Img src="/icons/brasil_icon.svg" />
       </Div>
     </Div>
   );

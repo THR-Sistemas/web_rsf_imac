@@ -116,7 +116,7 @@ const PropertyData = ({ methods }: Props) => {
           borderTopLeftRadius="0.5rem"
           borderBottomLeftRadius="0.5rem"
         >
-          <Img src="/images/attention_icon.svg" width="100%" height="100%" />
+          <Img src="/icons/attention_icon.svg" width="100%" height="100%" />
         </Div>
         <Text px="0.5rem">O CAR informado não pôde ser validado</Text>
       </Toast>

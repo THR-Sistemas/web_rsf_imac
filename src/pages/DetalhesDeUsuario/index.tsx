@@ -7,7 +7,6 @@ import Label from '../../components/styled/Containers/Labels/index';
 import { Link, useParams } from 'react-router-dom';
 import Img from 'components/styled/Images/Img';
 import DefaultButtonBlack from 'components/Buttons/DefaultButtonBlack';
-import EditarIcon from '../../images/Icons/editarIcon.png';
 import FlexGap from '../../components/styled/Containers/FlexGap';
 import FormInput from 'components/Inputs/FormInput';
 import MaskedInput from 'components/Inputs/MaskedInput';
@@ -667,7 +666,7 @@ const UsuariosCadastrados = () => {
                     >
                       <Img
                         id="editarIcon"
-                        src={EditarIcon}
+                        src={'/icons/editarIcon.png'}
                         width="1.25rem"
                         height="1.25rem"
                         alt="editarIcon"
@@ -726,7 +725,7 @@ const UsuariosCadastrados = () => {
                     >
                       <Img
                         id="editarIcon"
-                        src={EditarIcon}
+                        src={'/icons/editarIcon.png'}
                         width="1.25rem"
                         height="1.25rem"
                         alt="editarIcon"
