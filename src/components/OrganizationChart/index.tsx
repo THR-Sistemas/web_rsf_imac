@@ -109,6 +109,13 @@ const OrganizationChart = ({
     },
   });
 
+  const hasMorePages = (line: number) => {
+    return (
+      Math.floor(organizationUnitsArray[line]?.length / cardsQuant) >=
+      (index[line] || 1)
+    );
+  };
+
   const setAddCardVisible = (line: number) => {
     const tempCardsArr = addCardsVisibilityArr;
     tempCardsArr[line] = !tempCardsArr[line];
@@ -145,11 +152,7 @@ const OrganizationChart = ({
   };
 
   const nextPage = (line: number) => {
-    if (
-      index[line] >=
-      Math.ceil((organizationUnitsArray[line].length + 1) / cardsQuant)
-    )
-      return;
+    if (!hasMorePages(line)) return;
     const tempOffset = pageOffset;
     const tempIndex = index;
     tempIndex[line] = (index[line] || 1) + 1;
@@ -318,14 +321,13 @@ const OrganizationChart = ({
               />
               {index[line] > 1 && <Text mr="0.5rem">{index[line] - 1}</Text>}
               <Text
-                mr="0.5rem"
+                mr={hasMorePages(line) ? '0.5rem' : ''}
                 color="blue"
                 style={{ textDecoration: 'underline' }}
               >
                 {index[line] || 1}
               </Text>
-              {Math.floor(organizationUnitsArray[line]?.length / cardsQuant) >=
-                (index[line] || 1) && <Text>{(index[line] || 1) + 1}</Text>}
+              {hasMorePages(line) && <Text>{(index[line] || 1) + 1}</Text>}
               <Img
                 src="/images/chevron_right.svg"
                 width="1.5rem"
