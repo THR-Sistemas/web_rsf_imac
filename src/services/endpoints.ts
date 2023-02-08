@@ -34,6 +34,7 @@ export const ENDPOINTS = {
     `support/conditional-category/${id}/`,
   userOrganizationsById: (id: string) => `users_organization/unit/${id}`,
   recommendation: 'support/recommendation/',
-  getRecommendationById: (id: string) => `support/recommendation/${id}/`,
-  putRecommendation: (id: string) => `support/recommendation/${id}/`,
+  recommendationById: (id: string) => `support/recommendation/${id}/`,
+  requirement: 'support/requirement/',
+  requirementById: (id: string) => `support/requirement/${id}/`,
 };

@@ -1,6 +1,11 @@
 import { getAxios } from 'hooks/useAxios';
 import { ENDPOINTS } from 'services/endpoints';
-import { ICategory, IConditional } from 'types/Conditional';
+import {
+  ICategory,
+  IConditional,
+  ConditionalOrderingType,
+  ConditionalCategoryOrderingType,
+} from 'types/Conditional';
 import { IPaginate } from 'types/Pagination';
 
 export interface IConditionalQuery {
@@ -12,6 +17,7 @@ export interface IConditionalQuery {
   frequency?: string;
   deadline?: string;
   file?: string;
+  ordering?: ConditionalOrderingType;
 }
 
 export interface IConditionalCategoriesQuery {
@@ -19,6 +25,7 @@ export interface IConditionalCategoriesQuery {
   limit?: number;
   name?: string;
   active?: boolean | null;
+  ordering?: ConditionalCategoryOrderingType;
 }
 
 export interface IConditionalBody {

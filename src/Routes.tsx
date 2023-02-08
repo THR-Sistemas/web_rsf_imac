@@ -41,7 +41,8 @@ import { Conditional } from 'pages/Registrations/Pages/Conditional/ConditionalLi
 import RegisterConditionals from 'pages/Registrations/Pages/Conditional/RegisterConditional';
 import EditConditionals from 'pages/Registrations/Pages/Conditional/EditConditional';
 import RegisterRecommendation from 'pages/Registrations/Pages/Recommendations/RegisterRecommendation';
-import EditRecommendation from 'pages/Registrations/Pages/Recommendations/EditRecommendation';
+import { EditRecommendation } from 'pages/Registrations/Pages/Recommendations/EditRecommendation';
+import { ListRecommendations } from 'pages/Registrations/Pages/Recommendations/ListRecommendations';
 
 function Routing() {
   return (
@@ -87,7 +88,6 @@ function Routing() {
               path="divisions/:id/groups/:groupId/activities/:activityId/documents"
               element={<ActivityDocuments />}
             />
-
             <Route path="institution" element={<Institution />} />
             <Route path="applicant-type" element={<ApplicantType />} />
             <Route path="license-type" element={<LicenseType />} />
@@ -104,7 +104,7 @@ function Routing() {
               element={<RegisterConditionals />}
             />
             <Route path="conditional/edit/:id" element={<EditConditionals />} />
-
+            <Route path="recommendation" element={<ListRecommendations />} />
             <Route
               path="recommendation/register"
               element={<RegisterRecommendation />}

@@ -17,7 +17,7 @@ import {
   getConditional,
   IConditionalQuery,
 } from 'services/http/conditional';
-import { IConditional } from 'types/Conditional';
+import { ConditionalOrderingType, IConditional } from 'types/Conditional';
 import { IPaginate } from 'types/Pagination';
 import { LoadingModal } from 'components/LoadingModal';
 import Swal from 'sweetalert2';
@@ -27,6 +27,7 @@ import Label from 'components/styled/Containers/Labels';
 import Select from 'react-select';
 import { Controller, useForm } from 'react-hook-form';
 import { ISelectOption } from 'types/Select';
+import { ConditionalOrderingOptions } from 'utils/selectOptions';
 
 interface IQueryForm {
   code?: number;
@@ -37,6 +38,7 @@ interface IQueryForm {
   frequency?: string;
   deadline?: string;
   file?: string;
+  ordering?: ISelectOption<ConditionalOrderingType>;
 }
 
 const Conditional = () => {
@@ -59,7 +61,12 @@ const Conditional = () => {
   } = useForm<IQueryForm>();
 
   const handleFilter = (data: IQueryForm) => {
-    setQuery({ ...query, ...data, type: data?.type?.value });
+    setQuery({
+      ...query,
+      ...data,
+      type: data?.type?.value,
+      ordering: data?.ordering?.value,
+    });
     setShowModal(false);
   };
 
@@ -155,7 +162,7 @@ const Conditional = () => {
               height="fit-content"
               position="relative"
             >
-              <Flex onClick={() => setShowModal(!showModal)}>
+              <Flex cursor="pointer" onClick={() => setShowModal(!showModal)}>
                 <img
                   id="filterIcon"
                   src="/icons/filter.svg"
@@ -313,6 +320,56 @@ const Conditional = () => {
                                 { value: 'M', label: 'Mes(es)' },
                                 { value: 'D', label: 'Dias(s)' },
                               ]}
+                              styles={{
+                                control: (baseStyles) => ({
+                                  ...baseStyles,
+                                  borderColor: '#9CDBAD !important',
+                                  outline: 'none',
+                                  borderRadius: '0.6rem',
+                                  height: '2.5rem',
+                                }),
+                                container: (baseStyles) => ({
+                                  ...baseStyles,
+                                  outline: 'none',
+                                }),
+                              }}
+                            />
+                          )}
+                        />
+                      </Label>
+
+                      <Label>
+                        <Text
+                          fontSize="0.9rem"
+                          fontWeight="600"
+                          color="#353D49"
+                          mt={{ xsm: '1.1rem', sm: '0', md: '0' }}
+                        >
+                          Ordenar por:
+                        </Text>
+                        <Controller
+                          name="ordering"
+                          control={control}
+                          render={({ field: { onChange, value } }) => (
+                            <Select
+                              onChange={onChange}
+                              value={value}
+                              isClearable={true}
+                              placeholder=""
+                              options={ConditionalOrderingOptions}
+                              styles={{
+                                control: (baseStyles) => ({
+                                  ...baseStyles,
+                                  borderColor: '#9CDBAD !important',
+                                  outline: 'none',
+                                  borderRadius: '0.6rem',
+                                  height: '2.5rem',
+                                }),
+                                container: (baseStyles) => ({
+                                  ...baseStyles,
+                                  outline: 'none',
+                                }),
+                              }}
                             />
                           )}
                         />
@@ -559,17 +616,13 @@ const Conditional = () => {
                         xsm: 'center',
                         md: 'end',
                       }}
-                      onClick={() =>
-                        navigate(
-                          `/registrations/conditional/edit/${conditional.id}`,
-                        )
-                      }
                     >
                       <Img
                         src="/icons/trash_icon.svg"
                         cursor="pointer"
                         size="28px"
                         mb="5px"
+                        style={{ filter: 'var(--filter-dark-primary-600)' }}
                         onClick={() => {
                           MySwal.fire({
                             title: 'Tem certeza?',
@@ -587,7 +640,15 @@ const Conditional = () => {
                           });
                         }}
                       />
-                      <Img src="/icons/black_edit_icon.svg" cursor="pointer" />
+                      <Img
+                        src="/icons/black_edit_icon.svg"
+                        cursor="pointer"
+                        onClick={() =>
+                          navigate(
+                            `/registrations/conditional/edit/${conditional.id}`,
+                          )
+                        }
+                      />
                     </Div>
                   </Grid>
                 );

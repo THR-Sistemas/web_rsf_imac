@@ -1,18 +1,31 @@
 import { getAxios } from 'hooks/useAxios';
 import { ENDPOINTS } from 'services/endpoints';
+import { IPaginate } from 'types/Pagination';
 import { IRecommendation } from 'types/Recommendation';
 
-export const getRecommendation = async () => {
+export interface IRecommendationQuery {
+  code?: number;
+  file?: string;
+  limit?: number;
+  offset?: number;
+  title?: string;
+  active?: boolean | null;
+}
+
+export const getRecommendation = async (query: IRecommendationQuery) => {
   const recommendationApi = getAxios();
 
-  const response = await recommendationApi.get<IRecommendation>(
+  const response = await recommendationApi.get<IPaginate<IRecommendation>>(
     ENDPOINTS.recommendation,
+    { params: { ...query } },
   );
 
   return response.data;
 };
 
-export const postRecommendation = async (body: IRecommendation) => {
+export const postRecommendation = async (
+  body: Pick<IRecommendation, 'file'>,
+) => {
   const recommendationApi = getAxios();
 
   const response = await recommendationApi.post<IRecommendation>(
@@ -27,7 +40,7 @@ export const getRecommendationById = async (id: string) => {
   const recommendationApi = getAxios();
 
   const response = await recommendationApi.get<IRecommendation>(
-    ENDPOINTS.getRecommendationById(id),
+    ENDPOINTS.recommendationById(id),
   );
 
   return response.data;
@@ -35,13 +48,23 @@ export const getRecommendationById = async (id: string) => {
 
 export const putRecommendation = async (
   id: string,
-  dataToChangeBody: IRecommendation,
+  dataToChangeBody: Partial<IRecommendation>,
 ) => {
   const recommendationApi = getAxios();
 
   const response = await recommendationApi.put<IRecommendation>(
-    ENDPOINTS.putRecommendation(id),
+    ENDPOINTS.recommendationById(id),
     dataToChangeBody,
+  );
+
+  return response.data;
+};
+
+export const deleteRecommendation = async (id: string) => {
+  const recommendationApi = getAxios();
+
+  const response = await recommendationApi.delete<{}>(
+    ENDPOINTS.recommendationById(id),
   );
 
   return response.data;
