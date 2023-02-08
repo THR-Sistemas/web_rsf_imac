@@ -17,8 +17,6 @@ import { unmaskValue } from 'utils/mask';
 import { LoadingModal } from 'components/LoadingModal';
 import DataTable from 'components/Tables/DataTable';
 import { Pagination, TableHeader } from 'components/Tables/DataTable/types';
-import EditarIcon from '../../images/Icons/editarIcon.png';
-import x from '../../images/Icons/x.png';
 import { useForm } from 'react-hook-form';
 import FormInput from 'components/Inputs/FormInput';
 import MaskedInput from 'components/Inputs/MaskedInput';
@@ -122,13 +120,18 @@ const UsuariosCadastrados = () => {
         <Link to={`/DetalhesUsuario/${id}`}>
           <img
             id="downloadIcon"
-            src="./images/document_download_icon.svg"
+            src="/icons/document_download_icon.svg"
             height="20px"
             alt="download"
           />
         </Link>
         <Link to={`/EditarUsuario/${id}`}>
-          <img id="editarIcon" src={EditarIcon} height="17px" alt="Editar" />
+          <img
+            id="editarIcon"
+            src={'/icons/editarIcon.png'}
+            height="17px"
+            alt="Editar"
+          />
         </Link>
       </Flex>
     );
@@ -288,7 +291,7 @@ const UsuariosCadastrados = () => {
             >
               <img
                 id="filterIcon"
-                src="./images/filter.svg"
+                src="/icons/filter.svg"
                 height="20px"
                 alt="filter"
               />
@@ -333,7 +336,7 @@ const UsuariosCadastrados = () => {
                     onClick={openModal}
                     cursor="pointer"
                   >
-                    <img src={x} height="10px" alt="close" />
+                    <img src={'/icons/x.png'} height="10px" alt="close" />
                   </Div>
                   <Flex
                     width="100%"

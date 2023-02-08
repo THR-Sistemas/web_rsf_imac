@@ -189,7 +189,7 @@ const RegisterProperty = () => {
                 cursor="pointer"
               >
                 {/* <Img
-                src="/images/rural_icon.svg"
+                src="/icons/rural_icon.svg"
                 width="1.5rem"
                 height="2rem"
                 position="relative"
@@ -262,7 +262,7 @@ const RegisterProperty = () => {
                 cursor="pointer"
               >
                 {/* <Img
-                src="/images/city_icon.svg"
+                src="/icons/city_icon.svg"
                 width="1.5rem"
                 height="2rem"
                 position="relative"
@@ -417,7 +417,7 @@ const RegisterProperty = () => {
               </Div>
             )}
             <Img
-              src="/images/brasil_icon.svg"
+              src="/icons/brasil_icon.svg"
               position="absolute"
               right="2rem"
               bottom="0.7rem"

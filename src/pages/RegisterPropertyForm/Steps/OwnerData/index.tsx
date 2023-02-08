@@ -156,7 +156,7 @@ const OwnerData = ({ methods }: Props) => {
                       <Flex width="33%" justifyContent="end" key={index}>
                         <Img
                           display="inline-block"
-                          src="/images/black_edit_icon.svg"
+                          src="/icons/black_edit_icon.svg"
                           height="2.5rem"
                           width="2.5rem"
                           ml="1rem"
@@ -175,7 +175,7 @@ const OwnerData = ({ methods }: Props) => {
                     >
                       <Img
                         display="inline-block"
-                        src="/images/trash_icon.svg"
+                        src="/icons/trash_icon.svg"
                         height="2rem"
                         width="2rem"
                         ml="1rem"
@@ -213,7 +213,7 @@ const OwnerData = ({ methods }: Props) => {
                 }}
               >
                 <Img
-                  src="/images/user_icon_inverted.svg"
+                  src="/icons/user_icon_inverted.svg"
                   width="1.875rem"
                   height="1.875rem"
                   cursor="pointer"
@@ -736,7 +736,7 @@ const OwnerData = ({ methods }: Props) => {
                         borderRadius="0.75rem"
                       >
                         <Img
-                          src="/images/green_circle_check_icon.svg"
+                          src="/icons/green_circle_check_icon.svg"
                           height="50px"
                           width="50px"
                           ml="1rem"
@@ -753,7 +753,7 @@ const OwnerData = ({ methods }: Props) => {
                         </Text>
                       </Flex>
                       <Img
-                        src="/images/eye_icon.svg"
+                        src="/icons/eye_icon.svg"
                         ml="1rem"
                         cursor="pointer"
                         onClick={() => {
@@ -764,7 +764,7 @@ const OwnerData = ({ methods }: Props) => {
                         }}
                       />
                       <Img
-                        src="/images/trash_icon.svg"
+                        src="/icons/trash_icon.svg"
                         ml="1rem"
                         cursor="pointer"
                         onClick={() => {
@@ -811,7 +811,7 @@ const OwnerData = ({ methods }: Props) => {
                           pl="1.5rem"
                         >
                           <Img
-                            src="/images/file_rounded_blue_icon.svg"
+                            src="/icons/file_rounded_blue_icon.svg"
                             mr="1rem"
                           />
                           <Text fontWeight="700" fontSize="1.1rem">
@@ -896,7 +896,7 @@ const OwnerData = ({ methods }: Props) => {
                 }}
               >
                 <Img
-                  src="/images/user_icon_inverted.svg"
+                  src="/icons/user_icon_inverted.svg"
                   width="1.875rem"
                   height="1.875rem"
                   cursor="pointer"
