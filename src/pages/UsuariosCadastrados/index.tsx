@@ -2,7 +2,6 @@ import DivCenter from '../../components/styled/Containers/CenterDiv';
 import Text from '../../components/styled/Texts/Text';
 import Flex from '../../components/styled/Containers/Flex';
 import './meu.css';
-// import SearchBar from '../../components/SearchBar';
 import Button from '../../components/Buttons/DefaultButton';
 import React, { useState } from 'react';
 import { AxiosError } from 'axios';
@@ -24,7 +23,6 @@ import FormSelect from 'components/Selects/FormSelect';
 import Label from 'components/styled/Containers/Labels';
 import Input from 'components/styled/Inputs/Input';
 import Div from 'components/styled/Containers/Div';
-// import DefaultButtonBlack from 'components/Buttons/DefaultButtonBlack';
 
 interface IUsersDataTable {
   id: string;
@@ -187,19 +185,6 @@ const UsuariosCadastrados = () => {
       refetchOnMount: 'always',
     },
   );
-
-  // const [showSearchBarInMobile, setShowSearchBarInMobile] =
-  //   useState<boolean>(false);
-  // const handleSearchTerm = async (searchTerm: string) => {
-  //   try {
-  //     console.log(searchTerm);
-  //     // const response = await axios.get(`approval-panel?term${searchTerm}`)
-
-  //     // approvalItems(response.data)
-  //   } catch (error) {
-  //     // Handle response error
-  //   }
-  // };
 
   const openModal = () => {
     setTimeout(() => {

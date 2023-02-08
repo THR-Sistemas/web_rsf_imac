@@ -200,9 +200,6 @@ const Footer = ({ currentPage, pages, pageReducer, onSubmit }: Props) => {
               letterSpacing="0.25rem"
               padding="0.5rem"
               fontWeight="100"
-              onClick={() => {
-                console.log('Congratulations');
-              }}
             >
               CADASTRAR PROPRIEDADE
             </DefaultButton>

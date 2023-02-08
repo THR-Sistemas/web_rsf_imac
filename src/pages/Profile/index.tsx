@@ -22,8 +22,8 @@ const Profile = () => {
       setTimeout(() => {
         setShowModal(false);
       }, 1900);
-    } catch (e) {
-      console.log(e);
+    } catch (error) {
+      console.log(error);
     }
   };
 

@@ -113,12 +113,10 @@ function SingIn() {
     },
   });
 
-  const enviarCpfRecupercao = (data: any) => {
+  const enviarCpfRecupercao = () => {
     const cpfRecuperacaoTosend = unmaskValue(
       methodsForgotPassword.getValues('cpfCnpjRecuperacao'),
     );
-
-    console.log(data);
 
     const username = {
       username: cpfRecuperacaoTosend,
