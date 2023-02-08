@@ -17,12 +17,15 @@ import { AxiosError } from 'axios';
 import { toast } from 'react-toastify';
 import { ResponseErrors, parseErrors } from 'utils/parseErrors';
 import useViewport from 'hooks/useViewPort';
-import { InstitutionProps } from 'types/Institution';
 import { OrganizationUnitLevelsEnumArray } from 'utils/enums/organizationUnitLevels.enum';
+import { ISelectOption } from 'types/Select';
 
 interface Props {
   organizationUnitsArray: IOrganizationUnit[][];
-  institution: InstitutionProps;
+  setOrganizationUnitsDictionary: React.Dispatch<
+    React.SetStateAction<IOrganizationUnit[][]>
+  >;
+  institution: ISelectOption;
   firstSelectedCard?: IOrganizationUnit;
   onClick: UseMutateFunction<
     IOrganizationUnit[],
@@ -34,6 +37,7 @@ interface Props {
 
 const OrganizationChart = ({
   organizationUnitsArray,
+  setOrganizationUnitsDictionary,
   firstSelectedCard,
   institution,
   onClick,
@@ -90,8 +94,15 @@ const OrganizationChart = ({
     AxiosError<ResponseErrors>,
     string
   >((id) => deleteOrganizationUnit(id), {
-    onSuccess: () => {
+    onSuccess: (res, id) => {
       toast.success('Deletado com sucesso! ');
+      organizationUnitsArray.forEach((line, lineIndex) => {
+        const indexOfDeleted = line.findIndex((found) => found?.id === id);
+        const tempOrganizationUnitsArr = organizationUnitsArray;
+        delete tempOrganizationUnitsArr[lineIndex][indexOfDeleted];
+        setOrganizationUnitsDictionary([...tempOrganizationUnitsArr]);
+        return;
+      });
     },
     onError: (error) => {
       toast.error(parseErrors(error));
@@ -107,7 +118,7 @@ const OrganizationChart = ({
   const addNewCard = (text: string, parent?: string) => {
     createOrganizationUnitMutation({
       name: text,
-      institution: institution.id,
+      institution: institution.value,
       parent: parent ? parent : null,
     });
   };
@@ -116,7 +127,21 @@ const OrganizationChart = ({
     organizationUnit: Partial<IOrganizationUnitPostBody>,
     id: string,
   ) => {
-    patchOrganizationUnitMutation({ body: organizationUnit, id });
+    patchOrganizationUnitMutation(
+      { body: organizationUnit, id },
+      {
+        onSuccess: (res) => {
+          organizationUnitsArray.forEach((line, lineIndex) => {
+            if (selectedCards[lineIndex] === res?.id) {
+              const tempCardParentNames = cardParentNames;
+              tempCardParentNames[lineIndex + 1] = res?.name;
+              setCardParentNames([...tempCardParentNames]);
+              return;
+            }
+          });
+        },
+      },
+    );
   };
 
   const nextPage = (line: number) => {
@@ -151,6 +176,11 @@ const OrganizationChart = ({
     if (width > 1000) setCardsQuant(4);
   }, [width]);
 
+  useEffect(() => {
+    setCardParentNames([]);
+    setSelectedCards([]);
+  }, [institution]);
+
   return (
     <>
       {organizationUnitsArray?.map((organizationUnits, line) => {
@@ -176,7 +206,7 @@ const OrganizationChart = ({
               minHeight="5.5rem"
               top="2.75rem"
               left="0"
-              transform={`translateX(${pageOffset + 'rem'})`}
+              transform={`translateX(${pageOffset[line] + 'rem'})`}
             >
               <OrganizationUnitCardStyle
                 backgroundColor="#ECEDF1 !important"
@@ -232,7 +262,9 @@ const OrganizationChart = ({
                     onEdit={onEdit}
                     onDelete={deleteOrganizationUnitMutation}
                     backgroundColor={
-                      selectedCards[line] ? '#009E2C !important' : ''
+                      selectedCards[line] === organizationUnit?.id
+                        ? '#009E2C !important'
+                        : ''
                     }
                     hover={
                       selectedCards[line] === organizationUnit?.id
@@ -240,6 +272,26 @@ const OrganizationChart = ({
                         : 'background-color: #556275 !important'
                     }
                     onClick={() => {
+                      if (
+                        line ===
+                        OrganizationUnitLevelsEnumArray?.length - 1
+                      ) {
+                        toast.error('Nenhum filho existente para "Divisão"');
+                        return;
+                      }
+                      if (selectedCards[line] === organizationUnit?.id) {
+                        const tempUnitsArr = organizationUnitsArray;
+                        while (tempUnitsArr?.length > line + 1) {
+                          organizationUnitsArray.pop();
+                          setOrganizationUnitsDictionary([
+                            ...organizationUnitsArray,
+                          ]);
+                        }
+                        const tempSelectedCards = selectedCards;
+                        tempSelectedCards[line] = '';
+                        setSelectedCards([...tempSelectedCards]);
+                        return;
+                      }
                       onClick(organizationUnit, {
                         onSuccess: () => {
                           const tempSelectedCards = selectedCards;
@@ -264,7 +316,16 @@ const OrganizationChart = ({
                 cursor="pointer"
                 onClick={() => prevPage(line)}
               />
-              {index[line] || 1}
+              {index[line] > 1 && <Text mr="0.5rem">{index[line] - 1}</Text>}
+              <Text
+                mr="0.5rem"
+                color="blue"
+                style={{ textDecoration: 'underline' }}
+              >
+                {index[line] || 1}
+              </Text>
+              {Math.floor(organizationUnitsArray[line]?.length / cardsQuant) >=
+                (index[line] || 1) && <Text>{(index[line] || 1) + 1}</Text>}
               <Img
                 src="/images/chevron_right.svg"
                 width="1.5rem"

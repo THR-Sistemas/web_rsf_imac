@@ -23,7 +23,7 @@ import {
 import { ICategory, IConditional } from 'types/Conditional';
 import { IPaginate } from 'types/Pagination';
 import { LoadingModal } from 'components/LoadingModal';
-import Button from 'components/Button';
+import Button from 'components/Buttons/DefaultButton';
 import FormInput from 'components/Inputs/FormInput';
 import Label from 'components/styled/Containers/Labels';
 import { useForm } from 'react-hook-form';

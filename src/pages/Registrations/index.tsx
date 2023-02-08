@@ -11,7 +11,7 @@ const Registrations = () => {
   const navigate = useNavigate();
 
   return (
-    <Div mt="1rem" minHeight="90vh" overflowY="hidden">
+    <Div py="2rem" minHeight="90vh" overflowY="hidden">
       <Text
         as="h1"
         // mt={{
@@ -33,7 +33,7 @@ const Registrations = () => {
       </Text>
 
       <Flex as="main" flexDirection="column" alignItems="center">
-        <Flex
+        {/* <Flex
           width={{
             xxsm: '90%',
             xsm: '90%',
@@ -70,6 +70,46 @@ const Registrations = () => {
             color="dark-primary-900"
           >
             Área (Divisão de Atendimento)
+          </Text>
+          <Img src="/images/arrow_icon.svg" cursor="pointer" />
+        </Flex> */}
+        <Flex
+          width={{
+            xxsm: '90%',
+            xsm: '90%',
+            md: '70%',
+          }}
+          height="3rem"
+          justifyContent="space-between"
+          alignItems="center"
+          mt={{
+            xxsm: '1rem',
+            xsm: '1.4rem',
+            md: '1rem',
+          }}
+          px="1.2rem"
+          py={{
+            xxsm: '0.3rem',
+            xsm: '0.3rem',
+            md: '0rem',
+          }}
+          bg="dark-primary-50"
+          borderRadius="0.5rem"
+          cursor="pointer"
+          className="registrations_list__hover"
+          onClick={() => navigate('/registrations/recommendation/register')}
+        >
+          <Text
+            as="h6"
+            fontSize={{
+              xxsm: '0.75rem',
+              xsm: '1.1rem',
+              md: '1.25rem',
+            }}
+            fontWeight="700"
+            color="dark-primary-900"
+          >
+            Recomendações
           </Text>
           <Img src="/images/arrow_icon.svg" cursor="pointer" />
         </Flex>
@@ -430,6 +470,46 @@ const Registrations = () => {
             color="dark-primary-900"
           >
             Condicionantes
+          </Text>
+          <Img src="/images/arrow_icon.svg" cursor="pointer" />
+        </Flex>
+        <Flex
+          width={{
+            xxsm: '90%',
+            xsm: '90%',
+            md: '70%',
+          }}
+          height="3rem"
+          justifyContent="space-between"
+          alignItems="center"
+          mt={{
+            xsm: '1.4rem',
+            xxsm: '1rem',
+            md: '1rem',
+          }}
+          px="1.2rem"
+          py={{
+            xxsm: '0.3rem',
+            xsm: '0.3rem',
+            md: '0rem',
+          }}
+          bg="dark-primary-50"
+          borderRadius="0.5rem"
+          cursor="pointer"
+          className="registrations_list__hover"
+          onClick={() => navigate('/registrations/organization-chart')}
+        >
+          <Text
+            as="h6"
+            fontSize={{
+              xxsm: '0.75rem',
+              xsm: '1.1rem',
+              md: '1.25rem',
+            }}
+            fontWeight="700"
+            color="dark-primary-900"
+          >
+            Organograma
           </Text>
           <Img src="/images/arrow_icon.svg" cursor="pointer" />
         </Flex>

@@ -38,6 +38,10 @@ import Role from 'pages/Registrations/Pages/Roles';
 import OrganizationChartPage from 'pages/OrganizationChart';
 import { ConditionalCategories } from 'pages/Registrations/Pages/Conditional/ConditionalCategoriesList';
 import { Conditional } from 'pages/Registrations/Pages/Conditional/ConditionalList';
+import RegisterConditionals from 'pages/Registrations/Pages/Conditional/RegisterConditional';
+import EditConditionals from 'pages/Registrations/Pages/Conditional/EditConditional';
+import RegisterRecommendation from 'pages/Registrations/Pages/Recommendations/RegisterRecommendation';
+import EditRecommendation from 'pages/Registrations/Pages/Recommendations/EditRecommendation';
 
 function Routing() {
   return (
@@ -91,6 +95,24 @@ function Routing() {
             <Route path="role" element={<Role />} />
             <Route path="conditional" element={<ConditionalCategories />} />
             <Route path="conditional/:id" element={<Conditional />} />
+            <Route
+              path="organization-chart"
+              element={<OrganizationChartPage />}
+            />
+            <Route
+              path="conditional/register/:id"
+              element={<RegisterConditionals />}
+            />
+            <Route path="conditional/edit/:id" element={<EditConditionals />} />
+
+            <Route
+              path="recommendation/register"
+              element={<RegisterRecommendation />}
+            />
+            <Route
+              path="recommendation/edit/:id"
+              element={<EditRecommendation />}
+            />
           </Route>
 
           <Route
@@ -107,7 +129,6 @@ function Routing() {
             element={<RegisterPropertyForm />}
           />
           <Route path="/profile" element={<Profile />} />
-          <Route path="/organograma" element={<OrganizationChartPage />} />
         </Route>
       </Route>
     </Routes>

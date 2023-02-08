@@ -86,3 +86,38 @@ export const deleteConditional = async (id: string) => {
 
   return response.data;
 };
+
+export const postConditional = async (body: Partial<IConditional>) => {
+  const conditionalApi = getAxios();
+
+  const response = await conditionalApi.post<Partial<IConditional>>(
+    ENDPOINTS.conditional,
+    body,
+  );
+
+  return response.data;
+};
+
+export const getConditionalById = async (id: string) => {
+  const conditionalApi = getAxios();
+
+  const response = await conditionalApi.get<IConditional>(
+    ENDPOINTS.conditionalById(id),
+  );
+
+  return response.data;
+};
+
+export const putConditional = async (
+  id: string,
+  dataToChangeBody: Partial<IConditional>,
+) => {
+  const conditionalApi = getAxios();
+
+  const response = await conditionalApi.put<Partial<IConditional>>(
+    ENDPOINTS.conditionalById(id),
+    dataToChangeBody,
+  );
+
+  return response.data;
+};

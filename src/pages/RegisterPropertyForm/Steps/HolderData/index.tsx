@@ -147,7 +147,7 @@ const HolderData = ({ methods }: Props) => {
           <MaskedInput
             label="CPF/CNPJ"
             register={register}
-            validationName="cpfCnpj"
+            validationName="holderData.cpfCnpj"
             errors={methods.formState.errors?.holderData?.cpfCnpj}
             mask={[{ mask: '000.000.000-00' }, { mask: '00.000.000/0000-00' }]}
           />
@@ -164,12 +164,12 @@ const HolderData = ({ methods }: Props) => {
             lg: '5 / span 1',
           }}
         >
-          <MaskedInput
+          <FormInput
             label="RG/SSP"
             register={register}
             validationName="holderData.identity_document"
             errors={methods.formState.errors?.holderData?.identity_document}
-            mask={'00.000.000-0'}
+            // mask={'00.000.000-0'}
           />
         </Div>
         <Div

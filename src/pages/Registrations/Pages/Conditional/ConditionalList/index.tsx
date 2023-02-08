@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import DefaultButton from 'components/styled/Buttons/DefaultButton';
+import Button from 'components/Buttons/DefaultButton';
 import Div from 'components/styled/Containers/Div';
 import Flex from 'components/styled/Containers/Flex';
 import Grid from 'components/styled/Containers/Grid';
@@ -21,7 +22,6 @@ import { IPaginate } from 'types/Pagination';
 import { LoadingModal } from 'components/LoadingModal';
 import Swal from 'sweetalert2';
 import withReactContent from 'sweetalert2-react-content';
-import Button from 'components/Button';
 import FormInput from 'components/Inputs/FormInput';
 import Label from 'components/styled/Containers/Labels';
 import Select from 'react-select';

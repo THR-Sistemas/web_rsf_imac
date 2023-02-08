@@ -129,20 +129,30 @@ const OwnerData = ({ methods }: Props) => {
                       color="white"
                       width="calc(100% - 2rem)"
                     >
-                      <Flex
+                      <Div
+                        display={{
+                          xxsm: 'none',
+                          xsm: 'none',
+                          lg: 'flex',
+                        }}
                         width="33%"
                         justifyContent="start"
                         key={index + res?.name}
                       >
                         {res?.name}
-                      </Flex>
-                      <Flex
+                      </Div>
+                      <Div
+                        display={{
+                          xxsm: 'none',
+                          xsm: 'none',
+                          lg: 'flex',
+                        }}
                         width="33%"
                         justifyContent="center"
                         key={index + res?.cpfCnpj}
                       >
                         {res?.cpfCnpj}
-                      </Flex>
+                      </Div>
                       <Flex width="33%" justifyContent="end" key={index}>
                         <Img
                           display="inline-block"
@@ -185,7 +195,11 @@ const OwnerData = ({ methods }: Props) => {
           <Flex flexDirection="column">
             <Div key={Math.random()}>
               <DefaultButton
-                minWidth="18rem"
+                minWidth={{
+                  xxsm: '10rem',
+                  xsm: '12rem',
+                  lg: '18rem',
+                }}
                 display="flex"
                 justifyContent="start !important"
                 alignItems="center"
@@ -219,7 +233,7 @@ const OwnerData = ({ methods }: Props) => {
           gridTemplateRows={{
             xxsm: 'repeat(18, 1fr)',
             xsm: 'repeat(18, 1fr)',
-            md: 'repeat(10, 1fr)',
+            lg: 'repeat(10, 1fr)',
           }}
           gridTemplateColumns="repeat(5, 1fr)"
           gridRowGap="0.5rem"
@@ -230,12 +244,12 @@ const OwnerData = ({ methods }: Props) => {
             ml={{
               xxsm: '0rem',
               xsm: '0rem',
-              md: '0rem',
+              lg: '0rem',
             }}
             gridColumn={{
               xxsm: '1 / span 10',
               xsm: '1 / span 10',
-              md: '1 / span 3',
+              lg: '1 / span 3',
             }}
           >
             <FormSelect
@@ -254,12 +268,12 @@ const OwnerData = ({ methods }: Props) => {
             ml={{
               xxsm: '0rem',
               xsm: '0rem',
-              md: '1rem',
+              lg: '1rem',
             }}
             gridColumn={{
               xxsm: '1 / span 10',
               xsm: '1 / span 10',
-              md: '4 / span 1',
+              lg: '4 / span 1',
             }}
           >
             <MaskedInput
@@ -280,15 +294,15 @@ const OwnerData = ({ methods }: Props) => {
             as="label"
             ml={{
               xsm: '0rem',
-              md: '1rem',
+              lg: '1rem',
             }}
             gridColumn={{
               xxsm: '1 / span 10',
               xsm: '1 / span 10',
-              md: '5 / span 1',
+              lg: '5 / span 1',
             }}
           >
-            <MaskedInput
+            <FormInput
               label="RG/SSP"
               register={register}
               validationName={`ownerData[${currentOwnerIndex}].identity_document`}
@@ -296,7 +310,7 @@ const OwnerData = ({ methods }: Props) => {
                 methods.formState.errors?.ownerData?.[currentOwnerIndex]
                   ?.identity_document
               }
-              mask={'00.000.000-0'}
+              // mask={'00.000.000-0'}
             />
           </Div>
           <Div
@@ -304,12 +318,12 @@ const OwnerData = ({ methods }: Props) => {
             ml={{
               xxsm: '0rem',
               xsm: '0rem',
-              md: '0rem',
+              lg: '0rem',
             }}
             gridColumn={{
               xxsm: '1 / span 10',
               xsm: '1 / span 10',
-              md: '1 / span 4',
+              lg: '1 / span 4',
             }}
           >
             <FormInput
@@ -327,12 +341,12 @@ const OwnerData = ({ methods }: Props) => {
             ml={{
               xxsm: '0rem',
               xsm: '0rem',
-              md: '1rem',
+              lg: '1rem',
             }}
             gridColumn={{
               xxsm: '1 / span 10',
               xsm: '1 / span 10',
-              md: '5 / span 1',
+              lg: '5 / span 1',
             }}
           >
             <MaskedInput
@@ -351,12 +365,12 @@ const OwnerData = ({ methods }: Props) => {
             ml={{
               xxsm: '0rem',
               xsm: '0rem',
-              md: '0rem',
+              lg: '0rem',
             }}
             gridColumn={{
               xxsm: '1 / span 10',
               xsm: '1 / span 10',
-              md: '1 / span 2',
+              lg: '1 / span 2',
             }}
           >
             <FormInput
@@ -376,12 +390,12 @@ const OwnerData = ({ methods }: Props) => {
             ml={{
               xxsm: '0rem',
               xsm: '0rem',
-              md: '1rem',
+              lg: '1rem',
             }}
             gridColumn={{
               xxsm: '1 / span 10',
               xsm: '1 / span 10',
-              md: '3 / span 2',
+              lg: '3 / span 2',
             }}
           >
             <FormInput
@@ -400,12 +414,12 @@ const OwnerData = ({ methods }: Props) => {
             ml={{
               xxsm: '0rem',
               xsm: '0rem',
-              md: '1rem',
+              lg: '1rem',
             }}
             gridColumn={{
               xxsm: '1 / span 10',
               xsm: '1 / span 10',
-              md: '5 / span 1',
+              lg: '5 / span 1',
             }}
           >
             <FormSelect
@@ -430,12 +444,12 @@ const OwnerData = ({ methods }: Props) => {
             ml={{
               xxsm: '0rem',
               xsm: '0rem',
-              md: '0rem',
+              lg: '0rem',
             }}
             gridColumn={{
               xxsm: '1 / span 10',
               xsm: '1 / span 10',
-              md: '1 / span 2',
+              lg: '1 / span 2',
             }}
           >
             <MaskedInput
@@ -454,12 +468,12 @@ const OwnerData = ({ methods }: Props) => {
             ml={{
               xxsm: '0rem',
               xsm: '0rem',
-              md: '1rem',
+              lg: '1rem',
             }}
             gridColumn={{
               xxsm: '1 / span 10',
               xsm: '1 / span 10',
-              md: '3 / span 3',
+              lg: '3 / span 3',
             }}
           >
             <FormInput
@@ -476,12 +490,12 @@ const OwnerData = ({ methods }: Props) => {
             ml={{
               xxsm: '0rem',
               xsm: '0rem',
-              md: '0rem',
+              lg: '0rem',
             }}
             gridColumn={{
               xxsm: '1 / span 10',
               xsm: '1 / span 10',
-              md: '1 / span 4',
+              lg: '1 / span 4',
             }}
           >
             <FormSelect
@@ -517,12 +531,12 @@ const OwnerData = ({ methods }: Props) => {
             ml={{
               xxsm: '0rem',
               xsm: '0rem',
-              md: '1rem',
+              lg: '1rem',
             }}
             gridColumn={{
               xxsm: '1 / span 10',
               xsm: '1 / span 10',
-              md: '5 / span 1',
+              lg: '5 / span 1',
             }}
           >
             <MaskedInput
@@ -541,12 +555,12 @@ const OwnerData = ({ methods }: Props) => {
             ml={{
               xxsm: '0rem',
               xsm: '0rem',
-              md: '0rem',
+              lg: '0rem',
             }}
             gridColumn={{
               xxsm: '1 / span 10',
               xsm: '1 / span 10',
-              md: '1 / span 3',
+              lg: '1 / span 3',
             }}
           >
             <FormInput
@@ -564,12 +578,12 @@ const OwnerData = ({ methods }: Props) => {
             ml={{
               xxsm: '0rem',
               xsm: '0rem',
-              md: '1rem',
+              lg: '1rem',
             }}
             gridColumn={{
               xxsm: '1 / span 10',
               xsm: '1 / span 10',
-              md: '4 / span 1',
+              lg: '4 / span 1',
             }}
           >
             <FormInput
@@ -586,12 +600,12 @@ const OwnerData = ({ methods }: Props) => {
             ml={{
               xxsm: '0rem',
               xsm: '0rem',
-              md: '1rem',
+              lg: '1rem',
             }}
             gridColumn={{
               xxsm: '1 / span 10',
               xsm: '1 / span 10',
-              md: '5 / span 1',
+              lg: '5 / span 1',
             }}
           >
             <FormInput
@@ -609,12 +623,12 @@ const OwnerData = ({ methods }: Props) => {
             ml={{
               xxsm: '0rem',
               xsm: '0rem',
-              md: '0rem',
+              lg: '0rem',
             }}
             gridColumn={{
               xxsm: '1 / span 10',
               xsm: '1 / span 10',
-              md: '1 / span 3',
+              lg: '1 / span 3',
             }}
           >
             <FormInput
@@ -632,12 +646,12 @@ const OwnerData = ({ methods }: Props) => {
             ml={{
               xxsm: '0rem',
               xsm: '0rem',
-              md: '1rem',
+              lg: '1rem',
             }}
             gridColumn={{
               xxsm: '1 / span 10',
               xsm: '1 / span 10',
-              md: '4 / span 1',
+              lg: '4 / span 1',
             }}
           >
             <FormInput
@@ -655,12 +669,12 @@ const OwnerData = ({ methods }: Props) => {
             ml={{
               xxsm: '0rem',
               xsm: '0rem',
-              md: '1rem',
+              lg: '1rem',
             }}
             gridColumn={{
               xxsm: '1 / span 10',
               xsm: '1 / span 10',
-              md: '5 / span 1',
+              lg: '5 / span 1',
             }}
           >
             <FormInput
@@ -678,12 +692,12 @@ const OwnerData = ({ methods }: Props) => {
             gridColumn={{
               xxsm: '1 / span 10',
               xsm: '1 / span 10',
-              md: '1 / span 5',
+              lg: '1 / span 5',
             }}
             gridRow={{
               xxsm: '19 / span 10',
               xsm: '19 / span 10',
-              md: '8 / span 2',
+              lg: '8 / span 2',
             }}
             mt="1rem"
             pl="0rem"
@@ -861,7 +875,11 @@ const OwnerData = ({ methods }: Props) => {
           <Flex>
             <Div key={Math.random()}>
               <DefaultButton
-                minWidth="18rem"
+                minWidth={{
+                  xxsm: '10rem',
+                  xsm: '12rem',
+                  md: '18rem',
+                }}
                 display="flex"
                 justifyContent="start !important"
                 alignItems="center"

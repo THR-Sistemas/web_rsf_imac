@@ -295,6 +295,29 @@ input[type='checkbox']:checked {
   background-image: url(../../images/checkboxFull.svg);
 }
 
+input[type='radio'] {
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  appearance: none;
+
+  width: 1.5rem;
+  height: 1.5rem;
+  padding: 0.5rem;
+  margin-top: 1rem;
+
+  background-size: cover;
+  background-repeat: no-repeat;
+  background-position: center;
+  background-image: url(../../images/checkbox.svg);
+}
+
+input[type='radio']:checked {
+  background-size: cover;
+  background-repeat: no-repeat;
+  background-position: center;
+  background-image: url(../../images/checkboxFull.svg);
+}
+
 .logoImac {
   width: 16rem;
 }
@@ -325,10 +348,18 @@ input[type='checkbox']:checked {
   input[type='checkbox'] {
     width: 1.6rem;
   }
+
+  input[type='radio'] {
+    width: 1.6rem;
+  }
 }
 
 @media screen and (min-width: 420px) {
   input[type='checkbox'] {
+    width: 1.5rem;
+  }
+
+  input[type='radio'] {
     width: 1.5rem;
   }
 }

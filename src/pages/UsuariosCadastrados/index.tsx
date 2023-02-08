@@ -104,7 +104,9 @@ const UsuariosCadastrados = () => {
                 color: '#000',
               }}
             >
-              {user_organization_units} ...ver mais
+              {user_organization_units.length > 20
+                ? user_organization_units.substring(0, 20) + '...'
+                : user_organization_units}
             </Link>
           ) : (
             ''
@@ -219,9 +221,8 @@ const UsuariosCadastrados = () => {
         name: data.name,
         username: cnpjCpfUnmasked,
         is_active: null,
-        institution__corporate_name: data.institution,
-        user_organization_units__organization_unit__name:
-          data.organizationalUnit,
+        institution: data.institution,
+        organization: data.organizationalUnit,
         ordering: orderingFormatted,
       });
     } else {
@@ -230,12 +231,16 @@ const UsuariosCadastrados = () => {
         name: data.name,
         username: cnpjCpfUnmasked,
         is_active: data.active,
-        institution__corporate_name: data.institution,
-        user_organization_units__organization_unit__name:
-          data.organizationalUnit,
+        institution: data.institution,
+        organization: data.organizationalUnit,
         ordering: orderingFormatted,
       });
     }
+
+    setPages({
+      currentPage: 1,
+      totalPages: 0,
+    });
 
     openModal();
   };
@@ -487,7 +492,7 @@ const UsuariosCadastrados = () => {
                             label: 'Instituição',
                           },
                           {
-                            id: 'user_organization_units__organization_unit__name',
+                            id: 'user_organization_units__organization_unit__institution__corporate_name',
                             label: 'Unid. Organizacional',
                           },
                         ]}

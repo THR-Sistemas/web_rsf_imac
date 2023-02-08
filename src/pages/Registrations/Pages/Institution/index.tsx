@@ -21,6 +21,7 @@ import FormInput from 'components/Inputs/FormInput';
 import Swal from 'sweetalert2';
 import withReactContent from 'sweetalert2-react-content';
 import {
+  deleteInstitution,
   getAllInstitutions,
   newInstitution,
   patchInstitution,
@@ -30,6 +31,11 @@ import { unmaskValue } from 'utils/mask';
 import { InstitutionProps } from 'types/Institution';
 import { IPaginate } from 'types/Pagination';
 import { LoadingModal } from 'components/LoadingModal';
+import {
+  IOrganizationUnitPostBody,
+  postOrganizationUnit,
+} from 'services/http/organizationUnit';
+import { IOrganizationUnit } from 'types/OrganizationUnit';
 
 interface InstitutionForm {
   cnpj: string;
@@ -74,20 +80,51 @@ const Institution = () => {
     },
   );
 
+  const { mutate: deleteInstitutionMutation } = useMutation<
+    {},
+    AxiosError<ResponseErrors>,
+    string
+  >((mutation) => deleteInstitution(mutation), {
+    onError: (error) => {
+      toast.error(parseErrors(error));
+    },
+    onSettled: () => {
+      refetch();
+    },
+  });
+
+  const { mutate: createOrganizationUnitMutation } = useMutation<
+    IOrganizationUnit,
+    AxiosError<ResponseErrors>,
+    IOrganizationUnitPostBody
+  >((organizationUnit) => postOrganizationUnit(organizationUnit), {
+    onSuccess: () => {
+      MySwal.fire({
+        title: <p>Cadastro realizado com sucesso!</p>,
+        icon: 'success',
+        showConfirmButton: true,
+        didClose: () => {
+          setShowModal({ show: false, shouldEdit: false });
+        },
+      });
+    },
+    onError: (error, vars) => {
+      toast.error(parseErrors(error));
+      deleteInstitutionMutation(vars.institution);
+    },
+  });
+
   const { mutate: createInstitutionsMutation, isLoading: creationLoading } =
     useMutation<
       Partial<InstitutionProps>,
       AxiosError<ResponseErrors>,
       Partial<InstitutionProps>
     >((institution) => newInstitution(institution), {
-      onSuccess: () => {
-        MySwal.fire({
-          title: <p>Cadastro realizado com sucesso!</p>,
-          icon: 'success',
-          showConfirmButton: true,
-          didClose: () => {
-            setShowModal({ show: false, shouldEdit: false });
-          },
+      onSuccess: (res) => {
+        createOrganizationUnitMutation({
+          name: 'Presidência',
+          institution: res.id!,
+          parent: null,
         });
       },
       onError: (error) => {
@@ -753,7 +790,7 @@ const Institution = () => {
                         }}
                       >
                         <Text color="white" fontSize="0.9rem">
-                          {!institution.is_active ? 'Ativo' : 'Inativo'}
+                          {institution.is_active ? 'Ativo' : 'Inativo'}
                         </Text>
                       </DefaultButton>
                     </Div>

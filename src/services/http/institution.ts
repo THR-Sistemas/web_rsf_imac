@@ -18,6 +18,7 @@ export interface IUserPut {
 interface IGetAllInstitutionQuery {
   limit?: number;
   offset?: number;
+  is_active?: boolean;
 }
 
 export const getAllInstitutions = async (query: IGetAllInstitutionQuery) => {
@@ -69,6 +70,16 @@ export const patchInstitution = async (
   const response = await institutionsApi.patch<Partial<InstitutionProps>>(
     ENDPOINTS.institutionById(id),
     institution,
+  );
+
+  return response.data;
+};
+
+export const deleteInstitution = async (id: string) => {
+  const institutionsApi = getAxios();
+
+  const response = await institutionsApi.delete<{}>(
+    ENDPOINTS.institutionById(id),
   );
 
   return response.data;

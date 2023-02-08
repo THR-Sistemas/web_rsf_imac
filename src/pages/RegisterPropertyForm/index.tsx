@@ -131,15 +131,16 @@ const RegisterPropertyForm = () => {
   }
 
   const onSubmit = async () => {
-    const { propertyData, ownerData, legalRepresentative } =
+    const { propertyData, ownerData, holderData, legalRepresentative } =
       methods.getValues();
 
     const owners: IOwners[] = await Promise.all(
       ownerData.map(async (owner: any) => {
         const ownerFiles = await Promise.all(
           owner.files.map(async (file: any) => {
-            const fileBase64 = await toBase64(file.file);
-            return { name: file.file.name, file: fileBase64 };
+            // const fileBase64 = await toBase64(file.file);
+            // TODO CHANGE THE LOGIC OF SENDING FILE
+            return { name: file.file.name, file: 'fileBase64' };
           }),
         );
 
@@ -167,12 +168,20 @@ const RegisterPropertyForm = () => {
         };
       }),
     );
+
+    const holderFiles = await Promise.all(
+      holderData.files.map(async (file: any) => {
+        const fileBase64 = await toBase64(file.file);
+        return { name: file.file.name, file: fileBase64 };
+      }),
+    );
+
     const property = {
       type: propertyData.type.id,
       name: propertyData.name,
       car_number: propertyData.car_number || 'Sem CAR',
       size: propertyData.size.id,
-      institution: null,
+      institution: propertyData.institution.id,
       mobile_number: propertyData.mobile_number.replace(/\D/g, ''),
       postal_code: propertyData.postal_code.replace(/\D/g, ''),
       address: propertyData.address,
@@ -182,17 +191,41 @@ const RegisterPropertyForm = () => {
       state: propertyData.state,
       city: propertyData.city,
       owners,
+
+      holder: {
+        application_type: holderData.application_type.label,
+        name: holderData.name,
+        document_number: holderData.cpfCnpj.replace(/\D/g, ''),
+        identity_document: holderData.identity_document,
+        ssp: 'string',
+        email: holderData.email,
+        birth_date: FormatStringDate(holderData.birth_date),
+        mobile_number: holderData.mobile_number.replace(/\D/g, ''),
+        nationality: 'BR',
+        marital_status: holderData.marital_status.id,
+        nativity: holderData.nativity,
+        address_type: holderData.address_type.label,
+        postal_code: holderData.postal_code.replace(/\D/g, ''),
+        address: holderData.address,
+        number: holderData.number,
+        neighborhood: holderData.neighborhood,
+        complement: holderData.complement || 'Sem complemento',
+        state: holderData.state,
+        city: holderData.city,
+        owner_documents: holderFiles,
+      },
+      // holder: owners[0],
     };
+
     await createPropertyMutationAsync(property, {
       onSuccess: (res) => {
-        console.log(legalRepresentative);
-
         const legalRepresentativeForApi = {
           name: legalRepresentative.name,
           document_number: legalRepresentative.cpf.replace(/\D/g, ''),
           identity_document: legalRepresentative.identity_document,
           ssp: 'string',
-          representation_function: legalRepresentative.representation_function,
+          representation_function:
+            legalRepresentative.representation_function.label,
           mobile_number: legalRepresentative.mobile_number.replace(/\D/g, ''),
           email: legalRepresentative.email,
           postal_code: legalRepresentative.postal_code.replace(/\D/g, ''),

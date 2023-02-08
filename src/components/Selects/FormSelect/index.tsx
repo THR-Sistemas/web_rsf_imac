@@ -3,7 +3,6 @@ import Input from 'components/styled/Inputs/Input';
 import Text from 'components/styled/Texts/Text';
 import Div from 'components/styled/Containers/Div';
 import { IStyledObject } from 'types/Styles';
-// import { InstitutionProps } from 'types/Institution';
 
 export interface FormSelectOption {
   id: string;
@@ -66,7 +65,7 @@ const FormSelect = ({
 
       if (defaultValue) setSelectedOption(defaultValue);
     }
-  }, []);
+  }, [defaultValue, formContext, validationName]);
 
   return (
     <>
