@@ -1,5 +1,4 @@
 import React from 'react';
-// import DefaultButton from 'components/styled/Buttons/DefaultButton';
 import Div from 'components/styled/Containers/Div';
 import Flex from 'components/styled/Containers/Flex';
 import Grid from 'components/styled/Containers/Grid';
@@ -9,29 +8,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { SupportTableEnum } from 'utils/enums/supportTable.enum';
 import GridNone from 'components/styled/Containers/GridNone';
 
-//TODO: DISCUSS ABOUT THIS VALUES, THEY HAVE BIG IMPACT IN OTHER PROCESS OF THE APPLICATION, THIS ENTITY CANNOT BE ADDED OR REMOVED
-//PENDING: bACKEND INTEGRATION, DOES NOT EXISTS A PLACE FOR SAVE THESE FILES
-
-// interface DocumentTypeListItem {
-//   id?: number;
-//   type?: number;
-//   name?: string;
-//   active?: boolean;
-// }
-
 const ListRequirements = () => {
-  // const [documentTypes, setDocumentTypes] = useState<
-  //   Array<DocumentTypeListItem>
-  // >([
-  //   { id: 1, type: 1, name: 'Processo', active: true },
-  //   { id: 2, type: 2, name: 'Proprietário', active: true },
-  //   { id: 3, type: 3, name: 'CAE', active: true },
-  //   { id: 4, type: 4, name: 'CAPR', active: true },
-  //   { id: 5, type: 5, name: 'Oficio', active: true },
-  //   { id: 6, type: 6, name: 'Parecer Técnico', active: true },
-  //   { id: 7, type: 7, name: 'Posse', active: true },
-  // ]);
-
   const documentTypes = [
     {
       id: SupportTableEnum.Processo,
@@ -79,26 +56,6 @@ const ListRequirements = () => {
 
   const navigate = useNavigate();
 
-  // const updateDocumentTypeStatus = async (id: number, index: number) => {
-  //   try {
-  //     // const { status } = await axios.patch(
-  //     //   `${process.env.REACT_APP_BACKEND_URL}temp/${id}`,
-  //     // );
-
-  //     // if (status !== 200) {
-  //     //   throw Error('Ocorreu um erro ao tentar editar o Tipo de Documento');
-  //     // }
-
-  //     const changedDocumentTypes = [...documentTypes];
-  //     const updatedDocumentType = { ...documentTypes[index] };
-
-  //     updatedDocumentType.active = !updatedDocumentType.active;
-  //     changedDocumentTypes.splice(index, 1, updatedDocumentType);
-
-  //     setDocumentTypes(changedDocumentTypes);
-  //   } catch (error) {}
-  // };
-
   return (
     <Div mt="1rem" minHeight="90vh" overflowY="hidden">
       <Text
@@ -116,7 +73,7 @@ const ListRequirements = () => {
         lineHeight="34px"
         color="green-primary-700"
       >
-        Tipos de Documentos
+        Requerimentos
       </Text>
 
       <Flex as="main" flexDirection="column" alignItems="center">
@@ -153,18 +110,15 @@ const ListRequirements = () => {
                 />
               </Div>
               <Div as="td" ml="0.25rem">
-                <Text fontWeight="700">Tipos de Documento</Text>
+                <Text fontWeight="700">Requerimento</Text>
               </Div>
             </Div>
-            <GridNone as="tr" gridTemplateColumns="repeat(3, 1fr)">
+            <GridNone as="tr" gridTemplateColumns="repeat(2, 1fr)">
               <Div as="th" justifySelf="start">
-                Tipo do Documento
-              </Div>
-              <Div as="th" justifySelf="end" mr="2.5rem">
-                {/* Status */}
+                Tipologia da licença
               </Div>
               <Div as="th" justifySelf="end" mr="1.5rem">
-                Acesso
+                Visualizar
               </Div>
             </GridNone>
           </Div>
@@ -260,7 +214,7 @@ const ListRequirements = () => {
                       )
                     }
                   >
-                    <Img src="/icons/arrow_icon.svg" cursor="pointer" />
+                    <Img src="/icons/search_icon.svg" cursor="pointer" />
                   </Div>
                 </Grid>
               );

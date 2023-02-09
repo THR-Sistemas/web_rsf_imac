@@ -7,3 +7,9 @@ export interface IRecommendation {
   modified_date: string;
   active: boolean;
 }
+
+export type RecommendationOrderingType =
+  | 'active'
+  | '-active'
+  | 'file'
+  | '-file';

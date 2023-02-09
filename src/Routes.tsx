@@ -43,6 +43,7 @@ import EditConditionals from 'pages/Registrations/Pages/Conditional/EditConditio
 import RegisterRecommendation from 'pages/Registrations/Pages/Recommendations/RegisterRecommendation';
 import { EditRecommendation } from 'pages/Registrations/Pages/Recommendations/EditRecommendation';
 import { ListRecommendations } from 'pages/Registrations/Pages/Recommendations/ListRecommendations';
+import { ListRequirements } from 'pages/Registrations/Pages/Requirements/ListRequirements';
 
 function Routing() {
   return (
@@ -113,6 +114,7 @@ function Routing() {
               path="recommendation/edit/:id"
               element={<EditRecommendation />}
             />
+            <Route path="requirements/" element={<ListRequirements />} />
           </Route>
 
           <Route

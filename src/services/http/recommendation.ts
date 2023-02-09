@@ -1,7 +1,10 @@
 import { getAxios } from 'hooks/useAxios';
 import { ENDPOINTS } from 'services/endpoints';
 import { IPaginate } from 'types/Pagination';
-import { IRecommendation } from 'types/Recommendation';
+import {
+  IRecommendation,
+  RecommendationOrderingType,
+} from 'types/Recommendation';
 
 export interface IRecommendationQuery {
   code?: number;
@@ -10,6 +13,7 @@ export interface IRecommendationQuery {
   offset?: number;
   title?: string;
   active?: boolean | null;
+  ordering?: RecommendationOrderingType;
 }
 
 export const getRecommendation = async (query: IRecommendationQuery) => {
@@ -53,6 +57,20 @@ export const putRecommendation = async (
   const recommendationApi = getAxios();
 
   const response = await recommendationApi.put<IRecommendation>(
+    ENDPOINTS.recommendationById(id),
+    dataToChangeBody,
+  );
+
+  return response.data;
+};
+
+export const patchRecommendation = async (
+  id: string,
+  dataToChangeBody: Partial<IRecommendation>,
+) => {
+  const recommendationApi = getAxios();
+
+  const response = await recommendationApi.patch<IRecommendation>(
     ENDPOINTS.recommendationById(id),
     dataToChangeBody,
   );

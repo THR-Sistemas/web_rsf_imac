@@ -23,16 +23,32 @@ import { LoadingModal } from 'components/LoadingModal';
 import Button from 'components/Buttons/DefaultButton';
 import FormInput from 'components/Inputs/FormInput';
 import Label from 'components/styled/Containers/Labels';
-import { useForm } from 'react-hook-form';
+import { Controller, useForm } from 'react-hook-form';
 import {
   deleteRecommendation,
   getRecommendation,
   IRecommendationQuery,
-  putRecommendation,
+  patchRecommendation,
 } from 'services/http/recommendation';
-import { IRecommendation } from 'types/Recommendation';
+import {
+  IRecommendation,
+  RecommendationOrderingType,
+} from 'types/Recommendation';
 import Swal from 'sweetalert2';
 import withReactContent from 'sweetalert2-react-content';
+import { ISelectOption } from 'types/Select';
+import Select from 'react-select';
+import { RecommendationOrderingOptions } from 'utils/selectOptions';
+
+export interface IRecommendationsQueryForm {
+  code?: number;
+  file?: string;
+  limit?: number;
+  offset?: number;
+  title?: string;
+  active?: boolean | null;
+  ordering?: ISelectOption<RecommendationOrderingType>;
+}
 
 const ListRecommendations = () => {
   const navigate = useNavigate();
@@ -55,9 +71,10 @@ const ListRecommendations = () => {
     formState: { errors },
     setValue,
     getValues,
-  } = useForm<IRecommendationQuery>();
+    control,
+  } = useForm<IRecommendationsQueryForm>();
 
-  const handleFilter = (data: IRecommendationQuery) => {
+  const handleFilter = (data: IRecommendationsQueryForm) => {
     if (isActive !== isInactive) {
       if (isActive) setValue('active', true);
       if (isInactive) setValue('active', false);
@@ -65,7 +82,12 @@ const ListRecommendations = () => {
       setValue('active', null);
     }
 
-    setQuery({ ...query, ...data, active: getValues('active') });
+    setQuery({
+      ...query,
+      ...data,
+      active: getValues('active'),
+      ordering: data?.ordering?.value,
+    });
     setShowFilterModal(false);
   };
 
@@ -102,7 +124,7 @@ const ListRecommendations = () => {
     IRecommendation,
     AxiosError<ResponseErrors>,
     { body: Partial<IRecommendation>; id: string }
-  >((mutation) => putRecommendation(mutation.id, mutation.body), {
+  >((mutation) => patchRecommendation(mutation.id, mutation.body), {
     onSuccess: () => {
       refetch();
     },
@@ -405,16 +427,35 @@ const ListRecommendations = () => {
                       >
                         Ordenar por:
                       </Text>
+                      <Controller
+                        name="ordering"
+                        control={control}
+                        render={({ field: { onChange, value } }) => (
+                          <Select
+                            onChange={onChange}
+                            value={value}
+                            isClearable={true}
+                            placeholder=""
+                            options={RecommendationOrderingOptions}
+                            styles={{
+                              control: (baseStyles) => ({
+                                ...baseStyles,
+                                borderColor: '#9CDBAD !important',
+                                outline: 'none',
+                                borderRadius: '0.6rem',
+                                height: '2.5rem',
+                              }),
+                              container: (baseStyles) => ({
+                                ...baseStyles,
+                                outline: 'none',
+                              }),
+                            }}
+                          />
+                        )}
+                      />
                     </Label>
 
                     <Flex py="1rem" justifyContent="flex-end">
-                      {/* <DefaultButtonBlack
-                        type="button"
-                        width="6rem"
-                        onClick={() => methods.reset()}
-                      >
-                        Limpar
-                      </DefaultButtonBlack> */}
                       <Button
                         type="submit"
                         backgroundColor="blue-positive"
@@ -615,7 +656,7 @@ const ListRecommendations = () => {
                         cursor="pointer"
                         onClick={() =>
                           navigate(
-                            `/registration/conditional/edit/${recommendation.id}`,
+                            `/registrations/recommendation/edit/${recommendation.id}`,
                           )
                         }
                       />
@@ -629,10 +670,7 @@ const ListRecommendations = () => {
             <Div
               width="fit-content"
               cursor="pointer"
-              onClick={() => {
-                setShowModal(true);
-                setConditional(undefined);
-              }}
+              onClick={() => navigate('/registrations/recommendation/register')}
             >
               <Text
                 textAlign="right"

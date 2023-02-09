@@ -2,6 +2,7 @@ import {
   ConditionalCategoryOrderingType,
   ConditionalOrderingType,
 } from 'types/Conditional';
+import { RecommendationOrderingType } from 'types/Recommendation';
 import { ISelectOption } from 'types/Select';
 
 export const ConditionalOrderingOptions: ISelectOption<ConditionalOrderingType>[] =
@@ -24,6 +25,14 @@ export const ConditionalCategoryOrderingOptions: ISelectOption<ConditionalCatego
   [
     { value: 'name', label: 'Nome - Crescente' },
     { value: '-name', label: 'Nome - Decrescente' },
+    { value: 'active', label: 'Ativo - Crescente' },
+    { value: '-active', label: 'Ativo - Decrescente' },
+  ];
+
+export const RecommendationOrderingOptions: ISelectOption<RecommendationOrderingType>[] =
+  [
+    { value: 'file', label: 'Requerimento - Crescente' },
+    { value: '-file', label: 'Requerimento - Decrescente' },
     { value: 'active', label: 'Ativo - Crescente' },
     { value: '-active', label: 'Ativo - Decrescente' },
   ];
