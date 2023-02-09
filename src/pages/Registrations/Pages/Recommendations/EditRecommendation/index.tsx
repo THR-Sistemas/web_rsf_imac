@@ -37,7 +37,7 @@ const EditRecommendation: React.FC = () => {
   const { mutateAsync: editRecommendation } = useMutation<
     IRecommendation,
     AxiosError<ResponseErrors>,
-    IRecommendation
+    Pick<IRecommendation, 'file'>
   >((recommendation) => putRecommendation(id!, recommendation), {
     onSuccess: () => {
       MySwal.fire({
@@ -45,7 +45,7 @@ const EditRecommendation: React.FC = () => {
         icon: 'success',
         showConfirmButton: true,
         didClose: () => {
-          navigate('/registrations');
+          navigate('/registrations/recommendation/');
         },
       });
     },
@@ -76,4 +76,4 @@ const EditRecommendation: React.FC = () => {
   );
 };
 
-export default EditRecommendation;
+export { EditRecommendation };

@@ -41,7 +41,10 @@ import { Conditional } from 'pages/Registrations/Pages/Conditional/ConditionalLi
 import RegisterConditionals from 'pages/Registrations/Pages/Conditional/RegisterConditional';
 import EditConditionals from 'pages/Registrations/Pages/Conditional/EditConditional';
 import RegisterRecommendation from 'pages/Registrations/Pages/Recommendations/RegisterRecommendation';
-import EditRecommendation from 'pages/Registrations/Pages/Recommendations/EditRecommendation';
+import { EditRecommendation } from 'pages/Registrations/Pages/Recommendations/EditRecommendation';
+import { ListRecommendations } from 'pages/Registrations/Pages/Recommendations/ListRecommendations';
+import { ListRequirements } from 'pages/Registrations/Pages/Requirements/ListRequirements';
+import Requests from 'pages/Requests';
 
 function Routing() {
   return (
@@ -62,7 +65,6 @@ function Routing() {
           <Route path="/licenses" element={<Licenses />} />
           <Route path="/task-center" element={<TaskCenter />} />
           <Route path="/notifications" element={<Notifications />} />
-
           <Route path="/cadastros" element={<Cadastros />} />
           <Route
             path="/UsuariosCadastrados"
@@ -71,7 +73,6 @@ function Routing() {
           <Route path="/DetalhesUsuario/:id" element={<DetalhesUsuario />} />
           <Route path="/EditarUsuario/:id" element={<EditarUsuario />} />
           <Route path="/CadastrarUsuario" element={<CadastrarUsuario />} />
-
           <Route path="/registrations">
             <Route path="" element={<Registrations />} />
             <Route path="area" element={<Area />} />
@@ -87,7 +88,6 @@ function Routing() {
               path="divisions/:id/groups/:groupId/activities/:activityId/documents"
               element={<ActivityDocuments />}
             />
-
             <Route path="institution" element={<Institution />} />
             <Route path="applicant-type" element={<ApplicantType />} />
             <Route path="license-type" element={<LicenseType />} />
@@ -104,7 +104,7 @@ function Routing() {
               element={<RegisterConditionals />}
             />
             <Route path="conditional/edit/:id" element={<EditConditionals />} />
-
+            <Route path="recommendation" element={<ListRecommendations />} />
             <Route
               path="recommendation/register"
               element={<RegisterRecommendation />}
@@ -113,6 +113,7 @@ function Routing() {
               path="recommendation/edit/:id"
               element={<EditRecommendation />}
             />
+            <Route path="requirements/" element={<ListRequirements />} />
           </Route>
 
           <Route
@@ -129,10 +130,10 @@ function Routing() {
             element={<RegisterPropertyForm />}
           />
           <Route path="/profile" element={<Profile />} />
+          <Route path="/requests" element={<Requests />} />
         </Route>
       </Route>
     </Routes>
   );
 }
-
 export default Routing;

@@ -27,10 +27,13 @@ export const newRequirement = async (requirementBody: IRequirement) => {
   return response.data;
 };
 
-export const putRequirement = async (id: string, requirement: IRequirement) => {
+export const putRequirement = async (
+  id: string,
+  requirement: Partial<IRequirement>,
+) => {
   const requirementApi = getAxios();
 
-  const response = await requirementApi.put<IRequirement>(
+  const response = await requirementApi.put<Partial<IRequirement>>(
     ENDPOINTS.requirementById(id),
     requirement,
   );

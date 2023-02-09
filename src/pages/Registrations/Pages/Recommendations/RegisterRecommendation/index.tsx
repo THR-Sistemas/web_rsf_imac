@@ -23,7 +23,7 @@ const RegisterRecommendation: React.FC = () => {
   const { mutateAsync: createRecommendation } = useMutation<
     IRecommendation,
     AxiosError<ResponseErrors>,
-    IRecommendation
+    Pick<IRecommendation, 'file'>
   >((recommendation) => postRecommendation(recommendation), {
     onSuccess: () => {
       MySwal.fire({
@@ -31,7 +31,7 @@ const RegisterRecommendation: React.FC = () => {
         icon: 'success',
         showConfirmButton: true,
         didClose: () => {
-          navigate('/registrations');
+          navigate('/registrations/recommendation/');
         },
       });
     },
