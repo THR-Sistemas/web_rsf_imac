@@ -1,0 +1,113 @@
+#DivLink:hover {
+  background-color: #c3c8cf;
+  transition: 0.5s;
+  opacity: 1;
+  color: rgb(255, 255, 255);
+}
+
+.DivSelectPerfil:hover {
+  transition: 0.5s;
+  opacity: 1;
+  font-weight: bolder;
+  color: #444f5e;
+  padding: 1rem;
+  background: url('/public/icons/usuarioSelect.png') no-repeat left / 3em;
+  background-size: 3rem;
+  background-position: 5%;
+  background-color: #909aaa;
+  padding-left: 5rem;
+  text-align: left;
+  font-weight: bolder;
+}
+
+.DivSelectPerfil:active {
+  transition: 0.5s;
+  opacity: 1;
+  font-weight: bolder;
+  color: #006424;
+  padding: 1rem;
+  background: url('/public/icons/usuarioSelect.png') no-repeat left / 3em;
+  background-size: 3rem;
+  background-position: 5%;
+  background-color: #909aaa;
+  padding-left: 5rem;
+  text-align: left;
+}
+
+.DivSelectPerfil {
+  background: url('/public/icons/usuarioSelect.png') no-repeat left / 3em;
+  background-size: 3rem;
+  background-position: 5%;
+  padding-left: 6rem;
+  background-color: #ecedf1;
+  color: #444f5e;
+  text-align: left;
+  font-weight: bolder;
+}
+
+.DivdetalhestPerfilSelected {
+  background: url('/public/icons/UsuarioSelectGreen.png') no-repeat left / 3em;
+  background-size: 3rem;
+  background-position: 5%;
+  background-color: #d6df24;
+  padding-left: 6rem;
+  color: #006424;
+  text-align: left;
+  font-weight: bolder;
+}
+
+#DivPicIcon {
+  background: url('/public/icons/pickIcon.svg') no-repeat left / 2.8em;
+  background-size: 3rem;
+  padding-left: 4.9em;
+  color: #353d49;
+}
+
+/* .formPerfil {
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+} */
+
+.bordaPerfil {
+  margin-top: 2rem;
+  width: 112%;
+  height: 100%;
+  border: 1px solid #ced4db;
+  border-radius: 0.5rem;
+  padding: 1rem;
+  position: relative;
+}
+
+.textPerfil {
+  position: absolute;
+  top: -1.25rem;
+  left: 0.25rem;
+  padding-right: 0.75rem;
+  padding-left: 0.75rem;
+  background: linear-gradient(
+    90deg,
+    rgba(2, 0, 36, 1) 0%,
+    rgba(251, 251, 252, 1) 0%,
+    rgba(255, 255, 255, 1) 100%
+  );
+}
+
+.form {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+}
+
+.shadow {
+  box-shadow: 0px 0px 9px 4px rgba(0, 0, 0, 0.21);
+}
+
+.formFilter {
+  z-index: 998 !important;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
