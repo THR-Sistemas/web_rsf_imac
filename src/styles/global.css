@@ -9,6 +9,7 @@
 :root {
   --navbar-height: 65px;
   --sidebar-width: 70px;
+  --filter-dark-primary-600: brightness(0) saturate(100%) invert(38%) sepia(2%) saturate(5553%) hue-rotate(177deg) brightness(89%) contrast(77%);
 }
 
 body {

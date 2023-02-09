@@ -20,13 +20,28 @@ import {
   postConditionalCategory,
   updateConditionalCategory,
 } from 'services/http/conditional';
-import { ICategory, IConditional } from 'types/Conditional';
+import {
+  ConditionalCategoryOrderingType,
+  ICategory,
+  IConditional,
+} from 'types/Conditional';
 import { IPaginate } from 'types/Pagination';
 import { LoadingModal } from 'components/LoadingModal';
 import Button from 'components/Buttons/DefaultButton';
 import FormInput from 'components/Inputs/FormInput';
 import Label from 'components/styled/Containers/Labels';
-import { useForm } from 'react-hook-form';
+import { Controller, useForm } from 'react-hook-form';
+import { ISelectOption } from 'types/Select';
+import Select from 'react-select';
+import { ConditionalCategoryOrderingOptions } from 'utils/selectOptions';
+
+export interface IConditionalQueryForm {
+  offset?: number;
+  limit?: number;
+  name?: string;
+  active?: boolean | null;
+  ordering?: ISelectOption<ConditionalCategoryOrderingType>;
+}
 
 const ConditionalCategories = () => {
   const navigate = useNavigate();
@@ -49,9 +64,10 @@ const ConditionalCategories = () => {
     formState: { errors },
     setValue,
     getValues,
-  } = useForm<IConditionalCategoriesQuery>();
+    control,
+  } = useForm<IConditionalQueryForm>();
 
-  const handleFilter = (data: IConditionalCategoriesQuery) => {
+  const handleFilter = (data: IConditionalQueryForm) => {
     if (isActive !== isInactive) {
       if (isActive) setValue('active', true);
       if (isInactive) setValue('active', false);
@@ -59,7 +75,12 @@ const ConditionalCategories = () => {
       setValue('active', null);
     }
 
-    setQuery({ ...query, ...data, active: getValues('active') });
+    setQuery({
+      ...query,
+      ...data,
+      active: getValues('active'),
+      ordering: data?.ordering?.value,
+    });
     setShowFilterModal(false);
   };
 
@@ -236,7 +257,10 @@ const ConditionalCategories = () => {
             height="fit-content"
             position="relative"
           >
-            <Flex onClick={() => setShowFilterModal(!showFilterModal)}>
+            <Flex
+              cursor="pointer"
+              onClick={() => setShowFilterModal(!showFilterModal)}
+            >
               <img
                 id="filterIcon"
                 src="/icons/filter.svg"
@@ -382,6 +406,32 @@ const ConditionalCategories = () => {
                       >
                         Ordenar por:
                       </Text>
+                      <Controller
+                        name="ordering"
+                        control={control}
+                        render={({ field: { onChange, value } }) => (
+                          <Select
+                            onChange={onChange}
+                            value={value}
+                            isClearable={true}
+                            placeholder=""
+                            options={ConditionalCategoryOrderingOptions}
+                            styles={{
+                              control: (baseStyles) => ({
+                                ...baseStyles,
+                                borderColor: '#9CDBAD !important',
+                                outline: 'none',
+                                borderRadius: '0.6rem',
+                                height: '2.5rem',
+                              }),
+                              container: (baseStyles) => ({
+                                ...baseStyles,
+                                outline: 'none',
+                              }),
+                            }}
+                          />
+                        )}
+                      />
                     </Label>
 
                     <Flex py="1rem" justifyContent="flex-end">

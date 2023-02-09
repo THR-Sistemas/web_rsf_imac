@@ -41,96 +41,98 @@ import { Conditional } from 'pages/Registrations/Pages/Conditional/ConditionalLi
 import RegisterConditionals from 'pages/Registrations/Pages/Conditional/RegisterConditional';
 import EditConditionals from 'pages/Registrations/Pages/Conditional/EditConditional';
 import RegisterRecommendation from 'pages/Registrations/Pages/Recommendations/RegisterRecommendation';
-import EditRecommendation from 'pages/Registrations/Pages/Recommendations/EditRecommendation';
+import { EditRecommendation } from 'pages/Registrations/Pages/Recommendations/EditRecommendation';
+import { ListRecommendations } from 'pages/Registrations/Pages/Recommendations/ListRecommendations';
+import { ListRequirements } from 'pages/Registrations/Pages/Requirements/ListRequirements';
 import Requests from 'pages/Requests';
+
 function Routing() {
   return (
     <Routes>
-      {' '}
-      <Route path="/singUp" element={<SingUp />} />{' '}
-      <Route path="/login" element={<SingIn />} />{' '}
-      <Route path="/singUP2" element={<SingUP2 />} />{' '}
+      <Route path="/singUp" element={<SingUp />} />
+      <Route path="/login" element={<SingIn />} />
+      <Route path="/singUP2" element={<SingUP2 />} />
       <Route
         path="/redefinir-senha/:uuid/:token"
         element={<RedefinePassword />}
-      />{' '}
-      <Route path="/visao" element={<Visao />} />{' '}
+      />
+      <Route path="/visao" element={<Visao />} />
       <Route element={<ProtectedRoute />}>
-        {' '}
         <Route element={<Navbar />}>
-          {' '}
-          <Route path="/" element={<Home />} />{' '}
-          <Route path="/properties" element={<Properties />} />{' '}
-          <Route path="/personal-licenses" element={<PersonalLicenses />} />{' '}
-          <Route path="/licenses" element={<Licenses />} />{' '}
-          <Route path="/task-center" element={<TaskCenter />} />{' '}
-          <Route path="/notifications" element={<Notifications />} />{' '}
-          <Route path="/cadastros" element={<Cadastros />} />{' '}
+          <Route path="/" element={<Home />} />
+          <Route path="/properties" element={<Properties />} />
+          <Route path="/personal-licenses" element={<PersonalLicenses />} />
+          <Route path="/licenses" element={<Licenses />} />
+          <Route path="/task-center" element={<TaskCenter />} />
+          <Route path="/notifications" element={<Notifications />} />
+          <Route path="/cadastros" element={<Cadastros />} />
           <Route
             path="/UsuariosCadastrados"
             element={<UsuariosCadastrados />}
-          />{' '}
-          <Route path="/DetalhesUsuario/:id" element={<DetalhesUsuario />} />{' '}
-          <Route path="/EditarUsuario/:id" element={<EditarUsuario />} />{' '}
-          <Route path="/CadastrarUsuario" element={<CadastrarUsuario />} />{' '}
+          />
+          <Route path="/DetalhesUsuario/:id" element={<DetalhesUsuario />} />
+          <Route path="/EditarUsuario/:id" element={<EditarUsuario />} />
+          <Route path="/CadastrarUsuario" element={<CadastrarUsuario />} />
           <Route path="/registrations">
-            {' '}
-            <Route path="" element={<Registrations />} />{' '}
-            <Route path="area" element={<Area />} />{' '}
-            <Route path="document-types" element={<DocumentTypes />} />{' '}
-            <Route path="document-types/:id" element={<Documents />} />{' '}
-            <Route path="divisions" element={<Divisions />} />{' '}
-            <Route path="divisions/:id/groups" element={<Groups />} />{' '}
+            <Route path="" element={<Registrations />} />
+            <Route path="area" element={<Area />} />
+            <Route path="document-types" element={<DocumentTypes />} />
+            <Route path="document-types/:id" element={<Documents />} />
+            <Route path="divisions" element={<Divisions />} />
+            <Route path="divisions/:id/groups" element={<Groups />} />
             <Route
               path="divisions/:id/groups/:groupId/activities"
               element={<Activities />}
-            />{' '}
+            />
             <Route
               path="divisions/:id/groups/:groupId/activities/:activityId/documents"
               element={<ActivityDocuments />}
-            />{' '}
-            <Route path="institution" element={<Institution />} />{' '}
-            <Route path="applicant-type" element={<ApplicantType />} />{' '}
-            <Route path="license-type" element={<LicenseType />} />{' '}
-            <Route path="position" element={<Position />} />{' '}
-            <Route path="role" element={<Role />} />{' '}
-            <Route path="conditional" element={<ConditionalCategories />} />{' '}
-            <Route path="conditional/:id" element={<Conditional />} />{' '}
+            />
+            <Route path="institution" element={<Institution />} />
+            <Route path="applicant-type" element={<ApplicantType />} />
+            <Route path="license-type" element={<LicenseType />} />
+            <Route path="position" element={<Position />} />
+            <Route path="role" element={<Role />} />
+            <Route path="conditional" element={<ConditionalCategories />} />
+            <Route path="conditional/:id" element={<Conditional />} />
             <Route
               path="organization-chart"
               element={<OrganizationChartPage />}
-            />{' '}
+            />
             <Route
               path="conditional/register/:id"
               element={<RegisterConditionals />}
-            />{' '}
-            <Route path="conditional/edit/:id" element={<EditConditionals />} />{' '}
+            />
+            <Route path="conditional/edit/:id" element={<EditConditionals />} />
+            <Route path="recommendation" element={<ListRecommendations />} />
             <Route
               path="recommendation/register"
               element={<RegisterRecommendation />}
-            />{' '}
+            />
             <Route
               path="recommendation/edit/:id"
               element={<EditRecommendation />}
-            />{' '}
-          </Route>{' '}
+            />
+            <Route path="requirements/" element={<ListRequirements />} />
+          </Route>
+
           <Route
             path="/properties/:id/licenses"
             element={<PropertyLicenses />}
-          />{' '}
+          />
           <Route
             path="/properties/:id/licenses/register"
             element={<PropertyRegisterLicense />}
-          />{' '}
-          <Route path="/register/property" element={<RegisterProperty />} />{' '}
+          />
+          <Route path="/register/property" element={<RegisterProperty />} />
           <Route
             path="/register/property/form"
             element={<RegisterPropertyForm />}
-          />{' '}
-          <Route path="/profile" element={<Profile />} />{' '}
-          <Route path="/requests" element={<Requests />} />{' '}
-        </Route>{' '}
-      </Route>{' '}
+          />
+          <Route path="/profile" element={<Profile />} />
+          <Route path="/requests" element={<Requests />} />
+        </Route>
+      </Route>
     </Routes>
   );
 }
