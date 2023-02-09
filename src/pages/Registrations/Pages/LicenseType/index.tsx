@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-unused-vars */
 import { useState } from 'react';
 import Modal from 'components/Modal';
 import DefaultButton from 'components/styled/Buttons/DefaultButton';
@@ -102,7 +103,7 @@ const LicenseType = () => {
   const { mutate: updateRequirement } = useMutation<
     IRequirement,
     AxiosError<ResponseErrors>,
-    { body: IRequirement; id: string }
+    { body: IRequirement; id: string; file: string }
   >((requirement) => putRequirement(requirement.id, requirement.body), {
     onError: (error) => {
       toast.error(parseErrors(error));
@@ -124,6 +125,7 @@ const LicenseType = () => {
           file: supportTable.file,
         },
         id: supportTable.id,
+        file: supportTable.file,
       });
     },
     onError: (error) => {
@@ -250,6 +252,29 @@ const LicenseType = () => {
               fontSize="1rem"
             />
           </Div>
+
+          <Flex flexDirection="column" alignSelf="center">
+            <Text as="label" mt="1.5rem" fontWeight="600">
+              Sigla
+            </Text>
+            <Input
+              type="text"
+              // value={selectedLicenseType?.validity || ''}
+              // onChange={(e) =>
+              //   setSelectedLicenseType({
+              //     ...selectedLicenseType,
+              //     validity: +e.target.value,
+              //   })
+              // }
+              width="100%"
+              height="2.5rem"
+              pl="1rem"
+              bg="dark-primary-50"
+              border="1px solid #DCDCDC"
+              borderRadius="0.6rem"
+              fontSize="1rem"
+            />
+          </Flex>
 
           <Flex flexDirection="column" alignSelf="center">
             <Text as="label" mt="1.5rem" fontWeight="600">

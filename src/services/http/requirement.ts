@@ -33,7 +33,7 @@ export const putRequirement = async (
 ) => {
   const requirementApi = getAxios();
 
-  const response = await requirementApi.put<Partial<IRequirement>>(
+  const response = await requirementApi.put<IRequirement>(
     ENDPOINTS.requirementById(id),
     requirement,
   );
