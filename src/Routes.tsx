@@ -44,6 +44,7 @@ import RegisterRecommendation from 'pages/Registrations/Pages/Recommendations/Re
 import { EditRecommendation } from 'pages/Registrations/Pages/Recommendations/EditRecommendation';
 import { ListRecommendations } from 'pages/Registrations/Pages/Recommendations/ListRecommendations';
 import { ListRequirements } from 'pages/Registrations/Pages/Requirements/ListRequirements';
+import Requests from 'pages/Requests';
 
 function Routing() {
   return (
@@ -64,7 +65,6 @@ function Routing() {
           <Route path="/licenses" element={<Licenses />} />
           <Route path="/task-center" element={<TaskCenter />} />
           <Route path="/notifications" element={<Notifications />} />
-
           <Route path="/cadastros" element={<Cadastros />} />
           <Route
             path="/UsuariosCadastrados"
@@ -73,7 +73,6 @@ function Routing() {
           <Route path="/DetalhesUsuario/:id" element={<DetalhesUsuario />} />
           <Route path="/EditarUsuario/:id" element={<EditarUsuario />} />
           <Route path="/CadastrarUsuario" element={<CadastrarUsuario />} />
-
           <Route path="/registrations">
             <Route path="" element={<Registrations />} />
             <Route path="area" element={<Area />} />
@@ -131,10 +130,10 @@ function Routing() {
             element={<RegisterPropertyForm />}
           />
           <Route path="/profile" element={<Profile />} />
+          <Route path="/requests" element={<Requests />} />
         </Route>
       </Route>
     </Routes>
   );
 }
-
 export default Routing;

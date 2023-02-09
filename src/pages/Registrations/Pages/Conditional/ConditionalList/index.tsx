@@ -127,7 +127,7 @@ const Conditional = () => {
             backgroundColor="#D4D8DE"
             border="none"
             borderRadius="100px"
-            onClick={() => navigate(-1)}
+            onClick={() => navigate('/registrations/conditional')}
             style={{ alignSelf: 'start' }}
           >
             <Img src="/icons/arrow_left.svg" size="0.75rem" mr="0.25rem"></Img>

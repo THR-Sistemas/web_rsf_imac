@@ -39,13 +39,13 @@ const RegisterConditionals: React.FC = () => {
     AxiosError<ResponseErrors>,
     Partial<IConditional>
   >((conditional) => postConditional(conditional), {
-    onSuccess: () => {
+    onSuccess: (res) => {
       MySwal.fire({
         title: <p>Cadastro realizado com sucesso!</p>,
         icon: 'success',
         showConfirmButton: true,
         didClose: () => {
-          navigate('/registrations');
+          navigate(`/registrations/conditional/${res.id}`);
         },
       });
     },

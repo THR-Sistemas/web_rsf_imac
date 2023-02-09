@@ -46,13 +46,13 @@ const EditConditionals: React.FC = () => {
     AxiosError<ResponseErrors>,
     Partial<IConditional>
   >((conditional) => putConditional(id!, conditional), {
-    onSuccess: () => {
+    onSuccess: (res) => {
       MySwal.fire({
         title: <p>Edição realizada com sucesso!</p>,
         icon: 'success',
         showConfirmButton: true,
         didClose: () => {
-          navigate('/registrations');
+          navigate(`/registrations/conditional/${res.id}`);
         },
       });
     },

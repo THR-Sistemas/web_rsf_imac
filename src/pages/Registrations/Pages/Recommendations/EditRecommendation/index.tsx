@@ -45,7 +45,7 @@ const EditRecommendation: React.FC = () => {
         icon: 'success',
         showConfirmButton: true,
         didClose: () => {
-          navigate('/registrations');
+          navigate('/registrations/recommendation/');
         },
       });
     },
