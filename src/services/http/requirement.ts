@@ -1,0 +1,66 @@
+import { getAxios } from 'hooks/useAxios';
+import { ENDPOINTS } from 'services/endpoints';
+import { IPaginate } from 'types/Pagination';
+import { IRequirement } from 'types/Requirement';
+
+export const getAllRequirements = async (query: IRequirement) => {
+  const usersApi = getAxios();
+
+  const response = await usersApi.get<IPaginate<IRequirement>>(
+    ENDPOINTS.requirement,
+    {
+      params: { ...query },
+    },
+  );
+
+  return response.data;
+};
+
+export const newRequirement = async (requirementBody: IRequirement) => {
+  const requirementApi = getAxios();
+
+  const response = await requirementApi.post<IRequirement>(
+    ENDPOINTS.requirement,
+    requirementBody,
+  );
+
+  return response.data;
+};
+
+export const putRequirement = async (
+  id: string,
+  requirement: Partial<IRequirement>,
+) => {
+  const requirementApi = getAxios();
+
+  const response = await requirementApi.put<Partial<IRequirement>>(
+    ENDPOINTS.requirementById(id),
+    requirement,
+  );
+
+  return response.data;
+};
+
+export const patchRequirement = async (
+  id: string,
+  Requirement: Partial<IRequirement>,
+) => {
+  const requirementApi = getAxios();
+
+  const response = await requirementApi.patch<Partial<IRequirement>>(
+    ENDPOINTS.requirementById(id),
+    Requirement,
+  );
+
+  return response.data;
+};
+
+export const deleteRequirement = async (id: string) => {
+  const requirementApi = getAxios();
+
+  const response = await requirementApi.delete<{}>(
+    ENDPOINTS.requirementById(id),
+  );
+
+  return response.data;
+};

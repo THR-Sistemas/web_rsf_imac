@@ -23,7 +23,7 @@ const RegisterRecommendation: React.FC = () => {
   const { mutateAsync: createRecommendation } = useMutation<
     IRecommendation,
     AxiosError<ResponseErrors>,
-    IRecommendation
+    Pick<IRecommendation, 'file'>
   >((recommendation) => postRecommendation(recommendation), {
     onSuccess: () => {
       MySwal.fire({
