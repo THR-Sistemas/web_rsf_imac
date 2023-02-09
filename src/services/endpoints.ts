@@ -36,4 +36,6 @@ export const ENDPOINTS = {
   recommendation: 'support/recommendation/',
   getRecommendationById: (id: string) => `support/recommendation/${id}/`,
   putRecommendation: (id: string) => `support/recommendation/${id}/`,
+  requirement: 'support/requirement/',
+  requirementById: (id: string) => `support/requirement/${id}/`,
 };

@@ -21,6 +21,9 @@ import { ISupportTable } from 'types/SupportTable';
 import { SupportTableEnum } from 'utils/enums/supportTable.enum';
 import { ResponseErrors, parseErrors } from 'utils/parseErrors';
 import GridNone from 'components/styled/Containers/GridNone';
+import { IRequirement } from 'types/Requirement';
+import { newRequirement, putRequirement } from 'services/http/requirement';
+import { toBase64 } from 'utils/file';
 
 interface LicenseTypeListItem {
   id?: string;
@@ -60,17 +63,47 @@ const LicenseType = () => {
     },
   );
 
+  const { mutate: createRequirement } = useMutation<
+    IRequirement,
+    AxiosError<ResponseErrors>,
+    IRequirement
+  >((requirement) => newRequirement(requirement), {
+    onError: (error) => {
+      toast.error(parseErrors(error));
+    },
+  });
+
   const { mutate: createSupportTableMutation } = useMutation<
     ISupportTable,
     AxiosError<ResponseErrors>,
-    IPostSupportTable
-  >((supportTable) => postSupportTable(supportTable), {
-    onSuccess: (res) => {
+    { body: IPostSupportTable; file: string }
+  >((supportTable) => postSupportTable(supportTable.body), {
+    onSuccess: (res, supportTable) => {
+      const typologyFormatted = res.name.split('-')[0].trim();
+
+      createRequirement({
+        typology: typologyFormatted,
+        validity: res.validity,
+        file: supportTable.file,
+      });
+
       setLicenseTypes([...licenseTypes, res]);
 
       setSelectedLicenseType(null);
       setShowModal(false);
+      setFile(null);
     },
+    onError: (error) => {
+      toast.error(parseErrors(error));
+      console.log('aqui');
+    },
+  });
+
+  const { mutate: updateRequirement } = useMutation<
+    IRequirement,
+    AxiosError<ResponseErrors>,
+    { body: IRequirement; id: string }
+  >((requirement) => putRequirement(requirement.id, requirement.body), {
     onError: (error) => {
       toast.error(parseErrors(error));
     },
@@ -79,25 +112,44 @@ const LicenseType = () => {
   const { mutate: updateLicenseTypeMutation } = useMutation<
     ISupportTable,
     AxiosError<ResponseErrors>,
-    { supportTable: Partial<IPostSupportTable>; id: string }
+    { supportTable: Partial<IPostSupportTable>; id: string; file: string }
   >((mutation) => patchSupportTable(mutation.supportTable, mutation.id), {
+    onSuccess: (res, supportTable) => {
+      const typologyFormatted = res.name.split('-')[0].trim();
+
+      updateRequirement({
+        body: {
+          typology: typologyFormatted,
+          validity: res.validity,
+          file: supportTable.file,
+        },
+        id: supportTable.id,
+      });
+    },
     onError: (error) => {
       toast.error(parseErrors(error));
     },
   });
 
   const createLicenseType = async (newLicenseType: LicenseTypeListItem) => {
+    let fileBase64 = file ? await toBase64(file) : null;
+
     createSupportTableMutation({
-      name: newLicenseType.name!,
-      type: SupportTableEnum.TipologiaDaLicenca,
-      validity: newLicenseType.validity!,
-      active: true,
+      body: {
+        name: newLicenseType.name!,
+        type: SupportTableEnum.TipologiaDaLicenca,
+        validity: newLicenseType.validity!,
+        active: true,
+      },
+      file: fileBase64 as string,
     });
   };
 
   const updatedLicenseType = async (
     edittedLicenseType: LicenseTypeListItem,
   ) => {
+    let fileBase64 = file ? await toBase64(file) : null;
+
     updateLicenseTypeMutation(
       {
         supportTable: {
@@ -105,6 +157,7 @@ const LicenseType = () => {
           validity: edittedLicenseType.validity!,
         },
         id: edittedLicenseType.id!,
+        file: fileBase64 as string,
       },
       {
         onSuccess: () => {
@@ -131,6 +184,7 @@ const LicenseType = () => {
       {
         supportTable: { active: !updatedlicenseTypes.active! },
         id: id,
+        file: 'file',
       },
       {
         onSuccess: (res) => {
@@ -147,7 +201,12 @@ const LicenseType = () => {
 
   return (
     <Div mt="1rem" minHeight="90vh" overflowY="hidden">
-      <Modal show={!!showModal} width="400px" height="400px">
+      <Modal
+        show={!!showModal}
+        width="600px"
+        height="300px"
+        styleBody={{ mt: '-10rem' }}
+      >
         <Flex
           width="100%"
           height="100%"
@@ -192,7 +251,7 @@ const LicenseType = () => {
             />
           </Div>
 
-          <Div mt="1.5rem">
+          <Flex flexDirection="column" alignSelf="center">
             <Text as="label" mt="1.5rem" fontWeight="600">
               Vigência (em dias)
             </Text>
@@ -213,15 +272,17 @@ const LicenseType = () => {
               borderRadius="0.6rem"
               fontSize="1rem"
             />
-          </Div>
+          </Flex>
           <Flex
-            height="225px"
-            width="15rem"
-            bg="white"
-            borderRadius="0.75rem"
+            mt="2rem"
+            width="90%"
+            height="80%"
+            flexDirection="column"
             justifyContent="center"
             alignItems="center"
-            className="shadow_lg"
+            bg="dark-primary-50"
+            borderRadius="0.625rem"
+            border="2px dotted #ced4db"
             cursor="pointer"
             onClick={async () => {
               const tempInput = document.createElement('input');
@@ -237,48 +298,36 @@ const LicenseType = () => {
               tempInput.click();
             }}
           >
-            <Flex
-              width="90%"
-              height="80%"
-              flexDirection="column"
-              alignItems="center"
-              justifyContent="center"
-              bg="dark-primary-50"
-              borderRadius="0.625rem"
-              border="2px dotted #ced4db"
+            <Img
+              src="/icons/file_upload_icon.svg"
+              height="65px"
+              width="65px"
               cursor="pointer"
-            >
-              <Img
-                src="/images/file_upload_icon.svg"
-                height="65px"
-                width="65px"
-                cursor="pointer"
-              />
-              {file ? (
+            />
+            {file ? (
+              <Text
+                mt="1rem"
+                color="blue-positive"
+                fontWeight="bolder"
+                fontSize="1.2rem"
+              >
+                {file.name}
+              </Text>
+            ) : (
+              <>
                 <Text
                   mt="1rem"
                   color="blue-positive"
                   fontWeight="bolder"
                   fontSize="1.2rem"
                 >
-                  {file.name}
+                  Clique aqui
                 </Text>
-              ) : (
-                <>
-                  <Text
-                    mt="1rem"
-                    color="blue-positive"
-                    fontWeight="bolder"
-                    fontSize="1.2rem"
-                  >
-                    Clique aqui
-                  </Text>
-                  <Text textAlign="center">
-                    ou arraste o arquivo do <br /> documento
-                  </Text>
-                </>
-              )}
-            </Flex>
+                <Text textAlign="center">
+                  ou arraste o arquivo do <br /> documento
+                </Text>
+              </>
+            )}
           </Flex>
 
           <Flex
@@ -305,6 +354,7 @@ const LicenseType = () => {
               onClick={() => {
                 setSelectedLicenseType(null);
                 setShowModal(false);
+                setFile(null);
               }}
             >
               Cancelar
@@ -578,6 +628,7 @@ const LicenseType = () => {
         position="absolute"
         right="1.3rem"
         bottom="1.3rem"
+        mt="1rem"
       >
         <Img src="/icons/brasil_icon.svg" />
       </Div>
