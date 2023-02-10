@@ -1,7 +1,7 @@
 import styled from 'styled-components';
 
 const BackgroundImage = styled.div`
-position: absolute;
+position: fixed;
 background-image: url('/images/bg_image.svg');
 background-repeat: no-repeat;
 background-size: cover;

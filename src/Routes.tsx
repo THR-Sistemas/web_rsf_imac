@@ -45,6 +45,7 @@ import { EditRecommendation } from 'pages/Registrations/Pages/Recommendations/Ed
 import { ListRecommendations } from 'pages/Registrations/Pages/Recommendations/ListRecommendations';
 import { ListRequirements } from 'pages/Registrations/Pages/Requirements/ListRequirements';
 import Requests from 'pages/Requests';
+import { RequirementDocument } from 'pages/Registrations/Pages/Requirements/RequirementDocument';
 
 function Routing() {
   return (
@@ -113,9 +114,13 @@ function Routing() {
               path="recommendation/edit/:id"
               element={<EditRecommendation />}
             />
-            <Route path="requirements/" element={<ListRequirements />} />
           </Route>
 
+          <Route path="requirements/" element={<ListRequirements />} />
+          <Route
+            path="requirements/document/:id"
+            element={<RequirementDocument />}
+          />
           <Route
             path="/properties/:id/licenses"
             element={<PropertyLicenses />}
