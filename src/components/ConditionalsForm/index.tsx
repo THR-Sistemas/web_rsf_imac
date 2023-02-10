@@ -13,7 +13,6 @@ import { ErrorMessage } from '@hookform/error-message';
 import Input from 'components/styled/Inputs/Input';
 import ReactQuill from 'react-quill';
 import 'react-quill/dist/quill.snow.css';
-import { formats, modules } from 'utils/editor';
 
 export interface IConditionalForm {
   file: string;
@@ -50,7 +49,6 @@ const ConditionalsForm: React.FC<FormProps> = ({
     methods.setValue('deadline', conditionalData!.deadline!);
     methods.setValue('type', conditionalData!.type!);
     methods.setValue('frequency', conditionalData!.frequency!);
-    // methods.setValue('category', conditionalData!.category!);
   }, [methods, conditionalData]);
 
   return (
@@ -107,8 +105,9 @@ const ConditionalsForm: React.FC<FormProps> = ({
                   theme="snow"
                   value={value}
                   onChange={onChange}
-                  modules={modules}
-                  formats={formats}
+                  modules={{
+                    toolbar: null,
+                  }}
                   placeholder={'Escreva a descrição do condicionante...'}
                 />
               )}

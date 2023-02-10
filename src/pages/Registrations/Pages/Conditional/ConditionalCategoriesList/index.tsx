@@ -241,7 +241,11 @@ const ConditionalCategories = () => {
           <Text
             as="h1"
             textAlign="center"
-            fontSize="28px"
+            fontSize={{
+              xxsm: '1.5rem',
+              xsm: '1.5rem',
+              md: '1.75rem',
+            }}
             fontWeight="700"
             lineHeight="34px"
             color="green-primary-700"
@@ -467,7 +471,15 @@ const ConditionalCategories = () => {
               pb="0.5rem"
               borderBottom="1px solid #353D49"
             >
-              <Div as="tr" display="inline-flex" mb="1rem">
+              <Flex
+                as="tr"
+                flexDirection={{
+                  xxsm: 'column',
+                  xsm: 'column',
+                  md: 'row',
+                }}
+                mb="1rem"
+              >
                 <Div as="td" mr="0.25rem">
                   <Link
                     to="/registrations"
@@ -492,7 +504,7 @@ const ConditionalCategories = () => {
                 <Div as="td" ml="0.25rem">
                   <Text fontWeight="700">Categoria de Condicionantes</Text>
                 </Div>
-              </Div>
+              </Flex>
 
               <GridNone as="tr" gridTemplateColumns="repeat(3, 1fr)">
                 <Div as="th" justifySelf="start">
