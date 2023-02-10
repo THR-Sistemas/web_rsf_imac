@@ -34,6 +34,7 @@ interface LicenseTypeListItem {
   modified_date?: string;
   type?: string;
   validity?: number;
+  acronym?: string;
 }
 
 const LicenseType = () => {
@@ -80,10 +81,8 @@ const LicenseType = () => {
     { body: IPostSupportTable; file: string }
   >((supportTable) => postSupportTable(supportTable.body), {
     onSuccess: (res, supportTable) => {
-      const typologyFormatted = res.name.split('-')[0].trim();
-
       createRequirement({
-        typology: typologyFormatted,
+        typology: selectedLicenseType?.acronym || '',
         validity: res.validity,
         file: supportTable.file,
       });
@@ -116,11 +115,9 @@ const LicenseType = () => {
     { supportTable: Partial<IPostSupportTable>; id: string; file: string }
   >((mutation) => patchSupportTable(mutation.supportTable, mutation.id), {
     onSuccess: (res, supportTable) => {
-      const typologyFormatted = res.name.split('-')[0].trim();
-
       updateRequirement({
         body: {
-          typology: typologyFormatted,
+          typology: selectedLicenseType?.acronym || '',
           validity: res.validity,
           file: supportTable.file,
         },
@@ -259,13 +256,13 @@ const LicenseType = () => {
             </Text>
             <Input
               type="text"
-              // value={selectedLicenseType?.validity || ''}
-              // onChange={(e) =>
-              //   setSelectedLicenseType({
-              //     ...selectedLicenseType,
-              //     validity: +e.target.value,
-              //   })
-              // }
+              value={selectedLicenseType?.acronym || ''}
+              onChange={(e) =>
+                setSelectedLicenseType({
+                  ...selectedLicenseType,
+                  acronym: e.target.value,
+                })
+              }
               width="100%"
               height="2.5rem"
               pl="1rem"
