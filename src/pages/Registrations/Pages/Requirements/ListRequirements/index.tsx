@@ -14,11 +14,12 @@ import DefaultButton from 'components/Buttons/DefaultButton';
 import { getAllRequirements } from 'services/http/requirement';
 import { IPaginate } from 'types/Pagination';
 import { IRequirement } from 'types/Requirement';
+import { LoadingModal } from 'components/LoadingModal';
 
 const ListRequirements = () => {
   const navigate = useNavigate();
 
-  const { data } = useQuery<
+  const { data, isLoading } = useQuery<
     IPaginate<IRequirement>,
     AxiosError<ResponseErrors>,
     IPaginate<IRequirement>
@@ -33,6 +34,11 @@ const ListRequirements = () => {
 
   return (
     <>
+      {isLoading && (
+        <>
+          <LoadingModal />
+        </>
+      )}
       <Div mt="1rem" minHeight="90vh" overflowY="hidden">
         <Text
           as="h1"
@@ -77,6 +83,71 @@ const ListRequirements = () => {
               mt="0.5rem"
               className="scroll_table"
             >
+              {data?.results?.map((licenseType) => {
+                return (
+                  <Grid
+                    key={licenseType.id}
+                    as="tr"
+                    gridTemplateColumns={{
+                      xxsm: '100%',
+                      xsm: '100%',
+                      md: 'repeat(3, 1fr)',
+                    }}
+                    gridTemplateRows={{
+                      xxsm: 'repeat(3, fr)',
+                      xsm: 'repeat(3, fr)',
+                      md: '100%',
+                    }}
+                    alignItems="center"
+                    mb="1rem"
+                    px="1.5rem"
+                    py="0.3rem"
+                    maxHeight="15rem"
+                    bg="dark-primary-50"
+                    borderRadius="0.65rem"
+                    className="registrations_list__hover"
+                  >
+                    <Div
+                      as="td"
+                      justifySelf={{
+                        xxsm: 'center',
+                        xsm: 'center',
+                        sm: 'center',
+                        md: 'start',
+                      }}
+                    >
+                      <Text
+                        fontWeight="700"
+                        fontSize="1.2rem"
+                        textAlign="center"
+                      >
+                        {licenseType.name}
+                      </Text>
+                    </Div>
+                    <Div
+                      as="td"
+                      justifySelf={{
+                        xxsm: 'center',
+                        xsm: 'center',
+                        md: 'end',
+                      }}
+                    ></Div>
+                    <Div
+                      as="td"
+                      justifySelf={{
+                        xxsm: 'center',
+                        xsm: 'center',
+                        md: 'end',
+                      }}
+                      onClick={() =>
+                        navigate(`/requirements/document/${licenseType.id}`)
+                      }
+                    >
+                      <Img src="/icons/search_icon.svg" cursor="pointer" />
+                    </Div>
+                  </Grid>
+                );
+              })}
               {data?.results?.map((licenseType) => {
                 return (
                   <Grid

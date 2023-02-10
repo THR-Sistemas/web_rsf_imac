@@ -14,10 +14,15 @@ import { parseErrors, ResponseErrors } from 'utils/parseErrors';
 import GridNone from 'components/styled/Containers/GridNone';
 import {
   deleteConditional,
+  getCategoryById,
   getConditional,
   IConditionalQuery,
 } from 'services/http/conditional';
-import { ConditionalOrderingType, IConditional } from 'types/Conditional';
+import {
+  ConditionalOrderingType,
+  ICategory,
+  IConditional,
+} from 'types/Conditional';
 import { IPaginate } from 'types/Pagination';
 import { LoadingModal } from 'components/LoadingModal';
 import Swal from 'sweetalert2';
@@ -70,6 +75,15 @@ const Conditional = () => {
     setShowModal(false);
   };
 
+  const { data: categoryData } = useQuery<
+    ICategory,
+    AxiosError<ResponseErrors>,
+    ICategory
+  >(['getConditionalById', id], () => getCategoryById(id!), {
+    onError: (error) => toast.error(parseErrors(error)),
+    refetchOnMount: 'always',
+  });
+
   const {
     data,
     refetch,
@@ -78,10 +92,14 @@ const Conditional = () => {
     IPaginate<IConditional>,
     AxiosError<ResponseErrors>,
     IPaginate<IConditional>
-  >(['getConditionalList', query], () => getConditional({ ...query }), {
-    onError: (error) => toast.error(error.message),
-    refetchOnMount: 'always',
-  });
+  >(
+    ['getConditionalList', query],
+    () => getConditional({ ...query, category: id }),
+    {
+      onError: (error) => toast.error(error.message),
+      refetchOnMount: 'always',
+    },
+  );
 
   const {
     mutate: deleteConditionalMutation,
@@ -146,11 +164,10 @@ const Conditional = () => {
             <Text
               as="h1"
               textAlign="center"
-              fontSize={{ xxs: '1.5rem', sm: '1.75rem' }}
+              fontSize={{ xxsm: '1.5rem', sm: '1.75rem' }}
               fontWeight="700"
               lineHeight="34px"
               color="green-primary-700"
-              style={{ whiteSpace: 'nowrap' }}
             >
               Listagem Condicionantes
             </Text>
@@ -409,7 +426,15 @@ const Conditional = () => {
               pb="0.5rem"
               borderBottom="1px solid #353D49"
             >
-              <Div as="tr" display="inline-flex" mb="1rem">
+              <Flex
+                as="tr"
+                flexDirection={{
+                  xxsm: 'column',
+                  xsm: 'column',
+                  md: 'row',
+                }}
+                mb="1rem"
+              >
                 <Div as="td" mr="0.25rem">
                   <Link
                     to="/registrations"
@@ -431,10 +456,29 @@ const Conditional = () => {
                   />
                 </Div>
 
-                <Div as="td" ml="0.25rem">
+                <Div
+                  as="td"
+                  ml="0.25rem"
+                  mr="0.25rem"
+                  cursor="pointer"
+                  onClick={() => navigate('/registrations/conditional')}
+                >
                   <Text fontWeight="700">Listagem Condicionantes</Text>
                 </Div>
-              </Div>
+
+                <Div as="td">
+                  <Img
+                    src="/icons/chevron_left.svg"
+                    style={{
+                      transform: 'rotate(180deg)',
+                    }}
+                  />
+                </Div>
+
+                <Div as="td" ml="0.25rem">
+                  <Text fontWeight="700">{categoryData?.name}</Text>
+                </Div>
+              </Flex>
 
               <GridNone as="tr" gridTemplateColumns="1fr 3fr 1fr 1fr 1fr 1fr">
                 <Div as="th" paddingLeft="1.5rem" justifySelf="start">
@@ -569,15 +613,7 @@ const Conditional = () => {
                         {conditional?.type_name}
                       </Text>
                     </Div>
-                    <Div
-                      as="td"
-                      justifySelf={{
-                        xxsm: 'center',
-                        xsm: 'center',
-                        sm: 'center',
-                        md: 'start',
-                      }}
-                    >
+                    <Div as="td" justifySelf="center">
                       <Text
                         fontWeight="700"
                         fontSize={{
@@ -589,15 +625,7 @@ const Conditional = () => {
                         {conditional?.deadline}
                       </Text>
                     </Div>
-                    <Div
-                      as="td"
-                      justifySelf={{
-                        xxsm: 'center',
-                        xsm: 'center',
-                        sm: 'center',
-                        md: 'start',
-                      }}
-                    >
+                    <Div as="td" justifySelf="center">
                       <Text
                         fontWeight="700"
                         fontSize={{

@@ -115,6 +115,16 @@ export const getConditionalById = async (id: string) => {
   return response.data;
 };
 
+export const getCategoryById = async (id: string) => {
+  const conditionalApi = getAxios();
+
+  const response = await conditionalApi.get<ICategory>(
+    ENDPOINTS.conditionalCategoriesById(id),
+  );
+
+  return response.data;
+};
+
 export const putConditional = async (
   id: string,
   dataToChangeBody: Partial<IConditional>,

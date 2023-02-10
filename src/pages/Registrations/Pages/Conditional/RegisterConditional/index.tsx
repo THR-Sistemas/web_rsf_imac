@@ -45,7 +45,7 @@ const RegisterConditionals: React.FC = () => {
         icon: 'success',
         showConfirmButton: true,
         didClose: () => {
-          navigate(`/registrations/conditional/${res.id}`);
+          navigate(`/registrations/conditional/${res.category}`);
         },
       });
     },
