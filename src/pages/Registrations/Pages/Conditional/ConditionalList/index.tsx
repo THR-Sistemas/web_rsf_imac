@@ -456,14 +456,8 @@ const Conditional = () => {
                   />
                 </Div>
 
-                <Div
-                  as="td"
-                  ml="0.25rem"
-                  mr="0.25rem"
-                  cursor="pointer"
-                  onClick={() => navigate('/registrations/conditional')}
-                >
-                  <Text fontWeight="700">Listagem Condicionantes</Text>
+                <Div as="td" ml="0.25rem" mr="0.25rem">
+                  <Text fontWeight="700">{categoryData?.name}</Text>
                 </Div>
 
                 <Div as="td">
@@ -475,8 +469,13 @@ const Conditional = () => {
                   />
                 </Div>
 
-                <Div as="td" ml="0.25rem">
-                  <Text fontWeight="700">{categoryData?.name}</Text>
+                <Div
+                  as="td"
+                  ml="0.25rem"
+                  cursor="pointer"
+                  onClick={() => navigate('/registrations/conditional')}
+                >
+                  <Text fontWeight="700">Listagem Condicionantes</Text>
                 </Div>
               </Flex>
 
