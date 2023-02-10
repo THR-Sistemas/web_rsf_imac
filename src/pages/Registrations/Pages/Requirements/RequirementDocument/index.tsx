@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import Div from 'components/styled/Containers/Div';
 import Grid from 'components/styled/Containers/Grid';
 import Flex from 'components/styled/Containers/Flex';
@@ -13,10 +13,11 @@ import DefaultButton from 'components/Buttons/DefaultButton';
 import { getRequirementById } from 'services/http/requirement';
 import { IRequirement } from 'types/Requirement';
 
-import { Document, Page } from 'react-pdf/dist/esm/entry.webpack5';
+import { Document, Page, pdfjs } from 'react-pdf/dist/esm/entry.webpack5';
 import 'react-pdf/dist/esm/Page/AnnotationLayer.css';
 import 'react-pdf/dist/esm/Page/TextLayer.css';
 import './document.css';
+pdfjs.GlobalWorkerOptions.workerSrc = '/pdf.worker.min.js';
 
 const RequirementDocument = () => {
   const navigate = useNavigate();
@@ -37,6 +38,10 @@ const RequirementDocument = () => {
   function onDocumentLoadSuccess({ numPages: nextNumPages }: any) {
     setNumPages(nextNumPages);
   }
+
+  useEffect(() => {
+    pdfjs.GlobalWorkerOptions.workerSrc = `https://cdnjs.cloudflare.com/ajax/libs/pdf.js/${pdfjs.version}/pdf.worker.js`;
+  });
 
   return (
     <Div mt="1rem" minHeight="90vh" overflowY="hidden">
