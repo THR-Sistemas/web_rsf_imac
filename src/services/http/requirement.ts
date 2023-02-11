@@ -16,6 +16,16 @@ export const getAllRequirements = async (query: IRequirement) => {
   return response.data;
 };
 
+export const getRequirementById = async (id: string) => {
+  const usersApi = getAxios();
+
+  const response = await usersApi.get<IRequirement>(
+    ENDPOINTS.requirementById(id),
+  );
+
+  return response.data;
+};
+
 export const newRequirement = async (requirementBody: IRequirement) => {
   const requirementApi = getAxios();
 

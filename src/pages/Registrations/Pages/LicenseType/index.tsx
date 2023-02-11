@@ -23,7 +23,11 @@ import { SupportTableEnum } from 'utils/enums/supportTable.enum';
 import { ResponseErrors, parseErrors } from 'utils/parseErrors';
 import GridNone from 'components/styled/Containers/GridNone';
 import { IRequirement } from 'types/Requirement';
-import { newRequirement, putRequirement } from 'services/http/requirement';
+import {
+  getRequirementById,
+  newRequirement,
+  putRequirement,
+} from 'services/http/requirement';
 import { toBase64 } from 'utils/file';
 
 interface LicenseTypeListItem {
@@ -34,7 +38,7 @@ interface LicenseTypeListItem {
   modified_date?: string;
   type?: string;
   validity?: number;
-  acronym?: string;
+  code?: string | null;
 }
 
 const LicenseType = () => {
@@ -82,7 +86,7 @@ const LicenseType = () => {
   >((supportTable) => postSupportTable(supportTable.body), {
     onSuccess: (res, supportTable) => {
       createRequirement({
-        typology: selectedLicenseType?.acronym || '',
+        typology: res.id,
         validity: res.validity,
         file: supportTable.file,
       });
@@ -109,6 +113,16 @@ const LicenseType = () => {
     },
   });
 
+  const { mutate: getRequirementByTypologyId } = useMutation<
+    IRequirement,
+    AxiosError<ResponseErrors>,
+    string
+  >((typologyId) => getRequirementById(typologyId), {
+    onError: (error) => {
+      toast.error(parseErrors(error));
+    },
+  });
+
   const { mutate: updateLicenseTypeMutation } = useMutation<
     ISupportTable,
     AxiosError<ResponseErrors>,
@@ -117,7 +131,7 @@ const LicenseType = () => {
     onSuccess: (res, supportTable) => {
       updateRequirement({
         body: {
-          typology: selectedLicenseType?.acronym || '',
+          typology: res.id,
           validity: res.validity,
           file: supportTable.file,
         },
@@ -139,6 +153,7 @@ const LicenseType = () => {
         type: SupportTableEnum.TipologiaDaLicenca,
         validity: newLicenseType.validity!,
         active: true,
+        code: selectedLicenseType?.code,
       },
       file: fileBase64 as string,
     });
@@ -256,11 +271,11 @@ const LicenseType = () => {
             </Text>
             <Input
               type="text"
-              value={selectedLicenseType?.acronym || ''}
+              value={selectedLicenseType?.code || ''}
               onChange={(e) =>
                 setSelectedLicenseType({
                   ...selectedLicenseType,
-                  acronym: e.target.value,
+                  code: e.target.value,
                 })
               }
               width="100%"
@@ -270,6 +285,7 @@ const LicenseType = () => {
               border="1px solid #DCDCDC"
               borderRadius="0.6rem"
               fontSize="1rem"
+              max="3"
             />
           </Flex>
 
