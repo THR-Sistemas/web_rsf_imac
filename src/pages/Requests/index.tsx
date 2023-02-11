@@ -22,6 +22,16 @@ import MaskedInput from 'components/Inputs/MaskedInput';
 import FormSelect from 'components/Selects/FormSelect';
 import Label from 'components/styled/Containers/Labels';
 import Div from 'components/styled/Containers/Div';
+import { TableWithGap } from 'components/Tables/TableWithGap';
+import Modal from 'components/Modal';
+import Grid from 'components/styled/Containers/Grid';
+import H3 from 'components/styled/Texts/H3';
+import Img from 'components/styled/Images/Img';
+
+interface ITableObject {
+  date: string;
+  text: string;
+}
 
 interface IUsersDataTable {
   id: string;
@@ -42,6 +52,23 @@ interface IFilter {
 }
 
 const Requests = () => {
+  const tableHeaders = ['Teste', 'Teste2'];
+  const tableBody: ITableObject[][] = [
+    [
+      { date: '11/11/1111', text: 'Linha 1' },
+      { date: '11/11/1111', text: 'Linha 2' },
+      { date: '11/11/1111', text: 'Linha 3' },
+      { date: '11/11/1111', text: 'Linha 4' },
+    ],
+    [
+      { date: '11/11/1111', text: 'Linha -1' },
+      { date: '11/11/1111', text: 'Linha -2' },
+      { date: '11/11/1111', text: 'Linha -3' },
+    ],
+  ];
+  const areColumnsEquallySized = false;
+  const columnsSizesInPercentage = [25, 75];
+
   const [solicitations, setSolicitations] = useState<Array<IUsersDataTable>>(
     [],
   );
@@ -52,6 +79,8 @@ const Requests = () => {
   const maxRowNumber = 10;
   const [query, setQuery] = useState<IGetAllUsersQuery>();
   const [showModal, setShowModal] = useState<boolean>(false);
+  const [showViewProcessModal, setShowViewProcessModal] =
+    useState<boolean>(false);
 
   const methods = useForm<IFilter>();
 
@@ -112,14 +141,14 @@ const Requests = () => {
         }}
         width="55%"
       >
-        <Link to={`/solicitation/${id}`}>
+        <Div onClick={() => setShowViewProcessModal(!showViewProcessModal)}>
           <img
             id="downloadIcon"
             src="/icons/document_download_icon.svg"
             height="28rem"
             alt="download"
           />
-        </Link>
+        </Div>
       </Flex>
     );
   };
@@ -182,6 +211,92 @@ const Requests = () => {
     <>
       {(areUsersLoading || isRefetching) && <LoadingModal />}
       <DivCenter width="100%">
+        <Modal width="75%" show={showViewProcessModal}>
+          <Flex
+            padding="2rem"
+            alignItems="center"
+            justifyContent="center"
+            flexDirection="column"
+            position="relative"
+          >
+            <Img
+              onClick={() => setShowViewProcessModal(false)}
+              cursor="pointer"
+              src="/icons/x.png"
+              position="absolute"
+              right="1rem"
+              top="1rem"
+            ></Img>
+            <Text mb="0.375rem">Número do Processo</Text>
+            <Flex
+              minHeight="4.125rem"
+              backgroundColor="#ECEDF1"
+              maxWidth="291px"
+              mb="1.875rem"
+              borderRadius="15px"
+              style={{ placeItems: 'center' }}
+            >
+              <Text px="3.75rem" fontSize="1.5rem">
+                LO-001/2023
+              </Text>
+            </Flex>
+            <Grid gridTemplateColumns="1fr 1fr" width="90%">
+              <Text mb="0.875rem">
+                Tipo de Processo: <Text as="b">Licenciamento</Text>{' '}
+              </Text>
+              <Text mb="0.875rem">
+                Tipo de Processo: <Text as="b">Licenciamento</Text>{' '}
+              </Text>
+              <Text mb="0.875rem">
+                Tipo de Processo: <Text as="b">Licenciamento</Text>{' '}
+              </Text>
+              <Text mb="0.875rem">
+                Tipo de Processo: <Text as="b">Licenciamento</Text>{' '}
+              </Text>
+            </Grid>
+
+            <Div my="1.875rem" as="hr" width="100%" />
+
+            <H3 mb="1.875rem">Movimentação do Processo</H3>
+
+            <Div maxWidth="896px" width="100%" mb="2.75rem">
+              <TableWithGap
+                tableBody={tableBody}
+                tableHeaders={tableHeaders}
+                areColumnsEquallySized={areColumnsEquallySized}
+                columnsSizesInPercentage={columnsSizesInPercentage}
+              ></TableWithGap>
+            </Div>
+
+            <Flex mb="1.875rem">
+              <Flex alignItems="center" justifyContent="center" mr="0.5rem">
+                Status:
+              </Flex>
+              <Flex
+                alignItems="center"
+                justifyContent="center"
+                minHeight="2.125rem"
+                px="10%"
+                backgroundColor="dark-primary-100"
+                width="278px"
+                borderRadius="100px"
+              >
+                Aguardando processo
+              </Flex>
+            </Flex>
+
+            <Text mb="2.5rem" width="80%" textAlign="center">
+              Ficará disponível para visualização e impressão Somente após
+              aprovação do processo
+            </Text>
+
+            <Flex>
+              <Img mr="0.5rem" src="/icons/printer_icon.svg"></Img>
+              <Text color="dark-primary-100">Imprimir</Text>
+            </Flex>
+          </Flex>
+        </Modal>
+
         <Flex
           width="100%"
           my="1rem"

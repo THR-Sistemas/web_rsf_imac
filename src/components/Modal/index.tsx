@@ -41,7 +41,12 @@ const Modal = ({ show, children, width, height, styleBody }: Props) => {
       overflow="auto"
       bg="rgba(0,0,0,0.5)"
     >
-      <Div width={`${width ?? '33%'}`} height={`${height ?? 'auto'}`}>
+      <Div
+        position="absolute"
+        top="32px"
+        width={`${width ?? '33%'}`}
+        height={`${height ?? 'auto'}`}
+      >
         <Div
           bg="white"
           borderRadius="0.5rem"
