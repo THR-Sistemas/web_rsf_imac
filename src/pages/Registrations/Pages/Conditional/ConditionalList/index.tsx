@@ -33,6 +33,8 @@ import Select from 'react-select';
 import { Controller, useForm } from 'react-hook-form';
 import { ISelectOption } from 'types/Select';
 import { ConditionalOrderingOptions } from 'utils/selectOptions';
+import Footer from 'components/Tables/DataTable/Footer';
+import { Pagination } from 'components/Tables/DataTable/types';
 
 interface IQueryForm {
   code?: number;
@@ -50,12 +52,15 @@ const Conditional = () => {
   const navigate = useNavigate();
   const { id } = useParams();
   const MySwal = withReactContent(Swal);
+  const maxRowNumber = 10;
 
   const [showModal, setShowModal] = useState<boolean>(false);
 
-  const [query, setQuery] = useState<IConditionalQuery>({
-    limit: 9999,
-    offset: 0,
+  const [query, setQuery] = useState<IConditionalQuery>();
+
+  const [pages, setPages] = useState<Pagination>({
+    currentPage: 1,
+    totalPages: 1,
   });
 
   const {
@@ -66,11 +71,14 @@ const Conditional = () => {
   } = useForm<IQueryForm>();
 
   const handleFilter = (data: IQueryForm) => {
+    const onlyNumbersCode = String(data.code).toLowerCase().replace('c', '0');
+
     setQuery({
       ...query,
       ...data,
       type: data?.type?.value,
       ordering: data?.ordering?.value,
+      code: +onlyNumbersCode,
     });
     setShowModal(false);
   };
@@ -93,9 +101,21 @@ const Conditional = () => {
     AxiosError<ResponseErrors>,
     IPaginate<IConditional>
   >(
-    ['getConditionalList', query],
-    () => getConditional({ ...query, category: id }),
+    ['getConditionalList', pages, query],
+    () =>
+      getConditional({
+        limit: maxRowNumber,
+        offset: (pages.currentPage - 1) * maxRowNumber,
+        ...query,
+        category: id,
+      }),
     {
+      onSuccess: (res) => {
+        setPages({
+          currentPage: pages.currentPage,
+          totalPages: Math.ceil(res?.count / maxRowNumber),
+        });
+      },
       onError: (error) => toast.error(error.message),
       refetchOnMount: 'always',
     },
@@ -510,11 +530,11 @@ const Conditional = () => {
               mt="0.5rem"
               className="scroll_table"
             >
-              {data?.results?.map((conditional, index) => {
+              {data?.results?.map((conditional) => {
                 return (
                   <Grid
-                    key={conditional?.title + index}
                     as="tr"
+                    key={Math.random()}
                     gridTemplateColumns={{
                       xxsm: '100%',
                       xsm: '100%',
@@ -708,6 +728,7 @@ const Conditional = () => {
               </Text>
             </Div>
           </Flex>
+          <Footer pagination={pages} setPagination={setPages} />
         </Flex>
 
         <Div
