@@ -6,10 +6,11 @@ interface Props {
   width?: string;
   height?: string;
   styleBody?: any;
+  zIndex?: string;
   children: React.ReactNode;
 }
 
-const Modal = ({ show, children, width, height, styleBody }: Props) => {
+const Modal = ({ show, children, width, height, zIndex, styleBody }: Props) => {
   useEffect(() => {
     const body = document.querySelector('body');
     body!.style.overflowY = show ? 'hidden' : 'auto';
@@ -37,15 +38,17 @@ const Modal = ({ show, children, width, height, styleBody }: Props) => {
       left="0px"
       right="0px"
       bottom="0px"
-      zIndex="1000"
+      zIndex={zIndex || '1000'}
       overflow="auto"
       bg="rgba(0,0,0,0.5)"
     >
       <Div
         position="absolute"
-        top="32px"
+        top="50%"
+        transform="translateY(-50%)"
         width={`${width ?? '33%'}`}
         height={`${height ?? 'auto'}`}
+        maxHeight="90%"
       >
         <Div
           bg="white"

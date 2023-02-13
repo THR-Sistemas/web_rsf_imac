@@ -7,4 +7,5 @@ export interface ISupportTable {
   active: boolean;
   validity: number;
   type: string;
+  code?: string | null;
 }

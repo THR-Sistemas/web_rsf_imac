@@ -39,13 +39,14 @@ import withReactContent from 'sweetalert2-react-content';
 import { ISelectOption } from 'types/Select';
 import Select from 'react-select';
 import { RecommendationOrderingOptions } from 'utils/selectOptions';
+import Footer from 'components/Tables/DataTable/Footer';
+import { Pagination } from 'components/Tables/DataTable/types';
 
 export interface IRecommendationsQueryForm {
   code?: number;
   file?: string;
   limit?: number;
   offset?: number;
-  title?: string;
   active?: boolean | null;
   ordering?: ISelectOption<RecommendationOrderingType>;
 }
@@ -53,17 +54,20 @@ export interface IRecommendationsQueryForm {
 const ListRecommendations = () => {
   const navigate = useNavigate();
   const MySwal = withReactContent(Swal);
+  const maxRowNumber = 10;
+
   const [conditional, setConditional] = useState<IConditionalBody>();
 
+  const [pages, setPages] = useState<Pagination>({
+    currentPage: 1,
+    totalPages: 1,
+  });
   const [showModal, setShowModal] = useState<boolean>(false);
   const [showFilterModal, setShowFilterModal] = useState<boolean>(false);
   const [isInactive, setIsInactive] = useState<boolean>(false);
   const [isActive, setIsActive] = useState<boolean>(false);
 
-  const [query, setQuery] = useState<IRecommendationQuery>({
-    limit: 9999,
-    offset: 0,
-  });
+  const [query, setQuery] = useState<IRecommendationQuery>();
 
   const {
     handleSubmit,
@@ -99,10 +103,25 @@ const ListRecommendations = () => {
     IPaginate<IRecommendation>,
     AxiosError<ResponseErrors>,
     IPaginate<IRecommendation>
-  >(['getRecommendationList', query], () => getRecommendation({ ...query }), {
-    onError: (error) => toast.error(error.message),
-    refetchOnMount: 'always',
-  });
+  >(
+    ['getRecommendationList', pages, query],
+    () =>
+      getRecommendation({
+        limit: maxRowNumber,
+        offset: (pages.currentPage - 1) * maxRowNumber,
+        ...query,
+      }),
+    {
+      onSuccess: (res) => {
+        setPages({
+          currentPage: pages.currentPage,
+          totalPages: Math.ceil(res?.count / maxRowNumber),
+        });
+      },
+      onError: (error) => toast.error(error.message),
+      refetchOnMount: 'always',
+    },
+  );
 
   const { mutate: createConditionalCategoryMutation, isLoading } = useMutation<
     IConditional,
@@ -348,8 +367,8 @@ const ListRecommendations = () => {
                         height="2.5rem"
                         label=""
                         register={register}
-                        validationName="title"
-                        errors={errors?.title}
+                        validationName="file"
+                        errors={errors?.file}
                         border="1px solid #9CDBAD"
                       />
                     </Label>
@@ -645,7 +664,7 @@ const ListRecommendations = () => {
                         onClick={() => {
                           MySwal.fire({
                             title: 'Tem certeza?',
-                            text: `A condicionante '${recommendation?.title}' será deletada permanentemente!`,
+                            text: `A Recomendação '${recommendation?.title}' será deletada permanentemente!`,
                             icon: 'warning',
                             showCancelButton: true,
                             confirmButtonColor: '#3085d6',
@@ -697,6 +716,7 @@ const ListRecommendations = () => {
               </Text>
             </Div>
           </Flex>
+          <Footer pagination={pages} setPagination={setPages} />
         </Flex>
 
         <Div
