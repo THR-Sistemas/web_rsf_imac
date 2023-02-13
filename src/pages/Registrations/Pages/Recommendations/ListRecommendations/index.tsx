@@ -92,6 +92,7 @@ const ListRecommendations = () => {
       active: getValues('active'),
       ordering: data?.ordering?.value,
     });
+    setPages({ ...pages, currentPage: 1 });
     setShowFilterModal(false);
   };
 
@@ -664,7 +665,7 @@ const ListRecommendations = () => {
                         onClick={() => {
                           MySwal.fire({
                             title: 'Tem certeza?',
-                            text: `A Recomendação '${recommendation?.title}' será deletada permanentemente!`,
+                            text: `A Recomendação será deletada permanentemente!`,
                             icon: 'warning',
                             showCancelButton: true,
                             confirmButtonColor: '#3085d6',

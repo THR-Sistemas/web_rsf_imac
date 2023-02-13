@@ -108,7 +108,6 @@ const LicenseType = () => {
     },
     onError: (error) => {
       toast.error(parseErrors(error));
-      console.log('aqui');
     },
   });
 
@@ -124,6 +123,7 @@ const LicenseType = () => {
     });
 
   const {
+    data: requirementByTypologyId,
     mutate: getRequirementByTypologyId,
     isLoading: isGetRequirementLoading,
   } = useMutation<IPaginate<IRequirement>, AxiosError<ResponseErrors>, string>(
@@ -135,7 +135,6 @@ const LicenseType = () => {
           res.results[0].file,
           res.results[0].file_name,
         );
-        console.log(base64ToFile);
         setFile(base64ToFile);
       },
       onError: (error) => {
@@ -157,8 +156,9 @@ const LicenseType = () => {
         body: {
           validity: res.validity,
           file: supportTable.file,
+          file_name: file?.name,
         },
-        id: supportTable.id,
+        id: requirementByTypologyId?.results[0].id || '',
         file: supportTable.file,
       });
     },
@@ -168,6 +168,9 @@ const LicenseType = () => {
   });
 
   const createLicenseType = async (newLicenseType: LicenseTypeListItem) => {
+    if (file?.type !== 'application/pdf')
+      return toast.error('O arquivo deve ser um pdf');
+
     let fileBase64 = file ? await toBase64(file) : null;
 
     createSupportTableMutation({
@@ -186,6 +189,8 @@ const LicenseType = () => {
   const updatedLicenseType = async (
     edittedLicenseType: LicenseTypeListItem,
   ) => {
+    if (file?.type !== 'application/pdf')
+      return toast.error('O arquivo deve ser um pdf');
     let fileBase64 = file ? await toBase64(file) : null;
 
     updateLicenseTypeMutation(
