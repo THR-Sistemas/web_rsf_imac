@@ -6,6 +6,7 @@ import { IRequirement } from 'types/Requirement';
 export interface IGetAllRequirements {
   limit?: number;
   offset?: number;
+  support_table?: string;
 }
 
 export const getAllRequirements = async (query: IGetAllRequirements) => {

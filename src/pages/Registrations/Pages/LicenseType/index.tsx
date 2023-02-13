@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-unused-vars */
 import { useState } from 'react';
 import Modal from 'components/Modal';
 import DefaultButton from 'components/styled/Buttons/DefaultButton';
@@ -24,11 +23,13 @@ import { ResponseErrors, parseErrors } from 'utils/parseErrors';
 import GridNone from 'components/styled/Containers/GridNone';
 import { IRequirement } from 'types/Requirement';
 import {
-  getRequirementById,
+  getAllRequirements,
   newRequirement,
   putRequirement,
 } from 'services/http/requirement';
-import { toBase64 } from 'utils/file';
+import { dataUrlToFile, toBase64 } from 'utils/file';
+import { IPaginate } from 'types/Pagination';
+import { LoadingModal } from 'components/LoadingModal';
 
 interface LicenseTypeListItem {
   id?: string;
@@ -53,7 +54,11 @@ const LicenseType = () => {
 
   const [showModal, setShowModal] = useState<boolean>(false);
 
-  useQuery<ISupportTable[], AxiosError<ResponseErrors>, ISupportTable[]>(
+  const { isLoading: isLicenseTypeListLoading } = useQuery<
+    ISupportTable[],
+    AxiosError<ResponseErrors>,
+    ISupportTable[]
+  >(
     ['getLicenseTypes'],
     () =>
       getSupportTable({
@@ -69,26 +74,30 @@ const LicenseType = () => {
     },
   );
 
-  const { mutate: createRequirement } = useMutation<
-    IRequirement,
-    AxiosError<ResponseErrors>,
-    IRequirement
-  >((requirement) => newRequirement(requirement), {
-    onError: (error) => {
-      toast.error(parseErrors(error));
-    },
-  });
+  const { mutate: createRequirement, isLoading: isCreateRequirementLoading } =
+    useMutation<IRequirement, AxiosError<ResponseErrors>, IRequirement>(
+      (requirement) => newRequirement(requirement),
+      {
+        onError: (error) => {
+          toast.error(parseErrors(error));
+        },
+      },
+    );
 
-  const { mutate: createSupportTableMutation } = useMutation<
+  const {
+    mutate: createSupportTableMutation,
+    isLoading: isCreateSupportTableLoading,
+  } = useMutation<
     ISupportTable,
     AxiosError<ResponseErrors>,
-    { body: IPostSupportTable; file: string }
+    { body: IPostSupportTable; file: string; fileName: string }
   >((supportTable) => postSupportTable(supportTable.body), {
     onSuccess: (res, supportTable) => {
       createRequirement({
-        typology: res.id,
+        support_table: res.id,
         validity: res.validity,
         file: supportTable.file,
+        file_name: supportTable.fileName,
       });
 
       setLicenseTypes([...licenseTypes, res]);
@@ -103,27 +112,42 @@ const LicenseType = () => {
     },
   });
 
-  const { mutate: updateRequirement } = useMutation<
-    IRequirement,
-    AxiosError<ResponseErrors>,
-    { body: IRequirement; id: string; file: string }
-  >((requirement) => putRequirement(requirement.id, requirement.body), {
-    onError: (error) => {
-      toast.error(parseErrors(error));
-    },
-  });
+  const { mutate: updateRequirement, isLoading: isUpdateRequirementLoading } =
+    useMutation<
+      IRequirement,
+      AxiosError<ResponseErrors>,
+      { body: Partial<IRequirement>; id: string; file: string }
+    >((requirement) => putRequirement(requirement.id, requirement.body), {
+      onError: (error) => {
+        toast.error(parseErrors(error));
+      },
+    });
 
-  const { mutate: getRequirementByTypologyId } = useMutation<
-    IRequirement,
-    AxiosError<ResponseErrors>,
-    string
-  >((typologyId) => getRequirementById(typologyId), {
-    onError: (error) => {
-      toast.error(parseErrors(error));
+  const {
+    mutate: getRequirementByTypologyId,
+    isLoading: isGetRequirementLoading,
+  } = useMutation<IPaginate<IRequirement>, AxiosError<ResponseErrors>, string>(
+    (typologyId) =>
+      getAllRequirements({ offset: 0, limit: 999, support_table: typologyId }),
+    {
+      onSuccess: async (res) => {
+        const base64ToFile = await dataUrlToFile(
+          res.results[0].file,
+          res.results[0].file_name,
+        );
+        console.log(base64ToFile);
+        setFile(base64ToFile);
+      },
+      onError: (error) => {
+        toast.error(parseErrors(error));
+      },
     },
-  });
+  );
 
-  const { mutate: updateLicenseTypeMutation } = useMutation<
+  const {
+    mutate: updateLicenseTypeMutation,
+    isLoading: isUpdateLicenseLoading,
+  } = useMutation<
     ISupportTable,
     AxiosError<ResponseErrors>,
     { supportTable: Partial<IPostSupportTable>; id: string; file: string }
@@ -131,7 +155,6 @@ const LicenseType = () => {
     onSuccess: (res, supportTable) => {
       updateRequirement({
         body: {
-          typology: res.id,
           validity: res.validity,
           file: supportTable.file,
         },
@@ -156,6 +179,7 @@ const LicenseType = () => {
         code: selectedLicenseType?.code,
       },
       file: fileBase64 as string,
+      fileName: file?.name || '',
     });
   };
 
@@ -215,6 +239,12 @@ const LicenseType = () => {
 
   return (
     <Div mt="1rem" minHeight="90vh" overflowY="hidden">
+      {(isGetRequirementLoading ||
+        isCreateRequirementLoading ||
+        isCreateSupportTableLoading ||
+        isUpdateRequirementLoading ||
+        isUpdateLicenseLoading ||
+        isLicenseTypeListLoading) && <LoadingModal />}
       <Modal
         show={!!showModal}
         width="600px"
@@ -619,6 +649,7 @@ const LicenseType = () => {
                     }}
                     onClick={() => {
                       setSelectedLicenseType(licenseType);
+                      getRequirementByTypologyId(licenseType.id!);
                       setShowModal(true);
                     }}
                   >
