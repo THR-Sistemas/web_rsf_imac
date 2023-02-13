@@ -30,6 +30,7 @@ import {
   ILegalRepresentativeDocument,
 } from 'types/LegalRepresentative';
 import { LoadingModal } from 'components/LoadingModal';
+import { removeEmptyValuesFromObject } from 'utils/object';
 
 const RegisterPropertyForm = () => {
   const { state } = useLocation();
@@ -123,9 +124,9 @@ const RegisterPropertyForm = () => {
   };
 
   function FormatStringDate(date: string) {
-    var day = date.split('/')[0];
-    var month = date.split('/')[1];
-    var year = date.split('/')[2];
+    var day = date?.split('/')[0];
+    var month = date?.split('/')[1];
+    var year = date?.split('/')[2];
 
     return year + '-' + ('0' + month).slice(-2) + '-' + ('0' + day).slice(-2);
   }
@@ -170,11 +171,13 @@ const RegisterPropertyForm = () => {
     );
 
     const holderFiles = await Promise.all(
-      holderData.files.map(async (file: any) => {
+      holderData?.files?.map(async (file: any) => {
         const fileBase64 = await toBase64(file.file);
         return { name: file.file.name, file: fileBase64 };
       }),
-    );
+    ).catch((error) => {
+      console.log(error);
+    });
 
     const property = {
       type: propertyData.type.id,
@@ -192,30 +195,32 @@ const RegisterPropertyForm = () => {
       city: propertyData.city,
       owners,
 
-      holder: {
-        application_type: holderData.application_type.label,
-        name: holderData.name,
-        document_number: holderData.cpfCnpj.replace(/\D/g, ''),
-        identity_document: holderData.identity_document,
+      holder: holderData && {
+        application_type: holderData?.application_type?.label,
+        name: holderData?.name,
+        document_number: holderData?.cpfCnpj.replace(/\D/g, ''),
+        identity_document: holderData?.identity_document,
         ssp: 'string',
-        email: holderData.email,
-        birth_date: FormatStringDate(holderData.birth_date),
-        mobile_number: holderData.mobile_number.replace(/\D/g, ''),
+        email: holderData?.email,
+        birth_date: FormatStringDate(holderData?.birth_date),
+        mobile_number: holderData?.mobile_number.replace(/\D/g, ''),
         nationality: 'BR',
-        marital_status: holderData.marital_status.id,
-        nativity: holderData.nativity,
-        address_type: holderData.address_type.label,
-        postal_code: holderData.postal_code.replace(/\D/g, ''),
-        address: holderData.address,
-        number: holderData.number,
-        neighborhood: holderData.neighborhood,
-        complement: holderData.complement || 'Sem complemento',
-        state: holderData.state,
-        city: holderData.city,
+        marital_status: holderData?.marital_status?.id,
+        nativity: holderData?.nativity,
+        address_type: holderData?.address_type?.label,
+        postal_code: holderData?.postal_code.replace(/\D/g, ''),
+        address: holderData?.address,
+        number: holderData?.number,
+        neighborhood: holderData?.neighborhood,
+        complement: holderData?.complement || 'Sem complemento',
+        state: holderData?.state,
+        city: holderData?.city,
         owner_documents: holderFiles,
       },
       // holder: owners[0],
     };
+
+    removeEmptyValuesFromObject(property);
 
     await createPropertyMutationAsync(property, {
       onSuccess: (res) => {

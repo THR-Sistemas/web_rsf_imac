@@ -12,6 +12,7 @@ import Text from 'components/styled/Texts/Text';
 import { postProperties } from 'services/http/properties';
 import { postOwner } from 'services/http/owner';
 import { postLegalRepresentative } from 'services/http/legalRepresentative';
+import { removeEmptyValuesFromObject } from 'utils/object';
 
 interface Props {
   currentPage: IpageCustom;
@@ -21,7 +22,7 @@ interface Props {
 }
 
 const Footer = ({ currentPage, pages, pageReducer, onSubmit }: Props) => {
-  const { trigger, clearErrors, getValues } = useFormContext();
+  const { trigger, clearErrors, getValues, setValue, reset } = useFormContext();
   const navigate = useNavigate();
 
   const canSubmitForm = (
@@ -44,6 +45,19 @@ const Footer = ({ currentPage, pages, pageReducer, onSubmit }: Props) => {
   };
 
   const movePage = async (action: PageActionEnum): Promise<void> => {
+    const currentPageName = currentPage?.validationsSchema?._nodes?.[0];
+
+    if (currentPageName === 'holderData') {
+      removeEmptyValuesFromObject(getValues(currentPageName));
+
+      if (
+        typeof getValues(currentPageName) === 'object' &&
+        !Object?.values?.(getValues(currentPageName) || {}).length
+      ) {
+        setValue(currentPageName, null);
+      }
+    }
+
     if (action === PageActionEnum.PREVIOUS_PAGE) {
       clearErrors();
       pageReducer({ type: action, payload: pages });
