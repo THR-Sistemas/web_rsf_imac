@@ -2,7 +2,7 @@ import DefaultButton from 'components/styled/Buttons/DefaultButton';
 import { FormProvider, useForm } from 'react-hook-form';
 import Div from 'components/styled/Containers/Div';
 import Grid from 'components/styled/Containers/Grid';
-import Text from 'components/styled/Texts/Text';
+// import Text from 'components/styled/Texts/Text';
 import * as yup from 'yup';
 import { yupResolver } from '@hookform/resolvers/yup';
 import Flex from 'components/styled/Containers/Flex';
@@ -91,10 +91,15 @@ const UserForm = ({ userData, onSubmit }: Props) => {
         <Grid
           gridTemplateColumns="repeat(3, 1fr)"
           gridTemplateRows={{
-            xxsm: 'repeat(7, 1fr)',
-            xsm: 'repeat(7, 1fr)',
-            md: 'repeat(4, 1fr)',
+            xxsm: 'repeat(7, 5rem)',
+            xsm: 'repeat(7, 5rem)',
+            md: 'repeat(3, 5rem)',
           }}
+          // gridTemplateRows={{
+          //   xxsm: 'repeat(7, 1fr)',
+          //   xsm: 'repeat(7, 1fr)',
+          //   md: 'repeat(3, 1fr)',
+          // }}
           gridColumnGap="0.5rem"
           mt="1.5rem"
         >
@@ -202,7 +207,7 @@ const UserForm = ({ userData, onSubmit }: Props) => {
               errorStyles={{ fontWeight: '400' }}
             />
           </Div>
-          <Div
+          {/* <Div
             as="label"
             mt="1rem"
             gridColumn={{
@@ -237,7 +242,7 @@ const UserForm = ({ userData, onSubmit }: Props) => {
             <Text fontWeight="700" color="green-primary-400">
               Alterar Senha
             </Text>
-          </Div>
+          </Div> */}
         </Grid>
         <Flex
           justifyContent={{
