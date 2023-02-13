@@ -1,17 +1,11 @@
-/* eslint-disable @typescript-eslint/no-unused-vars */
-import React, { useState } from 'react';
+import React from 'react';
 import { useFormContext } from 'react-hook-form';
-import { useNavigate } from 'react-router-dom';
 
 import { IPageAction, IpageCustom, PageActionEnum } from 'reducers/page';
-import Modal from 'components/Modal';
 import DefaultButton from 'components/styled/Buttons/DefaultButton';
 import Flex from 'components/styled/Containers/Flex';
 import Img from 'components/styled/Images/Img';
 import Text from 'components/styled/Texts/Text';
-import { postProperties } from 'services/http/properties';
-import { postOwner } from 'services/http/owner';
-import { postLegalRepresentative } from 'services/http/legalRepresentative';
 import { removeEmptyValuesFromObject } from 'utils/object';
 
 interface Props {
@@ -22,8 +16,7 @@ interface Props {
 }
 
 const Footer = ({ currentPage, pages, pageReducer, onSubmit }: Props) => {
-  const { trigger, clearErrors, getValues, setValue, reset } = useFormContext();
-  const navigate = useNavigate();
+  const { trigger, clearErrors, getValues, setValue } = useFormContext();
 
   const canSubmitForm = (
     action: PageActionEnum,

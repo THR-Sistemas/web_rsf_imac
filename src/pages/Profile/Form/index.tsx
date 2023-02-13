@@ -22,7 +22,7 @@ export interface UserData {
   birth_date: string;
   mobile_number: string;
   email: string;
-  password: string;
+  // password: string;
 }
 
 interface Props {
@@ -48,7 +48,7 @@ const UserForm = ({ userData, onSubmit }: Props) => {
       .string()
       .email('Digite um Email válido')
       .required('Campo obrigatório.'),
-    password: yup.string().required('Campo obrigatório.'),
+    // password: yup.string().required('Campo obrigatório.'),
   });
 
   const methods = useForm<UserData>({
