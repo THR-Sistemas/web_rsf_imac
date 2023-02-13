@@ -197,9 +197,9 @@
 
 .aviso {
   position: absolute;
-  width: 30%;
-  height: 20%;
-  top: 71%;
+  width: 100%;
+  height: auto;
+  bottom: -140px;
   font-family: 'Montserrat';
   font-style: normal;
   font-weight: 500;
