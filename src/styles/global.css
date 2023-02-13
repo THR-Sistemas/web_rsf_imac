@@ -9,7 +9,8 @@
 :root {
   --navbar-height: 65px;
   --sidebar-width: 70px;
-  --filter-dark-primary-600: brightness(0) saturate(100%) invert(38%) sepia(2%) saturate(5553%) hue-rotate(177deg) brightness(89%) contrast(77%);
+  --filter-dark-primary-600: brightness(0) saturate(100%) invert(38%) sepia(2%)
+    saturate(5553%) hue-rotate(177deg) brightness(89%) contrast(77%);
 }
 
 body {
@@ -116,14 +117,22 @@ code {
 
 .home_card__hover_green:hover {
   background-color: #019544;
+  z-index: 1000;
 }
 
 .home_card__hover_blue:hover {
   background-color: #2791f3;
+  z-index: 1000;
 }
 
 .home_card__hover_yellow:hover {
   background-color: #fdbf0f;
+  z-index: 1000;
+}
+
+.home_card__hover_light_green:hover {
+  background-color: #8cbe29;
+  z-index: 1000;
 }
 
 .home_card__transition path {

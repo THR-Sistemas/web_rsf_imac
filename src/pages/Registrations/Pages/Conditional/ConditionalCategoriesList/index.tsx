@@ -34,6 +34,8 @@ import { Controller, useForm } from 'react-hook-form';
 import { ISelectOption } from 'types/Select';
 import Select from 'react-select';
 import { ConditionalCategoryOrderingOptions } from 'utils/selectOptions';
+import Footer from 'components/Tables/DataTable/Footer';
+import { Pagination } from 'components/Tables/DataTable/types';
 
 export interface IConditionalQueryForm {
   offset?: number;
@@ -45,6 +47,7 @@ export interface IConditionalQueryForm {
 
 const ConditionalCategories = () => {
   const navigate = useNavigate();
+  const maxRowNumber = 10;
   const [conditional, setConditional] = useState<IConditionalBody>();
 
   const [showModal, setShowModal] = useState<boolean>(false);
@@ -53,9 +56,11 @@ const ConditionalCategories = () => {
   const [isActive, setIsActive] = useState<boolean>(false);
 
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  const [query, setQuery] = useState<IConditionalCategoriesQuery>({
-    limit: 9999,
-    offset: 0,
+  const [query, setQuery] = useState<IConditionalCategoriesQuery>();
+
+  const [pages, setPages] = useState<Pagination>({
+    currentPage: 1,
+    totalPages: 1,
   });
 
   const {
@@ -93,9 +98,20 @@ const ConditionalCategories = () => {
     AxiosError<ResponseErrors>,
     IPaginate<ICategory>
   >(
-    ['getConditionalCategoriesList', query],
-    () => getConditionalCategories({ ...query }),
+    ['getConditionalCategoriesList', pages, query],
+    () =>
+      getConditionalCategories({
+        limit: maxRowNumber,
+        offset: (pages.currentPage - 1) * maxRowNumber,
+        ...query,
+      }),
     {
+      onSuccess: (res) => {
+        setPages({
+          currentPage: pages.currentPage,
+          totalPages: Math.ceil(res?.count / maxRowNumber),
+        });
+      },
       onError: (error) => toast.error(error.message),
       refetchOnMount: 'always',
     },
@@ -241,7 +257,11 @@ const ConditionalCategories = () => {
           <Text
             as="h1"
             textAlign="center"
-            fontSize="28px"
+            fontSize={{
+              xxsm: '1.5rem',
+              xsm: '1.5rem',
+              md: '1.75rem',
+            }}
             fontWeight="700"
             lineHeight="34px"
             color="green-primary-700"
@@ -467,7 +487,15 @@ const ConditionalCategories = () => {
               pb="0.5rem"
               borderBottom="1px solid #353D49"
             >
-              <Div as="tr" display="inline-flex" mb="1rem">
+              <Flex
+                as="tr"
+                flexDirection={{
+                  xxsm: 'column',
+                  xsm: 'column',
+                  md: 'row',
+                }}
+                mb="1rem"
+              >
                 <Div as="td" mr="0.25rem">
                   <Link
                     to="/registrations"
@@ -492,7 +520,7 @@ const ConditionalCategories = () => {
                 <Div as="td" ml="0.25rem">
                   <Text fontWeight="700">Categoria de Condicionantes</Text>
                 </Div>
-              </Div>
+              </Flex>
 
               <GridNone as="tr" gridTemplateColumns="repeat(3, 1fr)">
                 <Div as="th" justifySelf="start">
@@ -641,6 +669,7 @@ const ConditionalCategories = () => {
               </Text>
             </Div>
           </Flex>
+          <Footer pagination={pages} setPagination={setPages} />
         </Flex>
 
         <Div

@@ -10,6 +10,7 @@ import { IPaginate } from 'types/Pagination';
 
 export interface IConditionalQuery {
   code?: number;
+  active?: boolean;
   offset?: number;
   limit?: number;
   category?: string;
@@ -86,6 +87,20 @@ export const updateConditionalCategory = async (
   return response.data;
 };
 
+export const patchConditional = async (
+  id: string,
+  dataToChangeBody: Partial<IConditional>,
+) => {
+  const conditionalApi = getAxios();
+
+  const response = await conditionalApi.patch<Partial<IConditional>>(
+    ENDPOINTS.conditionalById(id),
+    dataToChangeBody,
+  );
+
+  return response.data;
+};
+
 export const deleteConditional = async (id: string) => {
   const ownerApi = getAxios();
 
@@ -110,6 +125,16 @@ export const getConditionalById = async (id: string) => {
 
   const response = await conditionalApi.get<IConditional>(
     ENDPOINTS.conditionalById(id),
+  );
+
+  return response.data;
+};
+
+export const getCategoryById = async (id: string) => {
+  const conditionalApi = getAxios();
+
+  const response = await conditionalApi.get<ICategory>(
+    ENDPOINTS.conditionalCategoriesById(id),
   );
 
   return response.data;

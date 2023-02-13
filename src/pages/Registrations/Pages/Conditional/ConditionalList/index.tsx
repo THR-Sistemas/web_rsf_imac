@@ -13,11 +13,16 @@ import { useMutation, useQuery } from '@tanstack/react-query';
 import { parseErrors, ResponseErrors } from 'utils/parseErrors';
 import GridNone from 'components/styled/Containers/GridNone';
 import {
-  deleteConditional,
+  getCategoryById,
   getConditional,
   IConditionalQuery,
+  patchConditional,
 } from 'services/http/conditional';
-import { ConditionalOrderingType, IConditional } from 'types/Conditional';
+import {
+  ConditionalOrderingType,
+  ICategory,
+  IConditional,
+} from 'types/Conditional';
 import { IPaginate } from 'types/Pagination';
 import { LoadingModal } from 'components/LoadingModal';
 import Swal from 'sweetalert2';
@@ -28,6 +33,8 @@ import Select from 'react-select';
 import { Controller, useForm } from 'react-hook-form';
 import { ISelectOption } from 'types/Select';
 import { ConditionalOrderingOptions } from 'utils/selectOptions';
+import Footer from 'components/Tables/DataTable/Footer';
+import { Pagination } from 'components/Tables/DataTable/types';
 
 interface IQueryForm {
   code?: number;
@@ -45,12 +52,15 @@ const Conditional = () => {
   const navigate = useNavigate();
   const { id } = useParams();
   const MySwal = withReactContent(Swal);
+  const maxRowNumber = 10;
 
   const [showModal, setShowModal] = useState<boolean>(false);
 
-  const [query, setQuery] = useState<IConditionalQuery>({
-    limit: 9999,
-    offset: 0,
+  const [query, setQuery] = useState<IConditionalQuery>();
+
+  const [pages, setPages] = useState<Pagination>({
+    currentPage: 1,
+    totalPages: 1,
   });
 
   const {
@@ -61,14 +71,26 @@ const Conditional = () => {
   } = useForm<IQueryForm>();
 
   const handleFilter = (data: IQueryForm) => {
+    const onlyNumbersCode = String(data.code).toLowerCase().replace('c', '0');
+
     setQuery({
       ...query,
       ...data,
       type: data?.type?.value,
       ordering: data?.ordering?.value,
+      code: +onlyNumbersCode,
     });
     setShowModal(false);
   };
+
+  const { data: categoryData } = useQuery<
+    ICategory,
+    AxiosError<ResponseErrors>,
+    ICategory
+  >(['getConditionalById', id], () => getCategoryById(id!), {
+    onError: (error) => toast.error(parseErrors(error)),
+    refetchOnMount: 'always',
+  });
 
   const {
     data,
@@ -78,16 +100,35 @@ const Conditional = () => {
     IPaginate<IConditional>,
     AxiosError<ResponseErrors>,
     IPaginate<IConditional>
-  >(['getConditionalList', query], () => getConditional({ ...query }), {
-    onError: (error) => toast.error(error.message),
-    refetchOnMount: 'always',
-  });
+  >(
+    ['getConditionalList', pages, query],
+    () =>
+      getConditional({
+        limit: maxRowNumber,
+        offset: (pages.currentPage - 1) * maxRowNumber,
+        ...query,
+        category: id,
+        active: true,
+      }),
+    {
+      onSuccess: (res) => {
+        setPages({
+          currentPage: pages.currentPage,
+          totalPages: Math.ceil(res?.count / maxRowNumber),
+        });
+      },
+      onError: (error) => toast.error(error.message),
+      refetchOnMount: 'always',
+    },
+  );
+
+  //SINCE THE CONDITIONAL SHOULD'NT BE DELETED THE CODE IS CHANGING IT'S STATUS TO INACTIVE INSTEAD
 
   const {
     mutate: deleteConditionalMutation,
     isLoading: isDeletingConditional,
   } = useMutation<{}, AxiosError<ResponseErrors>, string>(
-    (mutation) => deleteConditional(mutation),
+    (mutation) => patchConditional(mutation, { active: false }),
     {
       onSuccess: () => {
         refetch();
@@ -128,6 +169,7 @@ const Conditional = () => {
             border="none"
             borderRadius="100px"
             onClick={() => navigate('/registrations/conditional')}
+            cursor="pointer"
             style={{ alignSelf: 'start' }}
           >
             <Img src="/icons/arrow_left.svg" size="0.75rem" mr="0.25rem"></Img>
@@ -146,11 +188,10 @@ const Conditional = () => {
             <Text
               as="h1"
               textAlign="center"
-              fontSize={{ xxs: '1.5rem', sm: '1.75rem' }}
+              fontSize={{ xxsm: '1.5rem', sm: '1.75rem' }}
               fontWeight="700"
               lineHeight="34px"
               color="green-primary-700"
-              style={{ whiteSpace: 'nowrap' }}
             >
               Listagem Condicionantes
             </Text>
@@ -409,7 +450,15 @@ const Conditional = () => {
               pb="0.5rem"
               borderBottom="1px solid #353D49"
             >
-              <Div as="tr" display="inline-flex" mb="1rem">
+              <Flex
+                as="tr"
+                flexDirection={{
+                  xxsm: 'column',
+                  xsm: 'column',
+                  md: 'row',
+                }}
+                mb="1rem"
+              >
                 <Div as="td" mr="0.25rem">
                   <Link
                     to="/registrations"
@@ -431,10 +480,29 @@ const Conditional = () => {
                   />
                 </Div>
 
-                <Div as="td" ml="0.25rem">
+                <Div
+                  as="td"
+                  ml="0.25rem"
+                  mr="0.25rem"
+                  cursor="pointer"
+                  onClick={() => navigate('/registrations/conditional')}
+                >
                   <Text fontWeight="700">Listagem Condicionantes</Text>
                 </Div>
-              </Div>
+
+                <Div as="td">
+                  <Img
+                    src="/icons/chevron_left.svg"
+                    style={{
+                      transform: 'rotate(180deg)',
+                    }}
+                  />
+                </Div>
+
+                <Div as="td" ml="0.25rem">
+                  <Text fontWeight="700">{categoryData?.name}</Text>
+                </Div>
+              </Flex>
 
               <GridNone as="tr" gridTemplateColumns="1fr 3fr 1fr 1fr 1fr 1fr">
                 <Div as="th" paddingLeft="1.5rem" justifySelf="start">
@@ -466,11 +534,11 @@ const Conditional = () => {
               mt="0.5rem"
               className="scroll_table"
             >
-              {data?.results?.map((conditional, index) => {
+              {data?.results?.map((conditional) => {
                 return (
                   <Grid
-                    key={conditional?.title + index}
                     as="tr"
+                    key={Math.random()}
                     gridTemplateColumns={{
                       xxsm: '100%',
                       xsm: '100%',
@@ -569,15 +637,7 @@ const Conditional = () => {
                         {conditional?.type_name}
                       </Text>
                     </Div>
-                    <Div
-                      as="td"
-                      justifySelf={{
-                        xxsm: 'center',
-                        xsm: 'center',
-                        sm: 'center',
-                        md: 'start',
-                      }}
-                    >
+                    <Div as="td" justifySelf="center">
                       <Text
                         fontWeight="700"
                         fontSize={{
@@ -589,15 +649,7 @@ const Conditional = () => {
                         {conditional?.deadline}
                       </Text>
                     </Div>
-                    <Div
-                      as="td"
-                      justifySelf={{
-                        xxsm: 'center',
-                        xsm: 'center',
-                        sm: 'center',
-                        md: 'start',
-                      }}
-                    >
+                    <Div as="td" justifySelf="center">
                       <Text
                         fontWeight="700"
                         fontSize={{
@@ -680,6 +732,7 @@ const Conditional = () => {
               </Text>
             </Div>
           </Flex>
+          <Footer pagination={pages} setPagination={setPages} />
         </Flex>
 
         <Div

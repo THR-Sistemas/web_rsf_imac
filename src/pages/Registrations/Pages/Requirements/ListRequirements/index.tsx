@@ -5,237 +5,253 @@ import Grid from 'components/styled/Containers/Grid';
 import Img from 'components/styled/Images/Img';
 import Text from 'components/styled/Texts/Text';
 import { Link, useNavigate } from 'react-router-dom';
-import { SupportTableEnum } from 'utils/enums/supportTable.enum';
 import GridNone from 'components/styled/Containers/GridNone';
+import { useQuery } from '@tanstack/react-query';
+import { AxiosError } from 'axios';
+import { toast } from 'react-toastify';
+import { ResponseErrors, parseErrors } from 'utils/parseErrors';
+import DefaultButton from 'components/Buttons/DefaultButton';
+import { getAllRequirements } from 'services/http/requirement';
+import { IPaginate } from 'types/Pagination';
+import { IRequirement } from 'types/Requirement';
+import { LoadingModal } from 'components/LoadingModal';
 
 const ListRequirements = () => {
-  const documentTypes = [
-    {
-      id: SupportTableEnum.Processo,
-      type: SupportTableEnum.Processo,
-      name: 'Processo',
-      active: true,
-    },
-    {
-      id: SupportTableEnum.Proprietario,
-      type: SupportTableEnum.Proprietario,
-      name: 'Proprietário',
-      active: true,
-    },
-    {
-      id: SupportTableEnum.CAE,
-      type: SupportTableEnum.CAE,
-      name: 'CAE',
-      active: true,
-    },
-    {
-      id: SupportTableEnum.CAPR,
-      type: SupportTableEnum.CAPR,
-      name: 'CAPR',
-      active: true,
-    },
-    {
-      id: SupportTableEnum.Oficio,
-      type: SupportTableEnum.Oficio,
-      name: 'Oficio',
-      active: true,
-    },
-    {
-      id: SupportTableEnum.ParecerTecnico,
-      type: SupportTableEnum.ParecerTecnico,
-      name: 'Parecer Técnico',
-      active: true,
-    },
-    {
-      id: SupportTableEnum.Posse,
-      type: SupportTableEnum.Posse,
-      name: 'Posse',
-      active: true,
-    },
-  ];
-
   const navigate = useNavigate();
 
+  const { data, isLoading } = useQuery<
+    IPaginate<IRequirement>,
+    AxiosError<ResponseErrors>,
+    IPaginate<IRequirement>
+  >(
+    ['getAllRequirements'],
+    () => getAllRequirements({ limit: 999, offset: 0 }),
+    {
+      onError: (error) => toast.error(parseErrors(error)),
+      refetchOnMount: 'always',
+    },
+  );
+
   return (
-    <Div mt="1rem" minHeight="90vh" overflowY="hidden">
-      <Text
-        as="h1"
-        // mt={{
-        //   xsm: '1rem',
-        //   sm: '2rem',
-        //   '2xl': '3rem',
-        // }}
-        my="2rem"
-        mb="3rem"
-        textAlign="center"
-        fontSize="28px"
-        fontWeight="700"
-        lineHeight="34px"
-        color="green-primary-700"
-      >
-        Requerimentos
-      </Text>
+    <>
+      {isLoading && (
+        <>
+          <LoadingModal />
+        </>
+      )}
+      <Div mt="1rem" minHeight="90vh" overflowY="hidden">
+        <Text
+          as="h1"
+          my="2rem"
+          mb="3rem"
+          textAlign="center"
+          fontSize="28px"
+          fontWeight="700"
+          lineHeight="34px"
+          color="green-primary-700"
+        >
+          Requerimentos
+        </Text>
 
-      <Flex as="main" flexDirection="column" alignItems="center">
-        <Div as="table" width="80%">
-          <Div
-            as="thead"
-            display={{
-              // xxsm: 'none',
-              // xsm: 'none',
-              md: 'grid',
-            }}
-            pb="0.5rem"
-            borderBottom="1px solid #353D49"
-          >
-            <Div as="tr" display="inline-flex" mb="1rem">
-              <Div as="td" mr="0.25rem">
-                <Link
-                  to="/registrations"
-                  style={{
-                    textDecoration: 'none',
-                    color: '#909AAA',
-                    fontWeight: '700',
-                  }}
-                >
-                  Cadastros
-                </Link>
-              </Div>
-              <Div as="td">
-                <Img
-                  src="/icons/chevron_left.svg"
-                  style={{
-                    transform: 'rotate(180deg)',
-                  }}
-                />
-              </Div>
-              <Div as="td" ml="0.25rem">
-                <Text fontWeight="700">Requerimento</Text>
-              </Div>
+        <Flex as="main" flexDirection="column" alignItems="center" mb="2rem">
+          <Div as="table" width="80%">
+            <Div
+              as="thead"
+              display={{
+                // xxsm: 'none',
+                // xsm: 'none',
+                md: 'grid',
+              }}
+              pb="0.5rem"
+              borderBottom="1px solid #353D49"
+            >
+              <GridNone as="tr" gridTemplateColumns="repeat(2, 1fr)">
+                <Div as="th" justifySelf="start">
+                  Tipologia da licença
+                </Div>
+                <Div as="th" justifySelf="end" mr="1.5rem">
+                  Visualizar
+                </Div>
+              </GridNone>
             </Div>
-            <GridNone as="tr" gridTemplateColumns="repeat(2, 1fr)">
-              <Div as="th" justifySelf="start">
-                Tipologia da licença
-              </Div>
-              <Div as="th" justifySelf="end" mr="1.5rem">
-                Visualizar
-              </Div>
-            </GridNone>
-          </Div>
 
-          <Div
-            as="tbody"
-            display="block"
-            maxHeight="calc(100vh - 250px)"
-            overflow="auto"
-            mt="0.5rem"
-            className="scroll_table"
-          >
-            {documentTypes.map((documentType) => {
-              return (
-                <Grid
-                  key={documentType.id}
-                  as="tr"
-                  gridTemplateColumns={{
-                    xxsm: '100%',
-                    xsm: '100%',
-                    md: 'repeat(3, 1fr)',
-                  }}
-                  gridTemplateRows={{
-                    xxsm: 'repeat(3, 2rem)',
-                    xsm: 'repeat(3, 2rem)',
-                    md: '100%',
-                  }}
-                  alignItems="center"
-                  mb="1rem"
-                  px="1.5rem"
-                  py="0.3rem"
-                  gridRowGap={{
-                    xxsm: '0rem',
-                    xsm: '0rem',
-                    md: '0rem',
-                  }}
-                  maxHeight="10rem"
-                  bg="dark-primary-50"
-                  borderRadius="0.65rem"
-                  className="registrations_list__hover"
-                >
-                  <Div
-                    as="td"
-                    justifySelf={{
-                      xxsm: 'center',
-                      xsm: 'center',
-                      sm: 'center',
-                      md: 'start',
+            <Div
+              as="tbody"
+              display="block"
+              maxHeight="calc(100vh - 250px)"
+              overflow="auto"
+              mt="0.5rem"
+              className="scroll_table"
+            >
+              {data?.results?.map((licenseType) => {
+                return (
+                  <Grid
+                    key={licenseType.id}
+                    as="tr"
+                    gridTemplateColumns={{
+                      xxsm: '100%',
+                      xsm: '100%',
+                      md: 'repeat(3, 1fr)',
                     }}
-                  >
-                    <Text fontWeight="700" fontSize="1.2rem" textAlign="center">
-                      {documentType.name}
-                    </Text>
-                  </Div>
-                  <Div
-                    as="td"
-                    justifySelf={{
-                      xxsm: 'center',
-                      xsm: 'center',
-                      md: 'end',
+                    gridTemplateRows={{
+                      xxsm: 'repeat(3, fr)',
+                      xsm: 'repeat(3, fr)',
+                      md: '100%',
                     }}
+                    alignItems="center"
+                    mb="1rem"
+                    px="1.5rem"
+                    py="0.3rem"
+                    maxHeight="15rem"
+                    bg="dark-primary-50"
+                    borderRadius="0.65rem"
+                    className="registrations_list__hover"
                   >
-                    {/* <DefaultButton
-                      width="8rem"
-                      height="2rem"
-                      bg={
-                        documentType?.active
-                          ? 'blue-positive'
-                          : 'dark-primary-200'
-                      }
-                      border="0px"
-                      borderRadius="1rem"
-                      cursor="pointer"
+                    <Div
+                      as="td"
+                      justifySelf={{
+                        xxsm: 'center',
+                        xsm: 'center',
+                        sm: 'center',
+                        md: 'start',
+                      }}
+                    >
+                      <Text
+                        fontWeight="700"
+                        fontSize="1.2rem"
+                        textAlign="center"
+                      >
+                        {licenseType.name}
+                      </Text>
+                    </Div>
+                    <Div
+                      as="td"
+                      justifySelf={{
+                        xxsm: 'center',
+                        xsm: 'center',
+                        md: 'end',
+                      }}
+                    ></Div>
+                    <Div
+                      as="td"
+                      justifySelf={{
+                        xxsm: 'center',
+                        xsm: 'center',
+                        md: 'end',
+                      }}
                       onClick={() =>
-                        updateDocumentTypeStatus(documentType.id!, index)
+                        navigate(`/requirements/document/${licenseType.id}`)
                       }
                     >
-                      <Text color="white" fontSize="1.1rem">
-                        {documentType?.active ? 'Ativo' : 'Inativo'}
-                      </Text>
-                    </DefaultButton> */}
-                  </Div>
-                  <Div
-                    as="td"
-                    justifySelf={{
-                      xxsm: 'center',
-                      xsm: 'center',
-                      md: 'end',
+                      <Img src="/icons/search_icon.svg" cursor="pointer" />
+                    </Div>
+                  </Grid>
+                );
+              })}
+              {data?.results?.map((licenseType) => {
+                return (
+                  <Grid
+                    key={licenseType.id}
+                    as="tr"
+                    gridTemplateColumns={{
+                      xxsm: '100%',
+                      xsm: '100%',
+                      md: 'repeat(3, 1fr)',
                     }}
-                    onClick={() =>
-                      navigate(
-                        `/registrations/document-types/${documentType.id}`,
-                      )
-                    }
+                    gridTemplateRows={{
+                      xxsm: 'repeat(3, fr)',
+                      xsm: 'repeat(3, fr)',
+                      md: '100%',
+                    }}
+                    alignItems="center"
+                    mb="1rem"
+                    px="1.5rem"
+                    py="0.3rem"
+                    maxHeight="15rem"
+                    bg="dark-primary-50"
+                    borderRadius="0.65rem"
+                    className="registrations_list__hover"
                   >
-                    <Img src="/icons/search_icon.svg" cursor="pointer" />
-                  </Div>
-                </Grid>
-              );
-            })}
-          </Div>
-        </Div>
-      </Flex>
+                    <Div
+                      as="td"
+                      justifySelf={{
+                        xxsm: 'center',
+                        xsm: 'center',
+                        sm: 'center',
+                        md: 'start',
+                      }}
+                    >
+                      <Text
+                        fontWeight="700"
+                        fontSize="1.2rem"
+                        textAlign="center"
+                      >
+                        {licenseType.name}
+                      </Text>
+                    </Div>
+                    <Div
+                      as="td"
+                      justifySelf={{
+                        xxsm: 'center',
+                        xsm: 'center',
+                        md: 'end',
+                      }}
+                    ></Div>
+                    <Div
+                      as="td"
+                      justifySelf={{
+                        xxsm: 'center',
+                        xsm: 'center',
+                        md: 'end',
+                      }}
+                      onClick={() =>
+                        navigate(`/requirements/document/${licenseType.id}`)
+                      }
+                    >
+                      <Img src="/icons/search_icon.svg" cursor="pointer" />
+                    </Div>
+                  </Grid>
+                );
+              })}
+            </Div>
 
-      <Div
-        display={{
-          xxsm: 'none',
-          xsm: 'none',
-          md: 'block',
-        }}
-        position="absolute"
-        right="1.3rem"
-        bottom="1.3rem"
-      >
-        <Img src="/icons/brasil_icon.svg" />
+            <Flex justifyContent="center" alignItems="center">
+              <Flex my="2rem" justifySelf="center">
+                <Link to="/">
+                  <DefaultButton
+                    backgroundColor="dark-primary-200"
+                    type="submit"
+                    width={{
+                      xxsm: '10rem',
+                      xsm: '10rem',
+                      sm: '10rem',
+                      md: '12rem',
+                      lg: '15rem',
+                    }}
+                    name="cadastrarUsuario"
+                  >
+                    Voltar
+                  </DefaultButton>
+                </Link>
+              </Flex>
+            </Flex>
+          </Div>
+        </Flex>
+
+        <Div
+          display={{
+            xxsm: 'none',
+            xsm: 'none',
+            md: 'block',
+          }}
+          position="absolute"
+          right="1.3rem"
+          bottom="1.3rem"
+        >
+          <Img src="/icons/brasil_icon.svg" />
+        </Div>
       </Div>
-    </Div>
+    </>
   );
 };
 

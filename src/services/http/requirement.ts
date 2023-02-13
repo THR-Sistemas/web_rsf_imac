@@ -3,10 +3,15 @@ import { ENDPOINTS } from 'services/endpoints';
 import { IPaginate } from 'types/Pagination';
 import { IRequirement } from 'types/Requirement';
 
-export const getAllRequirements = async (query: IRequirement) => {
-  const usersApi = getAxios();
+export interface IGetAllRequirements {
+  limit?: number;
+  offset?: number;
+}
 
-  const response = await usersApi.get<IPaginate<IRequirement>>(
+export const getAllRequirements = async (query: IGetAllRequirements) => {
+  const requirementApi = getAxios();
+
+  const response = await requirementApi.get<IPaginate<IRequirement>>(
     ENDPOINTS.requirement,
     {
       params: { ...query },
@@ -17,9 +22,9 @@ export const getAllRequirements = async (query: IRequirement) => {
 };
 
 export const getRequirementById = async (id: string) => {
-  const usersApi = getAxios();
+  const requirementApi = getAxios();
 
-  const response = await usersApi.get<IRequirement>(
+  const response = await requirementApi.get<IRequirement>(
     ENDPOINTS.requirementById(id),
   );
 

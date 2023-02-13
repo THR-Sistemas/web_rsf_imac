@@ -52,9 +52,11 @@ const EditConditionals: React.FC = () => {
         icon: 'success',
         showConfirmButton: true,
         didClose: () => {
-          navigate(`/registrations/conditional/${res.id}`);
+          navigate(`/registrations/conditional/${res.category}`);
         },
       });
+
+      console.log(res);
     },
     onError: (error) => {
       toast.error(parseErrors(error));
