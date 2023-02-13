@@ -13,6 +13,7 @@ export interface IPostSupportTable {
   type: string;
   validity: number;
   active: boolean;
+  code?: string | null;
 }
 
 export const getSupportTable = async (queryParams: ISupportTableQuery) => {

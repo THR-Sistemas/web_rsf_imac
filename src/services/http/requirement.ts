@@ -6,6 +6,7 @@ import { IRequirement } from 'types/Requirement';
 export interface IGetAllRequirements {
   limit?: number;
   offset?: number;
+  support_table?: string;
 }
 
 export const getAllRequirements = async (query: IGetAllRequirements) => {
@@ -48,7 +49,7 @@ export const putRequirement = async (
 ) => {
   const requirementApi = getAxios();
 
-  const response = await requirementApi.put<Partial<IRequirement>>(
+  const response = await requirementApi.put<IRequirement>(
     ENDPOINTS.requirementById(id),
     requirement,
   );
