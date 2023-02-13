@@ -86,6 +86,7 @@ const ConditionalCategories = () => {
       active: getValues('active'),
       ordering: data?.ordering?.value,
     });
+    setPages({ ...pages, currentPage: 1 });
     setShowFilterModal(false);
   };
 

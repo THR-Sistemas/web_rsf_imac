@@ -80,6 +80,7 @@ const Conditional = () => {
       ordering: data?.ordering?.value,
       code: +onlyNumbersCode || null,
     });
+    setPages({ ...pages, currentPage: 1 });
     setShowModal(false);
   };
 
