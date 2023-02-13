@@ -9,7 +9,7 @@ import {
 import { IPaginate } from 'types/Pagination';
 
 export interface IConditionalQuery {
-  code?: number;
+  code?: number | null;
   active?: boolean;
   offset?: number;
   limit?: number;

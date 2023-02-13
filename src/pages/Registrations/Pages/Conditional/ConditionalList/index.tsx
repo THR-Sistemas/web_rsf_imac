@@ -78,7 +78,7 @@ const Conditional = () => {
       ...data,
       type: data?.type?.value,
       ordering: data?.ordering?.value,
-      code: +onlyNumbersCode,
+      code: +onlyNumbersCode || null,
     });
     setShowModal(false);
   };
