@@ -13,10 +13,10 @@ import { useMutation, useQuery } from '@tanstack/react-query';
 import { parseErrors, ResponseErrors } from 'utils/parseErrors';
 import GridNone from 'components/styled/Containers/GridNone';
 import {
-  deleteConditional,
   getCategoryById,
   getConditional,
   IConditionalQuery,
+  patchConditional,
 } from 'services/http/conditional';
 import {
   ConditionalOrderingType,
@@ -108,6 +108,7 @@ const Conditional = () => {
         offset: (pages.currentPage - 1) * maxRowNumber,
         ...query,
         category: id,
+        active: true,
       }),
     {
       onSuccess: (res) => {
@@ -121,11 +122,13 @@ const Conditional = () => {
     },
   );
 
+  //SINCE THE CONDITIONAL SHOULD'NT BE DELETED THE CODE IS CHANGING IT'S STATUS TO INACTIVE INSTEAD
+
   const {
     mutate: deleteConditionalMutation,
     isLoading: isDeletingConditional,
   } = useMutation<{}, AxiosError<ResponseErrors>, string>(
-    (mutation) => deleteConditional(mutation),
+    (mutation) => patchConditional(mutation, { active: false }),
     {
       onSuccess: () => {
         refetch();
@@ -166,6 +169,7 @@ const Conditional = () => {
             border="none"
             borderRadius="100px"
             onClick={() => navigate('/registrations/conditional')}
+            cursor="pointer"
             style={{ alignSelf: 'start' }}
           >
             <Img src="/icons/arrow_left.svg" size="0.75rem" mr="0.25rem"></Img>
