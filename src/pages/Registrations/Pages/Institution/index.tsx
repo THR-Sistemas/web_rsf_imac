@@ -671,7 +671,7 @@ const Institution = () => {
               <Div as="tr" display="inline-flex" mb="1rem">
                 <Div as="td" mr="0.25rem">
                   <Link
-                    to="/registrations"
+                    to="/registrations/register"
                     style={{
                       textDecoration: 'none',
                       color: '#909AAA',

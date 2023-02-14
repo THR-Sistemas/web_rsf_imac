@@ -1,543 +1,144 @@
 import React from 'react';
 import Div from 'components/styled/Containers/Div';
+import './style.css';
+import Img from 'components/styled/Images/Img';
 import Text from 'components/styled/Texts/Text';
 import Flex from 'components/styled/Containers/Flex';
-import Img from 'components/styled/Images/Img';
+import { Link } from 'react-router-dom';
 
-import './style.css';
-import { useNavigate } from 'react-router-dom';
-
-const Registrations = () => {
-  const navigate = useNavigate();
-
+const RegistrationsScreen = () => {
   return (
     <Div py="2rem" minHeight="90vh" overflowY="hidden">
       <Text
         as="h1"
-        // mt={{
-        //   xxsm: '1rem',
-        //   xsm: '1rem',
-        //   sm: '2rem',
-        //   md: '3rem',
-        //   '2xl': '6.5rem',
-        // }}
         my="2rem"
         mb="3rem"
         textAlign="center"
-        fontSize="28px"
+        fontSize={{
+          xxsm: '1.2rem',
+          xsm: '1.5rem',
+          md: '1.75rem',
+        }}
         fontWeight="700"
         lineHeight="34px"
         color="green-primary-700"
       >
-        Cadastros
+        Cadastros e Parametrizações
       </Text>
 
-      <Flex as="main" flexDirection="column" alignItems="center">
-        {/* <Flex
-          width={{
-            xxsm: '90%',
-            xsm: '90%',
-            md: '70%',
-          }}
-          height="3rem"
-          justifyContent="space-between"
-          alignItems="center"
-          mt={{
-            xxsm: '1rem',
-            xsm: '1.4rem',
-            md: '1rem',
-          }}
-          px="1.2rem"
-          py={{
-            xxsm: '0.3rem',
-            xsm: '0.3rem',
-            md: '0rem',
-          }}
-          bg="dark-primary-50"
-          borderRadius="0.5rem"
-          cursor="pointer"
-          className="registrations_list__hover"
-          onClick={() => navigate('/registrations/area')}
-        >
-          <Text
-            as="h6"
-            fontSize={{
-              xxsm: '0.75rem',
-              xsm: '1.1rem',
-              md: '1.25rem',
-            }}
-            fontWeight="700"
-            color="dark-primary-900"
-          >
-            Área (Divisão de Atendimento)
-          </Text>
-          <Img src="/icons/arrow_icon.svg" cursor="pointer" />
-        </Flex> */}
+      <Flex as="main" flexDirection="column" alignItems="center" py="2rem">
         <Flex
-          width={{
-            xxsm: '90%',
-            xsm: '90%',
-            md: '70%',
-          }}
-          height="3rem"
-          justifyContent="space-between"
+          justifyContent="center"
           alignItems="center"
-          mt={{
-            xsm: '1.4rem',
-            xxsm: '1rem',
-            md: '1rem',
+          flexDirection={{
+            xxsm: 'column',
+            xsm: 'column',
+            md: 'row',
           }}
-          px="1.2rem"
-          py={{
-            xxsm: '0.3rem',
-            xsm: '0.3rem',
-            md: '0rem',
-          }}
-          bg="dark-primary-50"
-          borderRadius="0.5rem"
-          cursor="pointer"
-          className="registrations_list__hover"
-          onClick={() => navigate('/registrations/position')}
+          style={{ columnGap: '5rem' }}
         >
-          <Text
-            as="h6"
-            fontSize={{
-              xxsm: '0.75rem',
-              xsm: '1.1rem',
-              md: '1.25rem',
+          <Link
+            to="/registrations/register"
+            style={{
+              textDecoration: 'none',
+              color: '#909AAA',
+              fontWeight: '700',
             }}
-            fontWeight="700"
-            color="dark-primary-900"
           >
-            Cargos
-          </Text>
-          <Img src="/icons/arrow_icon.svg" cursor="pointer" />
-        </Flex>
+            <Flex
+              className="registration_hover"
+              justifyContent="center"
+              alignItems="center"
+              flexDirection="column"
+              width={{
+                xxsm: '12rem',
+                xsm: '17rem',
+                md: '19rem',
+                lg: '25rem',
+              }}
+              height={{
+                xxsm: '12rem',
+                xsm: '18rem',
+                md: '19rem',
+                lg: '25rem',
+              }}
+              mb={{
+                xxsm: '2rem',
+                xsm: '2rem',
+                md: '0rem',
+              }}
+              backgroundColor="green-primary-800"
+              borderRadius="1.75rem"
+              cursor="pointer"
+            >
+              <Img src="/icons/white_registration_icon.svg" />
 
-        <Flex
-          width={{
-            xxsm: '90%',
-            xsm: '90%',
-            md: '70%',
-          }}
-          height="3rem"
-          justifyContent="space-between"
-          alignItems="center"
-          mt={{
-            xsm: '1.4rem',
-            xxsm: '1rem',
-            md: '1rem',
-          }}
-          px="1.2rem"
-          py={{
-            xxsm: '0.3rem',
-            xsm: '0.3rem',
-            md: '0rem',
-          }}
-          bg="dark-primary-50"
-          borderRadius="0.5rem"
-          cursor="pointer"
-          className="registrations_list__hover"
-          onClick={() => navigate('/registrations/conditional')}
-        >
-          <Text
-            as="h6"
-            fontSize={{
-              xxsm: '0.75rem',
-              xsm: '1.1rem',
-              md: '1.25rem',
-            }}
-            fontWeight="700"
-            color="dark-primary-900"
-          >
-            Condicionantes
-          </Text>
-          <Img src="/icons/arrow_icon.svg" cursor="pointer" />
-        </Flex>
+              <Text
+                fontSize={{
+                  xxsm: '0.9rem',
+                  xsm: '1rem',
+                  md: '1.5rem',
+                  lg: '2.2rem',
+                }}
+                fontWeight="400"
+                color="white"
+                mt="1rem"
+              >
+                CADASTROS
+              </Text>
+            </Flex>
+          </Link>
 
-        <Flex
-          width={{
-            xxsm: '90%',
-            xsm: '90%',
-            md: '70%',
-          }}
-          height="3rem"
-          justifyContent="space-between"
-          alignItems="center"
-          mt={{
-            xxsm: '1rem',
-            xsm: '1.4rem',
-            md: '1rem',
-          }}
-          px="1.2rem"
-          py={{
-            xxsm: '0.3rem',
-            xsm: '0.3rem',
-            md: '0rem',
-          }}
-          bg="dark-primary-50"
-          borderRadius="0.5rem"
-          cursor="pointer"
-          className="registrations_list__hover"
-          onClick={() => navigate('/registrations/document-types')}
-        >
-          <Text
-            as="h6"
-            fontSize={{
-              xxsm: '0.75rem',
-              xsm: '1.1rem',
-              md: '1.25rem',
+          <Link
+            to="/registrations/parameterizations"
+            style={{
+              textDecoration: 'none',
+              color: '#909AAA',
+              fontWeight: '700',
             }}
-            fontWeight="700"
-            color="dark-primary-900"
           >
-            Documentos
-          </Text>
-          <Img src="/icons/arrow_icon.svg" cursor="pointer" />
-        </Flex>
+            <Flex
+              className="parameterization_hover"
+              justifyContent="center"
+              alignItems="center"
+              flexDirection="column"
+              width={{
+                xxsm: '12rem',
+                xsm: '17rem',
+                md: '19rem',
+                lg: '25rem',
+              }}
+              height={{
+                xxsm: '12rem',
+                xsm: '18rem',
+                md: '19rem',
+                lg: '25rem',
+              }}
+              backgroundColor="#559ED7"
+              borderRadius="1.75rem"
+              cursor="pointer"
+            >
+              <Img src="/icons/white_parameterization_icon.svg" />
 
-        <Flex
-          width={{
-            xxsm: '90%',
-            xsm: '90%',
-            md: '70%',
-          }}
-          height="3rem"
-          justifyContent="space-between"
-          alignItems="center"
-          mt={{
-            xxsm: '1rem',
-            xsm: '1.4rem',
-            md: '1rem',
-          }}
-          px="1.2rem"
-          py={{
-            xxsm: '0.3rem',
-            xsm: '0.3rem',
-            md: '0rem',
-          }}
-          bg="dark-primary-50"
-          borderRadius="0.5rem"
-          cursor="pointer"
-          className="registrations_list__hover"
-          onClick={() => navigate('/registrations/divisions')}
-        >
-          <Text
-            as="h6"
-            fontSize={{
-              xxsm: '0.75rem',
-              xsm: '1.1rem',
-              md: '1.25rem',
-            }}
-            fontWeight="700"
-            color="dark-primary-900"
-          >
-            Enquadramento de Atividades
-          </Text>
-          <Img src="/icons/arrow_icon.svg" cursor="pointer" />
-        </Flex>
-
-        <Flex
-          width={{
-            xxsm: '90%',
-            xsm: '90%',
-            md: '70%',
-          }}
-          height="3rem"
-          justifyContent="space-between"
-          alignItems="center"
-          mt={{
-            xsm: '1.4rem',
-            xxsm: '1rem',
-            md: '1rem',
-          }}
-          px="1.2rem"
-          py={{
-            xxsm: '0.3rem',
-            xsm: '0.3rem',
-            md: '0rem',
-          }}
-          bg="dark-primary-50"
-          borderRadius="0.5rem"
-          cursor="pointer"
-          className="registrations_list__hover"
-          onClick={() => navigate('/registrations/role')}
-        >
-          <Text
-            as="h6"
-            fontSize={{
-              xxsm: '0.75rem',
-              xsm: '1.1rem',
-              md: '1.25rem',
-            }}
-            fontWeight="700"
-            color="dark-primary-900"
-          >
-            Funções
-          </Text>
-          <Img src="/icons/arrow_icon.svg" cursor="pointer" />
-        </Flex>
-
-        <Flex
-          width={{
-            xxsm: '90%',
-            xsm: '90%',
-            md: '70%',
-          }}
-          height="3rem"
-          justifyContent="space-between"
-          alignItems="center"
-          mt={{
-            xxsm: '1rem',
-            xsm: '1.4rem',
-            md: '1rem',
-          }}
-          px="1.2rem"
-          py={{
-            xxsm: '0.3rem',
-            xsm: '0.3rem',
-            md: '0rem',
-          }}
-          bg="dark-primary-50"
-          borderRadius="0.5rem"
-          cursor="pointer"
-          className="registrations_list__hover"
-          onClick={() => navigate('/registrations/institution')}
-        >
-          <Text
-            as="h6"
-            fontSize={{
-              xxsm: '0.75rem',
-              xsm: '1.1rem',
-              md: '1.25rem',
-            }}
-            fontWeight="700"
-            color="dark-primary-900"
-          >
-            Instituição
-          </Text>
-          <Img src="/icons/arrow_icon.svg" cursor="pointer" />
-        </Flex>
-
-        <Flex
-          width={{
-            xxsm: '90%',
-            xsm: '90%',
-            md: '70%',
-          }}
-          height="3rem"
-          justifyContent="space-between"
-          alignItems="center"
-          mt={{
-            xsm: '1.4rem',
-            xxsm: '1rem',
-            md: '1rem',
-          }}
-          px="1.2rem"
-          py={{
-            xxsm: '0.3rem',
-            xsm: '0.3rem',
-            md: '0rem',
-          }}
-          bg="dark-primary-50"
-          borderRadius="0.5rem"
-          cursor="pointer"
-          className="registrations_list__hover"
-          onClick={() => navigate('/registrations/organization-chart')}
-        >
-          <Text
-            as="h6"
-            fontSize={{
-              xxsm: '0.75rem',
-              xsm: '1.1rem',
-              md: '1.25rem',
-            }}
-            fontWeight="700"
-            color="dark-primary-900"
-          >
-            Organograma
-          </Text>
-          <Img src="/icons/arrow_icon.svg" cursor="pointer" />
-        </Flex>
-
-        <Flex
-          width={{
-            xxsm: '90%',
-            xsm: '90%',
-            md: '70%',
-          }}
-          height="3rem"
-          justifyContent="space-between"
-          alignItems="center"
-          mt={{
-            xxsm: '1rem',
-            xsm: '1.4rem',
-            md: '1rem',
-          }}
-          px="1.2rem"
-          py={{
-            xxsm: '0.3rem',
-            xsm: '0.3rem',
-            md: '0rem',
-          }}
-          bg="dark-primary-50"
-          borderRadius="0.5rem"
-          cursor="pointer"
-          className="registrations_list__hover"
-          onClick={() => navigate('/registrations/recommendation')}
-        >
-          <Text
-            as="h6"
-            fontSize={{
-              xxsm: '0.75rem',
-              xsm: '1.1rem',
-              md: '1.25rem',
-            }}
-            fontWeight="700"
-            color="dark-primary-900"
-          >
-            Recomendações
-          </Text>
-          <Img src="/icons/arrow_icon.svg" cursor="pointer" />
-        </Flex>
-
-        <Flex
-          width={{
-            xxsm: '90%',
-            xsm: '90%',
-            md: '70%',
-          }}
-          height="3rem"
-          justifyContent="space-between"
-          alignItems="center"
-          mt={{
-            xxsm: '1rem',
-            xsm: '1.4rem',
-            md: '1rem',
-          }}
-          px="1.2rem"
-          py={{
-            xxsm: '0.3rem',
-            xsm: '0.3rem',
-            md: '0rem',
-          }}
-          bg="dark-primary-50"
-          borderRadius="0.5rem"
-          cursor="pointer"
-          className="registrations_list__hover"
-          onClick={() => navigate('/registrations/license-type')}
-        >
-          <Text
-            as="h6"
-            fontSize={{
-              xxsm: '0.75rem',
-              xsm: '1.1rem',
-              md: '1.25rem',
-            }}
-            fontWeight="700"
-            color="dark-primary-900"
-          >
-            Tipologia da Licença
-          </Text>
-          <Img src="/icons/arrow_icon.svg" cursor="pointer" />
-        </Flex>
-
-        <Flex
-          width={{
-            xxsm: '90%',
-            xsm: '90%',
-            md: '70%',
-          }}
-          height="3rem"
-          justifyContent="space-between"
-          alignItems="center"
-          mt={{
-            xxsm: '1rem',
-            xsm: '1.4rem',
-            md: '1rem',
-          }}
-          px="1.2rem"
-          py={{
-            xxsm: '0.3rem',
-            xsm: '0.3rem',
-            md: '0rem',
-          }}
-          bg="dark-primary-50"
-          borderRadius="0.5rem"
-          cursor="pointer"
-          className="registrations_list__hover"
-          onClick={() => navigate('/registrations/applicant-type')}
-        >
-          <Text
-            as="h6"
-            fontSize={{
-              xxsm: '0.75rem',
-              xsm: '1.1rem',
-              md: '1.25rem',
-            }}
-            fontWeight="700"
-            color="dark-primary-900"
-          >
-            Tipos de Requerente
-          </Text>
-          <Img src="/icons/arrow_icon.svg" cursor="pointer" />
-        </Flex>
-        <Flex
-          width={{
-            xxsm: '90%',
-            xsm: '90%',
-            md: '70%',
-          }}
-          height="3rem"
-          justifyContent="space-between"
-          alignItems="center"
-          mt={{
-            xsm: '1.4rem',
-            xxsm: '1rem',
-            md: '1rem',
-          }}
-          px="1.2rem"
-          py={{
-            xxsm: '0.3rem',
-            xsm: '0.3rem',
-            md: '0rem',
-          }}
-          bg="dark-primary-50"
-          borderRadius="0.5rem"
-          cursor="pointer"
-          className="registrations_list__hover"
-          onClick={() => navigate('/UsuariosCadastrados')}
-        >
-          <Text
-            as="h6"
-            fontSize={{
-              xxsm: '0.75rem',
-              xsm: '1.1rem',
-              md: '1.25rem',
-            }}
-            fontWeight="700"
-            color="dark-primary-900"
-          >
-            Usuários
-          </Text>
-          <Img src="/icons/arrow_icon.svg" cursor="pointer" />
+              <Text
+                fontSize={{
+                  xxsm: '0.9rem',
+                  xsm: '1rem',
+                  md: '1.5rem',
+                  lg: '2.2rem',
+                }}
+                fontWeight="400"
+                color="white"
+                mt="1rem"
+              >
+                PARAMETRIZAÇÕES
+              </Text>
+            </Flex>
+          </Link>
         </Flex>
       </Flex>
-
-      <Div
-        display={{
-          xxsm: 'none',
-          xsm: 'none',
-          md: 'block',
-        }}
-        position="absolute"
-        right="1.3rem"
-        bottom="1.3rem"
-      >
-        <Img src="/icons/brasil_icon.svg" />
-      </Div>
     </Div>
   );
 };
 
-export default Registrations;
+export default RegistrationsScreen;
