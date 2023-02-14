@@ -718,6 +718,37 @@ const CadastrarUsuario = () => {
                       type="button"
                       // textAlign="left"
                       name="superUser"
+                      value="Administrador"
+                      fontSize={{ lg: '16px', xsm: '11px', xxsm: '11px' }}
+                      width="76.5%"
+                      height="85px"
+                      border="0"
+                      borderRadius="8px"
+                      onClick={() =>
+                        methods.setValue('permissions', {
+                          // ...permissions,
+                          superUser: !permissions?.superUser,
+                          clerk: false,
+                          user: false,
+                          technician: false,
+                        })
+                      }
+                    >
+                      Administrador
+                    </DefaultButton>
+                  </Label>
+                </Div>
+                <Div>
+                  <Label>
+                    <DefaultButton
+                      className={
+                        permissions?.superUser && !permissions?.clerk
+                          ? 'DivdetalhestPerfilSelected'
+                          : 'DivSelectPerfil'
+                      }
+                      type="button"
+                      // textAlign="left"
+                      name="superUser"
                       value="Atendente"
                       fontSize={{ lg: '16px', xsm: '11px', xxsm: '11px' }}
                       width="76.5%"
@@ -767,6 +798,38 @@ const CadastrarUsuario = () => {
                       }
                     >
                       Usuário
+                    </DefaultButton>
+                  </Label>
+                </Div>
+                <Div>
+                  <Label>
+                    <DefaultButton
+                      className={
+                        permissions?.clerk && !permissions?.superUser
+                          ? 'DivdetalhestPerfilSelected'
+                          : 'DivSelectPerfil'
+                      }
+                      type="button"
+                      // textAlign="left"
+                      name="clerk"
+                      value="Colaborador"
+                      fontSize={{ lg: '16px', xsm: '11px', xxsm: '11px' }}
+                      width="76.5%"
+                      height="85px"
+                      border="0"
+                      borderRadius="8px"
+                      box-sizing="border-box"
+                      onClick={() =>
+                        methods.setValue('permissions', {
+                          // ...permissions,
+                          clerk: !permissions?.clerk,
+                          user: false,
+                          superUser: false,
+                          technician: false,
+                        })
+                      }
+                    >
+                      Colaborador
                     </DefaultButton>
                   </Label>
                 </Div>
