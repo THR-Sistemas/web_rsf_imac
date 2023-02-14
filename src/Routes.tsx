@@ -19,7 +19,7 @@ import PropertyRegisterLicense from './pages/PropertyRegisterLicense';
 import PersonalLicenses from 'pages/PersonalLicenses';
 import Notifications from 'pages/Notifications';
 import ProtectedRoute from 'Routes/ProtectedRoute';
-import Registrations from 'pages/Registrations';
+import RegistrationsScreen from 'pages/Registrations';
 import Institution from 'pages/Registrations/Pages/Institution';
 import ApplicantType from 'pages/Registrations/Pages/ApplicantType';
 import Licenses from 'pages/Licenses';
@@ -46,6 +46,8 @@ import { ListRecommendations } from 'pages/Registrations/Pages/Recommendations/L
 import { ListRequirements } from 'pages/Registrations/Pages/Requirements/ListRequirements';
 import Requests from 'pages/Requests';
 import { RequirementDocument } from 'pages/Registrations/Pages/Requirements/RequirementDocument';
+import { Registrations } from 'components/Registrations/RegistrationBox';
+import { Parameterizations } from 'components/Registrations/ParameterizationsBox';
 
 function Routing() {
   return (
@@ -75,7 +77,11 @@ function Routing() {
           <Route path="/EditarUsuario/:id" element={<EditarUsuario />} />
           <Route path="/CadastrarUsuario" element={<CadastrarUsuario />} />
           <Route path="/registrations">
-            <Route path="" element={<Registrations />} />
+            <Route path="" element={<RegistrationsScreen />} />
+
+            <Route path="register" element={<Registrations />} />
+            <Route path="parameterizations" element={<Parameterizations />} />
+
             <Route path="area" element={<Area />} />
             <Route path="document-types" element={<DocumentTypes />} />
             <Route path="document-types/:id" element={<Documents />} />
