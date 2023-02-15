@@ -1,27 +1,531 @@
-import React from 'react';
-import Img from 'components/styled/Images/Img';
-import Flex from 'components/styled/Containers/Flex';
+/* eslint-disable @typescript-eslint/no-unused-vars */
+import DivCenter from '../../components/styled/Containers/CenterDiv';
+import Text from '../../components/styled/Texts/Text';
+import Flex from '../../components/styled/Containers/Flex';
+import Button from '../../components/Buttons/DefaultButton';
+import React, { useState } from 'react';
+import { AxiosError } from 'axios';
+import { Link } from 'react-router-dom';
+import { useQuery } from '@tanstack/react-query';
+import User from 'types/User';
+import { IPaginate } from 'types/Pagination';
+import { toast } from 'react-toastify';
+import { getAllUsers, IGetAllUsersQuery } from 'services/http/user';
+import { ResponseErrors, parseErrors } from 'utils/parseErrors';
+import { LoadingModal } from 'components/LoadingModal';
+import DataTableTaskCenter from 'components/Tables/DataTableTaskCenter';
+import { Pagination, TableHeader } from 'components/Tables/DataTable/types';
+import { useForm } from 'react-hook-form';
+import FormInput from 'components/Inputs/FormInput';
+import MaskedInput from 'components/Inputs/MaskedInput';
+import FormSelect from 'components/Selects/FormSelect';
+import Label from 'components/styled/Containers/Labels';
 import Div from 'components/styled/Containers/Div';
 
+interface ITableObject {
+  date: string;
+  text: string;
+}
+
+interface IUsersDataTable {
+  id: string;
+  name: string;
+  cpf: string;
+  institution?: string;
+  organizationalUnit: JSX.Element;
+  status: JSX.Element;
+  actions: JSX.Element;
+}
+
+interface IFilter {
+  dateSolic: string;
+  processNumber: string;
+  process: string;
+  orderingStatus: { id: string; label: string };
+  ordering: { id: string; label: string };
+}
+
 const TaskCenter = () => {
-  return (
-    <Flex
-      width="100%"
-      height="100%"
-      justifyContent="center"
-      alignItems="center"
-    >
-      <Div
-        height="40%"
-        width={{
-          md: '100%',
-          lg: '50%',
+  const [solicitations, setSolicitations] = useState<Array<IUsersDataTable>>(
+    [],
+  );
+  const [pages, setPages] = useState<Pagination>({
+    currentPage: 1,
+    totalPages: 1,
+  });
+  const maxRowNumber = 10;
+  const [query, setQuery] = useState<IGetAllUsersQuery>();
+  const [showModal, setShowModal] = useState<boolean>(false);
+
+  const methods = useForm<IFilter>();
+
+  const tableHeader: Array<TableHeader> = [
+    { label: 'N° Processo' },
+    { label: 'Processo' },
+    { label: 'Status' },
+    { label: 'Usuário Origem' },
+    { label: 'Despacho' },
+    { label: 'Data' },
+    { label: 'Tempo Processo' },
+    { label: 'Tempo Total' },
+    { label: 'Ações' },
+  ];
+
+  const processFormatted = (process: string) => {
+    return (
+      <Flex
+        alignItems="center"
+        justifyContent="flex-start"
+        width="100%"
+        height="2rem"
+        border="0px"
+        borderRadius="1rem"
+        my="2.5rem"
+      >
+        <Text fontWeight="400">{process}</Text>
+      </Flex>
+    );
+  };
+
+  const actions = (id: string) => {
+    return (
+      <Flex
+        width="100%"
+        height="100%"
+        alignItems="center"
+        justifyContent="center"
+        flexDirection="column"
+        // background="white"
+        style={{
+          rowGap: '1rem',
         }}
       >
-        <Img src="/gifs/under_construction.gif" height="100%" width="100%" />
-      </Div>
-    </Flex>
+        <Flex
+          width="100%"
+          alignItems="center"
+          justifyContent="center"
+          backgroundColor="blue-secondary-300"
+          color="white"
+          // onClick={() => }
+          cursor="pointer"
+          borderRadius="2rem"
+        >
+          <img
+            id="downloadIcon"
+            src="/icons/eye_icon_white.svg"
+            height="28rem"
+            alt="download"
+          />
+          <Text
+            fontSize="0.9rem"
+            fontWeight="600"
+            display={{
+              xxsm: 'none',
+              xsm: 'none',
+              md: 'none',
+              lg: 'block',
+            }}
+            ml="0.75rem"
+          >
+            Visualizar
+          </Text>
+        </Flex>
+
+        <Flex
+          width="100%"
+          alignItems="center"
+          justifyContent="center"
+          backgroundColor="green-check"
+          color="white"
+          // onClick={() => }
+          cursor="pointer"
+          borderRadius="2rem"
+        >
+          <img
+            id="downloadIcon"
+            src="/icons/dispatch_icon.svg"
+            height="28rem"
+            alt="download"
+          />
+          <Text
+            fontSize="0.9rem"
+            fontWeight="600"
+            display={{
+              xxsm: 'none',
+              xsm: 'none',
+              md: 'none',
+              lg: 'block',
+            }}
+            ml="0.5rem"
+          >
+            Despachar
+          </Text>
+        </Flex>
+      </Flex>
+    );
+  };
+
+  const { isLoading: areUsersLoading, isRefetching } = useQuery<
+    IPaginate<User>,
+    AxiosError<ResponseErrors>,
+    IPaginate<User>
+  >(
+    ['getAllUsers', pages, query],
+    () =>
+      getAllUsers({
+        limit: maxRowNumber,
+        offset: (pages.currentPage - 1) * maxRowNumber,
+        ...query,
+      }),
+    {
+      onSuccess: (res) => {
+        const dataForTable: Array<any> = [];
+
+        res?.results.forEach(() => {
+          const temp = {
+            id: 'testeID',
+            processNumber: 'LO-211/2022',
+            process: processFormatted(
+              'Município de Senador Guimard - Licença Operação para atividade de Serviços, Projeto Agrícola e Café.',
+            ),
+            status: 'Aguardando Análise Técnica',
+            userOrigin: 'Diego - Responsável Divisão de Geoprocessamento',
+            dispatch: 'Encaminhado para Análise de Geoprocessamento',
+            dateSolic: '00/00/0000',
+            timeProcess: '18 dias',
+            totalTime: '68 dias',
+            actions: actions,
+          };
+          dataForTable.push(temp);
+        });
+        setSolicitations(dataForTable);
+        setPages({
+          currentPage: pages.currentPage,
+          totalPages: Math.ceil(res?.count / maxRowNumber),
+        });
+      },
+      onError: (error) => toast.error(parseErrors(error)),
+      refetchOnMount: 'always',
+    },
+  );
+
+  const openModal = () => {
+    setTimeout(() => {
+      setShowModal((prev) => !prev);
+      methods.reset();
+    }, 100);
+  };
+
+  const handleFilter = () => {
+    setPages({
+      currentPage: 1,
+      totalPages: 0,
+    });
+
+    openModal();
+  };
+
+  return (
+    <>
+      {(areUsersLoading || isRefetching) && <LoadingModal />}
+      <DivCenter width="100%">
+        <Flex
+          width="100%"
+          my="1rem"
+          justifyContent="center"
+          alignContent="center"
+          flexDirection={{
+            xxsm: 'column',
+            xsm: 'column',
+            md: 'row',
+          }}
+          alignItems="center"
+        >
+          <Text
+            as="h1"
+            color="green-primary-700"
+            fontSize={{
+              xxsm: '1.2rem',
+              xsm: '1.5rem',
+              sm: '1.7rem',
+              lg: '2rem',
+            }}
+            textAlign="center"
+            mr={{
+              xxsm: '0rem',
+              xsm: '0rem',
+              md: '2rem',
+            }}
+          >
+            Central de Tarefas
+          </Text>
+          <Flex position="relative" alignItems="center" justifyContent="center">
+            <Flex
+              alignItems="center"
+              justifyContent="center"
+              cursor="pointer"
+              onClick={openModal}
+            >
+              <img
+                id="filterIcon"
+                src="/icons/filter.svg"
+                height="20px"
+                alt="filter"
+              />
+
+              <Text fontWeight="700" color="dark-primary-600">
+                Filtro
+              </Text>
+            </Flex>
+
+            {showModal ? (
+              <form
+                onSubmit={methods.handleSubmit(handleFilter)}
+                className="formFilter"
+              >
+                <Flex
+                  justifyContent="center"
+                  alignItems="center"
+                  width={{
+                    xxsm: '16rem',
+                    xsm: '19rem',
+                    md: '22rem',
+                    lg: '25rem',
+                  }}
+                  position="absolute"
+                  top="2rem"
+                  left={{
+                    xxsm: '-8rem',
+                    xsm: '-8rem',
+                    md: '-12rem',
+                    lg: '-10rem',
+                    xl: '0rem',
+                  }}
+                  background="#FFFFFF"
+                  borderRadius="0.5rem"
+                  className="shadow"
+                >
+                  <Div
+                    py="0.75rem"
+                    position="absolute"
+                    right="3%"
+                    top="0%"
+                    onClick={openModal}
+                    cursor="pointer"
+                  >
+                    <img src={'/icons/x.png'} height="10px" alt="close" />
+                  </Div>
+                  <Flex
+                    width="100%"
+                    height="100%"
+                    py="1rem"
+                    px="1rem"
+                    flexDirection="column"
+                    justifyContent="center"
+                  >
+                    <Label>
+                      <Text fontSize="0.9rem" fontWeight="600" color="#353D49">
+                        Data da solicitação:
+                      </Text>
+                      <FormInput
+                        type="text"
+                        width="100%"
+                        height="2.5rem"
+                        label={''}
+                        register={methods.register}
+                        validationName="dateSolic"
+                        errors={methods.formState.errors?.dateSolic}
+                        border="1px solid #9CDBAD"
+                      />
+                    </Label>
+                    <Label>
+                      <Text
+                        fontSize="0.9rem"
+                        fontWeight="600"
+                        color="#353D49"
+                        mt={{ xsm: '1.1rem', sm: '0', md: '0' }}
+                      >
+                        Número do processo:
+                      </Text>
+                      <FormInput
+                        type="text"
+                        width="100%"
+                        height="2.5rem"
+                        label=""
+                        register={methods.register}
+                        validationName="processNumber"
+                        errors={methods.formState.errors?.processNumber}
+                        border="1px solid #9CDBAD"
+                      />
+                    </Label>
+                    <Label>
+                      <Text fontSize="0.9rem" fontWeight="600" color="#353D49">
+                        Processo:
+                      </Text>
+                      <FormInput
+                        type="text"
+                        width="100%"
+                        height="2.5rem"
+                        label=""
+                        register={methods.register}
+                        validationName="process"
+                        errors={methods.formState.errors?.process}
+                        border="1px solid #9CDBAD"
+                      />
+                    </Label>
+
+                    <Label>
+                      <Text
+                        fontSize="0.9rem"
+                        fontWeight="600"
+                        color="#353D49"
+                        mt={{ xsm: '1.1rem', sm: '0', md: '0' }}
+                      >
+                        Status:
+                      </Text>
+                      <FormSelect
+                        label=""
+                        options={[
+                          { id: '', label: '' },
+                          { id: 'approval', label: 'Enviado para aprovação' },
+                          { id: 'Protocoled', label: 'Protocolado' },
+                          { id: 'adjustment', label: 'Solicitado ajuste' },
+                          { id: 'approved', label: 'Licença Aprovada' },
+                        ]}
+                        formContext={methods}
+                        validationName="orderingStatus"
+                        errors={methods.formState.errors?.ordering}
+                        inputStyles={{
+                          border: '1px solid #9CDBAD',
+                          height: '2.5rem',
+                        }}
+                        optionStyles={{
+                          border: '1px solid #9CDBAD',
+                        }}
+                      />
+                    </Label>
+
+                    <Label>
+                      <Text
+                        fontSize="0.9rem"
+                        fontWeight="600"
+                        color="#353D49"
+                        mt={{ xsm: '1.1rem', sm: '0', md: '0' }}
+                      >
+                        Ordenar por:
+                      </Text>
+                      <FormSelect
+                        label=""
+                        options={[
+                          { id: '', label: '' },
+                          { id: '-date_joined', label: 'Mais recente' },
+                          { id: 'dateSolic', label: 'Data da solicitação' },
+                          { id: 'processNumber', label: 'Número do processo' },
+                          {
+                            id: 'process',
+                            label: 'Processo',
+                          },
+                          {
+                            id: 'status',
+                            label: 'Status',
+                          },
+                        ]}
+                        defaultValue={
+                          showModal
+                            ? {
+                                id: '-date_joined',
+                                label: 'Mais recente',
+                              }
+                            : undefined
+                        }
+                        formContext={methods}
+                        validationName="ordering"
+                        errors={methods.formState.errors?.ordering}
+                        inputStyles={{
+                          border: '1px solid #9CDBAD',
+                          height: '2.5rem',
+                        }}
+                        optionStyles={{
+                          border: '1px solid #9CDBAD',
+                        }}
+                      />
+                    </Label>
+
+                    <Flex py="1rem" justifyContent="flex-end">
+                      {/* <DefaultButtonBlack
+                        type="button"
+                        width="6rem"
+                        onClick={() => methods.reset()}
+                      >
+                        Limpar
+                      </DefaultButtonBlack> */}
+                      <Button
+                        type="submit"
+                        backgroundColor="blue-positive"
+                        width="6rem"
+                      >
+                        Aceitar
+                      </Button>
+                    </Flex>
+                  </Flex>
+                </Flex>
+              </form>
+            ) : null}
+          </Flex>
+        </Flex>
+        <Flex
+          width="90%"
+          my="1rem"
+          justifyContent="center"
+          alignContent="center"
+          flexDirection={{
+            xxsm: 'column',
+            xsm: 'column',
+            md: 'row',
+          }}
+          alignItems="center"
+          marginBottom="-5px"
+        >
+          <DataTableTaskCenter
+            tableHeader={tableHeader}
+            tableData={solicitations}
+            columns={[
+              'processNumber',
+              'process',
+              'status',
+              'userOrigin',
+              'dispatch',
+              'dateSolic',
+              'timeProcess',
+              'totalTime',
+              'actions',
+            ]}
+            hasPagination={true}
+            pagination={pages}
+            setPagination={setPages}
+          ></DataTableTaskCenter>
+        </Flex>
+        <Flex marginTop="2rem">
+          <Link to="/">
+            <Button
+              backgroundColor="dark-primary-200"
+              type="submit"
+              width={{
+                xxsm: '10rem',
+                xsm: '10rem',
+                sm: '10rem',
+                md: '12rem',
+                lg: '15rem',
+              }}
+              name="cadastrarUsuario"
+            >
+              Voltar
+            </Button>
+          </Link>
+        </Flex>
+      </DivCenter>
+    </>
   );
 };
 
-export default TaskCenter;
+export { TaskCenter };
