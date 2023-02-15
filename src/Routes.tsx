@@ -45,9 +45,11 @@ import { EditRecommendation } from 'pages/Registrations/Pages/Recommendations/Ed
 import { ListRecommendations } from 'pages/Registrations/Pages/Recommendations/ListRecommendations';
 import { ListRequirements } from 'pages/Registrations/Pages/Requirements/ListRequirements';
 import Requests from 'pages/Requests';
+import Processes from 'pages/Process';
 import { RequirementDocument } from 'pages/Registrations/Pages/Requirements/RequirementDocument';
 import { Registrations } from 'components/Registrations/RegistrationBox';
 import { Parameterizations } from 'components/Registrations/ParameterizationsBox';
+import { Accordion } from 'components/Accordion';
 
 function Routing() {
   return (
@@ -142,6 +144,8 @@ function Routing() {
           />
           <Route path="/profile" element={<Profile />} />
           <Route path="/requests" element={<Requests />} />
+          <Route path="/processes" element={<Processes />} />
+          <Route path="/accordion" element={<Accordion />} />
         </Route>
       </Route>
     </Routes>
