@@ -19,6 +19,7 @@ interface Props {
   control: Control<any, any>;
   errors?: any;
   disabled?: boolean;
+  clearable?: boolean;
   labelStyles?: IStyledObject;
   inputStyles?: IStyledObject;
   selectStyles?: StylesConfig<any, false, GroupBase<any>>;
@@ -32,6 +33,7 @@ const FormReactSelect = ({
   control,
   label,
   disabled,
+  clearable,
   errors,
   labelStyles,
   errorStyles,
@@ -48,6 +50,7 @@ const FormReactSelect = ({
         render={({ field: { onChange, value } }) => (
           <Select
             isDisabled={disabled}
+            isClearable={clearable}
             options={options}
             onChange={onChange}
             value={value as any}
