@@ -203,22 +203,22 @@ const UsuariosCadastrados = () => {
     methods.setValue('birthDate', user.birth_date!);
     methods.setValue('email', user.email!);
     methods.setValue('name', user.name!);
-    methods.setValue(
-      'permissions',
-      user?.is_superuser
-        ? {
-            superUser: true,
-            clerk: false,
-            user: false,
-            technician: false,
-          }
-        : {
-            superUser: false,
-            clerk: true,
-            user: false,
-            technician: false,
-          },
-    );
+    // methods.setValue(
+    //   'permissions',
+    //   user?.is_superuser
+    //     ? {
+    //         superUser: true,
+    //         attendant: false,
+    //         staff: false,
+    //         collaborator: false,
+    //       }
+    //     : {
+    //         superUser: false,
+    //         attendant: true,
+    //         staff: false,
+    //         collaborator: false,
+    //       },
+    // );
     methods.setValue('rg', user.identity_document!);
 
     methods.setValue('registration', user.registration!);
@@ -769,7 +769,7 @@ const UsuariosCadastrados = () => {
                     <DefaultButton
                       disabled
                       className={
-                        permissions?.superUser && !permissions?.clerk
+                        permissions?.superUser && !permissions?.attendant
                           ? 'DivdetalhestPerfilSelected'
                           : 'DivSelectPerfil'
                       }
@@ -786,9 +786,9 @@ const UsuariosCadastrados = () => {
                         methods.setValue('permissions', {
                           // ...permissions,
                           superUser: !permissions?.superUser,
-                          clerk: false,
-                          user: false,
-                          technician: false,
+                          attendant: false,
+                          staff: false,
+                          collaborator: false,
                         })
                       }
                     >
@@ -801,13 +801,13 @@ const UsuariosCadastrados = () => {
                     <DefaultButton
                       disabled
                       className={
-                        permissions?.clerk && !permissions?.superUser
+                        permissions?.attendant && !permissions?.superUser
                           ? 'DivdetalhestPerfilSelected'
                           : 'DivSelectPerfil'
                       }
                       type="button"
                       // textAlign="left"
-                      name="clerk"
+                      name="attendant"
                       value="Usuário"
                       fontSize={{ lg: '16px', xsm: '11px', xxsm: '11px' }}
                       width="76.5%"
@@ -818,10 +818,10 @@ const UsuariosCadastrados = () => {
                       onClick={() =>
                         methods.setValue('permissions', {
                           // ...permissions,
-                          clerk: !permissions?.clerk,
-                          user: false,
                           superUser: false,
-                          technician: false,
+                          attendant: !permissions?.attendant,
+                          staff: false,
+                          collaborator: false,
                         })
                       }
                     >

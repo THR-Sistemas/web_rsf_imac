@@ -41,6 +41,8 @@ export interface IRegisterUser {
   isAdmin: boolean;
   is_active: boolean;
   is_staff: boolean;
+  is_collaborator: boolean;
+  is_attendant: boolean;
   is_superuser: boolean;
   token: string;
   photo?: string;

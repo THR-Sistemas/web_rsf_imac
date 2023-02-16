@@ -277,6 +277,9 @@ const CadastrarUsuario = () => {
       // firstPeriod: data.firstPeriod,
       // finalPeriod: data.finalPeriod,
       is_superuser: data.permissions.superUser,
+      is_attendant: data.permissions.attendant,
+      is_staff: data.permissions.staff,
+      is_collaborator: data.permissions.collaborator,
       is_active: data.is_active,
     };
 
@@ -316,6 +319,8 @@ const CadastrarUsuario = () => {
   );
 
   const permissions = methods.watch('permissions');
+  console.log(permissions);
+
   const checked = methods.watch('is_active');
 
   return (
@@ -711,7 +716,7 @@ const CadastrarUsuario = () => {
                   <Label>
                     <DefaultButton
                       className={
-                        permissions?.superUser && !permissions?.clerk
+                        permissions?.superUser
                           ? 'DivdetalhestPerfilSelected'
                           : 'DivSelectPerfil'
                       }
@@ -728,9 +733,9 @@ const CadastrarUsuario = () => {
                         methods.setValue('permissions', {
                           // ...permissions,
                           superUser: !permissions?.superUser,
-                          clerk: false,
-                          user: false,
-                          technician: false,
+                          attendant: false,
+                          staff: false,
+                          collaborator: false,
                         })
                       }
                     >
@@ -742,13 +747,13 @@ const CadastrarUsuario = () => {
                   <Label>
                     <DefaultButton
                       className={
-                        permissions?.superUser && !permissions?.clerk
+                        permissions?.attendant
                           ? 'DivdetalhestPerfilSelected'
                           : 'DivSelectPerfil'
                       }
                       type="button"
                       // textAlign="left"
-                      name="superUser"
+                      name="attendant"
                       value="Atendente"
                       fontSize={{ lg: '16px', xsm: '11px', xxsm: '11px' }}
                       width="76.5%"
@@ -758,10 +763,10 @@ const CadastrarUsuario = () => {
                       onClick={() =>
                         methods.setValue('permissions', {
                           // ...permissions,
-                          superUser: !permissions?.superUser,
-                          clerk: false,
-                          user: false,
-                          technician: false,
+                          superUser: false,
+                          attendant: !permissions?.attendant,
+                          staff: false,
+                          collaborator: false,
                         })
                       }
                     >
@@ -773,13 +778,13 @@ const CadastrarUsuario = () => {
                   <Label>
                     <DefaultButton
                       className={
-                        permissions?.clerk && !permissions?.superUser
+                        permissions?.staff
                           ? 'DivdetalhestPerfilSelected'
                           : 'DivSelectPerfil'
                       }
                       type="button"
                       // textAlign="left"
-                      name="clerk"
+                      name="staff"
                       value="Usuário"
                       fontSize={{ lg: '16px', xsm: '11px', xxsm: '11px' }}
                       width="76.5%"
@@ -790,10 +795,10 @@ const CadastrarUsuario = () => {
                       onClick={() =>
                         methods.setValue('permissions', {
                           // ...permissions,
-                          clerk: !permissions?.clerk,
-                          user: false,
                           superUser: false,
-                          technician: false,
+                          attendant: false,
+                          staff: !permissions?.staff,
+                          collaborator: false,
                         })
                       }
                     >
@@ -805,13 +810,13 @@ const CadastrarUsuario = () => {
                   <Label>
                     <DefaultButton
                       className={
-                        permissions?.clerk && !permissions?.superUser
+                        permissions?.collaborator
                           ? 'DivdetalhestPerfilSelected'
                           : 'DivSelectPerfil'
                       }
                       type="button"
                       // textAlign="left"
-                      name="clerk"
+                      name="collaborator"
                       value="Colaborador"
                       fontSize={{ lg: '16px', xsm: '11px', xxsm: '11px' }}
                       width="76.5%"
@@ -822,10 +827,10 @@ const CadastrarUsuario = () => {
                       onClick={() =>
                         methods.setValue('permissions', {
                           // ...permissions,
-                          clerk: !permissions?.clerk,
-                          user: false,
                           superUser: false,
-                          technician: false,
+                          attendant: false,
+                          staff: false,
+                          collaborator: !permissions?.collaborator,
                         })
                       }
                     >
