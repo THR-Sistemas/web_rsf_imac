@@ -462,14 +462,14 @@ const Conditional = () => {
               >
                 <Div as="td" mr="0.25rem">
                   <Link
-                    to="/registrations"
+                    to="/registrations/parameterizations"
                     style={{
                       textDecoration: 'none',
                       color: '#909AAA',
                       fontWeight: '700',
                     }}
                   >
-                    Cadastros
+                    Parametrizações
                   </Link>
                 </Div>
                 <Div as="td">

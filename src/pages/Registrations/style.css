@@ -6,3 +6,23 @@
   color: white;
   background-color: #afb7c2;
 }
+
+.registration_hover {
+  border-radius: 1.75rem;
+  transition: all 0.6s ease-in-out;
+}
+
+.registration_hover:hover {
+  background-color: #016425;
+  transform: scale(0.9);
+}
+
+.parameterization_hover {
+  border-radius: 1.75rem;
+  transition: all 0.6s ease-in-out;
+}
+
+.parameterization_hover:hover {
+  background-color: #2960a1;
+  transform: scale(0.9);
+}

@@ -252,16 +252,16 @@ const Documents = () => {
                 md: 'row',
               }}
             >
-              <Div as="td">
+              <Div as="td" mr="0.25rem">
                 <Link
-                  to="/registrations"
+                  to="/registrations/parameterizations"
                   style={{
                     textDecoration: 'none',
                     color: '#909AAA',
                     fontWeight: '700',
                   }}
                 >
-                  Cadastros
+                  Parametrizações
                 </Link>
               </Div>
               <Div as="td">
@@ -272,7 +272,7 @@ const Documents = () => {
                   }}
                 />
               </Div>
-              <Div as="td">
+              <Div as="td" mr="0.25rem" ml="0.25rem">
                 <Link
                   to="/registrations/document-types"
                   style={{
@@ -292,7 +292,7 @@ const Documents = () => {
                   }}
                 />
               </Div>
-              <Div as="td">
+              <Div as="td" ml="0.25rem">
                 <Text fontWeight="700">Documentos</Text>
               </Div>
             </Flex>
