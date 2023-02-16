@@ -6,13 +6,16 @@ import Flex from 'components/styled/Containers/Flex';
 import Grid from 'components/styled/Containers/Grid';
 import Img from 'components/styled/Images/Img';
 import Text from 'components/styled/Texts/Text';
-import FormSelect, { FormSelectOption } from 'components/Selects/FormSelect';
 import axios from 'axios';
 import { getSupportTable } from 'services/http/supportTable';
 import { SupportTableEnum } from 'utils/enums/supportTable.enum';
+import { setDefaultSelectValues } from 'utils/select';
+import { FormReactSelect } from 'components/Selects/FormReactSelect';
+import { ISelectOption } from 'types/Select';
 
 interface Props {
   methods: any;
+  isDisabled?: boolean;
 }
 
 interface IFile {
@@ -21,11 +24,38 @@ interface IFile {
   wasUploaded: boolean;
 }
 
-const HolderData = ({ methods }: Props) => {
+const HolderData = ({ methods, isDisabled }: Props) => {
+  const maritalStatusOptions = [
+    { value: 'solteiro', label: 'Solteiro(a)' },
+    { value: 'casado', label: 'Casado(a)' },
+    { value: 'separado', label: 'Separado(a)' },
+    { value: 'divorciado', label: 'Divorciado(a)' },
+    { value: 'viuvo', label: 'Viúvo(a)' },
+  ];
+
+  const addressTypeOptions = [
+    { value: '1', label: 'Alameda' },
+    { value: '2', label: 'Avenida' },
+    { value: '3', label: 'Chacara' },
+    { value: '4', label: 'Colonia' },
+    { value: '5', label: 'Conjunto' },
+    { value: '6', label: 'Distrito' },
+    { value: '7', label: 'Industrial' },
+    { value: '8', label: 'Estrada' },
+    { value: '9', label: 'Fazenda' },
+    { value: '10', label: 'Loteamento' },
+    { value: '11', label: 'Rio' },
+    { value: '12', label: 'Rodovia' },
+    { value: '13', label: 'Rua' },
+    { value: '14', label: 'Sitio' },
+    { value: '15', label: 'Travessa' },
+    { value: '16', label: 'Vila' },
+  ];
+
   const { register, setValue, watch, getValues } = methods;
 
   const [files, setFiles] = useState<Array<IFile>>([]);
-  const applicantTypes = useRef<Array<FormSelectOption>>([]);
+  const applicantTypes = useRef<Array<ISelectOption>>([]);
   const postalCodeLastSearch = useRef<string>('');
 
   const postalCode = watch('holderData.postal_code');
@@ -63,19 +93,21 @@ const HolderData = ({ methods }: Props) => {
     register('holderData.files');
 
     const getData = async () => {
-      try {
-        const applicantTypesRequest = await getSupportTable({
-          type: SupportTableEnum.TipoDoRequerente,
-          active: true,
-        });
+      const applicantTypesRequest = await getSupportTable({
+        type: SupportTableEnum.TipoDoRequerente,
+        active: true,
+      });
+      applicantTypesRequest.forEach((item: any) =>
+        applicantTypes.current.push({ value: item.id, label: item.name }),
+      );
+    };
 
+    const getFiles = async () => {
+      try {
         const holderDataDocuments = await getSupportTable({
           type: SupportTableEnum.Proprietario,
           active: true,
         });
-        applicantTypesRequest.forEach((item: any) =>
-          applicantTypes.current.push({ id: item.id, label: item.name }),
-        );
 
         const temp: Array<IFile> = [];
 
@@ -87,14 +119,38 @@ const HolderData = ({ methods }: Props) => {
       } catch (error) {}
     };
 
-    const values = getValues('holderData');
+    getData();
 
+    const values = getValues('holderData');
     if (values.files) {
       setFiles(values.files);
     } else {
-      getData();
+      getFiles();
     }
   }, []);
+
+  useEffect(() => {
+    setDefaultSelectValues(
+      'holderData.application_type',
+      applicantTypes.current,
+      getValues,
+      setValue,
+    );
+
+    setDefaultSelectValues(
+      'holderData.marital_status',
+      maritalStatusOptions,
+      getValues,
+      setValue,
+    );
+
+    setDefaultSelectValues(
+      'holderData.address_type',
+      addressTypeOptions,
+      getValues,
+      setValue,
+    );
+  }, [addressTypeOptions, getValues, maritalStatusOptions, setValue]);
 
   return (
     <>
@@ -123,13 +179,21 @@ const HolderData = ({ methods }: Props) => {
             lg: '1 / span 3',
           }}
         >
-          <FormSelect
+          {/* <FormSelect
             label="Requerente"
             options={applicantTypes.current}
             validationName="holderData.application_type"
             formContext={methods}
             errors={methods.formState.errors?.holderData?.application_type}
-          />
+          /> */}
+          <FormReactSelect
+            control={methods.control}
+            label="Requerente"
+            validationName="holderData.application_type"
+            errors={methods.formState.errors?.holderData?.application_type}
+            options={applicantTypes.current}
+            disabled={isDisabled}
+          ></FormReactSelect>
         </Div>
         <Div
           as="label"
@@ -150,6 +214,7 @@ const HolderData = ({ methods }: Props) => {
             validationName="holderData.cpfCnpj"
             errors={methods.formState.errors?.holderData?.cpfCnpj}
             mask={[{ mask: '000.000.000-00' }, { mask: '00.000.000/0000-00' }]}
+            disabled={isDisabled}
           />
         </Div>
         <Div
@@ -169,6 +234,7 @@ const HolderData = ({ methods }: Props) => {
             register={register}
             validationName="holderData.identity_document"
             errors={methods.formState.errors?.holderData?.identity_document}
+            disabled={isDisabled}
             // mask={'00.000.000-0'}
           />
         </Div>
@@ -190,6 +256,7 @@ const HolderData = ({ methods }: Props) => {
             register={register}
             validationName="holderData.name"
             errors={methods.formState.errors?.holderData?.name}
+            disabled={isDisabled}
             // mask={/^[A-Za-z]+$/}
           />
         </Div>
@@ -212,6 +279,7 @@ const HolderData = ({ methods }: Props) => {
             validationName="holderData.birth_date"
             mask={'00/00/0000'}
             errors={methods.formState.errors?.holderData?.birth_date}
+            disabled={isDisabled}
             // labelStyles={{ width: '11rem' }}
           />
         </Div>
@@ -233,6 +301,7 @@ const HolderData = ({ methods }: Props) => {
             register={register}
             validationName="holderData.nativity"
             errors={methods.formState.errors?.holderData?.nativity}
+            disabled={isDisabled}
             // mask={/^[A-Za-z]+$/}
           />
         </Div>
@@ -255,6 +324,7 @@ const HolderData = ({ methods }: Props) => {
             register={register}
             validationName="holderData.nationality"
             errors={methods.formState.errors?.holderData?.nationality}
+            disabled={isDisabled}
             // mask={/^[A-Za-z]+$/}
           />
         </Div>
@@ -271,19 +341,21 @@ const HolderData = ({ methods }: Props) => {
             lg: '5 / span 1',
           }}
         >
-          <FormSelect
+          {/* <FormSelect
             label="Estado Civil"
-            options={[
-              { id: 'solteiro', label: 'Solteiro(a)' },
-              { id: 'casado', label: 'Casado(a)' },
-              { id: 'separado', label: 'Separado(a)' },
-              { id: 'divorciado', label: 'Divorciado(a)' },
-              { id: 'viuvo', label: 'Viúvo(a)' },
-            ]}
+            options={}
             validationName="holderData.marital_status"
             formContext={methods}
             errors={methods.formState.errors?.holderData?.marital_status}
-          />
+          /> */}
+          <FormReactSelect
+            control={methods.control}
+            label="Estado Civil"
+            validationName="holderData.marital_status"
+            errors={methods.formState.errors?.holderData?.marital_status}
+            options={maritalStatusOptions}
+            disabled={isDisabled}
+          ></FormReactSelect>
         </Div>
         <Div
           as="label"
@@ -304,6 +376,7 @@ const HolderData = ({ methods }: Props) => {
             validationName="holderData.mobile_number"
             errors={methods.formState.errors?.holderData?.mobile_number}
             mask={'(00) 00000-0000'}
+            disabled={isDisabled}
           />
         </Div>
         <Div
@@ -324,6 +397,7 @@ const HolderData = ({ methods }: Props) => {
             register={register}
             validationName="holderData.email"
             errors={methods.formState.errors?.holderData?.email}
+            disabled={isDisabled}
           />
         </Div>
         <Div
@@ -339,30 +413,21 @@ const HolderData = ({ methods }: Props) => {
             lg: '1 / span 4',
           }}
         >
-          <FormSelect
+          {/* <FormSelect
             label="Logradouro"
-            options={[
-              { id: '1', label: 'Alameda' },
-              { id: '2', label: 'Avenida' },
-              { id: '3', label: 'Chacara' },
-              { id: '4', label: 'Colonia' },
-              { id: '5', label: 'Conjunto' },
-              { id: '6', label: 'Distrito' },
-              { id: '7', label: 'Industrial' },
-              { id: '8', label: 'Estrada' },
-              { id: '9', label: 'Fazenda' },
-              { id: '10', label: 'Loteamento' },
-              { id: '11', label: 'Rio' },
-              { id: '12', label: 'Rodovia' },
-              { id: '13', label: 'Rua' },
-              { id: '14', label: 'Sitio' },
-              { id: '15', label: 'Travessa' },
-              { id: '16', label: 'Vila' },
-            ]}
+            options={}
             validationName="holderData.address_type"
             formContext={methods}
             errors={methods.formState.errors?.holderData?.address_type}
-          />
+          /> */}
+          <FormReactSelect
+            control={methods.control}
+            label="Logradouro"
+            validationName="holderData.address_type"
+            errors={methods.formState.errors?.holderData?.address_type}
+            options={addressTypeOptions}
+            disabled={isDisabled}
+          ></FormReactSelect>
         </Div>
         <Div
           as="label"
@@ -383,6 +448,7 @@ const HolderData = ({ methods }: Props) => {
             validationName="holderData.postal_code"
             errors={methods.formState.errors?.holderData?.postal_code}
             mask={'00000-000'}
+            disabled={isDisabled}
           />
         </Div>
         <Div
@@ -403,6 +469,7 @@ const HolderData = ({ methods }: Props) => {
             register={register}
             validationName="holderData.address"
             errors={methods.formState.errors?.holderData?.address}
+            disabled={isDisabled}
           />
         </Div>
         <Div
@@ -423,6 +490,7 @@ const HolderData = ({ methods }: Props) => {
             register={register}
             validationName="holderData.number"
             errors={methods.formState.errors?.holderData?.number}
+            disabled={isDisabled}
           />
         </Div>
         <Div
@@ -443,6 +511,7 @@ const HolderData = ({ methods }: Props) => {
             register={register}
             validationName="holderData.neighborhood"
             errors={methods.formState.errors?.holderData?.neighborhood}
+            disabled={isDisabled}
           />
         </Div>
         <Div
@@ -463,6 +532,7 @@ const HolderData = ({ methods }: Props) => {
             register={register}
             validationName="holderData.complement"
             errors={methods.formState.errors?.holderData?.complement}
+            disabled={isDisabled}
           />
         </Div>
         <Div
@@ -504,6 +574,7 @@ const HolderData = ({ methods }: Props) => {
             register={register}
             validationName="holderData.city"
             errors={methods.formState.errors?.holderData?.city}
+            disabled={isDisabled}
           />
         </Div>
 
