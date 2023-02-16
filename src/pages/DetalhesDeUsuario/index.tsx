@@ -20,7 +20,7 @@ import { getUserById } from 'services/http/user';
 import User, { IUserOrganizationUnit } from 'types/User';
 import { ResponseErrors, parseErrors } from 'utils/parseErrors';
 import { IPermissions } from 'types/Permissions';
-import DefaultButton from 'components/styled/Buttons/DefaultButton';
+// import DefaultButton from 'components/styled/Buttons/DefaultButton';
 import Switch from 'react-switch';
 import FormSelect, { FormSelectOption } from 'components/Selects/FormSelect';
 import {
@@ -51,8 +51,8 @@ interface IUserForm {
   function: FormSelectOption;
   institution: FormSelectOption | InstitutionProps;
   organizationUnit: any;
-  // firstPeriod: string;
-  // finalPeriod: string;
+  first_period: string;
+  last_period: string;
   permissions: IPermissions;
   is_active: boolean;
 }
@@ -142,11 +142,11 @@ const UsuariosCadastrados = () => {
       .string()
       .email('Digite um Email válido')
       .required('Campo obrigatório.'),
-    registration: yup.string().when('permissions.superUser', {
+    registration: yup.string().when('permissions.collaborator', {
       is: true,
       then: yup.string().required('Campo obrigatório.'),
     }),
-    position: yup.object().when('permissions.superUser', {
+    position: yup.object().when('permissions.collaborator', {
       is: true,
       then: yup.object().test({
         message: 'Ao menos uma opção precisa ser escolhida',
@@ -154,38 +154,38 @@ const UsuariosCadastrados = () => {
       }),
     }),
 
-    institution: yup.object().when('permissions.superUser', {
+    institution: yup.object().when('permissions.collaborator', {
       is: true,
       then: yup.object().test({
         message: 'Ao menos uma opção precisa ser escolhida',
         test: (value) => !!value,
       }),
     }),
-    organizationUnit: yup.array().when('permissions.superUser', {
+    organizationUnit: yup.array().when('permissions.collaborator', {
       is: true,
       then: yup.array().test({
         message: 'Ao menos uma opção precisa ser escolhida',
         test: (value) => !!value,
       }),
     }),
-    function: yup.object().when('permissions.superUser', {
+    function: yup.object().when('permissions.collaborator', {
       is: true,
       then: yup.object().test({
         message: 'Ao menos uma opção precisa ser escolhida',
         test: (value) => !!value,
       }),
     }),
-    // firstPeriod: yup.string().when('permissions.superUser', {
-    //   is: true,
-    //   then: yup.string().required('Campo obrigatório.'),
-    // }),
-    // finalPeriod: yup.string().when('permissions.superUser', {
-    //   is: true,
-    //   then: yup.string().required('Campo obrigatório.'),
-    // }),
+    first_period: yup.string().when('permissions.collaborator', {
+      is: true,
+      then: yup.string().required('Campo obrigatório.'),
+    }),
+    last_period: yup.string().when('permissions.collaborator', {
+      is: true,
+      then: yup.string().required('Campo obrigatório.'),
+    }),
 
     permissions: yup.object().required('Campo obrigatório.'),
-    is_active: yup.boolean().when('permissions.superUser', {
+    is_active: yup.boolean().when('permissions.collaborator', {
       is: true,
       then: yup.boolean().required('Campo obrigatório.'),
     }),
@@ -203,22 +203,6 @@ const UsuariosCadastrados = () => {
     methods.setValue('birthDate', user.birth_date!);
     methods.setValue('email', user.email!);
     methods.setValue('name', user.name!);
-    // methods.setValue(
-    //   'permissions',
-    //   user?.is_superuser
-    //     ? {
-    //         superUser: true,
-    //         attendant: false,
-    //         staff: false,
-    //         collaborator: false,
-    //       }
-    //     : {
-    //         superUser: false,
-    //         attendant: true,
-    //         staff: false,
-    //         collaborator: false,
-    //       },
-    // );
     methods.setValue('rg', user.identity_document!);
 
     methods.setValue('registration', user.registration!);
@@ -246,8 +230,13 @@ const UsuariosCadastrados = () => {
       id: user?.function?.id || '',
       label: user?.function?.name || '',
     });
-    // methods.setValue('firstPeriod', user.firstPeriod!);
-    // methods.setValue('finalPeriod', user.finalPeriod!);
+    methods.setValue('first_period', user.first_period!);
+    methods.setValue('last_period', user.last_period!);
+
+    methods.setValue('permissions.superUser', user.is_superuser!);
+    methods.setValue('permissions.staff', user.is_staff!);
+    methods.setValue('permissions.attendant', user.is_attendant!);
+    methods.setValue('permissions.collaborator', user.is_collaborator!);
     methods.setValue('is_active', user.is_active!);
   };
 
@@ -471,8 +460,81 @@ const UsuariosCadastrados = () => {
                 />
               </Label>
             </Grid>
-            {permissions?.superUser ? (
+            {permissions?.collaborator ? (
               <>
+                <Flex
+                  justifyContent="center"
+                  my="1rem"
+                  ml="1rem"
+                  style={{ columnGap: '5rem' }}
+                  flexDirection={{
+                    xxsm: 'column',
+                    xsm: 'column',
+                    md: 'row',
+                  }}
+                >
+                  <Flex justifyContent="center" alignItems="center">
+                    <Controller
+                      name="is_active"
+                      control={methods.control}
+                      defaultValue={false}
+                      render={({ field: { onChange, value } }) => (
+                        <Switch
+                          onChange={onChange}
+                          checked={value}
+                          className="react-switch"
+                          disabled
+                        />
+                      )}
+                    />
+                    <label>
+                      <Text
+                        fontSize="0.9rem"
+                        fontWeight="600"
+                        color="#353D49"
+                        ml="1rem"
+                      >
+                        {userData?.is_active ? 'Ativado' : 'Desativado'}
+                      </Text>
+                    </label>
+                  </Flex>
+
+                  <Flex
+                    justifyContent="center"
+                    alignItems="center"
+                    mt={{
+                      xxsm: '1rem',
+                      xsm: '1rem',
+                      md: '0rem',
+                    }}
+                  >
+                    <label>
+                      <Text
+                        fontSize="0.9rem"
+                        fontWeight="600"
+                        color="#353D49"
+                        mr="1rem"
+                      >
+                        Colaborador?
+                      </Text>
+                    </label>
+
+                    <Controller
+                      name="permissions.collaborator"
+                      control={methods.control}
+                      defaultValue={false}
+                      render={({ field: { onChange, value } }) => (
+                        <Switch
+                          onChange={onChange}
+                          checked={value}
+                          className="react-switch"
+                          disabled
+                        />
+                      )}
+                    />
+                  </Flex>
+                </Flex>
+
                 <Grid gridTemplateColumns={{ lg: '33.3% 33.3% 33.3%' }}>
                   <Label>
                     <Text fontSize="0.9rem" fontWeight="600" color="#353D49">
@@ -595,7 +657,7 @@ const UsuariosCadastrados = () => {
                   </Label>
                 </Grid>
                 <Grid gridTemplateColumns={{ lg: '33.3% 33.3% 33.3%' }}>
-                  {/* <Label>
+                  <Label>
                     <Text fontSize="0.9rem" fontWeight="600" color="#353D49">
                       Período Inicial
                     </Text>
@@ -603,8 +665,8 @@ const UsuariosCadastrados = () => {
                       type="date"
                       label=""
                       register={methods.register}
-                      validationName="firstPeriod"
-                      errors={methods.formState.errors?.firstPeriod}
+                      validationName="first_period"
+                      errors={methods.formState.errors?.first_period}
                       width="100%"
                       backgroundColor="dark-primary-100"
                       disabled
@@ -619,15 +681,39 @@ const UsuariosCadastrados = () => {
                       width="100%"
                       label={''}
                       register={methods.register}
-                      validationName="finalPeriod"
-                      errors={methods.formState.errors?.finalPeriod}
+                      validationName="last_period"
+                      errors={methods.formState.errors?.last_period}
                       backgroundColor="dark-primary-100"
                       disabled
                     />
-                  </Label> */}
-                  <Flex alignItems="center" mt="1rem" ml="1rem">
+                  </Label>
+                  <Flex
+                    justifyContent={{
+                      xxsm: 'center',
+                      xsm: 'center',
+                      md: 'start',
+                    }}
+                    alignItems="center"
+                    mt="1rem"
+                    ml="1rem"
+                  >
+                    <label>
+                      <Text
+                        fontSize="0.9rem"
+                        fontWeight="600"
+                        color="#353D49"
+                        mr={{
+                          xxsm: '1.75rem',
+                          xsm: '1.75rem',
+                          md: '1rem',
+                        }}
+                      >
+                        Atendente?
+                      </Text>
+                    </label>
+
                     <Controller
-                      name="is_active"
+                      name="permissions.attendant"
                       control={methods.control}
                       defaultValue={false}
                       render={({ field: { onChange, value } }) => (
@@ -639,19 +725,13 @@ const UsuariosCadastrados = () => {
                         />
                       )}
                     />
-                    <label>
-                      <Text
-                        fontSize="0.9rem"
-                        fontWeight="600"
-                        color="#353D49"
-                        ml="1rem"
-                      >
-                        {userData?.is_active ? 'Ativado' : 'Desativado'}
-                      </Text>
-                    </label>
                   </Flex>
                   <Flex
-                    justifyContent="flex-start"
+                    justifyContent={{
+                      xxsm: 'center',
+                      xsm: 'center',
+                      md: 'start',
+                    }}
                     flexDirection="row"
                     ml="0.75rem"
                     mb={{ xxsm: '2rem', xsm: '4rem', lg: '0' }}
@@ -685,35 +765,31 @@ const UsuariosCadastrados = () => {
               </>
             ) : (
               <>
-                <Flex alignItems="center" mt="1rem">
-                  <Controller
-                    name="is_active"
-                    control={methods.control}
-                    defaultValue={false}
-                    render={({ field: { onChange, value } }) => (
-                      <Switch
-                        onChange={onChange}
-                        checked={value}
-                        className="react-switch"
-                        disabled
-                      />
-                    )}
-                  />
-                  <label>
-                    <Text
-                      fontSize="0.9rem"
-                      fontWeight="600"
-                      color="#353D49"
-                      ml="1rem"
-                    >
-                      {userData?.is_active ? 'Ativado' : 'Desativado'}
-                    </Text>
-                  </label>
+                <Flex
+                  justifyContent="center"
+                  my="1rem"
+                  ml="1rem"
+                  style={{ columnGap: '5rem' }}
+                  flexDirection={{
+                    xxsm: 'column',
+                    xsm: 'column',
+                    md: 'row',
+                  }}
+                >
                   <Flex
-                    justifyContent="flex-start"
+                    justifyContent={{
+                      xxsm: 'center',
+                      xsm: 'center',
+                      md: 'flex-start',
+                    }}
+                    alignItems="center"
                     flexDirection="row"
-                    ml="0.75rem"
-                    mb={{ xxsm: '2rem', xsm: '4rem', lg: '0' }}
+                    // ml="0.75rem"
+                    mb={{
+                      xxsm: '1rem',
+                      xsm: '1rem',
+                      md: '0',
+                    }}
                   >
                     <Link
                       to={`/EditarUsuario/${id}`}
@@ -740,12 +816,73 @@ const UsuariosCadastrados = () => {
                       </Text>
                     </Link>
                   </Flex>
+
+                  <Flex justifyContent="center" alignItems="center">
+                    <Controller
+                      name="is_active"
+                      control={methods.control}
+                      defaultValue={false}
+                      render={({ field: { onChange, value } }) => (
+                        <Switch
+                          onChange={onChange}
+                          checked={value}
+                          className="react-switch"
+                          disabled
+                        />
+                      )}
+                    />
+                    <Label>
+                      <Text
+                        fontSize="0.9rem"
+                        fontWeight="600"
+                        color="#353D49"
+                        ml="1rem"
+                      >
+                        {userData?.is_active ? 'Ativado' : 'Desativado'}
+                      </Text>
+                    </Label>
+                  </Flex>
+
+                  <Flex
+                    justifyContent="center"
+                    alignItems="center"
+                    mt={{
+                      xxsm: '1rem',
+                      xsm: '1rem',
+                      md: '0rem',
+                    }}
+                  >
+                    <label>
+                      <Text
+                        fontSize="0.9rem"
+                        fontWeight="600"
+                        color="#353D49"
+                        mr="1rem"
+                      >
+                        Colaborador?
+                      </Text>
+                    </label>
+
+                    <Controller
+                      name="permissions.collaborator"
+                      control={methods.control}
+                      defaultValue={false}
+                      render={({ field: { onChange, value } }) => (
+                        <Switch
+                          onChange={onChange}
+                          checked={value}
+                          className="react-switch"
+                          disabled
+                        />
+                      )}
+                    />
+                  </Flex>
                 </Flex>
               </>
             )}
           </Div>
 
-          <Flex
+          {/* <Flex
             width="100%"
             maxWidth="30rem"
             justifyContent="center"
@@ -831,7 +968,7 @@ const UsuariosCadastrados = () => {
                 </Div>
               </Grid>
             </Div>
-          </Flex>
+          </Flex> */}
         </FlexGap>
         <Div
           marginTop="1%"

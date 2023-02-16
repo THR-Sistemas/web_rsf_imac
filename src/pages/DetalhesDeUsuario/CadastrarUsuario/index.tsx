@@ -35,7 +35,7 @@ import {
 import { ISupportTable } from 'types/SupportTable';
 import { SupportTableEnum } from 'utils/enums/supportTable.enum';
 import Switch from 'react-switch';
-import DefaultButton from 'components/styled/Buttons/DefaultButton';
+// import DefaultButton from 'components/styled/Buttons/DefaultButton';
 import { IPermissions } from 'types/Permissions';
 import { getAllInstitutions } from 'services/http/institution';
 import { InstitutionProps } from 'types/Institution';
@@ -59,8 +59,8 @@ interface IUserForm {
   institution: FormSelectOption | InstitutionProps;
   organizationUnit: any;
 
-  // firstPeriod: string;
-  // finalPeriod: string;
+  first_period: string;
+  last_period: string;
 
   permissions: IPermissions;
   is_active: boolean;
@@ -118,11 +118,11 @@ const CadastrarUsuario = () => {
         /[^a-zA-Z\d]/,
         'A senha deve conter pelo menos um caractere especial',
       ),
-    registration: yup.string().when('permissions.superUser', {
+    registration: yup.string().when('permissions.collaborator', {
       is: true,
       then: yup.string().required('Campo obrigatório.'),
     }),
-    position: yup.object().when('permissions.superUser', {
+    position: yup.object().when('permissions.collaborator', {
       is: true,
       then: yup.object().test({
         message: 'Ao menos uma opção precisa ser escolhida',
@@ -130,38 +130,38 @@ const CadastrarUsuario = () => {
       }),
     }),
 
-    institution: yup.object().when('permissions.superUser', {
+    institution: yup.object().when('permissions.collaborator', {
       is: true,
       then: yup.object().test({
         message: 'Ao menos uma opção precisa ser escolhida',
         test: (value) => !!value,
       }),
     }),
-    organizationUnit: yup.array().when('permissions.superUser', {
+    organizationUnit: yup.array().when('permissions.collaborator', {
       is: true,
       then: yup.array().test({
         message: 'Ao menos uma opção precisa ser escolhida',
         test: (value) => !!value,
       }),
     }),
-    function: yup.object().when('permissions.superUser', {
+    function: yup.object().when('permissions.collaborator', {
       is: true,
       then: yup.object().test({
         message: 'Ao menos uma opção precisa ser escolhida',
         test: (value) => !!value,
       }),
     }),
-    // firstPeriod: yup.string().when('permissions.superUser', {
-    //   is: true,
-    //   then: yup.string().required('Campo obrigatório.'),
-    // }),
-    // finalPeriod: yup.string().when('permissions.superUser', {
-    //   is: true,
-    //   then: yup.string().required('Campo obrigatório.'),
-    // }),
+    first_period: yup.string().when('permissions.collaborator', {
+      is: true,
+      then: yup.string().required('Campo obrigatório.'),
+    }),
+    last_period: yup.string().when('permissions.collaborator', {
+      is: true,
+      then: yup.string().required('Campo obrigatório.'),
+    }),
 
     permissions: yup.object().required('Campo obrigatório.'),
-    is_active: yup.boolean().when('permissions.superUser', {
+    is_active: yup.boolean().when('permissions.collaborator', {
       is: true,
       then: yup.boolean().required('Campo obrigatório.'),
     }),
@@ -274,13 +274,15 @@ const CadastrarUsuario = () => {
       institution: data?.institution?.id,
       user_organization_units: organizationFormatted,
       function: data?.function?.id,
-      // firstPeriod: data.firstPeriod,
-      // finalPeriod: data.finalPeriod,
-      is_superuser: data.permissions.superUser,
+
+      is_superuser: false,
       is_attendant: data.permissions.attendant,
-      is_staff: data.permissions.staff,
+      is_staff: true,
       is_collaborator: data.permissions.collaborator,
       is_active: data.is_active,
+
+      first_period: data.first_period,
+      last_period: data.last_period,
     };
 
     createUserMutation(dataCreation);
@@ -319,7 +321,8 @@ const CadastrarUsuario = () => {
   );
 
   const permissions = methods.watch('permissions');
-  console.log(permissions);
+  methods.watch('permissions.collaborator');
+  methods.watch('permissions.attendant');
 
   const checked = methods.watch('is_active');
 
@@ -507,8 +510,79 @@ const CadastrarUsuario = () => {
               </Label>
             </Grid>
 
-            {permissions?.superUser ? (
+            {permissions?.collaborator ? (
               <>
+                <Flex
+                  justifyContent="center"
+                  my="1rem"
+                  ml="1rem"
+                  style={{ columnGap: '5rem' }}
+                  flexDirection={{
+                    xxsm: 'column',
+                    xsm: 'column',
+                    md: 'row',
+                  }}
+                >
+                  <Flex justifyContent="center" alignItems="center">
+                    <Controller
+                      name="is_active"
+                      control={methods.control}
+                      defaultValue={false}
+                      render={({ field: { onChange, value } }) => (
+                        <Switch
+                          onChange={onChange}
+                          checked={value}
+                          className="react-switch"
+                        />
+                      )}
+                    />
+                    <label>
+                      <Text
+                        fontSize="0.9rem"
+                        fontWeight="600"
+                        color="#353D49"
+                        ml="1rem"
+                      >
+                        {checked ? 'Ativado' : 'Desativado'}
+                      </Text>
+                    </label>
+                  </Flex>
+
+                  <Flex
+                    justifyContent="center"
+                    alignItems="center"
+                    mt={{
+                      xxsm: '1rem',
+                      xsm: '1rem',
+                      md: '0rem',
+                    }}
+                  >
+                    <label>
+                      <Text
+                        fontSize="0.9rem"
+                        fontWeight="600"
+                        color="#353D49"
+                        mr="1rem"
+                      >
+                        Colaborador?
+                      </Text>
+                    </label>
+
+                    <Controller
+                      name="permissions.collaborator"
+                      control={methods.control}
+                      defaultValue={false}
+                      render={({ field: { onChange, value } }) => (
+                        <Switch
+                          onChange={onChange}
+                          checked={value}
+                          className="react-switch"
+                        />
+                      )}
+                    />
+                  </Flex>
+                </Flex>
+
                 <Grid gridTemplateColumns={{ lg: '33.3% 33.3% 33.3%' }}>
                   <Label>
                     <Text fontSize="0.9rem" fontWeight="600" color="#353D49">
@@ -613,7 +687,7 @@ const CadastrarUsuario = () => {
                   </Label>
                 </Grid>
                 <Grid gridTemplateColumns={{ lg: '33.3% 33.3% 33.3%' }}>
-                  {/* <Label>
+                  <Label>
                     <Text fontSize="0.9rem" fontWeight="600" color="#353D49">
                       Período Inicial
                     </Text>
@@ -621,8 +695,8 @@ const CadastrarUsuario = () => {
                       type="date"
                       label=""
                       register={methods.register}
-                      validationName="firstPeriod"
-                      errors={methods.formState.errors?.firstPeriod}
+                      validationName="first_period"
+                      errors={methods.formState.errors?.first_period}
                       width="100%"
                     />
                   </Label>
@@ -635,13 +709,38 @@ const CadastrarUsuario = () => {
                       width="100%"
                       label={''}
                       register={methods.register}
-                      validationName="finalPeriod"
-                      errors={methods.formState.errors?.finalPeriod}
+                      validationName="last_period"
+                      errors={methods.formState.errors?.last_period}
                     />
-                  </Label> */}
-                  <Flex alignItems="center" mt="1rem" ml="1rem">
+                  </Label>
+
+                  <Flex
+                    justifyContent={{
+                      xxsm: 'center',
+                      xsm: 'center',
+                      md: 'start',
+                    }}
+                    alignItems="center"
+                    mt="1rem"
+                    ml="1rem"
+                  >
+                    <label>
+                      <Text
+                        fontSize="0.9rem"
+                        fontWeight="600"
+                        color="#353D49"
+                        mr={{
+                          xxsm: '1.75rem',
+                          xsm: '1.75rem',
+                          md: '1rem',
+                        }}
+                      >
+                        Atendente?
+                      </Text>
+                    </label>
+
                     <Controller
-                      name="is_active"
+                      name="permissions.attendant"
                       control={methods.control}
                       defaultValue={false}
                       render={({ field: { onChange, value } }) => (
@@ -652,48 +751,84 @@ const CadastrarUsuario = () => {
                         />
                       )}
                     />
-                    <label>
-                      <Text
-                        fontSize="0.9rem"
-                        fontWeight="600"
-                        color="#353D49"
-                        ml="1rem"
-                      >
-                        {checked ? 'Ativado' : 'Desativado'}
-                      </Text>
-                    </label>
                   </Flex>
                 </Grid>
               </>
             ) : (
-              <Flex alignItems="center" mt="1rem" ml="1rem">
-                <Controller
-                  name="is_active"
-                  control={methods.control}
-                  defaultValue={false}
-                  render={({ field: { onChange, value } }) => (
-                    <Switch
-                      onChange={onChange}
-                      checked={value}
-                      className="react-switch"
-                    />
-                  )}
-                />
-                <label>
-                  <Text
-                    fontSize="0.9rem"
-                    fontWeight="600"
-                    color="#353D49"
-                    ml="1rem"
-                  >
-                    {checked ? 'Ativado' : 'Desativado'}
-                  </Text>
-                </label>
+              <Flex
+                justifyContent="center"
+                my="1rem"
+                ml="1rem"
+                style={{ columnGap: '5rem' }}
+                flexDirection={{
+                  xxsm: 'column',
+                  xsm: 'column',
+                  md: 'row',
+                }}
+              >
+                <Flex justifyContent="center" alignItems="center">
+                  <Controller
+                    name="is_active"
+                    control={methods.control}
+                    defaultValue={false}
+                    render={({ field: { onChange, value } }) => (
+                      <Switch
+                        onChange={onChange}
+                        checked={value}
+                        className="react-switch"
+                      />
+                    )}
+                  />
+                  <label>
+                    <Text
+                      fontSize="0.9rem"
+                      fontWeight="600"
+                      color="#353D49"
+                      ml="1rem"
+                    >
+                      {checked ? 'Ativado' : 'Desativado'}
+                    </Text>
+                  </label>
+                </Flex>
+
+                <Flex
+                  justifyContent="center"
+                  alignItems="center"
+                  mt={{
+                    xxsm: '1rem',
+                    xsm: '1rem',
+                    md: '0rem',
+                  }}
+                >
+                  <label>
+                    <Text
+                      fontSize="0.9rem"
+                      fontWeight="600"
+                      color="#353D49"
+                      mr="1rem"
+                    >
+                      Colaborador?
+                    </Text>
+                  </label>
+
+                  <Controller
+                    name="permissions.collaborator"
+                    control={methods.control}
+                    defaultValue={false}
+                    render={({ field: { onChange, value } }) => (
+                      <Switch
+                        onChange={onChange}
+                        checked={value}
+                        className="react-switch"
+                      />
+                    )}
+                  />
+                </Flex>
               </Flex>
             )}
           </Div>
 
-          <Flex
+          {/* <Flex
             width="100%"
             maxWidth="30rem"
             justifyContent="center"
@@ -840,7 +975,7 @@ const CadastrarUsuario = () => {
                 </Div>
               </Grid>
             </Div>
-          </Flex>
+          </Flex> */}
         </FlexGap>
         <Flex
           width="100%"

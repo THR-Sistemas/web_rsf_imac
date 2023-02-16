@@ -12,6 +12,8 @@ type User = {
   is_active: boolean;
   is_staff: boolean;
   is_superuser: boolean;
+  is_attendant: boolean;
+  is_collaborator: boolean;
   token: string;
   photo?: string;
   ssp: string;
@@ -28,8 +30,8 @@ type User = {
 
   institution: Partial<InstitutionProps>;
   user_organization_units: IUserOrganizationUnit[];
-  firstPeriod: string;
-  finalPeriod: string;
+  first_period: string;
+  last_period: string;
 };
 
 export interface IRegisterUser {
@@ -60,8 +62,8 @@ export interface IRegisterUser {
 
   institution: string;
   organizationUnit: string;
-  firstPeriod: string;
-  finalPeriod: string;
+  first_period: string;
+  last_period: string;
 }
 
 export interface IUserOrganizationUnit {
