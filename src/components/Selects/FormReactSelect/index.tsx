@@ -46,6 +46,7 @@ const FormReactSelect = ({
         render={({ field: { onChange, value } }) => (
           <Select
             isDisabled={disabled}
+            isClearable={true}
             options={options}
             onChange={onChange}
             value={value as any}
