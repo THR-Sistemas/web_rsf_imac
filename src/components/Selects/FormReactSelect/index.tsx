@@ -3,14 +3,12 @@ import Text from 'components/styled/Texts/Text';
 import { IStyledObject } from 'types/Styles';
 import { Control, Controller } from 'react-hook-form';
 import { ISelectOption } from 'types/Select';
-import Select from 'react-select';
-
+import Select, { GroupBase, StylesConfig } from 'react-select';
 export interface FormSelectOption {
   id: string;
   label: string;
   [key: string]: any;
 }
-
 interface Props {
   label: string;
   options?: ISelectOption[];
@@ -19,21 +17,24 @@ interface Props {
   control: Control<any, any>;
   errors?: any;
   disabled?: boolean;
+  clearable?: boolean;
   labelStyles?: IStyledObject;
   inputStyles?: IStyledObject;
+  selectStyles?: StylesConfig<any, false, GroupBase<any>>;
   errorStyles?: IStyledObject;
   optionStyles?: IStyledObject;
 }
-
 const FormReactSelect = ({
   options,
   validationName,
   control,
   label,
   disabled,
+  clearable,
   errors,
   labelStyles,
   errorStyles,
+  selectStyles,
 }: Props) => {
   return (
     <>
@@ -46,13 +47,14 @@ const FormReactSelect = ({
         render={({ field: { onChange, value } }) => (
           <Select
             isDisabled={disabled}
-            isClearable={true}
+            isClearable={clearable}
             options={options}
             onChange={onChange}
             value={value as any}
             placeholder="Selecione"
             noOptionsMessage={() => 'Nenhum dado encontrado'}
             styles={{
+              ...selectStyles,
               container: (baseStyles) => ({
                 ...baseStyles,
                 height: '3rem',
@@ -79,5 +81,4 @@ const FormReactSelect = ({
     </>
   );
 };
-
 export { FormReactSelect };

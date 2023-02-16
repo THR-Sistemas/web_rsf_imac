@@ -26,6 +26,8 @@ import { ISelectOption } from 'types/Select';
 import { TasksOrderingOptions } from 'utils/selectOptions';
 import { format } from 'date-fns';
 import { FormReactSelect } from 'components/Selects/FormReactSelect';
+import DefaultButton from '../../components/Buttons/DefaultButton';
+import Img from 'components/styled/Images/Img';
 
 interface ITableObject {
   date: string;
@@ -244,7 +246,8 @@ const TaskCenter = () => {
       <DivCenter width="100%">
         <Flex
           width="100%"
-          my="1rem"
+          my="2rem"
+          mb="3rem"
           justifyContent="center"
           alignContent="center"
           flexDirection={{
@@ -253,254 +256,320 @@ const TaskCenter = () => {
             md: 'row',
           }}
           alignItems="center"
+          style={{ rowGap: '1rem' }}
         >
-          <Text
-            as="h1"
-            color="green-primary-700"
-            fontSize={{
-              xxsm: '1.2rem',
-              xsm: '1.5rem',
-              sm: '1.7rem',
-              lg: '2rem',
+          <Link to="/">
+            <DefaultButton
+              height="2.125rem"
+              minWidth="5.75rem"
+              backgroundColor="#D4D8DE"
+              border="none"
+              borderRadius="100px"
+              ml={{
+                xxsm: '0rem',
+                xsm: '0rem',
+                md: '2rem',
+              }}
+              style={{ alignSelf: 'center', cursor: 'pointer' }}
+            >
+              <Img
+                src="/icons/arrow_left.svg"
+                size="0.75rem"
+                mr="0.25rem"
+              ></Img>
+              Voltar
+            </DefaultButton>
+          </Link>
+          <Flex
+            marginX="auto"
+            alignItems="center"
+            flexDirection={{
+              xxs: 'column',
+              lg: 'row',
             }}
-            textAlign="center"
-            mr={{
-              xxsm: '0rem',
-              xsm: '0rem',
-              md: '2rem',
-            }}
+            style={{ rowGap: '1rem' }}
           >
-            Central de Tarefas
-          </Text>
-          <Flex position="relative" alignItems="center" justifyContent="center">
+            <Text
+              as="h1"
+              color="green-primary-700"
+              fontSize={{
+                xxsm: '1.2rem',
+                xsm: '1.5rem',
+                sm: '1.7rem',
+                lg: '2rem',
+              }}
+              textAlign="center"
+              mr={{
+                xxsm: '0rem',
+                xsm: '0rem',
+                md: '2rem',
+              }}
+            >
+              Central de Tarefas
+            </Text>
             <Flex
+              position="relative"
               alignItems="center"
               justifyContent="center"
-              cursor="pointer"
-              onClick={openModal}
             >
-              <img
-                id="filterIcon"
-                src="/icons/filter.svg"
-                height="20px"
-                alt="filter"
-              />
-
-              <Text fontWeight="700" color="dark-primary-600">
-                Filtro
-              </Text>
-            </Flex>
-
-            {showModal ? (
-              <form
-                onSubmit={handleSubmit(handleFilter)}
-                className="formFilter"
+              <Flex
+                alignItems="center"
+                justifyContent="center"
+                cursor="pointer"
+                onClick={openModal}
               >
-                <Flex
-                  justifyContent="center"
-                  alignItems="center"
-                  width={{
-                    xxsm: '16rem',
-                    xsm: '19rem',
-                    md: '22rem',
-                    lg: '25rem',
-                  }}
-                  position="absolute"
-                  top="2rem"
-                  left={{
-                    xxsm: '-8rem',
-                    xsm: '-8rem',
-                    md: '-12rem',
-                    lg: '-10rem',
-                    xl: '0rem',
-                  }}
-                  background="#FFFFFF"
-                  borderRadius="0.5rem"
-                  className="shadow"
+                <img
+                  id="filterIcon"
+                  src="/icons/filter.svg"
+                  height="20px"
+                  alt="filter"
+                />
+
+                <Text fontWeight="700" color="dark-primary-600">
+                  Filtro
+                </Text>
+              </Flex>
+
+              {showModal ? (
+                <form
+                  onSubmit={handleSubmit(handleFilter)}
+                  className="formFilter"
                 >
-                  <Div
-                    py="0.75rem"
-                    position="absolute"
-                    right="3%"
-                    top="0%"
-                    onClick={openModal}
-                    cursor="pointer"
-                  >
-                    <img src={'/icons/x.png'} height="10px" alt="close" />
-                  </Div>
                   <Flex
-                    width="100%"
-                    height="100%"
-                    py="1rem"
-                    px="1rem"
-                    flexDirection="column"
                     justifyContent="center"
+                    alignItems="center"
+                    width={{
+                      xxsm: '16rem',
+                      xsm: '19rem',
+                      md: '22rem',
+                      lg: '25rem',
+                    }}
+                    position="absolute"
+                    top="2rem"
+                    left={{
+                      xxsm: '-8rem',
+                      xsm: '-8rem',
+                      md: '-12rem',
+                      lg: '-10rem',
+                      xl: '0rem',
+                    }}
+                    background="#FFFFFF"
+                    borderRadius="0.5rem"
+                    className="shadow"
                   >
-                    <Label>
-                      <Text
-                        fontSize="0.9rem"
-                        fontWeight="600"
-                        color="#353D49"
-                        mt={{ xsm: '1.1rem', sm: '0', md: '0' }}
-                      >
-                        Número do processo:
-                      </Text>
-                      <FormInput
-                        type="text"
-                        width="100%"
-                        height="2.5rem"
-                        label=""
-                        register={register}
-                        validationName="processNumber"
-                        errors={errors?.processNumber}
-                        border="1px solid #9CDBAD"
-                      />
-                    </Label>
-                    <Label>
-                      <Text fontSize="0.9rem" fontWeight="600" color="#353D49">
-                        Processo:
-                      </Text>
-                      <FormInput
-                        type="text"
-                        width="100%"
-                        height="2.5rem"
-                        label=""
-                        register={register}
-                        validationName="process"
-                        errors={errors?.process}
-                        border="1px solid #9CDBAD"
-                      />
-                    </Label>
-                    <Label>
-                      <Text fontSize="0.9rem" fontWeight="600" color="#353D49">
-                        Status:
-                      </Text>
-                      <FormInput
-                        type="text"
-                        width="100%"
-                        height="2.5rem"
-                        label=""
-                        register={register}
-                        validationName="process"
-                        errors={errors?.process}
-                        border="1px solid #9CDBAD"
-                      />
-                    </Label>
-                    <Label>
-                      <Text fontSize="0.9rem" fontWeight="600" color="#353D49">
-                        Unidade organizacional:
-                      </Text>
-                      <FormInput
-                        type="text"
-                        width="100%"
-                        height="2.5rem"
-                        label=""
-                        register={register}
-                        validationName="process"
-                        errors={errors?.process}
-                        border="1px solid #9CDBAD"
-                      />
-                    </Label>
-                    <Label>
-                      <Text fontSize="0.9rem" fontWeight="600" color="#353D49">
-                        Despacho:
-                      </Text>
-                      <FormInput
-                        type="text"
-                        width="100%"
-                        height="2.5rem"
-                        label=""
-                        register={register}
-                        validationName="process"
-                        errors={errors?.process}
-                        border="1px solid #9CDBAD"
-                      />
-                    </Label>
-                    <Label>
-                      <Text fontSize="0.9rem" fontWeight="600" color="#353D49">
-                        Data:
-                      </Text>
-                      <FormInput
-                        type="text"
-                        width="100%"
-                        height="2.5rem"
-                        label={''}
-                        register={register}
-                        validationName="dateSolic"
-                        errors={errors?.dateSolic}
-                        border="1px solid #9CDBAD"
-                      />
-                    </Label>
+                    <Div
+                      py="0.75rem"
+                      position="absolute"
+                      right="3%"
+                      top="0%"
+                      onClick={openModal}
+                      cursor="pointer"
+                    >
+                      <img src={'/icons/x.png'} height="10px" alt="close" />
+                    </Div>
+                    <Flex
+                      width="100%"
+                      height="100%"
+                      py="1rem"
+                      px="1rem"
+                      flexDirection="column"
+                      justifyContent="center"
+                    >
+                      <Label>
+                        <Text
+                          fontSize="0.9rem"
+                          fontWeight="600"
+                          color="#353D49"
+                          mt={{ xsm: '1.1rem', sm: '0', md: '0' }}
+                        >
+                          Número do processo:
+                        </Text>
+                        <FormInput
+                          type="text"
+                          width="100%"
+                          height="2.5rem"
+                          label=""
+                          register={register}
+                          validationName="processNumber"
+                          errors={errors?.processNumber}
+                          border="1px solid #9CDBAD"
+                        />
+                      </Label>
+                      <Label>
+                        <Text
+                          fontSize="0.9rem"
+                          fontWeight="600"
+                          color="#353D49"
+                        >
+                          Processo:
+                        </Text>
+                        <FormInput
+                          type="text"
+                          width="100%"
+                          height="2.5rem"
+                          label=""
+                          register={register}
+                          validationName="process"
+                          errors={errors?.process}
+                          border="1px solid #9CDBAD"
+                        />
+                      </Label>
+                      <Label>
+                        <Text
+                          fontSize="0.9rem"
+                          fontWeight="600"
+                          color="#353D49"
+                        >
+                          Status:
+                        </Text>
+                        <FormInput
+                          type="text"
+                          width="100%"
+                          height="2.5rem"
+                          label=""
+                          register={register}
+                          validationName="process"
+                          errors={errors?.process}
+                          border="1px solid #9CDBAD"
+                        />
+                      </Label>
+                      <Label>
+                        <Text
+                          fontSize="0.9rem"
+                          fontWeight="600"
+                          color="#353D49"
+                        >
+                          Unidade organizacional:
+                        </Text>
+                        <FormInput
+                          type="text"
+                          width="100%"
+                          height="2.5rem"
+                          label=""
+                          register={register}
+                          validationName="process"
+                          errors={errors?.process}
+                          border="1px solid #9CDBAD"
+                        />
+                      </Label>
+                      <Label>
+                        <Text
+                          fontSize="0.9rem"
+                          fontWeight="600"
+                          color="#353D49"
+                        >
+                          Despacho:
+                        </Text>
+                        <FormInput
+                          type="text"
+                          width="100%"
+                          height="2.5rem"
+                          label=""
+                          register={register}
+                          validationName="process"
+                          errors={errors?.process}
+                          border="1px solid #9CDBAD"
+                        />
+                      </Label>
+                      <Label>
+                        <Text
+                          fontSize="0.9rem"
+                          fontWeight="600"
+                          color="#353D49"
+                        >
+                          Data:
+                        </Text>
+                        <FormInput
+                          type="text"
+                          width="100%"
+                          height="2.5rem"
+                          label={''}
+                          register={register}
+                          validationName="dateSolic"
+                          errors={errors?.dateSolic}
+                          border="1px solid #9CDBAD"
+                        />
+                      </Label>
 
-                    <Label>
-                      <Text fontSize="0.9rem" fontWeight="600" color="#353D49">
-                        Tempo Processo:
-                      </Text>
-                      <FormInput
-                        type="text"
-                        width="100%"
-                        height="2.5rem"
-                        label=""
-                        register={register}
-                        validationName="process"
-                        errors={errors?.process}
-                        border="1px solid #9CDBAD"
-                      />
-                    </Label>
-                    <Label>
-                      <Text fontSize="0.9rem" fontWeight="600" color="#353D49">
-                        Tempo Total:
-                      </Text>
-                      <FormInput
-                        type="text"
-                        width="100%"
-                        height="2.5rem"
-                        label=""
-                        register={register}
-                        validationName="process"
-                        errors={errors?.process}
-                        border="1px solid #9CDBAD"
-                      />
-                    </Label>
+                      <Label>
+                        <Text
+                          fontSize="0.9rem"
+                          fontWeight="600"
+                          color="#353D49"
+                        >
+                          Tempo Processo:
+                        </Text>
+                        <FormInput
+                          type="text"
+                          width="100%"
+                          height="2.5rem"
+                          label=""
+                          register={register}
+                          validationName="process"
+                          errors={errors?.process}
+                          border="1px solid #9CDBAD"
+                        />
+                      </Label>
+                      <Label>
+                        <Text
+                          fontSize="0.9rem"
+                          fontWeight="600"
+                          color="#353D49"
+                        >
+                          Tempo Total:
+                        </Text>
+                        <FormInput
+                          type="text"
+                          width="100%"
+                          height="2.5rem"
+                          label=""
+                          register={register}
+                          validationName="process"
+                          errors={errors?.process}
+                          border="1px solid #9CDBAD"
+                        />
+                      </Label>
 
-                    <Label>
-                      <Text
-                        fontSize="0.9rem"
-                        fontWeight="600"
-                        color="#353D49"
-                        mt={{ xsm: '1.1rem', sm: '0', md: '0' }}
-                      >
-                        Ordenar por:
-                      </Text>
+                      <Label>
+                        <Text
+                          fontSize="0.9rem"
+                          fontWeight="600"
+                          color="#353D49"
+                          mt={{ xsm: '1.1rem', sm: '0', md: '0' }}
+                        >
+                          Ordenar por:
+                        </Text>
 
-                      <FormReactSelect
-                        control={control}
-                        label=""
-                        options={TasksOrderingOptions}
-                        validationName="ordering"
-                      ></FormReactSelect>
-                    </Label>
+                        <FormReactSelect
+                          control={control}
+                          label=""
+                          clearable
+                          options={TasksOrderingOptions}
+                          validationName="ordering"
+                        ></FormReactSelect>
+                      </Label>
 
-                    <Flex py="1rem" justifyContent="flex-end">
-                      {/* <DefaultButtonBlack
+                      <Flex py="1rem" justifyContent="flex-end">
+                        {/* <DefaultButtonBlack
                         type="button"
                         width="6rem"
                         onClick={() => methods.reset()}
                       >
                         Limpar
                       </DefaultButtonBlack> */}
-                      <Button
-                        type="submit"
-                        backgroundColor="blue-positive"
-                        width="6rem"
-                      >
-                        Aceitar
-                      </Button>
+                        <Button
+                          type="submit"
+                          backgroundColor="blue-positive"
+                          width="6rem"
+                        >
+                          Aceitar
+                        </Button>
+                      </Flex>
                     </Flex>
                   </Flex>
-                </Flex>
-              </form>
-            ) : null}
+                </form>
+              ) : null}
+            </Flex>
           </Flex>
         </Flex>
         <Flex
@@ -534,24 +603,6 @@ const TaskCenter = () => {
             pagination={pages}
             setPagination={setPages}
           ></DataTableTaskCenter>
-        </Flex>
-        <Flex marginTop="2rem">
-          <Link to="/">
-            <Button
-              backgroundColor="dark-primary-200"
-              type="submit"
-              width={{
-                xxsm: '10rem',
-                xsm: '10rem',
-                sm: '10rem',
-                md: '12rem',
-                lg: '15rem',
-              }}
-              name="cadastrarUsuario"
-            >
-              Voltar
-            </Button>
-          </Link>
         </Flex>
       </DivCenter>
     </>

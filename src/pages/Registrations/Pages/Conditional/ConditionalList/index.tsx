@@ -351,6 +351,7 @@ const Conditional = () => {
                         <FormReactSelect
                           control={control}
                           label=""
+                          clearable
                           options={[
                             { value: 'A', label: 'Ano(s)' },
                             { value: 'M', label: 'Mes(es)' },
@@ -372,8 +373,22 @@ const Conditional = () => {
                         <FormReactSelect
                           control={control}
                           label=""
+                          clearable
                           options={ConditionalOrderingOptions}
                           validationName="ordering"
+                          selectStyles={{
+                            control: (baseStyles) => ({
+                              borderColor: '#9CDBAD !important',
+                              outline: 'none',
+                              borderRadius: '0.6rem',
+                              height: '2.5rem',
+                              ...baseStyles,
+                            }),
+                            container: (baseStyles) => ({
+                              outline: 'none',
+                              ...baseStyles,
+                            }),
+                          }}
                         ></FormReactSelect>
                       </Label>
 

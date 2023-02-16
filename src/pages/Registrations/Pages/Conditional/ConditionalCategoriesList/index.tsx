@@ -430,6 +430,7 @@ const ConditionalCategories = () => {
                       <FormReactSelect
                         control={control}
                         label=""
+                        clearable
                         options={ConditionalCategoryOrderingOptions}
                         validationName="ordering"
                       ></FormReactSelect>
