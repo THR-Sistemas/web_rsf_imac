@@ -46,6 +46,13 @@ const Body = ({ columns, tableData }: Props) => {
               height="100%"
               cursor="pointer"
               fontWeight="400"
+              p={{
+                xxsm: '1rem',
+                xsm: '0rem',
+                md: '0rem',
+                lg: '0rem',
+                xl: '1rem',
+              }}
               fontSize={{
                 xxsm: '1rem',
                 xsm: '0.6rem',

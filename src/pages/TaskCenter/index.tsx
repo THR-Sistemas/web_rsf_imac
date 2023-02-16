@@ -7,20 +7,25 @@ import React, { useState } from 'react';
 import { AxiosError } from 'axios';
 import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import User from 'types/User';
 import { IPaginate } from 'types/Pagination';
 import { toast } from 'react-toastify';
-import { getAllUsers, IGetAllUsersQuery } from 'services/http/user';
 import { ResponseErrors, parseErrors } from 'utils/parseErrors';
 import { LoadingModal } from 'components/LoadingModal';
 import DataTableTaskCenter from 'components/Tables/DataTableTaskCenter';
 import { Pagination, TableHeader } from 'components/Tables/DataTable/types';
-import { useForm } from 'react-hook-form';
+import { Controller, useForm } from 'react-hook-form';
 import FormInput from 'components/Inputs/FormInput';
 import MaskedInput from 'components/Inputs/MaskedInput';
 import FormSelect from 'components/Selects/FormSelect';
 import Label from 'components/styled/Containers/Labels';
 import Div from 'components/styled/Containers/Div';
+import { ITask, TaskOrderingType } from 'types/Task';
+import { getAllTasks, IGetAllTasks } from 'services/http/task';
+import Select from 'react-select';
+import { ISelectOption } from 'types/Select';
+import { TasksOrderingOptions } from 'utils/selectOptions';
+import { format } from 'date-fns';
+import { FormReactSelect } from 'components/Selects/FormReactSelect';
 
 interface ITableObject {
   date: string;
@@ -37,27 +42,35 @@ interface IUsersDataTable {
   actions: JSX.Element;
 }
 
-interface IFilter {
+interface IQueryForm {
   dateSolic: string;
   processNumber: string;
   process: string;
-  orderingStatus: { id: string; label: string };
-  ordering: { id: string; label: string };
+  ordering: ISelectOption<TaskOrderingType>;
 }
 
 const TaskCenter = () => {
   const [solicitations, setSolicitations] = useState<Array<IUsersDataTable>>(
     [],
   );
+
+  const [tasks, setTasks] = useState<Array<any>>([]);
+
   const [pages, setPages] = useState<Pagination>({
     currentPage: 1,
     totalPages: 1,
   });
   const maxRowNumber = 10;
-  const [query, setQuery] = useState<IGetAllUsersQuery>();
+  const [query, setQuery] = useState<IGetAllTasks>();
   const [showModal, setShowModal] = useState<boolean>(false);
 
-  const methods = useForm<IFilter>();
+  const {
+    handleSubmit,
+    register,
+    formState: { errors },
+    control,
+    reset,
+  } = useForm<IQueryForm>();
 
   const tableHeader: Array<TableHeader> = [
     { label: 'N° Processo' },
@@ -165,14 +178,14 @@ const TaskCenter = () => {
     );
   };
 
-  const { isLoading: areUsersLoading, isRefetching } = useQuery<
-    IPaginate<User>,
+  const { isLoading: areTasksLoading, isRefetching } = useQuery<
+    IPaginate<ITask>,
     AxiosError<ResponseErrors>,
-    IPaginate<User>
+    IPaginate<ITask>
   >(
-    ['getAllUsers', pages, query],
+    ['getAllTasks', pages, query],
     () =>
-      getAllUsers({
+      getAllTasks({
         limit: maxRowNumber,
         offset: (pages.currentPage - 1) * maxRowNumber,
         ...query,
@@ -181,24 +194,24 @@ const TaskCenter = () => {
       onSuccess: (res) => {
         const dataForTable: Array<any> = [];
 
-        res?.results.forEach(() => {
-          const temp = {
-            id: 'testeID',
-            processNumber: 'LO-211/2022',
-            process: processFormatted(
-              'Município de Senador Guimard - Licença Operação para atividade de Serviços, Projeto Agrícola e Café.',
-            ),
-            status: 'Aguardando Análise Técnica',
-            userOrigin: 'Diego - Responsável Divisão de Geoprocessamento',
-            dispatch: 'Encaminhado para Análise de Geoprocessamento',
-            dateSolic: '00/00/0000',
-            timeProcess: '18 dias',
-            totalTime: '68 dias',
-            actions: actions,
-          };
-          dataForTable.push(temp);
-        });
-        setSolicitations(dataForTable);
+        res?.results.forEach(
+          ({ id, code, status, process, dispatch, creation_date }) => {
+            const temp = {
+              id: String(id),
+              processNumber: code,
+              process: processFormatted(process),
+              status,
+              userOrigin: 'Diego - Responsável Divisão de Geoprocessamento',
+              dispatch,
+              dateSolic: format(new Date(creation_date!), 'dd/MM/yyyy'),
+              timeProcess: '18 dias',
+              totalTime: '68 dias',
+              actions: actions,
+            };
+            dataForTable.push(temp);
+          },
+        );
+        setTasks(dataForTable);
         setPages({
           currentPage: pages.currentPage,
           totalPages: Math.ceil(res?.count / maxRowNumber),
@@ -212,7 +225,7 @@ const TaskCenter = () => {
   const openModal = () => {
     setTimeout(() => {
       setShowModal((prev) => !prev);
-      methods.reset();
+      reset();
     }, 100);
   };
 
@@ -227,7 +240,7 @@ const TaskCenter = () => {
 
   return (
     <>
-      {(areUsersLoading || isRefetching) && <LoadingModal />}
+      {(areTasksLoading || isRefetching) && <LoadingModal />}
       <DivCenter width="100%">
         <Flex
           width="100%"
@@ -280,7 +293,7 @@ const TaskCenter = () => {
 
             {showModal ? (
               <form
-                onSubmit={methods.handleSubmit(handleFilter)}
+                onSubmit={handleSubmit(handleFilter)}
                 className="formFilter"
               >
                 <Flex
@@ -324,21 +337,6 @@ const TaskCenter = () => {
                     justifyContent="center"
                   >
                     <Label>
-                      <Text fontSize="0.9rem" fontWeight="600" color="#353D49">
-                        Data da solicitação:
-                      </Text>
-                      <FormInput
-                        type="text"
-                        width="100%"
-                        height="2.5rem"
-                        label={''}
-                        register={methods.register}
-                        validationName="dateSolic"
-                        errors={methods.formState.errors?.dateSolic}
-                        border="1px solid #9CDBAD"
-                      />
-                    </Label>
-                    <Label>
                       <Text
                         fontSize="0.9rem"
                         fontWeight="600"
@@ -352,9 +350,9 @@ const TaskCenter = () => {
                         width="100%"
                         height="2.5rem"
                         label=""
-                        register={methods.register}
+                        register={register}
                         validationName="processNumber"
-                        errors={methods.formState.errors?.processNumber}
+                        errors={errors?.processNumber}
                         border="1px solid #9CDBAD"
                       />
                     </Label>
@@ -367,41 +365,101 @@ const TaskCenter = () => {
                         width="100%"
                         height="2.5rem"
                         label=""
-                        register={methods.register}
+                        register={register}
                         validationName="process"
-                        errors={methods.formState.errors?.process}
+                        errors={errors?.process}
+                        border="1px solid #9CDBAD"
+                      />
+                    </Label>
+                    <Label>
+                      <Text fontSize="0.9rem" fontWeight="600" color="#353D49">
+                        Status:
+                      </Text>
+                      <FormInput
+                        type="text"
+                        width="100%"
+                        height="2.5rem"
+                        label=""
+                        register={register}
+                        validationName="process"
+                        errors={errors?.process}
+                        border="1px solid #9CDBAD"
+                      />
+                    </Label>
+                    <Label>
+                      <Text fontSize="0.9rem" fontWeight="600" color="#353D49">
+                        Unidade organizacional:
+                      </Text>
+                      <FormInput
+                        type="text"
+                        width="100%"
+                        height="2.5rem"
+                        label=""
+                        register={register}
+                        validationName="process"
+                        errors={errors?.process}
+                        border="1px solid #9CDBAD"
+                      />
+                    </Label>
+                    <Label>
+                      <Text fontSize="0.9rem" fontWeight="600" color="#353D49">
+                        Despacho:
+                      </Text>
+                      <FormInput
+                        type="text"
+                        width="100%"
+                        height="2.5rem"
+                        label=""
+                        register={register}
+                        validationName="process"
+                        errors={errors?.process}
+                        border="1px solid #9CDBAD"
+                      />
+                    </Label>
+                    <Label>
+                      <Text fontSize="0.9rem" fontWeight="600" color="#353D49">
+                        Data:
+                      </Text>
+                      <FormInput
+                        type="text"
+                        width="100%"
+                        height="2.5rem"
+                        label={''}
+                        register={register}
+                        validationName="dateSolic"
+                        errors={errors?.dateSolic}
                         border="1px solid #9CDBAD"
                       />
                     </Label>
 
                     <Label>
-                      <Text
-                        fontSize="0.9rem"
-                        fontWeight="600"
-                        color="#353D49"
-                        mt={{ xsm: '1.1rem', sm: '0', md: '0' }}
-                      >
-                        Status:
+                      <Text fontSize="0.9rem" fontWeight="600" color="#353D49">
+                        Tempo Processo:
                       </Text>
-                      <FormSelect
+                      <FormInput
+                        type="text"
+                        width="100%"
+                        height="2.5rem"
                         label=""
-                        options={[
-                          { id: '', label: '' },
-                          { id: 'approval', label: 'Enviado para aprovação' },
-                          { id: 'Protocoled', label: 'Protocolado' },
-                          { id: 'adjustment', label: 'Solicitado ajuste' },
-                          { id: 'approved', label: 'Licença Aprovada' },
-                        ]}
-                        formContext={methods}
-                        validationName="orderingStatus"
-                        errors={methods.formState.errors?.ordering}
-                        inputStyles={{
-                          border: '1px solid #9CDBAD',
-                          height: '2.5rem',
-                        }}
-                        optionStyles={{
-                          border: '1px solid #9CDBAD',
-                        }}
+                        register={register}
+                        validationName="process"
+                        errors={errors?.process}
+                        border="1px solid #9CDBAD"
+                      />
+                    </Label>
+                    <Label>
+                      <Text fontSize="0.9rem" fontWeight="600" color="#353D49">
+                        Tempo Total:
+                      </Text>
+                      <FormInput
+                        type="text"
+                        width="100%"
+                        height="2.5rem"
+                        label=""
+                        register={register}
+                        validationName="process"
+                        errors={errors?.process}
+                        border="1px solid #9CDBAD"
                       />
                     </Label>
 
@@ -414,41 +472,13 @@ const TaskCenter = () => {
                       >
                         Ordenar por:
                       </Text>
-                      <FormSelect
+
+                      <FormReactSelect
+                        control={control}
                         label=""
-                        options={[
-                          { id: '', label: '' },
-                          { id: '-date_joined', label: 'Mais recente' },
-                          { id: 'dateSolic', label: 'Data da solicitação' },
-                          { id: 'processNumber', label: 'Número do processo' },
-                          {
-                            id: 'process',
-                            label: 'Processo',
-                          },
-                          {
-                            id: 'status',
-                            label: 'Status',
-                          },
-                        ]}
-                        defaultValue={
-                          showModal
-                            ? {
-                                id: '-date_joined',
-                                label: 'Mais recente',
-                              }
-                            : undefined
-                        }
-                        formContext={methods}
-                        validationName="ordering"
-                        errors={methods.formState.errors?.ordering}
-                        inputStyles={{
-                          border: '1px solid #9CDBAD',
-                          height: '2.5rem',
-                        }}
-                        optionStyles={{
-                          border: '1px solid #9CDBAD',
-                        }}
-                      />
+                        options={TasksOrderingOptions}
+                        validationName={''}
+                      ></FormReactSelect>
                     </Label>
 
                     <Flex py="1rem" justifyContent="flex-end">
@@ -488,7 +518,7 @@ const TaskCenter = () => {
         >
           <DataTableTaskCenter
             tableHeader={tableHeader}
-            tableData={solicitations}
+            tableData={tasks}
             columns={[
               'processNumber',
               'process',
