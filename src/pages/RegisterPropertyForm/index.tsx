@@ -31,6 +31,11 @@ import {
 } from 'types/LegalRepresentative';
 import { LoadingModal } from 'components/LoadingModal';
 import { removeEmptyValuesFromObject } from 'utils/object';
+import {
+  IOwnerDocument,
+  postOwner,
+  postOwnerDocument,
+} from 'services/http/owner';
 
 const RegisterPropertyForm = () => {
   const { state } = useLocation();
@@ -68,6 +73,46 @@ const RegisterPropertyForm = () => {
     AxiosError<ResponseErrors>,
     ILegalRepresentativeDocument
   >((document) => postLegalRepresentativeDocument(document), {
+    onError: (error) => {
+      toast.error(parseErrors(error));
+    },
+  });
+
+  const {
+    mutateAsync: createOwnerDocumentMutationAsync,
+    isLoading: createOwnerDocumentLoading,
+  } = useMutation<IOwnerDocument, AxiosError<ResponseErrors>, IOwnerDocument>(
+    (document) => postOwnerDocument(document),
+    {
+      onError: (error) => {
+        toast.error(parseErrors(error));
+      },
+    },
+  );
+
+  const {
+    mutateAsync: createOwnerMutationAsync,
+    isLoading: createOwnerLoading,
+  } = useMutation<
+    IOwners,
+    AxiosError<ResponseErrors>,
+    { body: IOwners; files: any[] }
+  >((owner) => postOwner(owner.body), {
+    onSuccess: async (res, { files }) => {
+      await Promise.all(
+        files?.map(async (file: any) => {
+          const fileBase64 = await toBase64(file.file);
+          const formattedFileForApi: IOwnerDocument = {
+            file: fileBase64 as string,
+            name: file.file.name,
+            owner: res.id!,
+            type: file.file.type,
+          };
+          await createOwnerDocumentMutationAsync(formattedFileForApi);
+          return fileBase64;
+        }),
+      );
+    },
     onError: (error) => {
       toast.error(parseErrors(error));
     },
@@ -145,8 +190,8 @@ const RegisterPropertyForm = () => {
           }),
         );
 
-        return {
-          application_type: owner.application_type.label,
+        const ownerFormattedForApi = {
+          application_type: owner.application_type.value,
           name: owner.name,
           document_number: owner.cpfCnpj.replace(/\D/g, ''),
           identity_document: owner.identity_document,
@@ -155,9 +200,9 @@ const RegisterPropertyForm = () => {
           birth_date: FormatStringDate(owner.birth_date),
           mobile_number: owner.mobile_number.replace(/\D/g, ''),
           nationality: 'BR',
-          marital_status: owner.marital_status.id,
+          marital_status: owner.marital_status.value,
           nativity: owner.nativity,
-          address_type: owner.address_type.label,
+          address_type: owner.address_type.value,
           postal_code: owner.postal_code.replace(/\D/g, ''),
           address: owner.address,
           number: owner.number,
@@ -167,6 +212,8 @@ const RegisterPropertyForm = () => {
           city: owner.city,
           owner_documents: ownerFiles,
         };
+
+        return ownerFormattedForApi;
       }),
     );
 
@@ -180,11 +227,11 @@ const RegisterPropertyForm = () => {
     });
 
     const property = {
-      type: propertyData.type.id,
+      type: propertyData.type.value,
       name: propertyData.name,
       car_number: propertyData.car_number || 'Sem CAR',
-      size: propertyData.size.id,
-      institution: propertyData.institution.id,
+      size: propertyData.size.value,
+      institution: propertyData.institution.value,
       mobile_number: propertyData.mobile_number.replace(/\D/g, ''),
       postal_code: propertyData.postal_code.replace(/\D/g, ''),
       address: propertyData.address,
@@ -196,7 +243,7 @@ const RegisterPropertyForm = () => {
       owners,
 
       holder: holderData && {
-        application_type: holderData?.application_type?.label,
+        application_type: holderData?.application_type?.value,
         name: holderData?.name,
         document_number: holderData?.cpfCnpj.replace(/\D/g, ''),
         identity_document: holderData?.identity_document,
@@ -205,9 +252,9 @@ const RegisterPropertyForm = () => {
         birth_date: FormatStringDate(holderData?.birth_date),
         mobile_number: holderData?.mobile_number.replace(/\D/g, ''),
         nationality: 'BR',
-        marital_status: holderData?.marital_status?.id,
+        marital_status: holderData?.marital_status?.value,
         nativity: holderData?.nativity,
-        address_type: holderData?.address_type?.label,
+        address_type: holderData?.address_type?.value,
         postal_code: holderData?.postal_code.replace(/\D/g, ''),
         address: holderData?.address,
         number: holderData?.number,
@@ -223,14 +270,54 @@ const RegisterPropertyForm = () => {
     removeEmptyValuesFromObject(property);
 
     await createPropertyMutationAsync(property, {
-      onSuccess: (res) => {
+      onSuccess: async (res) => {
+        await Promise.all(
+          ownerData.map(async (owner: any) => {
+            const ownerFiles = await Promise.all(
+              owner.files.map(async (file: any) => {
+                // const fileBase64 = await toBase64(file.file);
+                return file;
+              }),
+            );
+
+            const ownerFormattedForApi: IOwners = {
+              application_type: owner.application_type.value,
+              name: owner.name,
+              document_number: owner.cpfCnpj.replace(/\D/g, ''),
+              identity_document: owner.identity_document,
+              ssp: 'string',
+              email: owner.email,
+              birth_date: FormatStringDate(owner.birth_date),
+              mobile_number: owner.mobile_number.replace(/\D/g, ''),
+              nationality: 'BR',
+              marital_status: owner.marital_status.value,
+              nativity: owner.nativity,
+              address_type: owner.address_type.value,
+              postal_code: owner.postal_code.replace(/\D/g, ''),
+              address: owner.address,
+              number: owner.number,
+              neighborhood: owner.neighborhood,
+              complement: owner.complement || 'Sem complemento',
+              state: owner.state,
+              city: owner.city,
+              property: res.id!,
+            };
+            await createOwnerMutationAsync({
+              body: ownerFormattedForApi,
+              files: ownerFiles,
+            });
+
+            return ownerFormattedForApi;
+          }),
+        );
+
         const legalRepresentativeForApi = {
           name: legalRepresentative.name,
           document_number: legalRepresentative.cpf.replace(/\D/g, ''),
           identity_document: legalRepresentative.identity_document,
           ssp: 'string',
           representation_function:
-            legalRepresentative.representation_function.label,
+            legalRepresentative.representation_function.value,
           mobile_number: legalRepresentative.mobile_number.replace(/\D/g, ''),
           email: legalRepresentative.email,
           postal_code: legalRepresentative.postal_code.replace(/\D/g, ''),
@@ -259,7 +346,9 @@ const RegisterPropertyForm = () => {
     <>
       {(createPropertyLoading ||
         createLegalRepresentativeDocumentsLoading ||
-        createLegalRepresentativeLoading) && <LoadingModal />}
+        createLegalRepresentativeLoading ||
+        createOwnerLoading ||
+        createOwnerDocumentLoading) && <LoadingModal />}
       <Div
         width={{
           xxsm: '70vw',

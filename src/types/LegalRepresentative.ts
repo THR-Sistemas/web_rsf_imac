@@ -20,6 +20,7 @@ export interface ILegalRepresentative {
   property: string;
 
   file?: string[];
+  local_representative_documents?: string[];
 }
 
 export interface ILegalRepresentativeDocument {

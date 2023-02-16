@@ -27,6 +27,8 @@ export interface IPropertiesRegister {
 export interface IProperties {
   id: string;
   owners: string[];
+  holder: string;
+  local_representatives: string[];
   creation_date: string;
   modified_date: string;
   type: string;

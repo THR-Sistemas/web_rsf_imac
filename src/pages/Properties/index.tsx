@@ -54,6 +54,7 @@ const Properties = () => {
     { label: 'Nome' },
     { label: 'Tipo' },
     { label: 'Cidade' },
+    { label: 'Cadastro' },
     { label: 'Solicitar Licença' },
   ];
 
@@ -69,7 +70,7 @@ const Properties = () => {
   const register = (row: PropertiesDataTable) => {
     if (!isMobile) {
       return (
-        <Link to={`/${row.id}`}>
+        <Link to={`/view/property/${row.id}`}>
           <img
             src="/icons/document_download_icon.svg"
             alt="Download Icon"
@@ -81,7 +82,7 @@ const Properties = () => {
     return (
       <DefaultButton
         className="w-full py-1 rounded-lg bg-blue-positive text-white"
-        onClick={() => navigate(`/`)}
+        onClick={() => navigate(`/view/property/${row.id}`)}
       >
         Detalhes
       </DefaultButton>
@@ -233,6 +234,7 @@ const Properties = () => {
             'name',
             'type',
             'city',
+            'register',
             'requestLicense',
           ]}
           hasPagination={true}

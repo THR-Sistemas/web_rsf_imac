@@ -1,6 +1,11 @@
 /* eslint-disable @typescript-eslint/no-unused-vars */
 import { useEffect, useRef, useState } from 'react';
-import { useFormContext } from 'react-hook-form';
+import {
+  Controller,
+  FieldValues,
+  useFormContext,
+  UseFormGetValues,
+} from 'react-hook-form';
 import Div from 'components/styled/Containers/Div';
 import Grid from 'components/styled/Containers/Grid';
 import FormInput from 'components/Inputs/FormInput';
@@ -17,19 +22,36 @@ import { toast } from 'react-toastify';
 import { getAllInstitutions } from 'services/http/institution';
 import { InstitutionProps } from 'types/Institution';
 import { IPaginate } from 'types/Pagination';
+import { findValueInSelectOption, setDefaultSelectValues } from 'utils/select';
+import Select from 'react-select';
+import { IOrganizationUnit } from 'types/OrganizationUnit';
+import { FormReactSelect } from 'components/Selects/FormReactSelect';
+import { ISelectOption } from 'types/Select';
 
 interface Props {
   methods: any;
+  isDisabled: boolean;
 }
 
-const PropertyData = ({ methods }: Props) => {
-  const { register, watch, setValue } = useFormContext();
+const PropertyData = ({ methods, isDisabled }: Props) => {
+  const { register, watch, setValue, getValues } = useFormContext();
   const postalCodeLastSearch = useRef<string>('');
   const [showInvalidCar, setShowInvalidCar] = useState<boolean>(false);
 
   const [institutions, setInstitutions] = useState<
-    Array<InstitutionProps | FormSelectOption>
+    Array<InstitutionProps | ISelectOption>
   >([]);
+
+  const typeOptions = [
+    { value: 'R', label: 'Rural' },
+    { value: 'U', label: 'Urbana' },
+  ];
+
+  const sizeOptions = [
+    { value: 'P', label: 'Pequeno' },
+    { value: 'M', label: 'Médio' },
+    { value: 'G', label: 'Grande' },
+  ];
 
   const location = useLocation();
   const isUrban = location.state?.propertyType?.URBAN || false;
@@ -86,14 +108,42 @@ const PropertyData = ({ methods }: Props) => {
       onSuccess: (data) => {
         setInstitutions(
           data?.results?.map((institution: InstitutionProps) => {
-            return { ...institution, label: institution.label };
+            return {
+              ...institution,
+              label: institution.label,
+              value: institution.id,
+            };
           }),
         );
       },
       onError: (error) => toast.error(parseErrors(error)),
+      onSettled: () => {},
       refetchOnMount: 'always',
     },
   );
+
+  useEffect(() => {
+    setDefaultSelectValues(
+      'propertyData.institution',
+      institutions as FormSelectOption[],
+      getValues,
+      setValue,
+    );
+
+    setDefaultSelectValues(
+      'propertyData.type',
+      typeOptions,
+      getValues,
+      setValue,
+    );
+
+    setDefaultSelectValues(
+      'propertyData.size',
+      sizeOptions,
+      getValues,
+      setValue,
+    );
+  }, [getValues, institutions, setValue]);
 
   return (
     <Grid
@@ -141,7 +191,7 @@ const PropertyData = ({ methods }: Props) => {
           validationName="propertyData.car_number"
           mask={/[0-9]/}
           errors={methods.formState.errors?.propertyData?.car_number}
-          disabled={isUrban}
+          disabled={isUrban || isDisabled}
         />
       </Div>
       <Div
@@ -157,17 +207,14 @@ const PropertyData = ({ methods }: Props) => {
           md: '1 / span 3',
         }}
       >
-        <FormSelect
+        <FormReactSelect
+          control={methods.control}
           label="Porte"
-          options={[
-            { id: 'P', label: 'Pequeno' },
-            { id: 'M', label: 'Médio' },
-            { id: 'G', label: 'Grande' },
-          ]}
           validationName="propertyData.size"
-          formContext={methods}
           errors={methods.formState.errors?.propertyData?.size}
-        />
+          options={sizeOptions}
+          disabled={isDisabled}
+        ></FormReactSelect>
       </Div>
       <Div
         as="label"
@@ -182,16 +229,14 @@ const PropertyData = ({ methods }: Props) => {
           md: '4 / span 1',
         }}
       >
-        <FormSelect
+        <FormReactSelect
+          control={methods.control}
           label="Tipo"
-          options={[
-            { id: 'R', label: 'Rural' },
-            { id: 'U', label: 'Urbana' },
-          ]}
           validationName="propertyData.type"
-          formContext={methods}
           errors={methods.formState.errors?.propertyData?.type}
-        />
+          options={typeOptions}
+          disabled={isDisabled}
+        ></FormReactSelect>
       </Div>
       <Div
         as="label"
@@ -211,6 +256,7 @@ const PropertyData = ({ methods }: Props) => {
           register={register}
           validationName="propertyData.name"
           errors={methods.formState.errors?.propertyData?.name}
+          disabled={isDisabled}
         />
       </Div>
       <Div
@@ -232,6 +278,7 @@ const PropertyData = ({ methods }: Props) => {
           validationName="propertyData.mobile_number"
           errors={methods.formState.errors?.propertyData?.mobile_number}
           mask={'(00) 00000-0000'}
+          disabled={isDisabled}
         />
       </Div>
       <Div
@@ -247,13 +294,14 @@ const PropertyData = ({ methods }: Props) => {
           md: '4 / span 1',
         }}
       >
-        <FormSelect
+        <FormReactSelect
+          control={methods.control}
           label="Instituição"
-          options={institutions as FormSelectOption[]}
           validationName="propertyData.institution"
-          formContext={methods}
           errors={methods.formState.errors?.propertyData?.institution}
-        />
+          options={institutions as ISelectOption[]}
+          disabled={isDisabled}
+        ></FormReactSelect>
       </Div>
 
       <Div
@@ -275,6 +323,7 @@ const PropertyData = ({ methods }: Props) => {
           validationName="propertyData.postal_code"
           errors={methods.formState.errors?.propertyData?.postal_code}
           mask="00000-000"
+          disabled={isDisabled}
         />
       </Div>
       <Div
@@ -295,6 +344,7 @@ const PropertyData = ({ methods }: Props) => {
           register={register}
           validationName="propertyData.address"
           errors={methods.formState.errors?.propertyData?.address}
+          disabled={isDisabled}
         />
       </Div>
       <Div
@@ -315,6 +365,7 @@ const PropertyData = ({ methods }: Props) => {
           register={register}
           validationName="propertyData.number"
           errors={methods.formState.errors?.propertyData?.number}
+          disabled={isDisabled}
         />
       </Div>
       <Div
@@ -335,6 +386,7 @@ const PropertyData = ({ methods }: Props) => {
           register={register}
           validationName="propertyData.neighborhood"
           errors={methods.formState.errors?.propertyData?.neighborhood}
+          disabled={isDisabled}
         />
       </Div>
       <Div
@@ -355,6 +407,7 @@ const PropertyData = ({ methods }: Props) => {
           register={register}
           validationName="propertyData.complement"
           errors={methods.formState.errors?.propertyData?.complement}
+          disabled={isDisabled}
         />
       </Div>
       <Div
@@ -396,6 +449,7 @@ const PropertyData = ({ methods }: Props) => {
           register={register}
           validationName="propertyData.city"
           errors={methods.formState.errors?.propertyData?.city}
+          disabled={isDisabled}
         />
       </Div>
     </Grid>
