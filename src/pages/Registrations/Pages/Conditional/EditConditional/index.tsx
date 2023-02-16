@@ -55,8 +55,6 @@ const EditConditionals: React.FC = () => {
           navigate(`/registrations/conditional/${res.category}`);
         },
       });
-
-      console.log(res);
     },
     onError: (error) => {
       toast.error(parseErrors(error));

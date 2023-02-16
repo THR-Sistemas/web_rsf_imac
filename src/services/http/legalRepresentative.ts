@@ -36,3 +36,24 @@ export const postLegalRepresentativeDocument = async (
 
   return response.data;
 };
+
+export const getLegalRepresentativeById = async (id: string) => {
+  const legalRepresentativeApi = getAxios();
+
+  const response = await legalRepresentativeApi.get<ILegalRepresentative>(
+    ENDPOINTS.legalRepresentativeById(id),
+  );
+
+  return response.data;
+};
+
+export const getLegalRepresentativeDocumentById = async (id: string) => {
+  const legalRepresentativeApi = getAxios();
+
+  const response =
+    await legalRepresentativeApi.get<ILegalRepresentativeDocumentRes>(
+      ENDPOINTS.legalRepresentativeDocumentById(id),
+    );
+
+  return response.data;
+};

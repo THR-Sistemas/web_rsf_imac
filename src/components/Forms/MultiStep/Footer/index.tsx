@@ -12,10 +12,17 @@ interface Props {
   currentPage: IpageCustom;
   pages: Array<IpageCustom>;
   pageReducer: React.Dispatch<IPageAction>;
+  isDisabled?: boolean;
   onSubmit: () => void;
 }
 
-const Footer = ({ currentPage, pages, pageReducer, onSubmit }: Props) => {
+const Footer = ({
+  currentPage,
+  pages,
+  pageReducer,
+  onSubmit,
+  isDisabled,
+}: Props) => {
   const { trigger, clearErrors, getValues, setValue } = useFormContext();
 
   const canSubmitForm = (
@@ -183,6 +190,8 @@ const Footer = ({ currentPage, pages, pageReducer, onSubmit }: Props) => {
                 cursor="pointer"
               />
             </>
+          ) : isDisabled ? (
+            ''
           ) : (
             <DefaultButton
               type="button"

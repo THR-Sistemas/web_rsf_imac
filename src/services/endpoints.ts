@@ -1,8 +1,17 @@
 export const ENDPOINTS = {
   properties: 'property/',
-  owner: 'owner/',
+  propertyById: (id: string) => `property/${id}`,
+  owner: 'owner/data/',
+  ownerById: (id: string) => `owner/data/${id}`,
+  ownerDocument: 'owner/document/',
+  ownerDocumentById: (id: string) => `owner/document/${id}/`,
+  holderById: (id: string) => `owner/data/${id}`,
   legalRepresentative: 'property/local/representative/',
+  legalRepresentativeById: (id: string) =>
+    `property/local/representative/${id}`,
   localDocument: 'property/local/document/',
+  legalRepresentativeDocumentById: (id: string) =>
+    `property/local/document/${id}`,
   myUser: 'users/me/',
   users: 'users/',
   getUserById: (id: string) => `users/${id}/`,

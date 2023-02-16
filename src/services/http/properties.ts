@@ -5,6 +5,7 @@ import {
   IPropertyLicenses,
   IPropertiesRegister,
   IPropertyLicensesPaginate,
+  IProperties,
 } from 'types/Properties';
 
 export interface IPropertyQuery {
@@ -45,6 +46,16 @@ export const getProperties = async (queryParams?: IPropertyQuery) => {
         ...queryParams,
       },
     },
+  );
+
+  return response.data;
+};
+
+export const getPropertyById = async (id: string) => {
+  const propertiesApi = getAxios();
+
+  const response = await propertiesApi.get<IProperties>(
+    ENDPOINTS.propertyById(id),
   );
 
   return response.data;

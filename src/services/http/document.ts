@@ -7,7 +7,7 @@ interface IDocumentQuery {
   active?: boolean;
 }
 
-interface IDocument {
+export interface IDocument {
   name: string;
   file: string;
   type: string;
