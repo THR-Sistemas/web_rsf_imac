@@ -21,6 +21,8 @@ export interface IUserPut {
   mobile_number?: string;
   is_superuser?: boolean;
   is_staff?: boolean;
+  is_attendant?: boolean;
+  is_collaborator?: boolean;
   is_active?: boolean;
 }
 
