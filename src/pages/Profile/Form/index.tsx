@@ -184,11 +184,13 @@ const UserForm = ({ userData, onSubmit }: Props) => {
             className="shadow"
             backgroundColor="#fff"
             zIndex="999"
-            mt={{
-              xxsm: '0rem',
-              xsm: '0rem',
-              md: '10rem',
-            }}
+            // mt={{
+            //   xxsm: '0rem',
+            //   xsm: '0rem',
+            //   md: '5rem',
+            //   lg: '5rem',
+            //   xl: '10rem',
+            // }}
           >
             <Div
               py="0.75rem"
