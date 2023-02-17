@@ -84,7 +84,7 @@ const SideBarMenu = () => {
         </Text>
       </Flex>
 
-      {getUser()?.is_superuser ? (
+      {getUser()?.is_collaborator ? (
         <>
           <Flex
             alignItems="center"
@@ -255,7 +255,7 @@ const SideBarMenu = () => {
             height="100%"
             width="100%"
             pl="1rem"
-            pt="1rem"
+            // pt="1rem"
             cursor="pointer"
             className="sidebar_item__lateral_bar sidebar_item_underline"
             onClick={() => navigate('/personal-licenses')}
@@ -268,6 +268,27 @@ const SideBarMenu = () => {
             />
             <Text as="p" fontWeight="400" ml="1rem" color="dark-primary-400">
               Minhas Licenças
+            </Text>
+          </Flex>
+
+          <Flex
+            alignItems="center"
+            flexWrap="wrap"
+            height="100%"
+            width="100%"
+            pl="1rem"
+            cursor="pointer"
+            className="sidebar_item__lateral_bar sidebar_item_underline"
+            onClick={() => navigate('/requirements')}
+          >
+            <Img
+              src="/icons/gray_requirements_icon.svg"
+              width="2rem"
+              height="2rem"
+              cursor="pointer"
+            />
+            <Text as="p" fontWeight="400" ml="1rem" color="dark-primary-400">
+              Requerimentos
             </Text>
           </Flex>
         </>

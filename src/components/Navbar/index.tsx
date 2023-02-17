@@ -14,8 +14,6 @@ const Navbar = () => {
   return (
     <>
       <Flex
-        // position="fixed"
-        // zIndex="100"
         as="nav"
         width="100vw"
         height="var(--navbar-height)"
