@@ -30,7 +30,7 @@ const Home = () => {
         Bem-Vindo à IMAC
       </Text>
 
-      {getUser()?.is_superuser ? (
+      {getUser()?.is_collaborator ? (
         <HomeAdmin></HomeAdmin>
       ) : (
         <HomeRequester></HomeRequester>
