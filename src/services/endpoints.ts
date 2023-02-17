@@ -1,4 +1,5 @@
 export const ENDPOINTS = {
+  refreshToken: 'token/refresh/',
   properties: 'property/',
   propertyById: (id: string) => `property/${id}`,
   owner: 'owner/data/',
