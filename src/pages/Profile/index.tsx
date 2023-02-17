@@ -10,9 +10,12 @@ import { AuthContext } from 'contexts/Auth/AuthContext';
 import User from 'types/User';
 import Swal from 'sweetalert2';
 import withReactContent from 'sweetalert2-react-content';
+import { useNavigate } from 'react-router-dom';
 
 const Profile = () => {
   const { getUser } = useContext(AuthContext);
+
+  const navigate = useNavigate();
 
   const MySwal = withReactContent(Swal);
 
@@ -20,10 +23,15 @@ const Profile = () => {
     try {
       await putUser(cpf, userPutData);
 
+      // localStorage.setItem()
+
       MySwal.fire({
         title: <p>Cadastro realizado com sucesso!</p>,
         icon: 'success',
         showConfirmButton: true,
+        didClose: () => {
+          navigate('/');
+        },
       });
     } catch (error) {
       console.log(error);
