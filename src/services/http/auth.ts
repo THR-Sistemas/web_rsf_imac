@@ -12,7 +12,14 @@ export const refreshToken = async () => {
     },
   });
 
-  const response = await axios.post<{ access: string }>(ENDPOINTS.refreshToken);
+  const refresh =
+    localStorage.getItem('refreshToken') ||
+    sessionStorage.getItem('refreshToken');
+
+  const response = await axios.post<{ access: string }>(
+    ENDPOINTS.refreshToken,
+    { refresh },
+  );
 
   const { access } = response.data;
 
