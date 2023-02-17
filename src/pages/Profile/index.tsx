@@ -20,13 +20,15 @@ const Profile = () => {
   const MySwal = withReactContent(Swal);
 
   const onSubmit = async (cpf: string, userPutData: IUserPut) => {
+    const dataFormatted = JSON.stringify(userPutData);
+
     try {
       await putUser(cpf, userPutData);
 
-      // localStorage.setItem()
+      localStorage.setItem('user', dataFormatted);
 
       MySwal.fire({
-        title: <p>Cadastro realizado com sucesso!</p>,
+        title: <p>Edição realizada com sucesso!</p>,
         icon: 'success',
         showConfirmButton: true,
         didClose: () => {

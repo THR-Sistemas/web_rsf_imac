@@ -14,6 +14,7 @@ export interface IUserOrganizationalUnit {
 
 export interface IUserPut {
   name?: string;
+  username?: string;
   email?: string;
   identity_document?: string;
   ssp?: string;

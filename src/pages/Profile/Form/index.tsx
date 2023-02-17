@@ -20,11 +20,12 @@ import { validateCNPJ, validateCPF } from 'validations-br';
 import FormInput from 'components/Inputs/FormInput';
 import MaskedInput from 'components/Inputs/MaskedInput';
 import Text from 'components/styled/Texts/Text';
-import Button from 'components/styled/Buttons/Button';
 import { useMutation } from '@tanstack/react-query';
 import { AxiosError } from 'axios';
 import { toast } from 'react-toastify';
 import { ResponseErrors, parseErrors } from 'utils/parseErrors';
+import Label from 'components/styled/Containers/Labels';
+import Img from 'components/styled/Images/Img';
 
 export interface UserData {
   name: string;
@@ -123,6 +124,7 @@ const UserForm = ({ userData, onSubmit }: Props) => {
         identity_document: data.identity_document,
         birth_date: data.birth_date,
         mobile_number: unmaskValue(data.mobile_number),
+        username: data.cpfCnpj,
       };
 
       onSubmit(userData.username, formattedDataForPut);
@@ -131,7 +133,7 @@ const UserForm = ({ userData, onSubmit }: Props) => {
     }
   };
 
-  const changePassword = () => {
+  const changePassword = (data: any) => {
     // const formattedDataForApi: IResetPasswordConfirmBody = {
     //   new_password1: data.password,
     //   new_password2: data.newPassword,
@@ -139,6 +141,8 @@ const UserForm = ({ userData, onSubmit }: Props) => {
     //   token: token!,
     // };
     // mutate(formattedDataForApi);
+
+    console.log(data);
   };
 
   const openModal = () => {
@@ -147,206 +151,261 @@ const UserForm = ({ userData, onSubmit }: Props) => {
     }, 100);
   };
 
-  // useEffect(() => {
-  //   if (!userData) return;
-
-  //   // name: userData?.name,
-  //   //   cpfCnpj: userData?.username,
-  //   //   identity_document: userData?.identity_document,
-  //   //   birth_date: userData?.birth_date,
-  //   //   email: userData?.email,
-  //   //   mobile_number: userData?.mobile_number,
-
-  //   methods.setValue('name', userData?.name);
-  //   methods.setValue('cpfCnpj', userData?.username);
-  //   methods.setValue('identity_document', userData?.identity_document);
-  //   methods.setValue('birth_date', userData?.birth_date);
-  //   methods.setValue('email', userData?.email);
-  //   methods.setValue('mobile_number', userData?.mobile_number);
-  // }, [methods, userData]);
-
   return (
     <>
       {showModal ? (
         <form onSubmit={passwordMethods.handleSubmit(changePassword)}>
           <Div
-            as="label"
-            gridColumn={{
-              xxsm: '1 / span 3',
-              xsm: '1 / span 3',
-              md: '1 / span 3',
+            position="fixed"
+            top="0"
+            left="0"
+            width="100vw"
+            height="100vh"
+            backgroundColor="#000"
+            opacity="0.5"
+            zIndex="999"
+          ></Div>
+
+          <Flex
+            justifyContent="center"
+            alignItems="center"
+            width={{
+              xxsm: '16rem',
+              xsm: '19rem',
+              md: '22rem',
+              lg: '25rem',
             }}
-            margin="5px"
-          >
-            <Text fontSize="15px" as="h1" fontWeight="500" color="#353D49">
-              Senha
-            </Text>
-            <FormInput
-              type="password"
-              label=""
-              width={{
-                xxsm: '87%',
-                xsm: '88%',
-                md: '90%',
-              }}
-              register={passwordMethods.register}
-              validationName="password"
-              errors={passwordMethods.formState.errors?.password}
-            />
-          </Div>
-          <Div
-            as="label"
-            gridColumn={{
-              xxsm: '1 / span 3',
-              xsm: '1 / span 3',
-              md: '1 / span 3',
+            position="absolute"
+            top="50%"
+            left="50%"
+            transform="translate(-50%, -50%)"
+            background="#FFFFFF"
+            borderRadius="0.5rem"
+            className="shadow"
+            backgroundColor="#fff"
+            zIndex="999"
+            mt={{
+              xxsm: '0rem',
+              xsm: '0rem',
+              md: '10rem',
             }}
-            margin="5px"
           >
-            <Text fontSize="15px" as="h1" fontWeight="500" color="#353D49">
-              Confirme sua senha
-            </Text>
-            <FormInput
-              type="password"
-              label=""
-              width={{
-                xxsm: '87%',
-                xsm: '88%',
-                md: '90%',
-              }}
-              register={passwordMethods.register}
-              validationName="newPassword"
-              errors={passwordMethods.formState.errors?.newPassword}
-            />
-          </Div>
-          <Button
-            type="submit"
-            backgroundColor="green-primary-700"
-            width="14rem"
-            fontSize="0.9rem"
-            mt="1rem"
-          >
-            CONCLUIR
-          </Button>
-        </form>
-      ) : (
-        <FormProvider {...methods}>
-          <form onSubmit={handleSubmit(submitFormData)}>
-            <Grid
-              gridTemplateColumns="repeat(3, 1fr)"
-              gridTemplateRows={{
-                xxsm: 'repeat(7, 5rem)',
-                xsm: 'repeat(7, 5rem)',
-                md: 'repeat(3, 5rem)',
-              }}
-              gridColumnGap="0.5rem"
-              mt="1.5rem"
+            <Div
+              py="0.75rem"
+              position="absolute"
+              right="3%"
+              top="0%"
+              onClick={openModal}
+              cursor="pointer"
             >
-              <Div
-                as="label"
-                gridColumn={{
-                  xxsm: '1 / span 3',
-                  xsm: '1 / span 3',
-                  md: '1 / span 3',
-                }}
+              <img src={'/icons/x.png'} height="10px" alt="close" />
+            </Div>
+            <Flex
+              width="100%"
+              height="100%"
+              py="1rem"
+              px="1rem"
+              flexDirection="column"
+              justifyContent="center"
+              style={{ rowGap: '1rem' }}
+            >
+              <Flex
+                justifyContent="center"
+                alignItems="center"
+                flexDirection="column"
+                style={{ rowGap: '2rem' }}
+                mt="2rem"
               >
-                <FormInput
-                  label="Nome"
-                  register={methods.register}
-                  validationName="name"
-                  errors={methods.formState.errors?.name}
-                  errorStyles={{ fontWeight: '400' }}
-                />
-              </Div>
-              <Div
-                as="label"
-                gridColumn={{
-                  xxsm: '1 / span 3',
-                  xsm: '1 / span 3',
-                  md: '1 / span 1',
-                }}
-              >
-                <MaskedInput
-                  label="CPF/CNPJ"
-                  register={methods.register}
-                  validationName="cpfCnpj"
-                  errors={methods.formState.errors?.cpfCnpj}
-                  mask={[
-                    { mask: '000.000.000-00' },
-                    { mask: '00.000.000/0000-00' },
-                  ]}
-                  disabled={true}
-                  errorStyles={{ fontWeight: '400' }}
-                />
-              </Div>
-              <Div
-                as="label"
-                gridColumn={{
-                  xxsm: '1 / span 3',
-                  xsm: '1 / span 3',
-                  md: '2 / span 1',
-                }}
-              >
-                <FormInput
-                  label="RG"
-                  register={methods.register}
-                  validationName="identity_document"
-                  errors={methods.formState.errors?.identity_document}
-                  // mask={'00.000.000-0'}
-                  errorStyles={{ fontWeight: '400' }}
-                />
-              </Div>
-              <Div
-                as="label"
-                gridColumn={{
-                  xxsm: '1 / span 3',
-                  xsm: '1 / span 3',
-                  md: '3 / span 1',
-                }}
-              >
-                <FormInput
-                  label="Data de Nascimento"
-                  register={methods.register}
-                  validationName="birth_date"
-                  errors={methods.formState.errors?.birth_date}
-                  type="date"
-                  errorStyles={{ fontWeight: '400' }}
-                />
-              </Div>
-              <Div
-                as="label"
-                gridColumn={{
-                  xxsm: '1 / span 3',
-                  xsm: '1 / span 3',
-                  md: '1 / span 1',
-                }}
-              >
-                <FormInput
-                  label="Celular"
-                  register={methods.register}
-                  validationName="mobile_number"
-                  errors={methods.formState.errors?.mobile_number}
-                  mask={CELLPHONE_MASK}
-                  errorStyles={{ fontWeight: '400' }}
-                />
-              </Div>
-              <Div
-                as="label"
-                gridColumn={{
-                  xxsm: '1 / span 3',
-                  xsm: '1 / span 3',
-                  md: '2 / span 2',
-                }}
-              >
-                <FormInput
-                  label="E-mail"
-                  register={methods.register}
-                  validationName="email"
-                  errors={methods.formState.errors?.email}
-                  errorStyles={{ fontWeight: '400' }}
-                />
-              </Div>
-              {/* <Div
+                <Img src="/icons/key_icon.svg" />
+
+                <Text fontWeight="700" color="#353D49">
+                  Digite sua nova senha
+                </Text>
+              </Flex>
+
+              <Flex justifyContent="center" flexDirection="column">
+                <Label>
+                  <Text
+                    fontSize="15px"
+                    as="h1"
+                    fontWeight="500"
+                    color="#353D49"
+                  >
+                    Nova Senha
+                  </Text>
+                  <FormInput
+                    type="password"
+                    label=""
+                    width="100%"
+                    register={passwordMethods.register}
+                    validationName="password"
+                    errors={passwordMethods.formState.errors?.password}
+                  />
+                </Label>
+                <Label>
+                  <Text
+                    fontSize="15px"
+                    as="h1"
+                    fontWeight="500"
+                    color="#353D49"
+                  >
+                    Confirme sua nova senha
+                  </Text>
+                  <FormInput
+                    type="password"
+                    label=""
+                    width="100%"
+                    register={passwordMethods.register}
+                    validationName="newPassword"
+                    errors={passwordMethods.formState.errors?.newPassword}
+                  />
+                </Label>
+              </Flex>
+
+              <Flex justifyContent="center" alignItems="center" py="2rem">
+                <DefaultButton
+                  type="submit"
+                  width="15rem"
+                  height="2.5rem"
+                  bg="green-primary-600"
+                  borderRadius="2rem"
+                  border="0px"
+                  color="white"
+                  fontSize={{
+                    xsm: '0.75rem',
+                    sm: '0.75rem',
+                    md: '0.9rem',
+                  }}
+                  mt="1rem"
+                  cursor="pointer"
+                  letterSpacing="0.25rem"
+                  padding="0.5rem"
+                  fontWeight="100"
+                >
+                  Confirmar Senha
+                </DefaultButton>
+              </Flex>
+            </Flex>
+          </Flex>
+        </form>
+      ) : null}
+      <FormProvider {...methods}>
+        <form onSubmit={handleSubmit(submitFormData)}>
+          <Grid
+            gridTemplateColumns="repeat(3, 1fr)"
+            gridTemplateRows={{
+              xxsm: 'repeat(7, 5rem)',
+              xsm: 'repeat(7, 5rem)',
+              md: 'repeat(3, 5rem)',
+            }}
+            gridColumnGap="0.5rem"
+            mt="1.5rem"
+          >
+            <Div
+              as="label"
+              gridColumn={{
+                xxsm: '1 / span 3',
+                xsm: '1 / span 3',
+                md: '1 / span 3',
+              }}
+            >
+              <FormInput
+                label="Nome"
+                register={methods.register}
+                validationName="name"
+                errors={methods.formState.errors?.name}
+                errorStyles={{ fontWeight: '400' }}
+              />
+            </Div>
+            <Div
+              as="label"
+              gridColumn={{
+                xxsm: '1 / span 3',
+                xsm: '1 / span 3',
+                md: '1 / span 1',
+              }}
+            >
+              <MaskedInput
+                label="CPF/CNPJ"
+                register={methods.register}
+                validationName="cpfCnpj"
+                errors={methods.formState.errors?.cpfCnpj}
+                mask={[
+                  { mask: '000.000.000-00' },
+                  { mask: '00.000.000/0000-00' },
+                ]}
+                disabled={true}
+                errorStyles={{ fontWeight: '400' }}
+              />
+            </Div>
+            <Div
+              as="label"
+              gridColumn={{
+                xxsm: '1 / span 3',
+                xsm: '1 / span 3',
+                md: '2 / span 1',
+              }}
+            >
+              <FormInput
+                label="RG"
+                register={methods.register}
+                validationName="identity_document"
+                errors={methods.formState.errors?.identity_document}
+                // mask={'00.000.000-0'}
+                errorStyles={{ fontWeight: '400' }}
+              />
+            </Div>
+            <Div
+              as="label"
+              gridColumn={{
+                xxsm: '1 / span 3',
+                xsm: '1 / span 3',
+                md: '3 / span 1',
+              }}
+            >
+              <FormInput
+                label="Data de Nascimento"
+                register={methods.register}
+                validationName="birth_date"
+                errors={methods.formState.errors?.birth_date}
+                type="date"
+                errorStyles={{ fontWeight: '400' }}
+              />
+            </Div>
+            <Div
+              as="label"
+              gridColumn={{
+                xxsm: '1 / span 3',
+                xsm: '1 / span 3',
+                md: '1 / span 1',
+              }}
+            >
+              <FormInput
+                label="Celular"
+                register={methods.register}
+                validationName="mobile_number"
+                errors={methods.formState.errors?.mobile_number}
+                mask={CELLPHONE_MASK}
+                errorStyles={{ fontWeight: '400' }}
+              />
+            </Div>
+            <Div
+              as="label"
+              gridColumn={{
+                xxsm: '1 / span 3',
+                xsm: '1 / span 3',
+                md: '2 / span 2',
+              }}
+            >
+              <FormInput
+                label="E-mail"
+                register={methods.register}
+                validationName="email"
+                errors={methods.formState.errors?.email}
+                errorStyles={{ fontWeight: '400' }}
+              />
+            </Div>
+            {/* <Div
             as="label"
             mt="1rem"
             gridColumn={{
@@ -363,68 +422,67 @@ const UserForm = ({ userData, onSubmit }: Props) => {
               errorStyles={{ fontWeight: '400' }}
             />
           </Div> */}
-              <Div
-                alignSelf="center"
-                justifySelf="start"
-                gridColumn={{
-                  xxsm: '1 / span 1',
-                  xsm: '1 / span 1',
-                  md: '1 / span 1',
-                }}
-                mt={{
-                  xxsm: '1rem',
-                  xsm: '1rem',
-                  md: '1.5rem',
-                }}
-                ml={{
-                  xxsm: '0rem',
-                  xsm: '0rem',
-                  md: '1rem',
-                }}
-                cursor="pointer"
-                onClick={openModal}
-              >
-                <Text fontWeight="700" color="green-primary-400">
-                  Alterar Senha
-                </Text>
-              </Div>
-            </Grid>
-            <Flex
-              justifyContent={{
-                xxsm: 'center',
-                xsm: 'center',
-                md: 'start',
+            <Div
+              alignSelf="center"
+              justifySelf="start"
+              gridColumn={{
+                xxsm: '1 / span 1',
+                xsm: '1 / span 1',
+                md: '1 / span 1',
               }}
+              mt={{
+                xxsm: '1rem',
+                xsm: '1rem',
+                md: '1.5rem',
+              }}
+              ml={{
+                xxsm: '0rem',
+                xsm: '0rem',
+                md: '1rem',
+              }}
+              cursor="pointer"
+              onClick={openModal}
             >
-              <DefaultButton
-                width={{
-                  xxsm: '17rem',
-                  xsm: '17rem',
-                  md: '19rem',
-                }}
-                height="2.8rem"
-                mt="4rem"
-                bg="green-primary-700"
-                color="white"
-                fontSize={{
-                  xxsm: '0.75rem',
-                  xsm: '0.75rem',
-                  sm: '0.75rem',
-                  md: '0.9rem',
-                }}
-                letterSpacing="0.25rem"
-                fontWeight="300"
-                border="0px"
-                borderRadius="100px"
-                cursor="pointer"
-                type="submit"
-              >
-                SALVAR ALTERAÇÕES
-              </DefaultButton>
-            </Flex>
-          </form>
-        </FormProvider>
-      )}
+              <Text fontWeight="700" color="green-primary-400">
+                Alterar Senha
+              </Text>
+            </Div>
+          </Grid>
+          <Flex
+            justifyContent={{
+              xxsm: 'center',
+              xsm: 'center',
+              md: 'start',
+            }}
+          >
+            <DefaultButton
+              width={{
+                xxsm: '17rem',
+                xsm: '17rem',
+                md: '19rem',
+              }}
+              height="2.8rem"
+              mt="4rem"
+              bg="green-primary-700"
+              color="white"
+              fontSize={{
+                xxsm: '0.75rem',
+                xsm: '0.75rem',
+                sm: '0.75rem',
+                md: '0.9rem',
+              }}
+              letterSpacing="0.25rem"
+              fontWeight="300"
+              border="0px"
+              borderRadius="100px"
+              cursor="pointer"
+              type="submit"
+            >
+              SALVAR ALTERAÇÕES
+            </DefaultButton>
+          </Flex>
+        </form>
+      </FormProvider>
     </>
   );
 };
