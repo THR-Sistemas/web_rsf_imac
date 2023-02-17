@@ -252,27 +252,27 @@ const Documents = () => {
                 md: 'row',
               }}
             >
-              <Div as="td">
+              <Div as="td" mr="0.25rem">
                 <Link
-                  to="/registrations"
+                  to="/registrations/parameterizations"
                   style={{
                     textDecoration: 'none',
                     color: '#909AAA',
                     fontWeight: '700',
                   }}
                 >
-                  Cadastros
+                  Parametrizações
                 </Link>
               </Div>
               <Div as="td">
                 <Img
-                  src="/images/chevron_left.svg"
+                  src="/icons/chevron_left.svg"
                   style={{
                     transform: 'rotate(180deg)',
                   }}
                 />
               </Div>
-              <Div as="td">
+              <Div as="td" mr="0.25rem" ml="0.25rem">
                 <Link
                   to="/registrations/document-types"
                   style={{
@@ -286,13 +286,13 @@ const Documents = () => {
               </Div>
               <Div as="td">
                 <Img
-                  src="/images/chevron_left.svg"
+                  src="/icons/chevron_left.svg"
                   style={{
                     transform: 'rotate(180deg)',
                   }}
                 />
               </Div>
-              <Div as="td">
+              <Div as="td" ml="0.25rem">
                 <Text fontWeight="700">Documentos</Text>
               </Div>
             </Flex>
@@ -411,7 +411,7 @@ const Documents = () => {
         right="1.3rem"
         bottom="1.3rem"
       >
-        <Img src="/images/brasil_icon.svg" />
+        <Img src="/icons/brasil_icon.svg" />
       </Div>
     </Div>
   );

@@ -1,28 +1,29 @@
-/* eslint-disable @typescript-eslint/no-unused-vars */
-import React, { useState } from 'react';
+import React from 'react';
 import { useFormContext } from 'react-hook-form';
-import { useNavigate } from 'react-router-dom';
 
 import { IPageAction, IpageCustom, PageActionEnum } from 'reducers/page';
-import Modal from 'components/Modal';
 import DefaultButton from 'components/styled/Buttons/DefaultButton';
 import Flex from 'components/styled/Containers/Flex';
 import Img from 'components/styled/Images/Img';
 import Text from 'components/styled/Texts/Text';
-import { postProperties } from 'services/http/properties';
-import { postOwner } from 'services/http/owner';
-import { postLegalRepresentative } from 'services/http/legalRepresentative';
+import { removeEmptyValuesFromObject } from 'utils/object';
 
 interface Props {
   currentPage: IpageCustom;
   pages: Array<IpageCustom>;
   pageReducer: React.Dispatch<IPageAction>;
+  isDisabled?: boolean;
   onSubmit: () => void;
 }
 
-const Footer = ({ currentPage, pages, pageReducer, onSubmit }: Props) => {
-  const { trigger, clearErrors, getValues } = useFormContext();
-  const navigate = useNavigate();
+const Footer = ({
+  currentPage,
+  pages,
+  pageReducer,
+  onSubmit,
+  isDisabled,
+}: Props) => {
+  const { trigger, clearErrors, getValues, setValue } = useFormContext();
 
   const canSubmitForm = (
     action: PageActionEnum,
@@ -44,6 +45,19 @@ const Footer = ({ currentPage, pages, pageReducer, onSubmit }: Props) => {
   };
 
   const movePage = async (action: PageActionEnum): Promise<void> => {
+    const currentPageName = currentPage?.validationsSchema?._nodes?.[0];
+
+    if (currentPageName === 'holderData') {
+      removeEmptyValuesFromObject(getValues(currentPageName));
+
+      if (
+        typeof getValues(currentPageName) === 'object' &&
+        !Object?.values?.(getValues(currentPageName) || {}).length
+      ) {
+        setValue(currentPageName, null);
+      }
+    }
+
     if (action === PageActionEnum.PREVIOUS_PAGE) {
       clearErrors();
       pageReducer({ type: action, payload: pages });
@@ -108,7 +122,7 @@ const Footer = ({ currentPage, pages, pageReducer, onSubmit }: Props) => {
             }}
           >
             <Img
-              src="/images/chevron_left.svg"
+              src="/icons/chevron_left.svg"
               width="1.5rem"
               height="20px"
               mt={{
@@ -164,7 +178,7 @@ const Footer = ({ currentPage, pages, pageReducer, onSubmit }: Props) => {
                 AVANÇAR
               </Text>
               <Img
-                src="/images/chevron_right.svg"
+                src="/icons/chevron_right.svg"
                 width="1.5rem"
                 height="20px"
                 mt={{
@@ -176,6 +190,8 @@ const Footer = ({ currentPage, pages, pageReducer, onSubmit }: Props) => {
                 cursor="pointer"
               />
             </>
+          ) : isDisabled ? (
+            ''
           ) : (
             <DefaultButton
               type="button"
@@ -200,9 +216,6 @@ const Footer = ({ currentPage, pages, pageReducer, onSubmit }: Props) => {
               letterSpacing="0.25rem"
               padding="0.5rem"
               fontWeight="100"
-              onClick={() => {
-                console.log('Congratulations');
-              }}
             >
               CADASTRAR PROPRIEDADE
             </DefaultButton>

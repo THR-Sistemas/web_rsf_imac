@@ -9,14 +9,21 @@ import Img from 'components/styled/Images/Img';
 import Text from 'components/styled/Texts/Text';
 import axios, { AxiosError } from 'axios';
 import { SupportTableEnum } from 'utils/enums/supportTable.enum';
-import { getSupportTable } from 'services/http/supportTable';
+import {
+  getSupportTable,
+  ISupportTableQuery,
+} from 'services/http/supportTable';
 import { useQuery } from '@tanstack/react-query';
 import { ISupportTable } from 'types/SupportTable';
 import { ResponseErrors } from 'utils/parseErrors';
 import { toast } from 'react-toastify';
+import { FormReactSelect } from 'components/Selects/FormReactSelect';
+import { ISelectOption } from 'types/Select';
+import { setDefaultSelectValues } from 'utils/select';
 
 interface Props {
   methods: any;
+  isDisabled?: boolean;
 }
 
 interface IFile {
@@ -25,10 +32,11 @@ interface IFile {
   wasUploaded: boolean;
 }
 
-const LegalRepresentative = ({ methods }: Props) => {
+const LegalRepresentative = ({ methods, isDisabled }: Props) => {
   const { register, setValue, watch, getValues } = methods;
 
   const [files, setFiles] = useState<Array<IFile>>([]);
+  const [functions, setFunctions] = useState<Array<ISelectOption>>([]);
   const postalCodeLastSearch = useRef<string>('');
 
   const postalCode = watch('legalRepresentative.postal_code');
@@ -88,6 +96,36 @@ const LegalRepresentative = ({ methods }: Props) => {
     },
   );
 
+  const supportTableQueryFunction: ISupportTableQuery = {
+    type: SupportTableEnum.Funcao,
+    active: true,
+  };
+
+  useQuery<ISupportTable[], AxiosError<ResponseErrors>, ISupportTable[]>(
+    ['supportTableFunction'],
+    () => getSupportTable(supportTableQueryFunction),
+    {
+      onSuccess: (data) => {
+        setFunctions(
+          data?.map((role) => {
+            return { ...role, value: role.id, label: role.name };
+          }),
+        );
+      },
+      onError: (error) => toast.error(error.message),
+      refetchOnMount: 'always',
+    },
+  );
+
+  useEffect(() => {
+    setDefaultSelectValues(
+      'legalRepresentative.representation_function',
+      functions,
+      getValues,
+      setValue,
+    );
+  }, [functions, getValues, setValue]);
+
   return (
     <Grid
       height="100%"
@@ -124,6 +162,7 @@ const LegalRepresentative = ({ methods }: Props) => {
           register={register}
           validationName="legalRepresentative.name"
           errors={methods.formState.errors?.legalRepresentative?.name}
+          disabled={isDisabled}
           // mask={/^[A-Za-z]+$/}
         />
       </Div>
@@ -146,6 +185,7 @@ const LegalRepresentative = ({ methods }: Props) => {
           validationName="legalRepresentative.cpf"
           errors={methods.formState.errors?.legalRepresentative?.cpf}
           mask={'000.000.000-00'}
+          disabled={isDisabled}
         />
       </Div>
       <Div
@@ -161,14 +201,15 @@ const LegalRepresentative = ({ methods }: Props) => {
           md: '4 / span 1',
         }}
       >
-        <MaskedInput
+        <FormInput
           label="RG"
           register={register}
           validationName="legalRepresentative.identity_document"
           errors={
             methods.formState.errors?.legalRepresentative?.identity_document
           }
-          mask={'00.000.000-0'}
+          disabled={isDisabled}
+          // mask={'00.000.000-0'}
         />
       </Div>
       <Div
@@ -184,7 +225,7 @@ const LegalRepresentative = ({ methods }: Props) => {
           md: '1 / span 3',
         }}
       >
-        <FormInput
+        {/* <FormInput
           label="Função"
           register={register}
           validationName="legalRepresentative.representation_function"
@@ -192,7 +233,28 @@ const LegalRepresentative = ({ methods }: Props) => {
             methods.formState.errors?.legalRepresentative
               ?.representation_function
           }
-        />
+        /> */}
+        {/* <FormSelect
+          label="Função"
+          options={functions as FormSelectOption[]}
+          formContext={methods}
+          validationName="legalRepresentative.representation_function"
+          errors={
+            methods.formState.errors?.legalRepresentative
+              ?.representation_function
+          }
+        /> */}
+        <FormReactSelect
+          control={methods.control}
+          label="Função"
+          validationName="legalRepresentative.representation_function"
+          errors={
+            methods.formState.errors?.legalRepresentative
+              ?.representation_function
+          }
+          options={functions}
+          disabled={isDisabled}
+        ></FormReactSelect>
       </Div>
       <Div
         as="label"
@@ -213,6 +275,7 @@ const LegalRepresentative = ({ methods }: Props) => {
           validationName="legalRepresentative.mobile_number"
           errors={methods.formState.errors?.legalRepresentative?.mobile_number}
           mask={CELLPHONE_MASK}
+          disabled={isDisabled}
         />
       </Div>
 
@@ -234,6 +297,7 @@ const LegalRepresentative = ({ methods }: Props) => {
           register={register}
           validationName="legalRepresentative.email"
           errors={methods.formState.errors?.legalRepresentative?.email}
+          disabled={isDisabled}
         />
       </Div>
       <Div
@@ -255,6 +319,7 @@ const LegalRepresentative = ({ methods }: Props) => {
           validationName="legalRepresentative.postal_code"
           errors={methods.formState.errors?.legalRepresentative?.postal_code}
           mask={'00000-000'}
+          disabled={isDisabled}
         />
       </Div>
       <Div
@@ -275,6 +340,7 @@ const LegalRepresentative = ({ methods }: Props) => {
           register={register}
           validationName="legalRepresentative.address"
           errors={methods.formState.errors?.legalRepresentative?.address}
+          disabled={isDisabled}
         />
       </Div>
 
@@ -296,6 +362,7 @@ const LegalRepresentative = ({ methods }: Props) => {
           register={register}
           validationName="legalRepresentative.number"
           errors={methods.formState.errors?.legalRepresentative?.number}
+          disabled={isDisabled}
         />
       </Div>
       <Div
@@ -316,6 +383,7 @@ const LegalRepresentative = ({ methods }: Props) => {
           register={register}
           validationName="legalRepresentative.neighborhood"
           errors={methods.formState.errors?.legalRepresentative?.neighborhood}
+          disabled={isDisabled}
         />
       </Div>
       <Div
@@ -336,6 +404,7 @@ const LegalRepresentative = ({ methods }: Props) => {
           register={register}
           validationName="legalRepresentative.complement"
           errors={methods.formState.errors?.legalRepresentative?.complement}
+          disabled={isDisabled}
         />
       </Div>
       <Div
@@ -377,6 +446,7 @@ const LegalRepresentative = ({ methods }: Props) => {
           register={register}
           validationName="legalRepresentative.city"
           errors={methods.formState.errors?.legalRepresentative?.city}
+          disabled={isDisabled}
         />
       </Div>
 
@@ -426,7 +496,7 @@ const LegalRepresentative = ({ methods }: Props) => {
                     borderRadius="0.75rem"
                   >
                     <Img
-                      src="/images/green_circle_check_icon.svg"
+                      src="/icons/green_circle_check_icon.svg"
                       height="50px"
                       width="50px"
                       ml="1rem"
@@ -443,7 +513,7 @@ const LegalRepresentative = ({ methods }: Props) => {
                     </Text>
                   </Flex>
                   <Img
-                    src="/images/eye_icon.svg"
+                    src="/icons/eye_icon.svg"
                     ml="1rem"
                     cursor="pointer"
                     onClick={() => {
@@ -451,7 +521,7 @@ const LegalRepresentative = ({ methods }: Props) => {
                     }}
                   />
                   <Img
-                    src="/images/trash_icon.svg"
+                    src="/icons/trash_icon.svg"
                     ml="1rem"
                     cursor="pointer"
                     onClick={() => {
@@ -490,7 +560,7 @@ const LegalRepresentative = ({ methods }: Props) => {
                 >
                   <Grid width="100%" gridTemplateColumns={'1fr 1fr'}>
                     <Flex flexDirection="row" alignItems="center" pl="1.5rem">
-                      <Img src="/images/file_rounded_blue_icon.svg" mr="1rem" />
+                      <Img src="/icons/file_rounded_blue_icon.svg" mr="1rem" />
                       <Text fontWeight="700" fontSize="1.1rem">
                         {' '}
                         Documento: {file.name}

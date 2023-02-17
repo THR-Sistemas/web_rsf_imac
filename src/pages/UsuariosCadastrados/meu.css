@@ -11,7 +11,7 @@
   font-weight: bolder;
   color: #444f5e;
   padding: 1rem;
-  background: url('../../images/Icons/usuarioSelect.png') no-repeat left / 3em;
+  background: url('/public/icons/usuarioSelect.png') no-repeat left / 3em;
   background-size: 3rem;
   background-position: 5%;
   background-color: #909aaa;
@@ -26,7 +26,7 @@
   font-weight: bolder;
   color: #006424;
   padding: 1rem;
-  background: url('../../images/Icons/usuarioSelect.png') no-repeat left / 3em;
+  background: url('/public/icons/usuarioSelect.png') no-repeat left / 3em;
   background-size: 3rem;
   background-position: 5%;
   background-color: #909aaa;
@@ -35,7 +35,7 @@
 }
 
 .DivSelectPerfil {
-  background: url('../../images/Icons/usuarioSelect.png') no-repeat left / 3em;
+  background: url('/public/icons/usuarioSelect.png') no-repeat left / 3em;
   background-size: 3rem;
   background-position: 5%;
   padding-left: 6rem;
@@ -46,8 +46,7 @@
 }
 
 .DivdetalhestPerfilSelected {
-  background: url('../../images/Icons/UsuarioSelectGreeen.png') no-repeat left /
-    3em;
+  background: url('/public/icons/UsuarioSelectGreen.png') no-repeat left / 3em;
   background-size: 3rem;
   background-position: 5%;
   background-color: #d6df24;
@@ -58,7 +57,7 @@
 }
 
 #DivPicIcon {
-  background: url('../../images/Icons/pickIcon.svg') no-repeat left / 2.8em;
+  background: url('/public/icons/pickIcon.svg') no-repeat left / 2.8em;
   background-size: 3rem;
   padding-left: 4.9em;
   color: #353d49;
@@ -102,6 +101,13 @@
   align-items: center;
 }
 
-/* .bordaPerfil {
-  z-index: 100;
-} */
+.shadow {
+  box-shadow: 0px 0px 9px 4px rgba(0, 0, 0, 0.21);
+}
+
+.formFilter {
+  z-index: 998 !important;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}

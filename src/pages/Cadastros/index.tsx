@@ -3,7 +3,6 @@ import Div from '../../components/styled/Containers/Div';
 import DivCenter from '../../components/styled/Containers/CenterDiv';
 import Text from '../../components/styled/Texts/Text';
 import Flex from '../../components/styled/Containers/Flex';
-import setaGo from '../../images/Icons/setaGo.png';
 import Grid from '../../components/styled/Containers/Grid';
 import './meu.css';
 import { Link } from 'react-router-dom';
@@ -77,7 +76,12 @@ const Cadastros = () => {
               Área (Divisão Atendimento)
             </Text>
             <Link to="/Cadastros">
-              <img id="setaGoLink" src={setaGo} height="10px" alt="ok" />
+              <img
+                id="setaGoLink"
+                src={'/icons/setaGo.png'}
+                height="10px"
+                alt="ok"
+              />
             </Link>
           </Grid>
         </Div>
@@ -117,7 +121,12 @@ const Cadastros = () => {
               Documentos
             </Text>
             <Link to="/Cadastros">
-              <img id="setaGoLink" src={setaGo} height="10px" alt="ok" />
+              <img
+                id="setaGoLink"
+                src={'/icons/setaGo.png'}
+                height="10px"
+                alt="ok"
+              />
             </Link>
           </Grid>
         </Div>
@@ -157,7 +166,12 @@ const Cadastros = () => {
               Enquadramento de atividades
             </Text>
             <Link to="/Cadastros">
-              <img id="setaGoLink" src={setaGo} height="10px" alt="ok" />
+              <img
+                id="setaGoLink"
+                src={'/icons/setaGo.png'}
+                height="10px"
+                alt="ok"
+              />
             </Link>
           </Grid>
         </Div>
@@ -197,7 +211,12 @@ const Cadastros = () => {
               Instituição
             </Text>
             <Link to="/Cadastros">
-              <img id="setaGoLink" src={setaGo} height="10px" alt="ok" />
+              <img
+                id="setaGoLink"
+                src={'/icons/setaGo.png'}
+                height="10px"
+                alt="ok"
+              />
             </Link>
           </Grid>
         </Div>
@@ -237,7 +256,12 @@ const Cadastros = () => {
               Tipo de requerente
             </Text>
             <Link to="/Cadastros">
-              <img id="setaGoLink" src={setaGo} height="10px" alt="ok" />
+              <img
+                id="setaGoLink"
+                src={'/icons/setaGo.png'}
+                height="10px"
+                alt="ok"
+              />
             </Link>
           </Grid>
         </Div>
@@ -277,7 +301,12 @@ const Cadastros = () => {
               Tipologia da licença
             </Text>
             <Link to="/Cadastros">
-              <img id="setaGoLink" src={setaGo} height="10px" alt="ok" />
+              <img
+                id="setaGoLink"
+                src={'/icons/setaGo.png'}
+                height="10px"
+                alt="ok"
+              />
             </Link>
           </Grid>
         </Div>
@@ -317,7 +346,12 @@ const Cadastros = () => {
               Usuários
             </Text>
             <Link to="/UsuariosCadastrados">
-              <img id="setaGoLink" src={setaGo} height="10px" alt="ok" />
+              <img
+                id="setaGoLink"
+                src={'/icons/setaGo.png'}
+                height="10px"
+                alt="ok"
+              />
             </Link>
           </Grid>
         </Div>

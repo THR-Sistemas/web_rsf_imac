@@ -1,5 +1,4 @@
 import Text from '../../../components/styled/Texts/Text';
-import profileDataBackgroud from '../../../images/Icons/Frame.svg';
 import Button from '../../../components/Buttons/DefaultButton';
 import Div from '../../../components/styled/Containers/Div';
 import H2 from '../../../components/styled/Texts/H2';
@@ -7,8 +6,6 @@ import { useNavigate, useLocation } from 'react-router-dom';
 import Flex from '../../../components/styled/Containers/Flex';
 import Grid from '../../../components/styled/Containers/Grid';
 import { newUser } from 'services/http/user';
-import background from '../../../images/Icons/Group.png';
-import backgroundLightGreen from '../../../images/Icons/backgroundLightGreen.png';
 import '../index.css';
 import Img from 'components/styled/Images/Img';
 import FormInput from 'components/Inputs/FormInput';
@@ -57,7 +54,17 @@ function SingUp2() {
   });
 
   const rules = yup.object().shape({
-    password: yup.string().required('Campo obrigatório.'),
+    password: yup
+      .string()
+      .required('A senha é obrigatória')
+      .min(8, 'A senha deve ter no mínimo 8 caracteres')
+      .matches(/[a-z]/, 'A senha deve conter pelo menos uma letra minúscula')
+      .matches(/[A-Z]/, 'A senha deve conter pelo menos uma letra maiúscula')
+      .matches(/\d/, 'A senha deve conter pelo menos um número')
+      .matches(
+        /[^a-zA-Z\d]/,
+        'A senha deve conter pelo menos um caractere especial',
+      ),
     validatePassword: yup
       .string()
       .required('Campo obrigatório.')
@@ -97,7 +104,7 @@ function SingUp2() {
   return (
     <>
       <Img
-        src={background}
+        src={'/images/stripes.png'}
         zIndex="5"
         position="absolute"
         top="0"
@@ -106,7 +113,7 @@ function SingUp2() {
         className="main-background"
       />
       <Img
-        src={backgroundLightGreen}
+        src={'images/backgroundLightGreen.png'}
         alt=""
         opacity="0.5"
         className="background-green"
@@ -272,7 +279,7 @@ function SingUp2() {
             className="profileDataBackgroud"
           >
             <Img
-              src={profileDataBackgroud}
+              src={'/images/Frame.svg'}
               alt=""
               height="80%"
               width="80%"

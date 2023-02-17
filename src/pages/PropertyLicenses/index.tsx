@@ -214,7 +214,7 @@ const PropertyLicenses = () => {
           SOLICITAR NOVA LICENÇA
         </DefaultButton>
         <Img
-          src="/images/brasil_icon.svg"
+          src="/icons/brasil_icon.svg"
           position="absolute"
           right="2rem"
           bottom="1rem"

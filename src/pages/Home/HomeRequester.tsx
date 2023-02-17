@@ -3,13 +3,14 @@ import { useNavigate } from 'react-router-dom';
 import Flex from 'components/styled/Containers/Flex';
 import Text from 'components/styled/Texts/Text';
 import theme from 'themes/default.theme';
+import FlexGap from 'components/styled/Containers/FlexGap';
 
 // Home para usuários solicitantes
 const HomeRequester = () => {
   const navigate = useNavigate();
 
   return (
-    <Flex
+    <FlexGap
       width="100%"
       mt="2rem"
       justifyContent={{
@@ -17,14 +18,22 @@ const HomeRequester = () => {
         xsm: 'center',
         sm: 'space-between',
       }}
-      flexWrap="wrap"
+      flexWrap={{
+        xxsm: 'wrap',
+        xsm: 'wrap',
+        md: 'wrap',
+        lg: 'wrap',
+        xl: 'wrap',
+        '2xl': 'nowrap',
+      }}
     >
       <Flex
         width={{
           xxsm: '90%',
           xsm: '90%',
           sm: '45%',
-          lg: '24%',
+          md: '45%',
+          lg: '45%',
         }}
         height={{
           xxsm: '15rem',
@@ -32,6 +41,7 @@ const HomeRequester = () => {
           lg: '25rem',
           '2xl': '30rem',
         }}
+        mt="2rem"
         position="relative"
         flexDirection="column"
         justifyContent="center"
@@ -79,7 +89,8 @@ const HomeRequester = () => {
           xxsm: '90%',
           xsm: '90%',
           sm: '45%',
-          lg: '24%',
+          md: '45%',
+          lg: '45%',
         }}
         height={{
           xxsm: '15rem',
@@ -87,11 +98,7 @@ const HomeRequester = () => {
           lg: '25rem',
           '2xl': '30rem',
         }}
-        mt={{
-          xxsm: '2rem',
-          xsm: '2rem',
-          sm: '0',
-        }}
+        mt="2rem"
         flexDirection="column"
         justifyContent="center"
         alignItems="center"
@@ -158,7 +165,8 @@ const HomeRequester = () => {
           xxsm: '90%',
           xsm: '90%',
           sm: '45%',
-          lg: '24%',
+          md: '45%',
+          lg: '45%',
         }}
         height={{
           xxsm: '15rem',
@@ -166,12 +174,7 @@ const HomeRequester = () => {
           lg: '25rem',
           '2xl': '30rem',
         }}
-        mt={{
-          xxsm: '2rem',
-          xsm: '2rem',
-          sm: '3rem',
-          lg: '0',
-        }}
+        mt="2rem"
         flexDirection="column"
         justifyContent="center"
         alignItems="center"
@@ -238,7 +241,8 @@ const HomeRequester = () => {
           xxsm: '90%',
           xsm: '90%',
           sm: '45%',
-          lg: '24%',
+          md: '45%',
+          lg: '45%',
         }}
         height={{
           xxsm: '15rem',
@@ -246,12 +250,7 @@ const HomeRequester = () => {
           lg: '25rem',
           '2xl': '30rem',
         }}
-        mt={{
-          xxsm: '2rem',
-          xsm: '2rem',
-          sm: '3rem',
-          lg: '0',
-        }}
+        mt="2rem"
         flexDirection="column"
         justifyContent="center"
         alignItems="center"
@@ -314,7 +313,71 @@ const HomeRequester = () => {
           Minhas Licenças
         </Text>
       </Flex>
-    </Flex>
+
+      <Flex
+        width={{
+          xxsm: '90%',
+          xsm: '90%',
+          sm: '45%',
+          md: '45%',
+          lg: '45%',
+        }}
+        height={{
+          xxsm: '15rem',
+          xsm: '22rem',
+          lg: '25rem',
+          '2xl': '30rem',
+        }}
+        mt="2rem"
+        flexDirection="column"
+        justifyContent="center"
+        alignItems="center"
+        position="relative"
+        borderRadius="12px"
+        border={`2px solid ${theme.colors['dark-primary-100']}`}
+        cursor="pointer"
+        className="home_card__transition home_card__hover home_card__hover_light_green"
+        onClick={() => navigate('/requirements')}
+      >
+        <svg
+          width="30"
+          height="39"
+          viewBox="0 0 30 39"
+          fill="none"
+          xmlns="http://www.w3.org/2000/svg"
+        >
+          <path
+            d="M18.7813 0.993408C19.256 1.17168 19.7729 1.27655 20.1842 1.5492C20.7644 1.93721 21.2812 2.4196 21.7981 2.8915C23.8022 4.75813 25.7747 6.64574 27.7789 8.51237C28.7493 9.41423 29.2134 10.4944 29.2134 11.8157C29.2028 19.1878 29.1818 26.56 29.2134 33.9216C29.2134 35.8722 27.8632 37.7178 25.7642 38.0219C25.5743 38.0534 25.3739 38.0534 25.184 38.0534C18.4016 38.0534 11.6192 38.0534 4.83679 38.0534C2.56895 38.0534 0.807423 36.3021 0.807423 34.037C0.796875 24.3787 0.796875 14.7205 0.796875 5.05176C0.796875 3.02783 2.08374 1.46531 4.08788 1.05633C4.13007 1.05633 4.17226 1.01438 4.21445 0.993408C9.06657 0.993408 13.9187 0.993408 18.7813 0.993408ZM17.832 3.16416H17.4206C13.2963 3.16416 9.17205 3.16416 5.04775 3.16416C3.71869 3.16416 2.98033 3.89822 2.98033 5.23003C2.98033 14.7624 2.98033 24.2844 2.98033 33.8168C2.98033 35.1486 3.71869 35.8827 5.04775 35.8827C11.6825 35.8827 18.3172 35.8827 24.9625 35.8827C26.2705 35.8827 27.0194 35.1381 27.0194 33.8482C27.0194 26.6439 27.0194 19.45 27.0194 12.2456V11.8576C24.7727 11.8576 22.5892 11.8576 20.4058 11.8576C18.9607 11.8576 17.8426 10.7565 17.8426 9.31985C17.8426 7.41127 17.8426 5.51318 17.8426 3.6046C17.8426 3.47876 17.8426 3.34243 17.8426 3.17464L17.832 3.16416ZM20.0155 4.2338C20.0155 5.9641 20.0155 7.60003 20.0155 9.23595C20.0155 9.58202 20.237 9.6764 20.5429 9.6764C22.1989 9.6764 23.8655 9.6764 25.5216 9.6764C25.5849 9.6764 25.6481 9.65542 25.7536 9.64494C23.8339 7.84122 21.9563 6.06897 20.0049 4.2338H20.0155Z"
+            fill="#8CBE29"
+          />
+          <path
+            d="M14.7733 15.4756C17.4103 15.4756 20.0368 15.4756 22.6738 15.4756C23.4122 15.4756 23.8868 15.916 23.8763 16.5767C23.8763 17.2164 23.3911 17.6463 22.6738 17.6463C17.4103 17.6463 12.1468 17.6463 6.88331 17.6463C6.1555 17.6463 5.67028 17.2059 5.68083 16.5452C5.68083 15.9055 6.16604 15.4756 6.88331 15.4756C9.52033 15.4756 12.1468 15.4756 14.7838 15.4756H14.7733Z"
+            fill="#8CBE29"
+          />
+          <path
+            d="M14.7733 21.2642C17.4103 21.2642 20.0368 21.2642 22.6738 21.2642C23.4122 21.2642 23.8868 21.7046 23.8763 22.3653C23.8763 23.005 23.3911 23.4349 22.6738 23.4349C17.4103 23.4349 12.1468 23.4349 6.88331 23.4349C6.1555 23.4349 5.67028 22.9945 5.68083 22.3338C5.68083 21.6941 6.16604 21.2642 6.88331 21.2642C9.52033 21.2642 12.1468 21.2642 14.7838 21.2642H14.7733Z"
+            fill="#8CBE29"
+          />
+          <path
+            d="M9.38302 29.2235C8.51808 29.2235 7.66368 29.2235 6.79874 29.2235C6.13421 29.2235 5.65955 28.7516 5.67009 28.1224C5.67009 27.5037 6.14476 27.0632 6.79874 27.0527C8.54972 27.0527 10.2902 27.0527 12.0411 27.0527C12.674 27.0527 13.1698 27.5351 13.1698 28.1329C13.1698 28.7411 12.6846 29.213 12.0411 29.213C11.1551 29.213 10.2691 29.213 9.38302 29.213V29.2235Z"
+            fill="#8CBE29"
+          />
+        </svg>
+
+        <Text
+          as="h1"
+          mt="1rem"
+          textAlign="center"
+          fontWeight="600"
+          fontSize={{
+            xxsm: '1rem',
+            xsm: '1.75rem',
+          }}
+        >
+          Requerimentos
+        </Text>
+      </Flex>
+    </FlexGap>
   );
 };
 

@@ -42,6 +42,9 @@ const theme = {
     'dark-primary-100': '#ced4db',
     'dark-primary-50': '#ecedf1',
 
+    'filter-dark-primary-600':
+      'brightness(0) saturate(100%) invert(38%) sepia(2%) saturate(5553%) hue-rotate(177deg) brightness(89%) contrast(77%)',
+
     'green-complementary-900': '#897900',
     'green-complementary-700': '#b7b715',
     'green-complementary-500': '#d6df24',

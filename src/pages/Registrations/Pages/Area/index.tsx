@@ -112,7 +112,7 @@ const Area = () => {
   );
 
   return (
-    <Div mt="1rem">
+    <Div mt="1rem" minHeight="90vh" overflowY="hidden">
       <Modal show={showModal} width="25rem" height="25rem">
         <Flex
           width="100%"
@@ -245,7 +245,7 @@ const Area = () => {
             borderBottom="1px solid #353D49"
           >
             <Div as="tr" display="inline-flex" mb="1rem">
-              <Div as="td">
+              <Div as="td" mr="0.25rem">
                 <Link
                   to="/registrations"
                   style={{
@@ -259,14 +259,14 @@ const Area = () => {
               </Div>
               <Div as="td">
                 <Img
-                  src="/images/chevron_left.svg"
+                  src="/icons/chevron_left.svg"
                   style={{
                     transform: 'rotate(180deg)',
                   }}
                 />
               </Div>
 
-              <Div as="td">
+              <Div as="td" ml="0.25rem">
                 <Text fontWeight="700">Divisão de Atendimento</Text>
               </Div>
             </Div>
@@ -377,7 +377,7 @@ const Area = () => {
                       setShowModal(true);
                     }}
                   >
-                    <Img src="/images/black_edit_icon.svg" cursor="pointer" />
+                    <Img src="/icons/black_edit_icon.svg" cursor="pointer" />
                   </Div>
                 </Grid>
               );
@@ -406,6 +406,7 @@ const Area = () => {
                 md: '1rem',
                 lg: '1.2rem',
               }}
+              my="1rem"
             >
               + Adicionar novo item
             </Text>
@@ -423,7 +424,7 @@ const Area = () => {
         right="1.3rem"
         bottom="1.3rem"
       >
-        <Img src="/images/brasil_icon.svg" />
+        <Img src="/icons/brasil_icon.svg" />
       </Div>
     </Div>
   );

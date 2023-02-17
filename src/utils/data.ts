@@ -9,8 +9,6 @@ export const formataDataBanco = (strData: string) => {
   // MONTA A DATA NO PADRÃO BRASILEIRO
   var novaData = ano + '-' + mes + '-' + dia;
 
-  console.log('data formatada ' + novaData);
-
   // RETORNA O VALOR DA NOVA DATA
   return novaData;
 };
@@ -25,8 +23,6 @@ export const desformataDataBanco = (strData: string) => {
 
   // MONTA A DATA NO PADRÃO BRASILEIRO
   var novaData = dia + '/' + mes + '/' + ano;
-
-  console.log('data formatada ' + novaData);
 
   // RETORNA O VALOR DA NOVA DATA
   return novaData;

@@ -276,7 +276,7 @@ const PropertyRegisterLicense = () => {
           borderTopLeftRadius="0.5rem"
           borderBottomLeftRadius="0.5rem"
         >
-          <Img src="/images/attention_icon.svg" width="100%" height="100%" />
+          <Img src="/icons/attention_icon.svg" width="100%" height="100%" />
         </Div>
         <Text px="0.5rem">O arquivo não pode ter mais de 15 megabytes.</Text>
       </Toast>
@@ -508,8 +508,8 @@ const PropertyRegisterLicense = () => {
                       <Img
                         src={`${
                           requiredFile.fileUploaded
-                            ? '/images/green_circle_check_icon.svg'
-                            : '/images/file_rounded_blue_icon.svg'
+                            ? '/icons/green_circle_check_icon.svg'
+                            : '/icons/file_rounded_blue_icon.svg'
                         }`}
                         width="1.5rem"
                         height="45px"
@@ -578,7 +578,7 @@ const PropertyRegisterLicense = () => {
                         Clique aqui para realizar upload
                       </Text>
                       <Img
-                        src="/images/file_upload_icon.svg"
+                        src="/icons/file_upload_icon.svg"
                         width="1.15rem"
                         height="23px"
                         cursor="pointer"

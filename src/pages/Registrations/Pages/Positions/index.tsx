@@ -144,7 +144,7 @@ const Position = () => {
   };
 
   return (
-    <Div mt="1rem">
+    <Div mt="1rem" minHeight="90vh" overflowY="hidden">
       <Modal show={showModal} width="400px" height="400px">
         <Flex
           width="100%"
@@ -276,28 +276,28 @@ const Position = () => {
             borderBottom="1px solid #353D49"
           >
             <Div as="tr" display="inline-flex" mb="1rem">
-              <Div as="td">
+              <Div as="td" mr="0.25rem">
                 <Link
-                  to="/registrations"
+                  to="/registrations/parameterizations"
                   style={{
                     textDecoration: 'none',
                     color: '#909AAA',
                     fontWeight: '700',
                   }}
                 >
-                  Cadastros
+                  Parametrizações
                 </Link>
               </Div>
               <Div as="td">
                 <Img
-                  src="/images/chevron_left.svg"
+                  src="/icons/chevron_left.svg"
                   style={{
                     transform: 'rotate(180deg)',
                   }}
                 />
               </Div>
 
-              <Div as="td">
+              <Div as="td" ml="0.25rem">
                 <Text fontWeight="700">Cargos</Text>
               </Div>
             </Div>
@@ -409,7 +409,7 @@ const Position = () => {
                       setShowModal(true);
                     }}
                   >
-                    <Img src="/images/black_edit_icon.svg" cursor="pointer" />
+                    <Img src="/icons/black_edit_icon.svg" cursor="pointer" />
                   </Div>
                 </Grid>
               );
@@ -438,6 +438,7 @@ const Position = () => {
                 md: '1rem',
                 lg: '1.2rem',
               }}
+              my="1rem"
             >
               + Adicionar novo item
             </Text>
@@ -454,7 +455,7 @@ const Position = () => {
         right="1.3rem"
         bottom="1.3rem"
       >
-        <Img src="/images/brasil_icon.svg" />
+        <Img src="/icons/brasil_icon.svg" />
       </Div>
     </Div>
   );

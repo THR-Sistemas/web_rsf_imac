@@ -55,7 +55,7 @@ const PersonalLicenses = () => {
       return (
         <Link to={`/${row.id}`}>
           <img
-            src="/images/document_download_icon.svg"
+            src="/icons/document_download_icon.svg"
             alt="Download icon"
           ></img>
         </Link>
@@ -98,7 +98,7 @@ const PersonalLicenses = () => {
         borderRadius="1rem"
         cursor="pointer"
       >
-        <Img src="/images/update_icon.svg" cursor="pointer" />
+        <Img src="/icons/update_icon.svg" cursor="pointer" />
       </Flex>
     );
   };
@@ -216,7 +216,7 @@ const PersonalLicenses = () => {
         }}
       >
         <Img
-          src="/images/brasil_icon.svg"
+          src="/icons/brasil_icon.svg"
           position="absolute"
           right="2rem"
           bottom="1rem"

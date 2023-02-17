@@ -54,6 +54,7 @@ const Properties = () => {
     { label: 'Nome' },
     { label: 'Tipo' },
     { label: 'Cidade' },
+    { label: 'Cadastro' },
     { label: 'Solicitar Licença' },
   ];
 
@@ -69,9 +70,9 @@ const Properties = () => {
   const register = (row: PropertiesDataTable) => {
     if (!isMobile) {
       return (
-        <Link to={`/${row.id}`}>
+        <Link to={`/view/property/${row.id}`}>
           <img
-            src="/images/document_download_icon.svg"
+            src="/icons/document_download_icon.svg"
             alt="Download Icon"
           ></img>
         </Link>
@@ -81,7 +82,7 @@ const Properties = () => {
     return (
       <DefaultButton
         className="w-full py-1 rounded-lg bg-blue-positive text-white"
-        onClick={() => navigate(`/`)}
+        onClick={() => navigate(`/view/property/${row.id}`)}
       >
         Detalhes
       </DefaultButton>
@@ -233,6 +234,7 @@ const Properties = () => {
             'name',
             'type',
             'city',
+            'register',
             'requestLicense',
           ]}
           hasPagination={true}
@@ -278,7 +280,7 @@ const Properties = () => {
           CADASTRAR PROPRIEDADE
         </DefaultButton>
         <Img
-          src="/images/brasil_icon.svg"
+          src="/icons/brasil_icon.svg"
           position="absolute"
           right="2rem"
           bottom="1rem"

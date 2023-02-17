@@ -6,8 +6,10 @@ import SpatialData from './Steps/SpatialData';
 import {
   LegalRepresentativeRules,
   OwnerDataRules,
+  HolderDataRules,
   PropertyDataRules,
 } from './ValidationRules';
+import HolderData from './Steps/HolderData';
 
 const steps: Array<IpageCustom> = [
   {
@@ -24,12 +26,18 @@ const steps: Array<IpageCustom> = [
   },
   {
     number: 3,
+    title: 'Detentor',
+    Component: HolderData,
+    validationsSchema: HolderDataRules,
+  },
+  {
+    number: 4,
     title: 'Representante Legal',
     Component: LegalRepresentative,
     validationsSchema: LegalRepresentativeRules,
   },
   {
-    number: 4,
+    number: 5,
     title: 'Dados Espaciais',
     Component: SpatialData,
   },

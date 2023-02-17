@@ -1,9 +1,18 @@
 export const ENDPOINTS = {
   refreshToken: 'token/refresh/',
   properties: 'property/',
-  owner: 'owner/',
+  propertyById: (id: string) => `property/${id}`,
+  owner: 'owner/data/',
+  ownerById: (id: string) => `owner/data/${id}`,
+  ownerDocument: 'owner/document/',
+  ownerDocumentById: (id: string) => `owner/document/${id}/`,
+  holderById: (id: string) => `owner/data/${id}`,
   legalRepresentative: 'property/local/representative/',
+  legalRepresentativeById: (id: string) =>
+    `property/local/representative/${id}`,
   localDocument: 'property/local/document/',
+  legalRepresentativeDocumentById: (id: string) =>
+    `property/local/document/${id}`,
   myUser: 'users/me/',
   users: 'users/',
   getUserById: (id: string) => `users/${id}/`,
@@ -22,4 +31,20 @@ export const ENDPOINTS = {
   activityDocumentList: 'activity/document/',
   activityDocumentById: (id: string) => `activity/document/${id}/`,
   postDocument: 'framework-solicitation/document/',
+  institutions: 'support/institution/',
+  institutionById: (id: string) => `support/institution/${id}/`,
+  organizationUnit: 'support/organization_unit/',
+  organizationUnitById: (id: string) => `support/organization_unit/${id}/`,
+  organizationUnitChildrenById: (id: string) =>
+    `support/organization_unit/children/${id}/`,
+  conditional: 'support/conditional/',
+  conditionalById: (id: string) => `support/conditional/${id}/`,
+  conditionalCategories: 'support/conditional-category/',
+  conditionalCategoriesById: (id: string) =>
+    `support/conditional-category/${id}/`,
+  userOrganizationsById: (id: string) => `users_organization/unit/${id}`,
+  recommendation: 'support/recommendation/',
+  recommendationById: (id: string) => `support/recommendation/${id}/`,
+  requirement: 'support/requirement/',
+  requirementById: (id: string) => `support/requirement/${id}/`,
 };

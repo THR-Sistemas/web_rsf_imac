@@ -17,8 +17,9 @@ const Home = () => {
           xsm: '1rem',
           sm: '2rem',
           md: '3rem',
-          xl: '3.5rem',
-          '2xl': '6.5rem',
+          lg: '3rem',
+          xl: '3rem',
+          '2xl': '3rem',
         }}
         textAlign="center"
         fontSize="28px"

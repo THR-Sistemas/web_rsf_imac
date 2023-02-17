@@ -12,7 +12,7 @@ export interface FormSelectOption {
 
 interface Props {
   label: string;
-  options: Array<FormSelectOption>;
+  options?: FormSelectOption[];
   defaultValue?: any;
   setValue?: Dispatch<React.SetStateAction<FormSelectOption | null>>;
   validationName?: string;
@@ -22,6 +22,7 @@ interface Props {
   labelStyles?: IStyledObject;
   inputStyles?: IStyledObject;
   errorStyles?: IStyledObject;
+  optionStyles?: IStyledObject;
 }
 
 const FormSelect = ({
@@ -36,6 +37,7 @@ const FormSelect = ({
   labelStyles,
   inputStyles,
   errorStyles,
+  optionStyles,
 }: Props) => {
   const [isOptionsVisible, setIsOptionsVisible] = useState<boolean>(false);
   const [selectedOption, setSelectedOption] = useState<FormSelectOption | null>(
@@ -63,7 +65,7 @@ const FormSelect = ({
 
       if (defaultValue) setSelectedOption(defaultValue);
     }
-  }, []);
+  }, [defaultValue, formContext, validationName]);
 
   return (
     <>
@@ -111,8 +113,9 @@ const FormSelect = ({
             borderBottomRightRadius="0.6rem"
             bg="white"
             className="shadow_md scroll_table"
+            {...optionStyles}
           >
-            {options.map((option) => (
+            {options!.map((option) => (
               <Div
                 key={option.id}
                 height="2.75rem"

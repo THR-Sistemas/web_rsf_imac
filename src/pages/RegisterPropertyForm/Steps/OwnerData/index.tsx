@@ -6,15 +6,19 @@ import Flex from 'components/styled/Containers/Flex';
 import Grid from 'components/styled/Containers/Grid';
 import Img from 'components/styled/Images/Img';
 import Text from 'components/styled/Texts/Text';
-import FormSelect, { FormSelectOption } from 'components/Selects/FormSelect';
 import axios from 'axios';
 import { getSupportTable } from 'services/http/supportTable';
 import { SupportTableEnum } from 'utils/enums/supportTable.enum';
 import { useDebounce } from 'hooks/useDebounce';
 import DefaultButton from 'components/Buttons/DefaultButton';
+import { setDefaultSelectValues } from 'utils/select';
+import { FormReactSelect } from 'components/Selects/FormReactSelect';
+import { ISelectOption } from 'types/Select';
+// import { findValueInSelectOption } from 'utils/select';
 
 interface Props {
   methods: any;
+  isDisabled: boolean;
 }
 
 interface IFile {
@@ -23,7 +27,7 @@ interface IFile {
   wasUploaded: boolean;
 }
 
-const OwnerData = ({ methods }: Props) => {
+const OwnerData = ({ methods, isDisabled }: Props) => {
   const { register, setValue, watch, getValues, formState, trigger } = methods;
 
   const [files, setFiles] = useState<Array<IFile>>([]);
@@ -32,13 +36,40 @@ const OwnerData = ({ methods }: Props) => {
   const [ownersList, setOwnersList] = useState<any[]>(
     getValues('ownerData') || [],
   );
-  const applicantTypes = useRef<Array<FormSelectOption>>([]);
+  const applicantTypes = useRef<Array<ISelectOption>>([]);
   const postalCodeLastSearch = useRef<string>('');
 
   const postalCode = useDebounce(
     watch(`ownerData[${currentOwnerIndex}].postal_code`),
     800,
   );
+
+  const addressTypeOption = [
+    { value: '1', label: 'Alameda' },
+    { value: '2', label: 'Avenida' },
+    { value: '3', label: 'Chacara' },
+    { value: '4', label: 'Colonia' },
+    { value: '5', label: 'Conjunto' },
+    { value: '6', label: 'Distrito' },
+    { value: '7', label: 'Industrial' },
+    { value: '8', label: 'Estrada' },
+    { value: '9', label: 'Fazenda' },
+    { value: '10', label: 'Loteamento' },
+    { value: '11', label: 'Rio' },
+    { value: '12', label: 'Rodovia' },
+    { value: '13', label: 'Rua' },
+    { value: '14', label: 'Sitio' },
+    { value: '15', label: 'Travessa' },
+    { value: '16', label: 'Vila' },
+  ];
+
+  const maritalStatusOptions = [
+    { value: 'solteiro', label: 'Solteiro(a)' },
+    { value: 'casado', label: 'Casado(a)' },
+    { value: 'separado', label: 'Separado(a)' },
+    { value: 'divorciado', label: 'Divorciado(a)' },
+    { value: 'viuvo', label: 'Viúvo(a)' },
+  ];
 
   const searchAddressBypostalCode = (postalCodeSearch: string) => {
     try {
@@ -73,19 +104,21 @@ const OwnerData = ({ methods }: Props) => {
     register(`ownerData[${currentOwnerIndex}].files`);
 
     const getData = async () => {
-      try {
-        const applicantTypesRequest = await getSupportTable({
-          type: SupportTableEnum.TipoDoRequerente,
-          active: true,
-        });
+      const applicantTypesRequest = await getSupportTable({
+        type: SupportTableEnum.TipoDoRequerente,
+        active: true,
+      });
+      applicantTypesRequest.forEach((item: any) =>
+        applicantTypes.current.push({ value: item.id, label: item.name }),
+      );
+    };
 
+    const getFiles = async () => {
+      try {
         const ownerDocuments = await getSupportTable({
           type: SupportTableEnum.Proprietario,
           active: true,
         });
-        applicantTypesRequest.forEach((item: any) =>
-          applicantTypes.current.push({ id: item.id, label: item.name }),
-        );
 
         const temp: Array<IFile> = [];
 
@@ -96,13 +129,12 @@ const OwnerData = ({ methods }: Props) => {
         setFiles(temp);
       } catch (error) {}
     };
-
+    getData();
     const values = getValues('ownerData');
-
-    if (values.files) {
-      setFiles(values.files);
+    if (values[currentOwnerIndex].files) {
+      setFiles(values[currentOwnerIndex].files);
     } else {
-      getData();
+      getFiles();
     }
   }, []);
 
@@ -110,6 +142,35 @@ const OwnerData = ({ methods }: Props) => {
     setShowModal((prev) => !prev);
     if (showModal && index) setCurrentOwnerIndex(index);
   };
+
+  useEffect(() => {
+    setDefaultSelectValues(
+      `ownerData[${currentOwnerIndex}].address_type`,
+      addressTypeOption,
+      getValues,
+      setValue,
+    );
+
+    setDefaultSelectValues(
+      `ownerData[${currentOwnerIndex}].application_type`,
+      applicantTypes.current,
+      getValues,
+      setValue,
+    );
+
+    setDefaultSelectValues(
+      `ownerData[${currentOwnerIndex}].marital_status`,
+      maritalStatusOptions,
+      getValues,
+      setValue,
+    );
+  }, [
+    addressTypeOption,
+    currentOwnerIndex,
+    getValues,
+    maritalStatusOptions,
+    setValue,
+  ]);
 
   return (
     <>
@@ -119,7 +180,7 @@ const OwnerData = ({ methods }: Props) => {
             {ownersList.length > 0 &&
               ownersList?.map?.((res: any, index: number) => (
                 <>
-                  <Flex mb="16px">
+                  <Flex mb="16px" key={Math.random()}>
                     <Flex
                       background="#9CDBAD"
                       minHeight="4rem"
@@ -129,24 +190,36 @@ const OwnerData = ({ methods }: Props) => {
                       color="white"
                       width="calc(100% - 2rem)"
                     >
-                      <Flex
+                      <Div
+                        display={{
+                          xxsm: 'none',
+                          xsm: 'none',
+                          sm: 'flex',
+                          lg: 'flex',
+                        }}
                         width="33%"
                         justifyContent="start"
                         key={index + res?.name}
                       >
                         {res?.name}
-                      </Flex>
-                      <Flex
+                      </Div>
+                      <Div
+                        display={{
+                          xxsm: 'none',
+                          xsm: 'none',
+                          sm: 'flex',
+                          lg: 'flex',
+                        }}
                         width="33%"
                         justifyContent="center"
-                        key={index + res?.cpfCnpj}
+                        key={index + res?.document_number}
                       >
-                        {res?.cpfCnpj}
-                      </Flex>
+                        {res?.document_number || res?.cpfCpnj}
+                      </Div>
                       <Flex width="33%" justifyContent="end" key={index}>
                         <Img
                           display="inline-block"
-                          src="/images/black_edit_icon.svg"
+                          src="/icons/black_edit_icon.svg"
                           height="2.5rem"
                           width="2.5rem"
                           ml="1rem"
@@ -165,7 +238,7 @@ const OwnerData = ({ methods }: Props) => {
                     >
                       <Img
                         display="inline-block"
-                        src="/images/trash_icon.svg"
+                        src="/icons/trash_icon.svg"
                         height="2rem"
                         width="2rem"
                         ml="1rem"
@@ -185,7 +258,11 @@ const OwnerData = ({ methods }: Props) => {
           <Flex flexDirection="column">
             <Div key={Math.random()}>
               <DefaultButton
-                minWidth="18rem"
+                minWidth={{
+                  xxsm: '10rem',
+                  xsm: '12rem',
+                  lg: '18rem',
+                }}
                 display="flex"
                 justifyContent="start !important"
                 alignItems="center"
@@ -199,7 +276,7 @@ const OwnerData = ({ methods }: Props) => {
                 }}
               >
                 <Img
-                  src="/images/user_icon_inverted.svg"
+                  src="/icons/user_icon_inverted.svg"
                   width="1.875rem"
                   height="1.875rem"
                   cursor="pointer"
@@ -219,7 +296,7 @@ const OwnerData = ({ methods }: Props) => {
           gridTemplateRows={{
             xxsm: 'repeat(18, 1fr)',
             xsm: 'repeat(18, 1fr)',
-            md: 'repeat(10, 1fr)',
+            lg: 'repeat(10, 1fr)',
           }}
           gridTemplateColumns="repeat(5, 1fr)"
           gridRowGap="0.5rem"
@@ -230,15 +307,15 @@ const OwnerData = ({ methods }: Props) => {
             ml={{
               xxsm: '0rem',
               xsm: '0rem',
-              md: '0rem',
+              lg: '0rem',
             }}
             gridColumn={{
               xxsm: '1 / span 10',
               xsm: '1 / span 10',
-              md: '1 / span 3',
+              lg: '1 / span 3',
             }}
           >
-            <FormSelect
+            {/* <FormSelect
               label="Requerente"
               options={applicantTypes.current}
               validationName={`ownerData[${currentOwnerIndex}].application_type`}
@@ -247,19 +324,30 @@ const OwnerData = ({ methods }: Props) => {
                 methods.formState.errors?.ownerData?.[currentOwnerIndex]
                   ?.application_type
               }
-            />
+            /> */}
+            <FormReactSelect
+              control={methods.control}
+              label="Requerente"
+              validationName={`ownerData[${currentOwnerIndex}].application_type`}
+              errors={
+                methods.formState.errors?.ownerData?.[currentOwnerIndex]
+                  ?.application_type
+              }
+              options={applicantTypes.current}
+              disabled={isDisabled}
+            ></FormReactSelect>
           </Div>
           <Div
             as="label"
             ml={{
               xxsm: '0rem',
               xsm: '0rem',
-              md: '1rem',
+              lg: '1rem',
             }}
             gridColumn={{
               xxsm: '1 / span 10',
               xsm: '1 / span 10',
-              md: '4 / span 1',
+              lg: '4 / span 1',
             }}
           >
             <MaskedInput
@@ -274,21 +362,22 @@ const OwnerData = ({ methods }: Props) => {
                 { mask: '000.000.000-00' },
                 { mask: '00.000.000/0000-00' },
               ]}
+              disabled={isDisabled}
             />
           </Div>
           <Div
             as="label"
             ml={{
               xsm: '0rem',
-              md: '1rem',
+              lg: '1rem',
             }}
             gridColumn={{
               xxsm: '1 / span 10',
               xsm: '1 / span 10',
-              md: '5 / span 1',
+              lg: '5 / span 1',
             }}
           >
-            <MaskedInput
+            <FormInput
               label="RG/SSP"
               register={register}
               validationName={`ownerData[${currentOwnerIndex}].identity_document`}
@@ -296,7 +385,8 @@ const OwnerData = ({ methods }: Props) => {
                 methods.formState.errors?.ownerData?.[currentOwnerIndex]
                   ?.identity_document
               }
-              mask={'00.000.000-0'}
+              // mask={'00.000.000-0'}
+              disabled={isDisabled}
             />
           </Div>
           <Div
@@ -304,12 +394,12 @@ const OwnerData = ({ methods }: Props) => {
             ml={{
               xxsm: '0rem',
               xsm: '0rem',
-              md: '0rem',
+              lg: '0rem',
             }}
             gridColumn={{
               xxsm: '1 / span 10',
               xsm: '1 / span 10',
-              md: '1 / span 4',
+              lg: '1 / span 4',
             }}
           >
             <FormInput
@@ -319,6 +409,7 @@ const OwnerData = ({ methods }: Props) => {
               errors={
                 methods.formState.errors?.ownerData?.[currentOwnerIndex]?.name
               }
+              disabled={isDisabled}
               // mask={/^[A-Za-z]+$/}
             />
           </Div>
@@ -327,12 +418,12 @@ const OwnerData = ({ methods }: Props) => {
             ml={{
               xxsm: '0rem',
               xsm: '0rem',
-              md: '1rem',
+              lg: '1rem',
             }}
             gridColumn={{
               xxsm: '1 / span 10',
               xsm: '1 / span 10',
-              md: '5 / span 1',
+              lg: '5 / span 1',
             }}
           >
             <MaskedInput
@@ -344,6 +435,7 @@ const OwnerData = ({ methods }: Props) => {
                 methods.formState.errors?.ownerData?.[currentOwnerIndex]
                   ?.birth_date
               }
+              disabled={isDisabled}
             />
           </Div>
           <Div
@@ -351,12 +443,12 @@ const OwnerData = ({ methods }: Props) => {
             ml={{
               xxsm: '0rem',
               xsm: '0rem',
-              md: '0rem',
+              lg: '0rem',
             }}
             gridColumn={{
               xxsm: '1 / span 10',
               xsm: '1 / span 10',
-              md: '1 / span 2',
+              lg: '1 / span 2',
             }}
           >
             <FormInput
@@ -367,6 +459,7 @@ const OwnerData = ({ methods }: Props) => {
                 methods.formState.errors?.ownerData?.[currentOwnerIndex]
                   ?.nativity
               }
+              disabled={isDisabled}
               // mask={/^[A-Za-z]+$/}
             />
           </Div>
@@ -376,12 +469,12 @@ const OwnerData = ({ methods }: Props) => {
             ml={{
               xxsm: '0rem',
               xsm: '0rem',
-              md: '1rem',
+              lg: '1rem',
             }}
             gridColumn={{
               xxsm: '1 / span 10',
               xsm: '1 / span 10',
-              md: '3 / span 2',
+              lg: '3 / span 2',
             }}
           >
             <FormInput
@@ -392,6 +485,7 @@ const OwnerData = ({ methods }: Props) => {
                 methods.formState.errors?.ownerData?.[currentOwnerIndex]
                   ?.nationality
               }
+              disabled={isDisabled}
               // mask={/^[A-Za-z]+$/}
             />
           </Div>
@@ -400,42 +494,47 @@ const OwnerData = ({ methods }: Props) => {
             ml={{
               xxsm: '0rem',
               xsm: '0rem',
-              md: '1rem',
+              lg: '1rem',
             }}
             gridColumn={{
               xxsm: '1 / span 10',
               xsm: '1 / span 10',
-              md: '5 / span 1',
+              lg: '5 / span 1',
             }}
           >
-            <FormSelect
+            {/* <FormSelect
               label="Estado Civil"
-              options={[
-                { id: 'solteiro', label: 'Solteiro(a)' },
-                { id: 'casado', label: 'Casado(a)' },
-                { id: 'separado', label: 'Separado(a)' },
-                { id: 'divorciado', label: 'Divorciado(a)' },
-                { id: 'viuvo', label: 'Viúvo(a)' },
-              ]}
+              options={}
               validationName={`ownerData[${currentOwnerIndex}].marital_status`}
               formContext={methods}
               errors={
                 methods.formState.errors?.ownerData?.[currentOwnerIndex]
                   ?.marital_status
               }
-            />
+            /> */}
+            <FormReactSelect
+              control={methods.control}
+              label="Estado Civil"
+              validationName={`ownerData[${currentOwnerIndex}].marital_status`}
+              errors={
+                methods.formState.errors?.ownerData?.[currentOwnerIndex]
+                  ?.marital_status
+              }
+              options={maritalStatusOptions}
+              disabled={isDisabled}
+            ></FormReactSelect>
           </Div>
           <Div
             as="label"
             ml={{
               xxsm: '0rem',
               xsm: '0rem',
-              md: '0rem',
+              lg: '0rem',
             }}
             gridColumn={{
               xxsm: '1 / span 10',
               xsm: '1 / span 10',
-              md: '1 / span 2',
+              lg: '1 / span 2',
             }}
           >
             <MaskedInput
@@ -447,6 +546,7 @@ const OwnerData = ({ methods }: Props) => {
                   ?.mobile_number
               }
               mask={'(00) 00000-0000'}
+              disabled={isDisabled}
             />
           </Div>
           <Div
@@ -454,12 +554,12 @@ const OwnerData = ({ methods }: Props) => {
             ml={{
               xxsm: '0rem',
               xsm: '0rem',
-              md: '1rem',
+              lg: '1rem',
             }}
             gridColumn={{
               xxsm: '1 / span 10',
               xsm: '1 / span 10',
-              md: '3 / span 3',
+              lg: '3 / span 3',
             }}
           >
             <FormInput
@@ -469,6 +569,7 @@ const OwnerData = ({ methods }: Props) => {
               errors={
                 methods.formState.errors?.ownerData?.[currentOwnerIndex]?.email
               }
+              disabled={isDisabled}
             />
           </Div>
           <Div
@@ -476,53 +577,47 @@ const OwnerData = ({ methods }: Props) => {
             ml={{
               xxsm: '0rem',
               xsm: '0rem',
-              md: '0rem',
+              lg: '0rem',
             }}
             gridColumn={{
               xxsm: '1 / span 10',
               xsm: '1 / span 10',
-              md: '1 / span 4',
+              lg: '1 / span 4',
             }}
           >
-            <FormSelect
+            {/* <FormSelect
               label="Logradouro"
-              options={[
-                { id: '1', label: 'Alameda' },
-                { id: '2', label: 'Avenida' },
-                { id: '3', label: 'Chacara' },
-                { id: '4', label: 'Colonia' },
-                { id: '5', label: 'Conjunto' },
-                { id: '6', label: 'Distrito' },
-                { id: '7', label: 'Industrial' },
-                { id: '8', label: 'Estrada' },
-                { id: '9', label: 'Fazenda' },
-                { id: '10', label: 'Loteamento' },
-                { id: '11', label: 'Rio' },
-                { id: '12', label: 'Rodovia' },
-                { id: '13', label: 'Rua' },
-                { id: '14', label: 'Sitio' },
-                { id: '15', label: 'Travessa' },
-                { id: '16', label: 'Vila' },
-              ]}
+              options={addressTypeOption}
               validationName={`ownerData[${currentOwnerIndex}].address_type`}
               formContext={methods}
               errors={
                 methods.formState.errors?.ownerData?.[currentOwnerIndex]
                   ?.address_type
               }
-            />
+            /> */}
+            <FormReactSelect
+              control={methods.control}
+              label="Logradouro"
+              validationName={`ownerData[${currentOwnerIndex}].address_type`}
+              errors={
+                methods.formState.errors?.ownerData?.[currentOwnerIndex]
+                  ?.address_type
+              }
+              options={addressTypeOption}
+              disabled={isDisabled}
+            ></FormReactSelect>
           </Div>
           <Div
             as="label"
             ml={{
               xxsm: '0rem',
               xsm: '0rem',
-              md: '1rem',
+              lg: '1rem',
             }}
             gridColumn={{
               xxsm: '1 / span 10',
               xsm: '1 / span 10',
-              md: '5 / span 1',
+              lg: '5 / span 1',
             }}
           >
             <MaskedInput
@@ -534,6 +629,7 @@ const OwnerData = ({ methods }: Props) => {
                   ?.postal_code
               }
               mask={'00000-000'}
+              disabled={isDisabled}
             />
           </Div>
           <Div
@@ -541,12 +637,12 @@ const OwnerData = ({ methods }: Props) => {
             ml={{
               xxsm: '0rem',
               xsm: '0rem',
-              md: '0rem',
+              lg: '0rem',
             }}
             gridColumn={{
               xxsm: '1 / span 10',
               xsm: '1 / span 10',
-              md: '1 / span 3',
+              lg: '1 / span 3',
             }}
           >
             <FormInput
@@ -557,6 +653,7 @@ const OwnerData = ({ methods }: Props) => {
                 methods.formState.errors?.ownerData?.[currentOwnerIndex]
                   ?.address
               }
+              disabled={isDisabled}
             />
           </Div>
           <Div
@@ -564,12 +661,12 @@ const OwnerData = ({ methods }: Props) => {
             ml={{
               xxsm: '0rem',
               xsm: '0rem',
-              md: '1rem',
+              lg: '1rem',
             }}
             gridColumn={{
               xxsm: '1 / span 10',
               xsm: '1 / span 10',
-              md: '4 / span 1',
+              lg: '4 / span 1',
             }}
           >
             <FormInput
@@ -579,6 +676,7 @@ const OwnerData = ({ methods }: Props) => {
               errors={
                 methods.formState.errors?.ownerData?.[currentOwnerIndex]?.number
               }
+              disabled={isDisabled}
             />
           </Div>
           <Div
@@ -586,12 +684,12 @@ const OwnerData = ({ methods }: Props) => {
             ml={{
               xxsm: '0rem',
               xsm: '0rem',
-              md: '1rem',
+              lg: '1rem',
             }}
             gridColumn={{
               xxsm: '1 / span 10',
               xsm: '1 / span 10',
-              md: '5 / span 1',
+              lg: '5 / span 1',
             }}
           >
             <FormInput
@@ -602,6 +700,7 @@ const OwnerData = ({ methods }: Props) => {
                 methods.formState.errors?.ownerData?.[currentOwnerIndex]
                   ?.neighborhood
               }
+              disabled={isDisabled}
             />
           </Div>
           <Div
@@ -609,12 +708,12 @@ const OwnerData = ({ methods }: Props) => {
             ml={{
               xxsm: '0rem',
               xsm: '0rem',
-              md: '0rem',
+              lg: '0rem',
             }}
             gridColumn={{
               xxsm: '1 / span 10',
               xsm: '1 / span 10',
-              md: '1 / span 3',
+              lg: '1 / span 3',
             }}
           >
             <FormInput
@@ -625,6 +724,7 @@ const OwnerData = ({ methods }: Props) => {
                 methods.formState.errors?.ownerData?.[currentOwnerIndex]
                   ?.complement
               }
+              disabled={isDisabled}
             />
           </Div>
           <Div
@@ -632,12 +732,12 @@ const OwnerData = ({ methods }: Props) => {
             ml={{
               xxsm: '0rem',
               xsm: '0rem',
-              md: '1rem',
+              lg: '1rem',
             }}
             gridColumn={{
               xxsm: '1 / span 10',
               xsm: '1 / span 10',
-              md: '4 / span 1',
+              lg: '4 / span 1',
             }}
           >
             <FormInput
@@ -655,12 +755,12 @@ const OwnerData = ({ methods }: Props) => {
             ml={{
               xxsm: '0rem',
               xsm: '0rem',
-              md: '1rem',
+              lg: '1rem',
             }}
             gridColumn={{
               xxsm: '1 / span 10',
               xsm: '1 / span 10',
-              md: '5 / span 1',
+              lg: '5 / span 1',
             }}
           >
             <FormInput
@@ -670,6 +770,7 @@ const OwnerData = ({ methods }: Props) => {
               errors={
                 methods.formState.errors?.ownerData?.[currentOwnerIndex]?.city
               }
+              disabled={isDisabled}
             />
           </Div>
 
@@ -678,12 +779,12 @@ const OwnerData = ({ methods }: Props) => {
             gridColumn={{
               xxsm: '1 / span 10',
               xsm: '1 / span 10',
-              md: '1 / span 5',
+              lg: '1 / span 5',
             }}
             gridRow={{
               xxsm: '19 / span 10',
               xsm: '19 / span 10',
-              md: '8 / span 2',
+              lg: '8 / span 2',
             }}
             mt="1rem"
             pl="0rem"
@@ -703,11 +804,82 @@ const OwnerData = ({ methods }: Props) => {
             )}
 
             <Flex flexDirection="column">
-              {files.map((file, index) => {
-                if (file.wasUploaded) {
+              {files?.length > 0 &&
+                files?.map((file, index) => {
+                  if (file.wasUploaded) {
+                    return (
+                      <Flex key={index + file.name} width="100%" mt="1rem">
+                        <Flex
+                          width={{
+                            md: '90%',
+                          }}
+                          height={{
+                            xxsm: '3.8rem',
+                            xsm: '3.8rem',
+                            md: '3.5rem',
+                          }}
+                          alignItems="center"
+                          bg="green-primary-200"
+                          opacity="1"
+                          borderRadius="0.75rem"
+                        >
+                          <Img
+                            src="/icons/green_circle_check_icon.svg"
+                            height="50px"
+                            width="50px"
+                            ml="1rem"
+                            mr="1rem"
+                          />
+                          <Text fontSize="1.1rem" fontWeight="700" mr="1rem">
+                            Tipo do Documento: {file.name}
+                          </Text>
+                          <Text fontSize="1.1rem" fontWeight="700">
+                            {''}
+                            Especificação do Documento:
+                            {''}
+                            {file.file!.name}
+                          </Text>
+                        </Flex>
+                        <Img
+                          src="/icons/eye_icon.svg"
+                          ml="1rem"
+                          cursor="pointer"
+                          onClick={() => {
+                            window.open(
+                              URL.createObjectURL(file.file!),
+                              '_blank',
+                            );
+                          }}
+                        />
+                        <Img
+                          src="/icons/trash_icon.svg"
+                          ml="1rem"
+                          cursor="pointer"
+                          onClick={() => {
+                            const changedFile = { ...files[index] };
+
+                            changedFile.wasUploaded = false;
+
+                            const changedFiles = [...files];
+
+                            changedFiles.splice(index, 1, changedFile);
+
+                            setValue(
+                              `ownerData[${currentOwnerIndex}].files`,
+                              changedFiles,
+                            );
+
+                            setFiles(changedFiles);
+                          }}
+                        />
+                      </Flex>
+                    );
+                  }
+
                   return (
                     <Flex key={index + file.name} width="100%" mt="1rem">
                       <Flex
+                        alignItems="center"
                         width={{
                           md: '90%',
                         }}
@@ -716,152 +888,87 @@ const OwnerData = ({ methods }: Props) => {
                           xsm: '3.8rem',
                           md: '3.5rem',
                         }}
-                        alignItems="center"
-                        bg="green-primary-200"
+                        bg="dark-primary-50"
                         opacity="1"
                         borderRadius="0.75rem"
                       >
-                        <Img
-                          src="/images/green_circle_check_icon.svg"
-                          height="50px"
-                          width="50px"
-                          ml="1rem"
-                          mr="1rem"
-                        />
-                        <Text fontSize="1.1rem" fontWeight="700" mr="1rem">
-                          Tipo do Documento: {file.name}
-                        </Text>
-                        <Text fontSize="1.1rem" fontWeight="700">
-                          {''}
-                          Especificação do Documento:
-                          {''}
-                          {file.file!.name}
-                        </Text>
+                        <Grid width="100%" gridTemplateColumns={'1fr 1fr'}>
+                          <Flex
+                            flexDirection="row"
+                            alignItems="center"
+                            pl="1.5rem"
+                          >
+                            <Img
+                              src="/icons/file_rounded_blue_icon.svg"
+                              mr="1rem"
+                            />
+                            <Text fontWeight="700" fontSize="1.1rem">
+                              {' '}
+                              Documento: {file.name}
+                            </Text>
+                          </Flex>
+
+                          <Flex
+                            flexDirection="row"
+                            alignItems="center"
+                            justifyContent="flex-end"
+                          >
+                            <Text
+                              fontSize="1.1rem"
+                              fontWeight="700"
+                              color="blue-positive"
+                              mr="0.2rem"
+                              style={{
+                                cursor: 'pointer',
+                              }}
+                              onClick={async () => {
+                                const tempInput =
+                                  document.createElement('input');
+                                tempInput.type = 'file';
+                                tempInput.onchange = () => {
+                                  if (!tempInput.files) {
+                                    return;
+                                  }
+
+                                  const newFile = tempInput.files[0];
+                                  const changedFiles = [...files];
+
+                                  changedFiles.splice(index, 1, {
+                                    name: files[index].name!,
+                                    file: newFile,
+                                    wasUploaded: true,
+                                  });
+                                  setValue(
+                                    `ownerData[${currentOwnerIndex}].files`,
+                                    changedFiles,
+                                  );
+
+                                  setFiles(changedFiles);
+                                };
+                                tempInput.click();
+                              }}
+                            >
+                              Clique aqui
+                            </Text>
+                            <Text fontSize="1.1rem" fontWeight="700">
+                              para inserir o documento
+                            </Text>
+                          </Flex>
+                        </Grid>
                       </Flex>
-                      <Img
-                        src="/images/eye_icon.svg"
-                        ml="1rem"
-                        cursor="pointer"
-                        onClick={() => {
-                          window.open(
-                            URL.createObjectURL(file.file!),
-                            '_blank',
-                          );
-                        }}
-                      />
-                      <Img
-                        src="/images/trash_icon.svg"
-                        ml="1rem"
-                        cursor="pointer"
-                        onClick={() => {
-                          const changedFile = { ...files[index] };
-
-                          changedFile.wasUploaded = false;
-
-                          const changedFiles = [...files];
-
-                          changedFiles.splice(index, 1, changedFile);
-
-                          setValue(
-                            `ownerData[${currentOwnerIndex}].files`,
-                            changedFiles,
-                          );
-
-                          setFiles(changedFiles);
-                        }}
-                      />
                     </Flex>
                   );
-                }
-
-                return (
-                  <Flex key={index + file.name} width="100%" mt="1rem">
-                    <Flex
-                      alignItems="center"
-                      width={{
-                        md: '90%',
-                      }}
-                      height={{
-                        xxsm: '3.8rem',
-                        xsm: '3.8rem',
-                        md: '3.5rem',
-                      }}
-                      bg="dark-primary-50"
-                      opacity="1"
-                      borderRadius="0.75rem"
-                    >
-                      <Grid width="100%" gridTemplateColumns={'1fr 1fr'}>
-                        <Flex
-                          flexDirection="row"
-                          alignItems="center"
-                          pl="1.5rem"
-                        >
-                          <Img
-                            src="/images/file_rounded_blue_icon.svg"
-                            mr="1rem"
-                          />
-                          <Text fontWeight="700" fontSize="1.1rem">
-                            {' '}
-                            Documento: {file.name}
-                          </Text>
-                        </Flex>
-
-                        <Flex
-                          flexDirection="row"
-                          alignItems="center"
-                          justifyContent="flex-end"
-                        >
-                          <Text
-                            fontSize="1.1rem"
-                            fontWeight="700"
-                            color="blue-positive"
-                            mr="0.2rem"
-                            style={{
-                              cursor: 'pointer',
-                            }}
-                            onClick={async () => {
-                              const tempInput = document.createElement('input');
-                              tempInput.type = 'file';
-                              tempInput.onchange = () => {
-                                if (!tempInput.files) {
-                                  return;
-                                }
-
-                                const newFile = tempInput.files[0];
-                                const changedFiles = [...files];
-
-                                changedFiles.splice(index, 1, {
-                                  name: files[index].name!,
-                                  file: newFile,
-                                  wasUploaded: true,
-                                });
-                                setValue(
-                                  `ownerData[${currentOwnerIndex}].files`,
-                                  changedFiles,
-                                );
-
-                                setFiles(changedFiles);
-                              };
-                              tempInput.click();
-                            }}
-                          >
-                            Clique aqui
-                          </Text>
-                          <Text fontSize="1.1rem" fontWeight="700">
-                            para inserir o documento
-                          </Text>
-                        </Flex>
-                      </Grid>
-                    </Flex>
-                  </Flex>
-                );
-              })}
+                })}
             </Flex>
           </Div>
           <Flex>
             <Div key={Math.random()}>
               <DefaultButton
-                minWidth="18rem"
+                minWidth={{
+                  xxsm: '10rem',
+                  xsm: '12rem',
+                  md: '18rem',
+                }}
                 display="flex"
                 justifyContent="start !important"
                 alignItems="center"
@@ -878,7 +985,7 @@ const OwnerData = ({ methods }: Props) => {
                 }}
               >
                 <Img
-                  src="/images/user_icon_inverted.svg"
+                  src="/icons/user_icon_inverted.svg"
                   width="1.875rem"
                   height="1.875rem"
                   cursor="pointer"
