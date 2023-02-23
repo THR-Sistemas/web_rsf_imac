@@ -50,6 +50,12 @@ export interface IResetPasswordConfirmBody {
   token: string;
 }
 
+export interface IChangePasswordBody {
+  old_password: string;
+  new_password1: string;
+  new_password2: string;
+}
+
 export const getMyUser = async () => {
   const usersApi = getAxios();
 
@@ -141,6 +147,17 @@ export const resetPasswordConfirm = async (
 
   const response = await usersApi.post<IResetPasswordConfirmBody>(
     ENDPOINTS.resetPasswordConfirm,
+    userBody,
+  );
+
+  return response.data;
+};
+
+export const changePassword = async (userBody: IChangePasswordBody) => {
+  const usersApi = getAxios();
+
+  const response = await usersApi.post<IChangePasswordBody>(
+    ENDPOINTS.changePassword,
     userBody,
   );
 

@@ -1,31 +1,32 @@
-/* eslint-disable @typescript-eslint/no-unused-vars */
-import DefaultButton from 'components/styled/Buttons/DefaultButton';
 import { FormProvider, useForm } from 'react-hook-form';
+import Flex from 'components/styled/Containers/Flex';
 import Div from 'components/styled/Containers/Div';
 import Grid from 'components/styled/Containers/Grid';
-// import Text from 'components/styled/Texts/Text';
+import Text from 'components/styled/Texts/Text';
+import Label from 'components/styled/Containers/Labels';
+import Img from 'components/styled/Images/Img';
+import DefaultButton from 'components/styled/Buttons/DefaultButton';
 import * as yup from 'yup';
 import { yupResolver } from '@hookform/resolvers/yup';
-import Flex from 'components/styled/Containers/Flex';
 import { CELLPHONE_MASK } from 'utils/constants';
 import { unmaskValue } from 'utils/mask';
 import {
-  IRedefinePasswordBody,
+  changePassword,
+  IChangePasswordBody,
   IUserPut,
-  redefineUserPassword,
 } from 'services/http/user';
 import User from 'types/User';
 import { useEffect, useState } from 'react';
 import { validateCNPJ, validateCPF } from 'validations-br';
 import FormInput from 'components/Inputs/FormInput';
 import MaskedInput from 'components/Inputs/MaskedInput';
-import Text from 'components/styled/Texts/Text';
 import { useMutation } from '@tanstack/react-query';
 import { AxiosError } from 'axios';
 import { toast } from 'react-toastify';
 import { ResponseErrors, parseErrors } from 'utils/parseErrors';
-import Label from 'components/styled/Containers/Labels';
-import Img from 'components/styled/Images/Img';
+import { useNavigate } from 'react-router-dom';
+import Swal from 'sweetalert2';
+import withReactContent from 'sweetalert2-react-content';
 
 export interface UserData {
   name: string;
@@ -34,12 +35,12 @@ export interface UserData {
   birth_date: string;
   mobile_number: string;
   email: string;
-  // password: string;
 }
 
 interface IPasswordForm {
-  password: string;
-  newPassword: string;
+  old_password: string;
+  new_password1: string;
+  new_password2: string;
 }
 
 interface Props {
@@ -48,6 +49,10 @@ interface Props {
 }
 
 const UserForm = ({ userData, onSubmit }: Props) => {
+  const navigate = useNavigate();
+
+  const MySwal = withReactContent(Swal);
+
   const [showModal, setShowModal] = useState<boolean>(false);
 
   const rules = yup.object().shape({
@@ -67,13 +72,13 @@ const UserForm = ({ userData, onSubmit }: Props) => {
       .string()
       .email('Digite um Email válido')
       .required('Campo obrigatório.'),
-    // password: yup.string().required('Campo obrigatório.'),
   });
 
   const passwordRules = yup.object().shape({
-    password: yup
+    old_password: yup.string().required('Campo obrigatório.'),
+    new_password1: yup
       .string()
-      .required('A senha é obrigatória')
+      .required('Campo obrigatório.')
       .min(8, 'A senha deve ter no mínimo 8 caracteres')
       .matches(/[a-z]/, 'A senha deve conter pelo menos uma letra minúscula')
       .matches(/[A-Z]/, 'A senha deve conter pelo menos uma letra maiúscula')
@@ -82,14 +87,14 @@ const UserForm = ({ userData, onSubmit }: Props) => {
         /[^a-zA-Z\d]/,
         'A senha deve conter pelo menos um caractere especial',
       ),
-    newPassword: yup
+    new_password2: yup
       .string()
       .required('Campo obrigatório.')
       .test(
         'are-passwords-equal',
         'As senhas devem ser iguais!',
         (value, { parent }) => {
-          return value === parent?.password;
+          return value === parent?.new_password1;
         },
       ),
   });
@@ -110,11 +115,32 @@ const UserForm = ({ userData, onSubmit }: Props) => {
     resolver: yupResolver(passwordRules),
   });
 
+  const { handleSubmit } = methods;
+
   useEffect(() => {
     methods.reset();
   }, [methods]);
 
-  const { handleSubmit } = methods;
+  const { mutate } = useMutation<
+    IChangePasswordBody,
+    AxiosError<ResponseErrors>,
+    IChangePasswordBody
+  >((mutation) => changePassword(mutation), {
+    onSuccess: () => {
+      MySwal.fire({
+        title: <p>Senha redefinida com sucesso!</p>,
+        icon: 'success',
+        showConfirmButton: true,
+        didClose: () => {
+          setShowModal(false);
+          navigate('/profile');
+        },
+      });
+    },
+    onError: (error) => {
+      toast.error(parseErrors(error));
+    },
+  });
 
   const submitFormData = (data: UserData) => {
     try {
@@ -133,16 +159,14 @@ const UserForm = ({ userData, onSubmit }: Props) => {
     }
   };
 
-  const changePassword = (data: any) => {
-    // const formattedDataForApi: IResetPasswordConfirmBody = {
-    //   new_password1: data.password,
-    //   new_password2: data.newPassword,
-    //   uid: uuid!,
-    //   token: token!,
-    // };
-    // mutate(formattedDataForApi);
+  const changePasswordSubmit = (data: IChangePasswordBody) => {
+    const formattedDataForApi = {
+      old_password: data.old_password,
+      new_password1: data.new_password1,
+      new_password2: data.new_password2,
+    };
 
-    console.log(data);
+    mutate(formattedDataForApi);
   };
 
   const openModal = () => {
@@ -154,7 +178,7 @@ const UserForm = ({ userData, onSubmit }: Props) => {
   return (
     <>
       {showModal ? (
-        <form onSubmit={passwordMethods.handleSubmit(changePassword)}>
+        <form onSubmit={passwordMethods.handleSubmit(changePasswordSubmit)}>
           <Div
             position="fixed"
             top="0"
@@ -184,13 +208,14 @@ const UserForm = ({ userData, onSubmit }: Props) => {
             className="shadow"
             backgroundColor="#fff"
             zIndex="999"
-            // mt={{
-            //   xxsm: '0rem',
-            //   xsm: '0rem',
-            //   md: '5rem',
-            //   lg: '5rem',
-            //   xl: '10rem',
-            // }}
+            mt={{
+              xxsm: '0rem',
+              xsm: '0rem',
+              md: '2rem',
+              lg: '2rem',
+              xl: '2rem',
+              '2xl': '5rem',
+            }}
           >
             <Div
               py="0.75rem"
@@ -233,6 +258,24 @@ const UserForm = ({ userData, onSubmit }: Props) => {
                     fontWeight="500"
                     color="#353D49"
                   >
+                    Senha antiga
+                  </Text>
+                  <FormInput
+                    type="password"
+                    label=""
+                    width="100%"
+                    register={passwordMethods.register}
+                    validationName="old_password"
+                    errors={passwordMethods.formState.errors?.old_password}
+                  />
+                </Label>
+                <Label>
+                  <Text
+                    fontSize="15px"
+                    as="h1"
+                    fontWeight="500"
+                    color="#353D49"
+                  >
                     Nova Senha
                   </Text>
                   <FormInput
@@ -240,8 +283,8 @@ const UserForm = ({ userData, onSubmit }: Props) => {
                     label=""
                     width="100%"
                     register={passwordMethods.register}
-                    validationName="password"
-                    errors={passwordMethods.formState.errors?.password}
+                    validationName="new_password1"
+                    errors={passwordMethods.formState.errors?.new_password1}
                   />
                 </Label>
                 <Label>
@@ -258,8 +301,8 @@ const UserForm = ({ userData, onSubmit }: Props) => {
                     label=""
                     width="100%"
                     register={passwordMethods.register}
-                    validationName="newPassword"
-                    errors={passwordMethods.formState.errors?.newPassword}
+                    validationName="new_password2"
+                    errors={passwordMethods.formState.errors?.new_password2}
                   />
                 </Label>
               </Flex>
