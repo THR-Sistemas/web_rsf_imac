@@ -5,6 +5,7 @@ import Text from 'components/styled/Texts/Text';
 import { GradientCard, IGradientCardData } from 'components/GradientCard';
 import { IProgressCardData, ProgressBarCard } from 'components/ProgressBarCard';
 import Flex from 'components/styled/Containers/Flex';
+import { DashboardMenu } from 'components/DashboardMenu';
 
 const Dashboard = () => {
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
@@ -24,6 +25,22 @@ const Dashboard = () => {
 
   return (
     <Div px="1rem">
+      <Div
+        mt={{
+          xxsm: '1rem',
+          xsm: '1rem',
+          sm: '2rem',
+          md: '3rem',
+          lg: '3rem',
+          xl: '3rem',
+          '2xl': '3rem',
+        }}
+        maxWidth="1210px"
+        margin="auto"
+      >
+        <DashboardMenu></DashboardMenu>
+      </Div>
+
       <Text
         as="h1"
         mt={{
@@ -41,7 +58,7 @@ const Dashboard = () => {
         lineHeight="34px"
         color="green-primary-700"
       >
-        Bem-Vindo à IMAC
+        Divisão
       </Text>
 
       <Flex
@@ -65,7 +82,8 @@ const Dashboard = () => {
         <Div
           position="absolute"
           zIndex="-1"
-          height="100%"
+          height="115%"
+          top="0"
           width="60%"
           backgroundColor="dark-primary-100"
           right="0"
