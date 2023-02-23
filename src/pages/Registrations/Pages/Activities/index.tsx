@@ -118,7 +118,15 @@ const Activities = () => {
           justifyContent="center"
           alignItems="center"
         >
-          <Text fontSize="1.8rem" textAlign="center" fontWeight="900">
+          <Text
+            fontSize={{
+              xxsm: '1.5rem',
+              xsm: '1.5rem',
+              md: '1.8rem',
+            }}
+            textAlign="center"
+            fontWeight="700"
+          >
             Atividade: {selectedActivity?.id ? 'Edição' : 'Criação'}
           </Text>
 
@@ -193,7 +201,7 @@ const Activities = () => {
         lineHeight="34px"
         color="green-primary-700"
       >
-        Divisões
+        Atividades
       </Text>
 
       <Flex as="main" flexDirection="column" alignItems="center">
@@ -208,7 +216,7 @@ const Activities = () => {
             borderBottom="1px solid #353D49"
           >
             <Div as="tr" display="inline-flex" mb="1rem">
-              <Div as="td">
+              <Div as="td" mr="0.25rem">
                 <Link
                   to="/registrations"
                   style={{
@@ -217,7 +225,7 @@ const Activities = () => {
                     fontWeight: 'bolder',
                   }}
                 >
-                  Cadastros
+                  Parametrizações
                 </Link>
               </Div>
               <Div as="td">
@@ -228,7 +236,7 @@ const Activities = () => {
                   }}
                 />
               </Div>
-              <Div as="td">
+              <Div as="td" mr="0.25rem" ml="0.25rem">
                 <Link
                   to="/registrations/divisions"
                   style={{
@@ -248,7 +256,7 @@ const Activities = () => {
                   }}
                 />
               </Div>
-              <Div as="td">
+              <Div as="td" mr="0.25rem" ml="0.25rem">
                 <Link
                   to={`/registrations/divisions/${params.id}/groups`}
                   style={{
@@ -268,7 +276,7 @@ const Activities = () => {
                   }}
                 />
               </Div>
-              <Div as="td">
+              <Div as="td" ml="0.25rem">
                 <Text fontWeight="bolder">Atividades</Text>
               </Div>
             </Div>

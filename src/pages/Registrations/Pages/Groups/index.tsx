@@ -141,7 +141,15 @@ const Groups = () => {
             Grupo: {selectedGroup?.id ? 'Edição' : 'Criação'}
           </Text>
 
-          <Text as="label" mt="1.5rem" fontWeight="bolder">
+          <Text
+            fontSize={{
+              xxsm: '1.5rem',
+              xsm: '1.5rem',
+              md: '1.8rem',
+            }}
+            textAlign="center"
+            fontWeight="700"
+          >
             Grupo
           </Text>
           <Input
@@ -229,7 +237,7 @@ const Groups = () => {
             borderBottom="1px solid #353D49"
           >
             <Div as="tr" display="inline-flex" mb="1rem">
-              <Div as="td">
+              <Div as="td" mr="0.25rem">
                 <Link
                   to="/registrations"
                   style={{
@@ -238,7 +246,7 @@ const Groups = () => {
                     fontWeight: 'bolder',
                   }}
                 >
-                  Cadastros
+                  Parametrizações
                 </Link>
               </Div>
               <Div as="td">
@@ -249,7 +257,7 @@ const Groups = () => {
                   }}
                 />
               </Div>
-              <Div as="td">
+              <Div as="td" mr="0.25rem" ml="0.25rem">
                 <Link
                   to={`/registrations/divisions/`}
                   style={{
@@ -269,7 +277,7 @@ const Groups = () => {
                   }}
                 />
               </Div>
-              <Div as="td">
+              <Div as="td" ml="0.25rem">
                 <Text fontWeight="bolder">Grupos</Text>
               </Div>
             </Div>
