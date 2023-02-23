@@ -49,6 +49,7 @@ import { RequirementDocument } from 'pages/Registrations/Pages/Requirements/Requ
 import { Registrations } from 'components/Registrations/RegistrationBox';
 import { Parameterizations } from 'components/Registrations/ParameterizationsBox';
 import { ViewPropertyForm } from 'pages/Property/ViewProperty';
+import { Dashboard } from 'pages/Dashboards';
 
 function Routing() {
   return (
@@ -64,6 +65,7 @@ function Routing() {
       <Route element={<ProtectedRoute />}>
         <Route element={<Navbar />}>
           <Route path="/" element={<Home />} />
+          <Route path="/dashboard" element={<Dashboard />} />
           <Route path="/properties" element={<Properties />} />
           <Route path="/personal-licenses" element={<PersonalLicenses />} />
           <Route path="/licenses" element={<Licenses />} />
