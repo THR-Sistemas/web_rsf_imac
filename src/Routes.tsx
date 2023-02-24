@@ -50,6 +50,7 @@ import { Registrations } from 'components/Registrations/RegistrationBox';
 import { Parameterizations } from 'components/Registrations/ParameterizationsBox';
 import { ViewPropertyForm } from 'pages/Property/ViewProperty';
 import { Dashboard } from 'pages/Dashboards';
+import { ProcessMovement } from 'pages/ProcessMovement';
 
 function Routing() {
   return (
@@ -146,6 +147,8 @@ function Routing() {
           />
           <Route path="/profile" element={<Profile />} />
           <Route path="/requests" element={<Requests />} />
+
+          <Route path="/process-movement" element={<ProcessMovement />} />
         </Route>
       </Route>
     </Routes>
