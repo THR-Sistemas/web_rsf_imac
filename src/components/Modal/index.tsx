@@ -49,6 +49,7 @@ const Modal = ({ show, children, width, height, zIndex, styleBody }: Props) => {
         width={`${width ?? '33%'}`}
         height={`${height ?? 'auto'}`}
         maxHeight="90%"
+        maxWidth="90vw"
       >
         <Div
           bg="white"

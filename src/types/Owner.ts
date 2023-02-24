@@ -23,6 +23,7 @@ export interface IOwners {
   state: string;
   city: string;
   property: string;
+  owner_documents?: string[];
 
   file?: string[];
 }

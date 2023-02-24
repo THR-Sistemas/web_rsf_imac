@@ -1,7 +1,7 @@
 export const TIME_TO_REDIRECT = 2000;
 
 export const STATUS_CODE = {
-  Unauthorized: 401,
+  Unauthorized: 403,
 };
 
 export const CPF_MASK = '999.999.999-99';

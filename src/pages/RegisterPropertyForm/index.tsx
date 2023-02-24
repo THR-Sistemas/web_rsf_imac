@@ -15,7 +15,10 @@ import {
   postLegalRepresentative,
   postLegalRepresentativeDocument,
 } from 'services/http/legalRepresentative';
-import { postProperties } from 'services/http/properties';
+import {
+  postProperties,
+  postPropertiesPartial,
+} from 'services/http/properties';
 import { useMutation } from '@tanstack/react-query';
 import { AxiosError } from 'axios';
 import { toast } from 'react-toastify';
@@ -31,6 +34,11 @@ import {
 } from 'types/LegalRepresentative';
 import { LoadingModal } from 'components/LoadingModal';
 import { removeEmptyValuesFromObject } from 'utils/object';
+import {
+  IOwnerDocument,
+  postOwner,
+  postOwnerDocument,
+} from 'services/http/owner';
 
 const RegisterPropertyForm = () => {
   const { state } = useLocation();
@@ -47,6 +55,16 @@ const RegisterPropertyForm = () => {
     resolver: yupResolver(mergeValidationSchemas(steps)),
   });
 
+  const mySwalSuccess = () =>
+    MySwal.fire({
+      title: <p>Cadastro realizado com sucesso!</p>,
+      icon: 'success',
+      showConfirmButton: true,
+      didClose: () => {
+        navigate('/properties');
+      },
+    });
+
   const {
     mutateAsync: createPropertyMutationAsync,
     isLoading: createPropertyLoading,
@@ -61,6 +79,19 @@ const RegisterPropertyForm = () => {
   });
 
   const {
+    mutateAsync: createPropertyPartialMutationAsync,
+    isLoading: createPropertyPartialLoading,
+  } = useMutation<
+    IPropertiesRegister,
+    AxiosError<ResponseErrors>,
+    Partial<IPropertiesRegister>
+  >((property) => postPropertiesPartial(property), {
+    onError: (error) => {
+      toast.error(parseErrors(error));
+    },
+  });
+
+  const {
     mutateAsync: createLegalRepresentativeDocumentMutationAsync,
     isLoading: createLegalRepresentativeDocumentsLoading,
   } = useMutation<
@@ -68,6 +99,46 @@ const RegisterPropertyForm = () => {
     AxiosError<ResponseErrors>,
     ILegalRepresentativeDocument
   >((document) => postLegalRepresentativeDocument(document), {
+    onError: (error) => {
+      toast.error(parseErrors(error));
+    },
+  });
+
+  const {
+    mutateAsync: createOwnerDocumentMutationAsync,
+    isLoading: createOwnerDocumentLoading,
+  } = useMutation<IOwnerDocument, AxiosError<ResponseErrors>, IOwnerDocument>(
+    (document) => postOwnerDocument(document),
+    {
+      onError: (error) => {
+        toast.error(parseErrors(error));
+      },
+    },
+  );
+
+  const {
+    mutateAsync: createOwnerMutationAsync,
+    isLoading: createOwnerLoading,
+  } = useMutation<
+    IOwners,
+    AxiosError<ResponseErrors>,
+    { body: IOwners; files: any[] }
+  >((owner) => postOwner(owner.body), {
+    onSuccess: async (res, { files }) => {
+      await Promise.all(
+        files?.map(async (file: any) => {
+          const fileBase64 = await toBase64(file.file);
+          const formattedFileForApi: IOwnerDocument = {
+            file: fileBase64 as string,
+            name: file.file.name,
+            owner: res.id!,
+            type: file.file.type,
+          };
+          await createOwnerDocumentMutationAsync(formattedFileForApi);
+          return fileBase64;
+        }),
+      );
+    },
     onError: (error) => {
       toast.error(parseErrors(error));
     },
@@ -99,14 +170,7 @@ const RegisterPropertyForm = () => {
             return fileBase64;
           }),
         );
-        MySwal.fire({
-          title: <p>Cadastro realizado com sucesso!</p>,
-          icon: 'success',
-          showConfirmButton: true,
-          didClose: () => {
-            navigate('/properties');
-          },
-        });
+        mySwalSuccess();
       },
       onError: (error) => {
         toast.error(parseErrors(error));
@@ -131,72 +195,77 @@ const RegisterPropertyForm = () => {
     return year + '-' + ('0' + month).slice(-2) + '-' + ('0' + day).slice(-2);
   }
 
-  const onSubmit = async () => {
+  const onSubmit = async (isPartial?: boolean) => {
     const { propertyData, ownerData, holderData, legalRepresentative } =
       methods.getValues();
 
-    const owners: IOwners[] = await Promise.all(
-      ownerData.map(async (owner: any) => {
+    const owners: IOwners[] | null = await Promise.all(
+      ownerData?.map?.(async (owner: any) => {
         const ownerFiles = await Promise.all(
-          owner.files.map(async (file: any) => {
+          owner.files?.map(async (file: any) => {
             // const fileBase64 = await toBase64(file.file);
             // TODO CHANGE THE LOGIC OF SENDING FILE
             return { name: file.file.name, file: 'fileBase64' };
           }),
         );
 
-        return {
-          application_type: owner.application_type.label,
-          name: owner.name,
-          document_number: owner.cpfCnpj.replace(/\D/g, ''),
-          identity_document: owner.identity_document,
+        const ownerFormattedForApi = {
+          application_type: owner?.application_type?.value,
+          name: owner?.name,
+          document_number: owner?.cpfCnpj?.replace(/\D/g, ''),
+          identity_document: owner?.identity_document,
           ssp: 'string',
-          email: owner.email,
-          birth_date: FormatStringDate(owner.birth_date),
-          mobile_number: owner.mobile_number.replace(/\D/g, ''),
+          email: owner?.email,
+          birth_date: FormatStringDate(owner?.birth_date),
+          mobile_number: owner?.mobile_number?.replace(/\D/g, ''),
           nationality: 'BR',
-          marital_status: owner.marital_status.id,
-          nativity: owner.nativity,
-          address_type: owner.address_type.label,
-          postal_code: owner.postal_code.replace(/\D/g, ''),
-          address: owner.address,
-          number: owner.number,
-          neighborhood: owner.neighborhood,
-          complement: owner.complement || 'Sem complemento',
-          state: owner.state,
-          city: owner.city,
+          marital_status: owner?.marital_status?.value,
+          nativity: owner?.nativity,
+          address_type: owner?.address_type?.value,
+          postal_code: owner?.postal_code?.replace(/\D/g, ''),
+          address: owner?.address,
+          number: owner?.number,
+          neighborhood: owner?.neighborhood,
+          complement: owner?.complement || 'Sem complemento',
+          state: owner?.state,
+          city: owner?.city,
           owner_documents: ownerFiles,
         };
+
+        return ownerFormattedForApi;
       }),
-    );
+    ).catch(() => {
+      return null;
+    });
 
     const holderFiles = await Promise.all(
       holderData?.files?.map(async (file: any) => {
         const fileBase64 = await toBase64(file.file);
         return { name: file.file.name, file: fileBase64 };
       }),
-    ).catch((error) => {
-      console.log(error);
+    ).catch(() => {
+      return null;
     });
 
     const property = {
-      type: propertyData.type.id,
-      name: propertyData.name,
-      car_number: propertyData.car_number || 'Sem CAR',
-      size: propertyData.size.id,
-      institution: propertyData.institution.id,
-      mobile_number: propertyData.mobile_number.replace(/\D/g, ''),
-      postal_code: propertyData.postal_code.replace(/\D/g, ''),
-      address: propertyData.address,
-      number: propertyData.number,
-      neighborhood: propertyData.neighborhood,
-      complement: propertyData.complement || 'Sem complemento',
-      state: propertyData.state,
-      city: propertyData.city,
+      type: propertyData?.type?.value,
+      name: propertyData?.name,
+      car_number: propertyData?.car_number || null,
+      cae_number: +propertyData?.cae_number,
+      size: propertyData?.size?.value,
+      institution: propertyData?.institution?.value,
+      mobile_number: propertyData?.mobile_number?.replace(/\D/g, ''),
+      postal_code: propertyData?.postal_code?.replace(/\D/g, ''),
+      address: propertyData?.address,
+      number: propertyData?.number,
+      neighborhood: propertyData?.neighborhood,
+      complement: propertyData?.complement || 'Sem complemento',
+      state: propertyData?.state,
+      city: propertyData?.city,
       owners,
 
       holder: holderData && {
-        application_type: holderData?.application_type?.label,
+        application_type: holderData?.application_type?.value,
         name: holderData?.name,
         document_number: holderData?.cpfCnpj.replace(/\D/g, ''),
         identity_document: holderData?.identity_document,
@@ -205,9 +274,9 @@ const RegisterPropertyForm = () => {
         birth_date: FormatStringDate(holderData?.birth_date),
         mobile_number: holderData?.mobile_number.replace(/\D/g, ''),
         nationality: 'BR',
-        marital_status: holderData?.marital_status?.id,
+        marital_status: holderData?.marital_status?.value,
         nativity: holderData?.nativity,
-        address_type: holderData?.address_type?.label,
+        address_type: holderData?.address_type?.value,
         postal_code: holderData?.postal_code.replace(/\D/g, ''),
         address: holderData?.address,
         number: holderData?.number,
@@ -222,15 +291,139 @@ const RegisterPropertyForm = () => {
 
     removeEmptyValuesFromObject(property);
 
+    if (isPartial) {
+      await createPropertyPartialMutationAsync(property, {
+        onSuccess: async (res) => {
+          if (!ownerData) {
+            return mySwalSuccess();
+          }
+
+          await Promise.all(
+            ownerData.map(async (owner: any) => {
+              const ownerFiles = await Promise.all(
+                owner.files.map(async (file: any) => {
+                  // const fileBase64 = await toBase64(file.file);
+                  return file;
+                }),
+              );
+
+              const ownerFormattedForApi: IOwners = {
+                application_type: owner.application_type.value,
+                name: owner.name,
+                document_number: owner.cpfCnpj.replace(/\D/g, ''),
+                identity_document: owner.identity_document,
+                ssp: 'string',
+                email: owner.email,
+                birth_date: FormatStringDate(owner.birth_date),
+                mobile_number: owner.mobile_number.replace(/\D/g, ''),
+                nationality: 'BR',
+                marital_status: owner.marital_status.value,
+                nativity: owner.nativity,
+                address_type: owner.address_type.value,
+                postal_code: owner.postal_code.replace(/\D/g, ''),
+                address: owner.address,
+                number: owner.number,
+                neighborhood: owner.neighborhood,
+                complement: owner.complement || 'Sem complemento',
+                state: owner.state,
+                city: owner.city,
+                property: res.id!,
+              };
+              await createOwnerMutationAsync({
+                body: ownerFormattedForApi,
+                files: ownerFiles,
+              });
+
+              return ownerFormattedForApi;
+            }),
+          );
+
+          if (!legalRepresentative) {
+            return mySwalSuccess();
+          }
+
+          const legalRepresentativeForApi = {
+            name: legalRepresentative?.name,
+            document_number: legalRepresentative?.cpf?.replace(/\D/g, ''),
+            identity_document: legalRepresentative?.identity_document,
+            ssp: 'string',
+            representation_function:
+              legalRepresentative?.representation_function?.value,
+            mobile_number: legalRepresentative?.mobile_number?.replace(
+              /\D/g,
+              '',
+            ),
+            email: legalRepresentative?.email,
+            postal_code: legalRepresentative?.postal_code?.replace(/\D/g, ''),
+            address: legalRepresentative?.address,
+            number: legalRepresentative?.number,
+            neighborhood: legalRepresentative?.neighborhood,
+            complement: legalRepresentative?.complement || 'Sem complemento',
+            state: legalRepresentative?.state,
+            city: legalRepresentative?.city,
+            property: res.id!,
+          };
+
+          await createLegalRepresentativeMutationAsync({
+            body: legalRepresentativeForApi,
+            files: legalRepresentative?.files,
+          });
+
+          mySwalSuccess();
+        },
+      });
+      return;
+    }
+
     await createPropertyMutationAsync(property, {
-      onSuccess: (res) => {
+      onSuccess: async (res) => {
+        await Promise.all(
+          ownerData.map(async (owner: any) => {
+            const ownerFiles = await Promise.all(
+              owner.files.map(async (file: any) => {
+                // const fileBase64 = await toBase64(file.file);
+                return file;
+              }),
+            );
+
+            const ownerFormattedForApi: IOwners = {
+              application_type: owner.application_type.value,
+              name: owner.name,
+              document_number: owner.cpfCnpj.replace(/\D/g, ''),
+              identity_document: owner.identity_document,
+              ssp: 'string',
+              email: owner.email,
+              birth_date: FormatStringDate(owner.birth_date),
+              mobile_number: owner.mobile_number.replace(/\D/g, ''),
+              nationality: 'BR',
+              marital_status: owner.marital_status.value,
+              nativity: owner.nativity,
+              address_type: owner.address_type.value,
+              postal_code: owner.postal_code.replace(/\D/g, ''),
+              address: owner.address,
+              number: owner.number,
+              neighborhood: owner.neighborhood,
+              complement: owner.complement || 'Sem complemento',
+              state: owner.state,
+              city: owner.city,
+              property: res.id!,
+            };
+            await createOwnerMutationAsync({
+              body: ownerFormattedForApi,
+              files: ownerFiles,
+            });
+
+            return ownerFormattedForApi;
+          }),
+        );
+
         const legalRepresentativeForApi = {
           name: legalRepresentative.name,
           document_number: legalRepresentative.cpf.replace(/\D/g, ''),
           identity_document: legalRepresentative.identity_document,
           ssp: 'string',
           representation_function:
-            legalRepresentative.representation_function.label,
+            legalRepresentative.representation_function.value,
           mobile_number: legalRepresentative.mobile_number.replace(/\D/g, ''),
           email: legalRepresentative.email,
           postal_code: legalRepresentative.postal_code.replace(/\D/g, ''),
@@ -259,7 +452,10 @@ const RegisterPropertyForm = () => {
     <>
       {(createPropertyLoading ||
         createLegalRepresentativeDocumentsLoading ||
-        createLegalRepresentativeLoading) && <LoadingModal />}
+        createLegalRepresentativeLoading ||
+        createOwnerLoading ||
+        createOwnerDocumentLoading ||
+        createPropertyPartialLoading) && <LoadingModal />}
       <Div
         width={{
           xxsm: '70vw',

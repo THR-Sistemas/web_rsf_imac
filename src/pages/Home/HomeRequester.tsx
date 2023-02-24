@@ -3,14 +3,13 @@ import { useNavigate } from 'react-router-dom';
 import Flex from 'components/styled/Containers/Flex';
 import Text from 'components/styled/Texts/Text';
 import theme from 'themes/default.theme';
-import FlexGap from 'components/styled/Containers/FlexGap';
 
 // Home para usuários solicitantes
 const HomeRequester = () => {
   const navigate = useNavigate();
 
   return (
-    <FlexGap
+    <Flex
       width="100%"
       mt="2rem"
       justifyContent={{
@@ -26,6 +25,7 @@ const HomeRequester = () => {
         xl: 'wrap',
         '2xl': 'nowrap',
       }}
+      style={{ columnGap: '1.5rem' }}
     >
       <Flex
         width={{
@@ -38,8 +38,9 @@ const HomeRequester = () => {
         height={{
           xxsm: '15rem',
           xsm: '22rem',
+          md: '20rem',
           lg: '25rem',
-          '2xl': '30rem',
+          '2xl': '28rem',
         }}
         mt="2rem"
         position="relative"
@@ -95,8 +96,9 @@ const HomeRequester = () => {
         height={{
           xxsm: '15rem',
           xsm: '22rem',
+          md: '20rem',
           lg: '25rem',
-          '2xl': '30rem',
+          '2xl': '28rem',
         }}
         mt="2rem"
         flexDirection="column"
@@ -171,8 +173,9 @@ const HomeRequester = () => {
         height={{
           xxsm: '15rem',
           xsm: '22rem',
+          md: '20rem',
           lg: '25rem',
-          '2xl': '30rem',
+          '2xl': '28rem',
         }}
         mt="2rem"
         flexDirection="column"
@@ -247,8 +250,9 @@ const HomeRequester = () => {
         height={{
           xxsm: '15rem',
           xsm: '22rem',
+          md: '20rem',
           lg: '25rem',
-          '2xl': '30rem',
+          '2xl': '28rem',
         }}
         mt="2rem"
         flexDirection="column"
@@ -325,8 +329,9 @@ const HomeRequester = () => {
         height={{
           xxsm: '15rem',
           xsm: '22rem',
+          md: '20rem',
           lg: '25rem',
-          '2xl': '30rem',
+          '2xl': '28rem',
         }}
         mt="2rem"
         flexDirection="column"
@@ -377,7 +382,7 @@ const HomeRequester = () => {
           Requerimentos
         </Text>
       </Flex>
-    </FlexGap>
+    </Flex>
   );
 };
 

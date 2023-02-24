@@ -17,10 +17,13 @@ import { useQuery } from '@tanstack/react-query';
 import { ISupportTable } from 'types/SupportTable';
 import { ResponseErrors } from 'utils/parseErrors';
 import { toast } from 'react-toastify';
-import FormSelect, { FormSelectOption } from 'components/Selects/FormSelect';
+import { FormReactSelect } from 'components/Selects/FormReactSelect';
+import { ISelectOption } from 'types/Select';
+import { setDefaultSelectValues } from 'utils/select';
 
 interface Props {
   methods: any;
+  isDisabled?: boolean;
 }
 
 interface IFile {
@@ -29,11 +32,11 @@ interface IFile {
   wasUploaded: boolean;
 }
 
-const LegalRepresentative = ({ methods }: Props) => {
+const LegalRepresentative = ({ methods, isDisabled }: Props) => {
   const { register, setValue, watch, getValues } = methods;
 
   const [files, setFiles] = useState<Array<IFile>>([]);
-  const [functions, setFunctions] = useState<Array<FormSelectOption>>([]);
+  const [functions, setFunctions] = useState<Array<ISelectOption>>([]);
   const postalCodeLastSearch = useRef<string>('');
 
   const postalCode = watch('legalRepresentative.postal_code');
@@ -105,7 +108,7 @@ const LegalRepresentative = ({ methods }: Props) => {
       onSuccess: (data) => {
         setFunctions(
           data?.map((role) => {
-            return { ...role, id: role.id, label: role.name };
+            return { ...role, value: role.id, label: role.name };
           }),
         );
       },
@@ -113,6 +116,15 @@ const LegalRepresentative = ({ methods }: Props) => {
       refetchOnMount: 'always',
     },
   );
+
+  useEffect(() => {
+    setDefaultSelectValues(
+      'legalRepresentative.representation_function',
+      functions,
+      getValues,
+      setValue,
+    );
+  }, [functions, getValues, setValue]);
 
   return (
     <Grid
@@ -150,6 +162,7 @@ const LegalRepresentative = ({ methods }: Props) => {
           register={register}
           validationName="legalRepresentative.name"
           errors={methods.formState.errors?.legalRepresentative?.name}
+          disabled={isDisabled}
           // mask={/^[A-Za-z]+$/}
         />
       </Div>
@@ -172,6 +185,7 @@ const LegalRepresentative = ({ methods }: Props) => {
           validationName="legalRepresentative.cpf"
           errors={methods.formState.errors?.legalRepresentative?.cpf}
           mask={'000.000.000-00'}
+          disabled={isDisabled}
         />
       </Div>
       <Div
@@ -194,6 +208,7 @@ const LegalRepresentative = ({ methods }: Props) => {
           errors={
             methods.formState.errors?.legalRepresentative?.identity_document
           }
+          disabled={isDisabled}
           // mask={'00.000.000-0'}
         />
       </Div>
@@ -219,7 +234,7 @@ const LegalRepresentative = ({ methods }: Props) => {
               ?.representation_function
           }
         /> */}
-        <FormSelect
+        {/* <FormSelect
           label="Função"
           options={functions as FormSelectOption[]}
           formContext={methods}
@@ -228,7 +243,18 @@ const LegalRepresentative = ({ methods }: Props) => {
             methods.formState.errors?.legalRepresentative
               ?.representation_function
           }
-        />
+        /> */}
+        <FormReactSelect
+          control={methods.control}
+          label="Função"
+          validationName="legalRepresentative.representation_function"
+          errors={
+            methods.formState.errors?.legalRepresentative
+              ?.representation_function
+          }
+          options={functions}
+          disabled={isDisabled}
+        ></FormReactSelect>
       </Div>
       <Div
         as="label"
@@ -249,6 +275,7 @@ const LegalRepresentative = ({ methods }: Props) => {
           validationName="legalRepresentative.mobile_number"
           errors={methods.formState.errors?.legalRepresentative?.mobile_number}
           mask={CELLPHONE_MASK}
+          disabled={isDisabled}
         />
       </Div>
 
@@ -270,6 +297,7 @@ const LegalRepresentative = ({ methods }: Props) => {
           register={register}
           validationName="legalRepresentative.email"
           errors={methods.formState.errors?.legalRepresentative?.email}
+          disabled={isDisabled}
         />
       </Div>
       <Div
@@ -291,6 +319,7 @@ const LegalRepresentative = ({ methods }: Props) => {
           validationName="legalRepresentative.postal_code"
           errors={methods.formState.errors?.legalRepresentative?.postal_code}
           mask={'00000-000'}
+          disabled={isDisabled}
         />
       </Div>
       <Div
@@ -311,6 +340,7 @@ const LegalRepresentative = ({ methods }: Props) => {
           register={register}
           validationName="legalRepresentative.address"
           errors={methods.formState.errors?.legalRepresentative?.address}
+          disabled={isDisabled}
         />
       </Div>
 
@@ -332,6 +362,7 @@ const LegalRepresentative = ({ methods }: Props) => {
           register={register}
           validationName="legalRepresentative.number"
           errors={methods.formState.errors?.legalRepresentative?.number}
+          disabled={isDisabled}
         />
       </Div>
       <Div
@@ -352,6 +383,7 @@ const LegalRepresentative = ({ methods }: Props) => {
           register={register}
           validationName="legalRepresentative.neighborhood"
           errors={methods.formState.errors?.legalRepresentative?.neighborhood}
+          disabled={isDisabled}
         />
       </Div>
       <Div
@@ -372,6 +404,7 @@ const LegalRepresentative = ({ methods }: Props) => {
           register={register}
           validationName="legalRepresentative.complement"
           errors={methods.formState.errors?.legalRepresentative?.complement}
+          disabled={isDisabled}
         />
       </Div>
       <Div
@@ -413,6 +446,7 @@ const LegalRepresentative = ({ methods }: Props) => {
           register={register}
           validationName="legalRepresentative.city"
           errors={methods.formState.errors?.legalRepresentative?.city}
+          disabled={isDisabled}
         />
       </Div>
 
