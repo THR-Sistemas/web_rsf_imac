@@ -36,6 +36,19 @@ export const postProperties = async (body: IPropertiesRegister) => {
   return response.data;
 };
 
+export const postPropertiesPartial = async (
+  body: Partial<IPropertiesRegister>,
+) => {
+  const propertiesApi = getAxios();
+
+  const response = await propertiesApi.post<IPropertiesRegister>(
+    ENDPOINTS.propertiesPartial,
+    body,
+  );
+
+  return response.data;
+};
+
 export const getProperties = async (queryParams?: IPropertyQuery) => {
   const propertiesApi = getAxios();
 
