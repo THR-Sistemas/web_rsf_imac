@@ -84,17 +84,10 @@ const ProcessMovement = () => {
           </DefaultButton>
         </Flex>
 
-        <Text mb="0.375rem" textAlign="center">
+        <Text mb="0.375rem" textAlign="center" fontSize="1.1rem">
           Número do Processo
         </Text>
         <Flex
-          minHeight="4.125rem"
-          backgroundColor="#ECEDF1"
-          maxWidth={{
-            xxsm: '200px',
-            xsm: '291px',
-            md: '291px',
-          }}
           mb="1.875rem"
           borderRadius="15px"
           style={{ placeItems: 'center' }}
@@ -105,9 +98,11 @@ const ProcessMovement = () => {
               xsm: '1rem',
               md: '3.75rem',
             }}
-            fontSize="1.5rem"
+            fontSize="1.8rem"
+            fontWeight="600"
+            color="green-primary-700"
           >
-            LO-001/2023
+            Processo: LO-001/2023
           </Text>
         </Flex>
 
@@ -233,7 +228,7 @@ const ProcessMovement = () => {
           </Flex>
         </Flex>
 
-        {/* <H3 mb="1.875rem">Movimentação do Processo</H3>
+        <H3 mb="1.875rem">Movimentação do Processo</H3>
         <Div width="100%" mb="4rem">
           <TableProcessMovement
             tableBody={tableBody}
@@ -241,7 +236,7 @@ const ProcessMovement = () => {
             areColumnsEquallySized={areColumnsEquallySized}
             columnsSizesInPercentage={columnsSizesInPercentage}
           ></TableProcessMovement>
-        </Div> */}
+        </Div>
 
         <Flex
           mb="1.875rem"
