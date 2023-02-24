@@ -140,6 +140,11 @@ code {
   z-index: 998;
 }
 
+.home_card__hover_light_gray:hover {
+  background-color: #444f5e;
+  z-index: 1000;
+}
+
 .home_card__transition path {
   transition: all 1s ease-in-out;
 }

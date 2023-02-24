@@ -2,7 +2,6 @@
 import DivCenter from '../../components/styled/Containers/CenterDiv';
 import Text from '../../components/styled/Texts/Text';
 import Flex from '../../components/styled/Containers/Flex';
-import './meu.css';
 import Button from '../../components/Buttons/DefaultButton';
 import React, { useState } from 'react';
 import { AxiosError } from 'axios';
@@ -141,7 +140,10 @@ const Requests = () => {
         }}
         width="55%"
       >
-        <Div onClick={() => setShowViewProcessModal(!showViewProcessModal)}>
+        <Div
+          onClick={() => setShowViewProcessModal(!showViewProcessModal)}
+          cursor="pointer"
+        >
           <img
             id="downloadIcon"
             src="/icons/document_download_icon.svg"
@@ -231,7 +233,11 @@ const Requests = () => {
             <Flex
               minHeight="4.125rem"
               backgroundColor="#ECEDF1"
-              maxWidth="291px"
+              maxWidth={{
+                xxsm: '200px',
+                xsm: '291px',
+                md: '291px',
+              }}
               mb="1.875rem"
               borderRadius="15px"
               style={{ placeItems: 'center' }}
@@ -240,18 +246,26 @@ const Requests = () => {
                 LO-001/2023
               </Text>
             </Flex>
-            <Grid gridTemplateColumns="1fr 1fr" width="90%">
+            <Grid
+              gridTemplateColumns={{
+                xxsm: '1fr',
+                xsm: '1fr',
+                md: '1fr 1fr',
+              }}
+              width="90%"
+            >
               <Text mb="0.875rem">
                 Tipo de Processo: <Text as="b">Licenciamento</Text>{' '}
               </Text>
               <Text mb="0.875rem">
-                Tipo de Processo: <Text as="b">Licenciamento</Text>{' '}
+                Interessado:{' '}
+                <Text as="b">Interessado: Almeirim Industrial LTDA </Text>{' '}
               </Text>
               <Text mb="0.875rem">
-                Tipo de Processo: <Text as="b">Licenciamento</Text>{' '}
+                Situação: <Text as="b">Em análise</Text>{' '}
               </Text>
               <Text mb="0.875rem">
-                Tipo de Processo: <Text as="b">Licenciamento</Text>{' '}
+                Empreendimento: <Text as="b">Almeirim Industrial LTDA</Text>{' '}
               </Text>
             </Grid>
 
@@ -268,7 +282,14 @@ const Requests = () => {
               ></TableWithGap>
             </Div>
 
-            <Flex mb="1.875rem">
+            <Flex
+              mb="1.875rem"
+              flexDirection={{
+                xxsm: 'column',
+                xsm: 'column',
+                md: 'row',
+              }}
+            >
               <Flex alignItems="center" justifyContent="center" mr="0.5rem">
                 Status:
               </Flex>
@@ -278,7 +299,11 @@ const Requests = () => {
                 minHeight="2.125rem"
                 px="10%"
                 backgroundColor="dark-primary-100"
-                width="278px"
+                width={{
+                  xxsm: '12rem',
+                  xsm: '12rem',
+                  md: '17.375rem',
+                }}
                 borderRadius="100px"
               >
                 Aguardando processo
