@@ -433,6 +433,19 @@ const ConditionalCategories = () => {
                         clearable
                         options={ConditionalCategoryOrderingOptions}
                         validationName="ordering"
+                        selectStyles={{
+                          control: (baseStyles) => ({
+                            ...baseStyles,
+                            borderColor: '#9CDBAD !important',
+                            outline: 'none',
+                            borderRadius: '0.6rem',
+                            height: '2.5rem',
+                          }),
+                          container: (baseStyles) => ({
+                            ...baseStyles,
+                            outline: 'none',
+                          }),
+                        }}
                       ></FormReactSelect>
                     </Label>
 
