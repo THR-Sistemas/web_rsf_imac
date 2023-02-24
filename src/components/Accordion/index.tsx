@@ -109,7 +109,14 @@ const Accordion = () => {
           borderRadius="15px"
           style={{ placeItems: 'center' }}
         >
-          <Text px="3.75rem" fontSize="1.5rem">
+          <Text
+            px={{
+              xxsm: '1rem',
+              xsm: '1rem',
+              md: '3.75rem',
+            }}
+            fontSize="1.5rem"
+          >
             LO-001/2023
           </Text>
         </Flex>
