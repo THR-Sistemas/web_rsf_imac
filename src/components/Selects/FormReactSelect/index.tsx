@@ -54,19 +54,20 @@ const FormReactSelect = ({
             isClearable={clearable}
             options={options}
             onChange={onChange}
-            value={value as any}
+            value={(value as any) || ''}
             placeholder="Selecione"
             noOptionsMessage={() => 'Nenhum dado encontrado'}
             styles={{
-              ...selectStyles,
               container: (baseStyles) => ({
                 ...baseStyles,
                 height: '3rem',
               }),
+
               control: (baseStyles) => ({
                 ...baseStyles,
                 height: '3rem',
               }),
+              ...selectStyles,
             }}
             {...props}
           />

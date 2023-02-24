@@ -1,12 +1,10 @@
-/* eslint-disable @typescript-eslint/no-unused-vars */
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import Modal from 'components/Modal';
 import DefaultButton from 'components/styled/Buttons/DefaultButton';
 import Div from 'components/styled/Containers/Div';
 import Flex from 'components/styled/Containers/Flex';
 import Grid from 'components/styled/Containers/Grid';
 import Img from 'components/styled/Images/Img';
-import Input from 'components/styled/Inputs/Input';
 import Text from 'components/styled/Texts/Text';
 import { AxiosError } from 'axios';
 import { Link, useNavigate, useParams } from 'react-router-dom';
@@ -21,7 +19,6 @@ import { useMutation, useQuery } from '@tanstack/react-query';
 import { IActivity, IActivityPost } from 'types/Activity';
 import { parseErrors, ResponseErrors } from 'utils/parseErrors';
 import GridNone from 'components/styled/Containers/GridNone';
-import Select from 'react-select';
 import { getOrganizationUnits } from 'services/http/organizationUnit';
 import { IOrganizationUnit } from 'types/OrganizationUnit';
 import { IPaginate } from 'types/Pagination';
@@ -29,12 +26,13 @@ import { ISelectOption } from 'types/Select';
 import Label from 'components/styled/Containers/Labels';
 import * as yup from 'yup';
 import { yupResolver } from '@hookform/resolvers/yup';
-import { useForm, Controller } from 'react-hook-form';
+import { useForm } from 'react-hook-form';
 import FormInput from 'components/Inputs/FormInput';
 import { ErrorMessage } from '@hookform/error-message';
 import Swal from 'sweetalert2';
 import withReactContent from 'sweetalert2-react-content';
 import { LoadingModal } from 'components/LoadingModal';
+import { FormReactSelect } from 'components/Selects/FormReactSelect';
 
 interface ActivityListItem {
   id?: string;
@@ -284,31 +282,28 @@ const Activities = () => {
                   <Text as="label" mt="1.5rem" fontWeight="700">
                     Unidade Organizacional
                   </Text>
-                  <Controller
-                    name="organizationUnit"
+
+                  <FormReactSelect
                     control={methods.control}
-                    render={({ field: { onChange, value } }) => (
-                      <Select
-                        isClearable
-                        placeholder=""
-                        options={organizationUnits as IOrganizationUnit[]}
-                        onChange={onChange}
-                        value={value || ''}
-                        className="basic-multi-select"
-                        classNamePrefix="select"
-                        styles={{
-                          control: (baseStyles) => ({
-                            ...baseStyles,
-                            minHeight: '2.5rem',
-                            backgroundColor: '#ECEDF1',
-                            border: '1px solid #DCDCDC',
-                            borderRadius: '0.6rem',
-                            fontSize: '1rem',
-                          }),
-                        }}
-                      />
-                    )}
-                  />
+                    label=""
+                    clearable
+                    options={organizationUnits as any}
+                    validationName="organizationUnit"
+                    selectStyles={{
+                      control: (baseStyles) => ({
+                        ...baseStyles,
+                        minHeight: '2.5rem',
+                        backgroundColor: '#ECEDF1',
+                        border: '1px solid #DCDCDC',
+                        borderRadius: '0.6rem',
+                        fontSize: '1rem',
+                      }),
+                      container: (baseStyles) => ({
+                        ...baseStyles,
+                        outline: 'none',
+                      }),
+                    }}
+                  ></FormReactSelect>
 
                   <ErrorMessage
                     errors={methods.formState.errors}
@@ -514,7 +509,7 @@ const Activities = () => {
               mt="0.5rem"
               className="scroll_table"
             >
-              {activities.map((activityItem, index) => {
+              {activities.map((activityItem) => {
                 return (
                   <Grid
                     key={activityItem.id}
