@@ -19,6 +19,7 @@ import { useQuery } from '@tanstack/react-query';
 import { getDocumentList } from 'services/http/document';
 import { ResponseErrors } from 'utils/parseErrors';
 import { ISupportTable } from 'types/SupportTable';
+import GridNone from 'components/styled/Containers/GridNone';
 
 // CORS ERROR
 
@@ -92,7 +93,7 @@ const ActivityDocuments = () => {
   );
 
   return (
-    <Div mt="1rem">
+    <Div mt="1rem" minHeight="90vh" overflowY="hidden">
       <Modal show={showModal} width="400px" height="400px">
         <Flex
           width="100%"
@@ -102,7 +103,15 @@ const ActivityDocuments = () => {
           justifyContent="center"
           alignItems="center"
         >
-          <Text fontSize="1.8rem" textAlign="center" fontWeight="700">
+          <Text
+            fontSize={{
+              xxsm: '1.5rem',
+              xsm: '1.5rem',
+              md: '1.8rem',
+            }}
+            textAlign="center"
+            fontWeight="700"
+          >
             Documento: {selectedDocument?.id ? 'Edição' : 'Criação'}
           </Text>
 
@@ -119,7 +128,7 @@ const ActivityDocuments = () => {
                   name: e.target.value,
                 })
               }
-              width="20rem"
+              width="100%"
               height="2.5rem"
               pl="1rem"
               bg="dark-primary-50"
@@ -129,15 +138,27 @@ const ActivityDocuments = () => {
             />
           </Div>
 
-          <Flex width="100%" mt="2rem" justifyContent="space-around">
+          <Flex
+            width="100%"
+            mt="2rem"
+            justifyContent="space-around"
+            alignItems="center"
+            flexDirection={{
+              xxsm: 'column',
+              xsm: 'column',
+              md: 'row',
+            }}
+          >
             <DefaultButton
               width="8rem"
               height="2rem"
               cursor="pointer"
               border="0"
-              borderRadius="0.6rem"
+              borderRadius="2rem"
+              letterSpacing="0.25rem"
               bg="dark-primary-100"
-              fontSize="1.1rem"
+              fontSize="1rem"
+              fontWeight="300"
               color="black"
               onClick={() => {
                 setSelectedDocument(null);
@@ -151,10 +172,17 @@ const ActivityDocuments = () => {
               height="2rem"
               cursor="pointer"
               border="0"
-              borderRadius="0.6rem"
+              borderRadius="2rem"
+              letterSpacing="0.25rem"
               bg="green-primary-600"
-              fontSize="1.1rem"
+              fontSize="1rem"
+              fontWeight="300"
               color="white"
+              mt={{
+                xxsm: '1rem',
+                xsm: '1rem',
+                md: '0rem',
+              }}
               onClick={() => createDocument(selectedDocument!)}
             >
               Salvar
@@ -165,12 +193,8 @@ const ActivityDocuments = () => {
 
       <Text
         as="h1"
-        mt={{
-          xxsm: '1rem',
-          xsm: '1rem',
-          sm: '2rem',
-          '2xl': '3rem',
-        }}
+        my="2rem"
+        mb="3rem"
         textAlign="center"
         fontSize="28px"
         fontWeight="700"
@@ -185,24 +209,30 @@ const ActivityDocuments = () => {
           <Div
             as="thead"
             display={{
-              xxsm: 'none',
-              xsm: 'none',
               md: 'grid',
             }}
             pb="0.5rem"
             borderBottom="1px solid #353D49"
           >
-            <Div as="tr" display="inline-flex" mb="1rem">
-              <Div as="td">
+            <Flex
+              as="tr"
+              mb="1rem"
+              flexDirection={{
+                xxsm: 'column',
+                xsm: 'column',
+                md: 'row',
+              }}
+            >
+              <Div as="td" mr="0.25rem">
                 <Link
-                  to="/registrations"
+                  to="/registrations/parameterizations"
                   style={{
                     textDecoration: 'none',
                     color: '#909AAA',
                     fontWeight: '700',
                   }}
                 >
-                  Cadastros
+                  Parametrizações
                 </Link>
               </Div>
               <Div as="td">
@@ -213,7 +243,7 @@ const ActivityDocuments = () => {
                   }}
                 />
               </Div>
-              <Div as="td">
+              <Div as="td" mr="0.25rem" ml="0.25rem">
                 <Link
                   to="/registrations/divisions"
                   style={{
@@ -233,7 +263,7 @@ const ActivityDocuments = () => {
                   }}
                 />
               </Div>
-              <Div as="td">
+              <Div as="td" mr="0.25rem" ml="0.25rem">
                 <Link
                   to={`/registrations/divisions/${params.id}/groups`}
                   style={{
@@ -253,7 +283,7 @@ const ActivityDocuments = () => {
                   }}
                 />
               </Div>
-              <Div as="td">
+              <Div as="td" mr="0.25rem" ml="0.25rem">
                 <Link
                   to={`/registrations/divisions/${params.id}/groups/${params.groupId}/activities`}
                   style={{
@@ -273,18 +303,18 @@ const ActivityDocuments = () => {
                   }}
                 />
               </Div>
-              <Div as="td">
+              <Div as="td" ml="0.25rem">
                 <Text fontWeight="700">Documentos</Text>
               </Div>
-            </Div>
-            <Grid as="tr" gridTemplateColumns="repeat(2, 1fr)">
+            </Flex>
+            <GridNone as="tr" gridTemplateColumns="repeat(2, 1fr)">
               <Div as="th" justifySelf="start">
                 Documento
               </Div>
               <Div as="th" justifySelf="end" mr="4rem">
                 Status
               </Div>
-            </Grid>
+            </GridNone>
           </Div>
 
           <Div
@@ -315,25 +345,42 @@ const ActivityDocuments = () => {
                   px="1.5rem"
                   py="0.3rem"
                   gridRowGap={{
-                    xxsm: '0.6rem',
-                    xsm: '0.6rem',
+                    xxsm: '1rem',
+                    xsm: '0rem',
                     md: '0rem',
                   }}
-                  maxHeight="11rem"
+                  maxHeight="15rem"
                   bg="dark-primary-50"
                   borderRadius="0.65rem"
                   className="registrations_list__hover"
                 >
-                  <Div as="td" justifySelf="start">
-                    <Text fontWeight="700" fontSize="1.2rem">
+                  <Div
+                    as="td"
+                    justifySelf={{
+                      xxsm: 'center',
+                      xsm: 'center',
+                      sm: 'center',
+                      md: 'left',
+                    }}
+                  >
+                    <Text
+                      fontWeight="700"
+                      fontSize={{
+                        xxsm: '0.9rem',
+                        xsm: '0.9rem',
+                        sm: '0.9rem',
+                        md: '1rem',
+                        lg: '1.2rem',
+                      }}
+                    >
                       {activityDocument.name}
                     </Text>
                   </Div>
                   <Div
                     as="td"
                     justifySelf={{
-                      xxsm: 'start',
-                      xsm: 'start',
+                      xxsm: 'center',
+                      xsm: 'center',
                       md: 'end',
                     }}
                   >
@@ -352,7 +399,7 @@ const ActivityDocuments = () => {
                         updateDocumentStatus(activityDocument.id!, index)
                       }
                     >
-                      <Text color="white" fontSize="1.1rem">
+                      <Text color="white" fontSize="0.9rem">
                         {activityDocument.active ? 'Ativo' : 'Inativo'}
                       </Text>
                     </DefaultButton>
@@ -371,7 +418,19 @@ const ActivityDocuments = () => {
               setSelectedDocument({});
             }}
           >
-            <Text textAlign="right" color="blue-positive" fontWeight="700">
+            <Text
+              textAlign="right"
+              color="blue-positive"
+              fontWeight="700"
+              fontSize={{
+                xxsm: '0.9rem',
+                xsm: '0.9rem',
+                sm: '0.9rem',
+                md: '1rem',
+                lg: '1.2rem',
+              }}
+              my="1rem"
+            >
               + Adicionar novo item
             </Text>
           </Div>

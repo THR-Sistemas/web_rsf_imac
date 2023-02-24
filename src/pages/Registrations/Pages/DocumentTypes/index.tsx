@@ -131,7 +131,15 @@ const DocumentTypes = () => {
             pb="0.5rem"
             borderBottom="1px solid #353D49"
           >
-            <Div as="tr" display="inline-flex" mb="1rem">
+            <Flex
+              as="tr"
+              mb="1rem"
+              flexDirection={{
+                xxsm: 'column',
+                xsm: 'column',
+                md: 'row',
+              }}
+            >
               <Div as="td" mr="0.25rem">
                 <Link
                   to="/registrations/parameterizations"
@@ -155,7 +163,7 @@ const DocumentTypes = () => {
               <Div as="td" ml="0.25rem">
                 <Text fontWeight="700">Tipos de Documento</Text>
               </Div>
-            </Div>
+            </Flex>
             <GridNone as="tr" gridTemplateColumns="repeat(3, 1fr)">
               <Div as="th" justifySelf="start">
                 Tipo do Documento
