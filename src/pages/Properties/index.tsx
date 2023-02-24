@@ -26,6 +26,7 @@ import { LoadingModal } from 'components/LoadingModal';
 
 interface PropertiesDataTable {
   id: string;
+  is_partial: boolean;
   registerDate: string;
   car: string;
   name: string;
@@ -69,6 +70,14 @@ const Properties = () => {
 
   const register = (row: PropertiesDataTable) => {
     if (!isMobile) {
+      if (row.is_partial) {
+        return (
+          <Link style={{ marginLeft: '2px' }} to={`/edit/property/${row.id}`}>
+            <img src="/icons/editarIcon.png" alt="Editar"></img>
+          </Link>
+        );
+      }
+
       return (
         <Link to={`/view/property/${row.id}`}>
           <img
@@ -90,6 +99,31 @@ const Properties = () => {
   };
 
   const requestLicense = (row: PropertiesDataTable) => {
+    if (row.is_partial) {
+      return (
+        <DefaultButton
+          width="100%"
+          height="2rem"
+          py="0.25rem"
+          borderRadius="1rem"
+          bg="dark-primary-200"
+          color="white"
+          fontSize={{
+            xxsm: '0.75rem',
+            xsm: '0.75rem',
+            sm: '0.75rem',
+            md: '0.75rem',
+            lg: '0.9rem',
+          }}
+          border="none"
+          cursor="not-allowed"
+          disabled
+        >
+          Finalize o cadastro...
+        </DefaultButton>
+      );
+    }
+
     if (!isMobile) {
       return (
         <DefaultButton
@@ -151,7 +185,7 @@ const Properties = () => {
       onSuccess: (res) => {
         const dataForTable: Array<PropertiesDataTable> = [];
         res?.results.forEach(
-          ({ id, creation_date, car_number, name, type, city }) => {
+          ({ id, creation_date, car_number, name, type, city, is_partial }) => {
             const temp = {
               id,
               registerDate: format(new Date(creation_date), 'dd/MM/yyyy'),
@@ -161,6 +195,7 @@ const Properties = () => {
               city,
               register,
               requestLicense,
+              is_partial,
             };
 
             dataForTable.push(temp);

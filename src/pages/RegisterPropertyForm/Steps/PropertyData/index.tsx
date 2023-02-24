@@ -123,6 +123,8 @@ const PropertyData = ({ methods, isDisabled }: Props) => {
   );
 
   useEffect(() => {
+    setValue('propertyData.type', isUrban ? typeOptions[1] : typeOptions[0]);
+
     setDefaultSelectValues(
       'propertyData.institution',
       institutions as FormSelectOption[],
@@ -184,15 +186,28 @@ const PropertyData = ({ methods, isDisabled }: Props) => {
           md: '1 / span 4',
         }}
         marginBottom="1rem"
+        display={isUrban ? 'none' : 'initial'}
       >
-        <MaskedInput
-          label="CAR"
-          register={register}
-          validationName="propertyData.car_number"
-          mask={/[0-9]/}
-          errors={methods.formState.errors?.propertyData?.car_number}
-          disabled={isUrban || isDisabled}
-        />
+        {isUrban ? (
+          <MaskedInput
+            label="CAE"
+            register={register}
+            validationName="propertyData.cae_number"
+            mask={/[0-9]/}
+            value={0}
+            errors={methods.formState.errors?.propertyData?.cae_number}
+            disabled={isDisabled}
+          />
+        ) : (
+          <MaskedInput
+            label="CAR"
+            register={register}
+            validationName="propertyData.car_number"
+            mask={/[0-9]/}
+            errors={methods.formState.errors?.propertyData?.car_number}
+            disabled={isUrban || isDisabled}
+          />
+        )}
       </Div>
       <Div
         as="label"
@@ -235,7 +250,8 @@ const PropertyData = ({ methods, isDisabled }: Props) => {
           validationName="propertyData.type"
           errors={methods.formState.errors?.propertyData?.type}
           options={typeOptions}
-          disabled={isDisabled}
+          defaultValue={isUrban ? typeOptions[1] : typeOptions[0]}
+          disabled={true}
         ></FormReactSelect>
       </Div>
       <Div

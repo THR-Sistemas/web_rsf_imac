@@ -13,7 +13,7 @@ interface Props {
   pages: Array<IpageCustom>;
   pageReducer: React.Dispatch<IPageAction>;
   isDisabled?: boolean;
-  onSubmit: () => void;
+  onSubmit: (isPartial?: boolean) => void;
 }
 
 const Footer = ({
@@ -111,7 +111,6 @@ const Footer = ({
       >
         {currentPage.number > 1 && (
           <Flex
-            mr="3.5rem"
             mb="1.25rem"
             cursor="pointer"
             onClick={() => applyActions(PageActionEnum.PREVIOUS_PAGE)}
@@ -147,6 +146,43 @@ const Footer = ({
             </Text>
           </Flex>
         )}
+        <Flex
+          mt={{
+            xxsm: '7px',
+            xsm: '0',
+            md: '0',
+          }}
+          mb="1.25rem"
+          cursor="pointer"
+          alignItems={{
+            xxsm: 'center',
+            xsm: 'center',
+            md: 'flex-start',
+          }}
+        >
+          <DefaultButton
+            type="button"
+            minWidth="10rem"
+            height="2.5rem"
+            bg="blue-positive"
+            borderRadius="2rem"
+            border="0px"
+            color="white"
+            fontSize={{
+              xsm: '0.75rem',
+              sm: '0.75rem',
+              md: '0.9rem',
+            }}
+            cursor="pointer"
+            letterSpacing="0.25rem"
+            padding="0.5rem"
+            fontWeight="100"
+            mx="1rem"
+            onClick={() => onSubmit(true)}
+          >
+            SALVAR
+          </DefaultButton>
+        </Flex>
 
         <Flex
           mt={{
@@ -211,7 +247,6 @@ const Footer = ({
                 sm: '0.75rem',
                 md: '0.9rem',
               }}
-              mt="1rem"
               cursor="pointer"
               letterSpacing="0.25rem"
               padding="0.5rem"
