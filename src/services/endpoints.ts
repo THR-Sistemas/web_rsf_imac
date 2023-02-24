@@ -1,9 +1,10 @@
 export const ENDPOINTS = {
   refreshToken: 'token/refresh/',
-  properties: 'property/',
-  propertyById: (id: string) => `property/${id}`,
+  properties: 'property/data/',
+  propertiesPartial: 'property/partial/',
+  propertyById: (id: string) => `property/data/${id}/`,
   owner: 'owner/data/',
-  ownerById: (id: string) => `owner/data/${id}`,
+  ownerById: (id: string) => `owner/data/${id}/`,
   ownerDocument: 'owner/document/',
   ownerDocumentById: (id: string) => `owner/document/${id}/`,
   holderById: (id: string) => `owner/data/${id}`,

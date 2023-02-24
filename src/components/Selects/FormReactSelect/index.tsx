@@ -38,6 +38,7 @@ const FormReactSelect = ({
   labelStyles,
   errorStyles,
   selectStyles,
+  ...props
 }: Props) => {
   return (
     <>
@@ -67,6 +68,7 @@ const FormReactSelect = ({
                 height: '3rem',
               }),
             }}
+            {...props}
           />
         )}
       />
