@@ -14,6 +14,7 @@ export interface IUserOrganizationalUnit {
 
 export interface IUserPut {
   name?: string;
+  username?: string;
   email?: string;
   identity_document?: string;
   ssp?: string;
@@ -21,6 +22,8 @@ export interface IUserPut {
   mobile_number?: string;
   is_superuser?: boolean;
   is_staff?: boolean;
+  is_attendant?: boolean;
+  is_collaborator?: boolean;
   is_active?: boolean;
 }
 
@@ -45,6 +48,12 @@ export interface IResetPasswordConfirmBody {
   new_password2: string;
   uid: string;
   token: string;
+}
+
+export interface IChangePasswordBody {
+  old_password: string;
+  new_password1: string;
+  new_password2: string;
 }
 
 export const getMyUser = async () => {
@@ -138,6 +147,17 @@ export const resetPasswordConfirm = async (
 
   const response = await usersApi.post<IResetPasswordConfirmBody>(
     ENDPOINTS.resetPasswordConfirm,
+    userBody,
+  );
+
+  return response.data;
+};
+
+export const changePassword = async (userBody: IChangePasswordBody) => {
+  const usersApi = getAxios();
+
+  const response = await usersApi.post<IChangePasswordBody>(
+    ENDPOINTS.changePassword,
     userBody,
   );
 

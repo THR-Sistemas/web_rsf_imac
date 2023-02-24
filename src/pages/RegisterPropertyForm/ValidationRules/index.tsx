@@ -3,30 +3,42 @@ import { validateCPF } from 'validations-br';
 import { validateCNPJ } from 'validations-br/lib/validations/validateCNPJ';
 
 export const PropertyDataRules = yup.object().shape({
-  propertyData: yup.object().shape({
-    car_number: yup.string(),
-    size: yup.object().test({
-      message: 'Ao menos uma opção precisa ser escolhida',
-      test: (value) => !!value,
-    }),
-    type: yup.object().test({
-      message: 'Ao menos uma opção precisa ser escolhida',
-      test: (value) => !!value,
-    }),
-    name: yup.string().required('Campo obrigatório.'),
-    mobile_number: yup.string().required('Campo obrigatório.'),
-    institution: yup.object().test({
-      message: 'Ao menos uma opção precisa ser escolhida',
-      test: (value) => !!value,
-    }),
-    postal_code: yup.string().required('Campo obrigatório.'),
-    address: yup.string().required('Campo obrigatório.'),
-    number: yup.string().required('Campo obrigatório.'),
-    neighborhood: yup.string().required('Campo obrigatório.'),
-    complement: yup.string(),
-    state: yup.string().required('Campo obrigatório.'),
-    city: yup.string().required('Campo obrigatório.'),
-  }),
+  propertyData: yup.object().shape(
+    {
+      car_number: yup.string().when('cae_number', {
+        is: undefined,
+        then: yup.string().required('Campo obrigatório.'),
+        otherwise: yup.string(),
+      }),
+      cae_number: yup.string().when('car_number', {
+        is: undefined,
+        then: yup.string().required('Campo obrigatório.'),
+        otherwise: yup.string(),
+      }),
+      size: yup.object().test({
+        message: 'Ao menos uma opção precisa ser escolhida',
+        test: (value) => !!value,
+      }),
+      type: yup.object().test({
+        message: 'Ao menos uma opção precisa ser escolhida',
+        test: (value) => !!value,
+      }),
+      name: yup.string().required('Campo obrigatório.'),
+      mobile_number: yup.string().required('Campo obrigatório.'),
+      institution: yup.object().test({
+        message: 'Ao menos uma opção precisa ser escolhida',
+        test: (value) => !!value,
+      }),
+      postal_code: yup.string().required('Campo obrigatório.'),
+      address: yup.string().required('Campo obrigatório.'),
+      number: yup.string().required('Campo obrigatório.'),
+      neighborhood: yup.string().required('Campo obrigatório.'),
+      complement: yup.string(),
+      state: yup.string().required('Campo obrigatório.'),
+      city: yup.string().required('Campo obrigatório.'),
+    },
+    [['cae_number', 'car_number']],
+  ),
 });
 
 export const OwnerDataRules = yup.object().shape({

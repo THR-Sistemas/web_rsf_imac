@@ -5,7 +5,7 @@ import SingUP2 from './pages/singUp/step2/singUpStep2';
 import Home from './pages/Home';
 import Navbar from './components/Navbar';
 import Properties from './pages/Properties';
-import RegisterProperty from './pages/RegisterProperty';
+import RegisterProperty from './pages/Property/RegisterProperty';
 import RegisterPropertyForm from './pages/RegisterPropertyForm';
 import Cadastros from './pages/Cadastros';
 import DetalhesUsuario from './pages/DetalhesDeUsuario';
@@ -50,6 +50,8 @@ import { RequirementDocument } from 'pages/Registrations/Pages/Requirements/Requ
 import { Registrations } from 'components/Registrations/RegistrationBox';
 import { Parameterizations } from 'components/Registrations/ParameterizationsBox';
 import { Accordion } from 'components/Accordion';
+import { ViewPropertyForm } from 'pages/Property/ViewProperty';
+import { Dashboard } from 'pages/Dashboards';
 
 function Routing() {
   return (
@@ -65,6 +67,7 @@ function Routing() {
       <Route element={<ProtectedRoute />}>
         <Route element={<Navbar />}>
           <Route path="/" element={<Home />} />
+          <Route path="/dashboard" element={<Dashboard />} />
           <Route path="/properties" element={<Properties />} />
           <Route path="/personal-licenses" element={<PersonalLicenses />} />
           <Route path="/licenses" element={<Licenses />} />
@@ -138,6 +141,7 @@ function Routing() {
             element={<PropertyRegisterLicense />}
           />
           <Route path="/register/property" element={<RegisterProperty />} />
+          <Route path="/view/property/:id" element={<ViewPropertyForm />} />
           <Route
             path="/register/property/form"
             element={<RegisterPropertyForm />}

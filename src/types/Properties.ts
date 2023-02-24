@@ -21,12 +21,15 @@ export interface IPropertiesRegister {
   state: string;
   city: string;
   file?: string;
-  owners?: IOwners[];
+  owners?: IOwners[] | null;
 }
 
 export interface IProperties {
   id: string;
+  is_partial: boolean;
   owners: string[];
+  holder: string;
+  local_representatives: string[];
   creation_date: string;
   modified_date: string;
   type: string;

@@ -25,150 +25,67 @@ const SideBarMenu = () => {
   };
 
   return (
-    <Grid
-      as="aside"
-      height={{
-        xxsm: 'calc(100vh - var(--navbar-height))',
-        xsm: 'calc(100vh - var(--navbar-height))',
-        md: 'calc(100vh - var(--navbar-height))',
-      }}
-      width="var(--sidebar-width)"
-      gridTemplateRows={{
-        xsm: '50px repeat(5, 70px) auto',
-        md: 'repeat(5, 70px) auto',
-      }}
-      gridGap="0.5rem"
-      bg="dark-primary-50"
-      className="sidebar"
-      position="fixed"
-      top="var(--navbar-height)"
-      zIndex="998"
-    >
-      <Div
-        height="100%"
-        width="100%"
-        pl="1rem"
-        pt="1rem"
-        display={{
-          sm: 'flex',
-          md: 'none',
-        }}
-      >
-        <Img
-          src="/icons/gray_chevron.svg"
-          width="2rem"
-          height="2rem"
-          cursor="pointer"
-          className="image_holder__transition"
-          onClick={displaySideBarMenuOnMobile}
-        />
-      </Div>
-      <Flex
-        alignItems="center"
-        flexWrap="wrap"
-        height="100%"
-        width="100%"
-        pl="1rem"
-        cursor="pointer"
-        className="sidebar_item__lateral_bar sidebar_item_underline"
-        onClick={() => navigate('/')}
-      >
-        <Img
-          src="/icons/home_icon.svg"
-          width="2rem"
-          height="2rem"
-          cursor="pointer"
-        />
-        <Text as="p" fontWeight="400" ml="1rem" color="dark-primary-400">
-          Home
-        </Text>
-      </Flex>
+    <>
+      {getUser()?.is_collaborator ? (
+        <Grid
+          as="aside"
+          height={{
+            xxsm: 'calc(100vh - var(--navbar-height))',
+            xsm: 'calc(100vh - var(--navbar-height))',
+            md: 'calc(100vh - var(--navbar-height))',
+          }}
+          width="var(--sidebar-width)"
+          gridTemplateRows={{
+            xsm: '50px repeat(7, 70px) auto',
+            md: 'repeat(7, 70px) auto',
+          }}
+          gridGap="0.5rem"
+          bg="dark-primary-50"
+          className="sidebar"
+          position="fixed"
+          top="var(--navbar-height)"
+          zIndex="998"
+        >
+          <Div
+            height="100%"
+            width="100%"
+            pl="1rem"
+            pt="1rem"
+            display={{
+              sm: 'flex',
+              md: 'none',
+            }}
+          >
+            <Img
+              src="/icons/gray_chevron.svg"
+              width="2rem"
+              height="2rem"
+              cursor="pointer"
+              className="image_holder__transition"
+              onClick={displaySideBarMenuOnMobile}
+            />
+          </Div>
+          <Flex
+            alignItems="center"
+            flexWrap="wrap"
+            height="100%"
+            width="100%"
+            pl="1rem"
+            cursor="pointer"
+            className="sidebar_item__lateral_bar sidebar_item_underline"
+            onClick={() => navigate('/')}
+          >
+            <Img
+              src="/icons/home_icon.svg"
+              width="2rem"
+              height="2rem"
+              cursor="pointer"
+            />
+            <Text as="p" fontWeight="400" ml="1rem" color="dark-primary-400">
+              Home
+            </Text>
+          </Flex>
 
-      {getUser()?.is_superuser ? (
-        <>
-          <Flex
-            alignItems="center"
-            flexWrap="wrap"
-            height="100%"
-            width="100%"
-            pl="1rem"
-            cursor="pointer"
-            className="sidebar_item__lateral_bar sidebar_item_underline"
-            onClick={() => navigate('/properties')}
-          >
-            <Img
-              src="/icons/gray_location_icon.svg"
-              width="2rem"
-              height="2rem"
-              cursor="pointer"
-            />
-            <Text as="p" fontWeight="400" ml="1rem" color="dark-primary-400">
-              Propriedades
-            </Text>
-          </Flex>
-          <Flex
-            alignItems="center"
-            flexWrap="wrap"
-            height="100%"
-            width="100%"
-            pl="1rem"
-            cursor="pointer"
-            className="sidebar_item__lateral_bar sidebar_item_underline"
-            onClick={() => navigate('/task-center')}
-          >
-            <Img
-              src="/icons/gray_clipboard_icon.svg"
-              width="2rem"
-              height="2rem"
-              cursor="pointer"
-            />
-            <Text as="p" fontWeight="400" ml="1rem" color="dark-primary-400">
-              Central de Tarefas
-            </Text>
-          </Flex>
-          <Flex
-            alignItems="center"
-            flexWrap="wrap"
-            height="100%"
-            width="100%"
-            pl="1rem"
-            cursor="pointer"
-            className="sidebar_item__lateral_bar sidebar_item_underline"
-            onClick={() => navigate('/licenses')}
-          >
-            <Img
-              src="/icons/gray_file_icon.svg"
-              width="2rem"
-              height="2rem"
-              cursor="pointer"
-            />
-            <Text as="p" fontWeight="400" ml="1rem" color="dark-primary-400">
-              Licenças
-            </Text>
-          </Flex>
-          <Flex
-            alignItems="center"
-            flexWrap="wrap"
-            height="100%"
-            width="100%"
-            pl="1rem"
-            cursor="pointer"
-            className="sidebar_item__lateral_bar sidebar_item_underline"
-            onClick={() => navigate('/registrations')}
-          >
-            <Img
-              src="/icons/gray_registration_icon.svg"
-              width="2rem"
-              height="2rem"
-              cursor="pointer"
-            />
-            <Text as="p" fontWeight="400" ml="1rem" color="dark-primary-400">
-              Cadastros
-            </Text>
-          </Flex>
-        </>
-      ) : (
-        <>
           <Flex
             alignItems="center"
             flexWrap="wrap"
@@ -255,7 +172,7 @@ const SideBarMenu = () => {
             height="100%"
             width="100%"
             pl="1rem"
-            pt="1rem"
+            // pt="1rem"
             cursor="pointer"
             className="sidebar_item__lateral_bar sidebar_item_underline"
             onClick={() => navigate('/personal-licenses')}
@@ -270,38 +187,279 @@ const SideBarMenu = () => {
               Minhas Licenças
             </Text>
           </Flex>
-        </>
-      )}
-      <Flex
-        alignItems={{
-          xsm: 'start',
-          md: 'end',
-        }}
-        height="100%"
-        width="100%"
-        pl="1rem"
-        pb="2rem"
-        pt="1rem"
-      >
-        <Flex cursor="pointer" justifyContent="center" onClick={() => logout()}>
-          <Img
-            src="/icons/logout_icon.svg"
-            width="2rem"
-            height="2rem"
+          <Flex
+            alignItems="center"
+            flexWrap="wrap"
+            height="100%"
+            width="100%"
+            pl="1rem"
             cursor="pointer"
-          />
-          <Text
-            as="p"
-            pt="0.5rem"
-            fontWeight="400"
-            ml="1rem"
-            color="dark-primary-400"
+            className="sidebar_item__lateral_bar sidebar_item_underline"
+            onClick={() => navigate('/requirements')}
           >
-            Sair
-          </Text>
-        </Flex>
-      </Flex>
-    </Grid>
+            <Img
+              src="/icons/gray_requirements_icon.svg"
+              width="2rem"
+              height="2rem"
+              cursor="pointer"
+            />
+            <Text as="p" fontWeight="400" ml="1rem" color="dark-primary-400">
+              Requerimentos
+            </Text>
+          </Flex>
+          <Flex
+            alignItems="center"
+            flexWrap="wrap"
+            height="100%"
+            width="100%"
+            pl="1rem"
+            cursor="pointer"
+            className="sidebar_item__lateral_bar sidebar_item_underline"
+            onClick={() => navigate('/dashboard')}
+          >
+            <Img
+              src="/icons/gray_panel_icon.svg"
+              width="2rem"
+              height="2rem"
+              cursor="pointer"
+            />
+            <Text as="p" fontWeight="400" ml="1rem" color="dark-primary-400">
+              Painel do Colaborador
+            </Text>
+          </Flex>
+
+          <Flex
+            alignItems={{
+              xsm: 'start',
+              md: 'end',
+            }}
+            height="100%"
+            width="100%"
+            pl="1rem"
+            pb="2rem"
+            pt="1rem"
+          >
+            <Flex
+              cursor="pointer"
+              justifyContent="center"
+              onClick={() => logout()}
+            >
+              <Img
+                src="/icons/logout_icon.svg"
+                width="2rem"
+                height="2rem"
+                cursor="pointer"
+              />
+              <Text
+                as="p"
+                pt="0.5rem"
+                fontWeight="400"
+                ml="1rem"
+                color="dark-primary-400"
+              >
+                Sair
+              </Text>
+            </Flex>
+          </Flex>
+        </Grid>
+      ) : (
+        <Grid
+          as="aside"
+          height={{
+            xxsm: 'calc(100vh - var(--navbar-height))',
+            xsm: 'calc(100vh - var(--navbar-height))',
+            md: 'calc(100vh - var(--navbar-height))',
+          }}
+          width="var(--sidebar-width)"
+          gridTemplateRows={{
+            xsm: '50px repeat(6, 70px) auto',
+            md: 'repeat(6, 70px) auto',
+          }}
+          gridGap="0.5rem"
+          bg="dark-primary-50"
+          className="sidebar"
+          position="fixed"
+          top="var(--navbar-height)"
+          zIndex="998"
+        >
+          <Flex
+            alignItems="center"
+            flexWrap="wrap"
+            height="100%"
+            width="100%"
+            pl="1rem"
+            cursor="pointer"
+            className="sidebar_item__lateral_bar sidebar_item_underline"
+            onClick={() => navigate('/')}
+          >
+            <Img
+              src="/icons/home_icon.svg"
+              width="2rem"
+              height="2rem"
+              cursor="pointer"
+            />
+            <Text as="p" fontWeight="400" ml="1rem" color="dark-primary-400">
+              Home
+            </Text>
+          </Flex>
+          <Flex
+            alignItems="center"
+            flexWrap="wrap"
+            height="100%"
+            width="100%"
+            pl="1rem"
+            cursor="pointer"
+            className="sidebar_item__lateral_bar sidebar_item_underline"
+            onClick={() => navigate('/notifications')}
+          >
+            <Img
+              src="/icons/gray_bell_icon.svg"
+              width="2rem"
+              height="2rem"
+              cursor="pointer"
+            />
+            {notificationsNumber !== 0 && (
+              <Flex
+                justifyContent="center"
+                alignItems="center"
+                height="1.2rem"
+                width="1.2rem"
+                position="absolute"
+                zIndex="100"
+                left="2.5rem"
+                bg="#D0342C"
+                borderRadius="50%"
+                color="white"
+                style={{
+                  fontWeight: '400',
+                  fontSize: '1rem',
+                }}
+              >
+                {notificationsNumber}
+              </Flex>
+            )}
+            <Text as="p" fontWeight="400" ml="1rem" color="dark-primary-400">
+              Caixa de Entrada
+            </Text>
+          </Flex>
+          <Flex
+            alignItems="center"
+            flexWrap="wrap"
+            height="100%"
+            width="100%"
+            pl="1rem"
+            cursor="pointer"
+            className="sidebar_item__lateral_bar sidebar_item_underline"
+            onClick={() => navigate('/properties')}
+          >
+            <Img
+              src="/icons/gray_location_icon.svg"
+              width="2rem"
+              height="2rem"
+              cursor="pointer"
+            />
+            <Text as="p" fontWeight="400" ml="1rem" color="dark-primary-400">
+              Minhas Propriedades
+            </Text>
+          </Flex>
+          <Flex
+            alignItems="center"
+            flexWrap="wrap"
+            height="100%"
+            width="100%"
+            pl="1rem"
+            cursor="pointer"
+            className="sidebar_item__lateral_bar sidebar_item_underline"
+            onClick={() => navigate('/requests')}
+          >
+            <Img
+              src="/icons/gray_file_list_icon.svg"
+              width="2rem"
+              height="2rem"
+              cursor="pointer"
+            />
+            <Text as="p" fontWeight="400" ml="1rem" color="dark-primary-400">
+              Minhas Solicitações
+            </Text>
+          </Flex>
+          <Flex
+            alignItems="center"
+            flexWrap="wrap"
+            height="100%"
+            width="100%"
+            pl="1rem"
+            // pt="1rem"
+            cursor="pointer"
+            className="sidebar_item__lateral_bar sidebar_item_underline"
+            onClick={() => navigate('/personal-licenses')}
+          >
+            <Img
+              src="/icons/gray_certificate_icon.svg"
+              width="2rem"
+              height="2rem"
+              cursor="pointer"
+            />
+            <Text as="p" fontWeight="400" ml="1rem" color="dark-primary-400">
+              Minhas Licenças
+            </Text>
+          </Flex>
+
+          <Flex
+            alignItems="center"
+            flexWrap="wrap"
+            height="100%"
+            width="100%"
+            pl="1rem"
+            cursor="pointer"
+            className="sidebar_item__lateral_bar sidebar_item_underline"
+            onClick={() => navigate('/requirements')}
+          >
+            <Img
+              src="/icons/gray_requirements_icon.svg"
+              width="2rem"
+              height="2rem"
+              cursor="pointer"
+            />
+            <Text as="p" fontWeight="400" ml="1rem" color="dark-primary-400">
+              Requerimentos
+            </Text>
+          </Flex>
+          <Flex
+            alignItems={{
+              xsm: 'start',
+              md: 'end',
+            }}
+            height="100%"
+            width="100%"
+            pl="1rem"
+            pb="2rem"
+            pt="1rem"
+          >
+            <Flex
+              cursor="pointer"
+              justifyContent="center"
+              onClick={() => logout()}
+            >
+              <Img
+                src="/icons/logout_icon.svg"
+                width="2rem"
+                height="2rem"
+                cursor="pointer"
+              />
+              <Text
+                as="p"
+                pt="0.5rem"
+                fontWeight="400"
+                ml="1rem"
+                color="dark-primary-400"
+              >
+                Sair
+              </Text>
+            </Flex>
+          </Flex>
+        </Grid>
+      )}
+    </>
   );
 };
 
