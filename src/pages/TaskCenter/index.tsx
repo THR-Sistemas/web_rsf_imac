@@ -5,7 +5,7 @@ import Flex from '../../components/styled/Containers/Flex';
 import Button from '../../components/Buttons/DefaultButton';
 import React, { useState } from 'react';
 import { AxiosError } from 'axios';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { IPaginate } from 'types/Pagination';
 import { toast } from 'react-toastify';
@@ -28,6 +28,7 @@ import { format } from 'date-fns';
 import { FormReactSelect } from 'components/Selects/FormReactSelect';
 import DefaultButton from '../../components/Buttons/DefaultButton';
 import Img from 'components/styled/Images/Img';
+import { ROUTES } from 'utils/routes';
 
 interface ITableObject {
   date: string;
@@ -52,6 +53,8 @@ interface IQueryForm {
 }
 
 const TaskCenter = () => {
+  const navigate = useNavigate();
+
   const [solicitations, setSolicitations] = useState<Array<IUsersDataTable>>(
     [],
   );
@@ -121,7 +124,7 @@ const TaskCenter = () => {
           justifyContent="center"
           backgroundColor="blue-secondary-300"
           color="white"
-          // onClick={() => }
+          onClick={() => navigate(ROUTES.viewTaskProcess(id))}
           cursor="pointer"
           borderRadius="2rem"
         >
@@ -208,7 +211,7 @@ const TaskCenter = () => {
               dateSolic: format(new Date(creation_date!), 'dd/MM/yyyy'),
               timeProcess: '18 dias',
               totalTime: '68 dias',
-              actions: actions,
+              actions: actions(String(id)),
             };
             dataForTable.push(temp);
           },

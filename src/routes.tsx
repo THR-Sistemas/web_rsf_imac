@@ -52,7 +52,7 @@ import { Parameterizations } from 'components/Registrations/ParameterizationsBox
 import { Accordion } from 'components/Accordion';
 import { ViewPropertyForm } from 'pages/Property/ViewProperty';
 import { Dashboard } from 'pages/Dashboards';
-import { ViewTaskProcess } from 'pages/TaskCenter/ViewTaskProcess';
+import { ViewTaskProcess } from 'pages/ViewTaskProcess';
 import { ROUTES } from 'utils/routes';
 
 function Routing() {
@@ -79,7 +79,7 @@ function Routing() {
           <Route path="/task">
             <Route path={ROUTES.taskCenter} element={<TaskCenter />} />
             <Route
-              path={ROUTES.viewTaskProcess}
+              path={ROUTES.viewTaskProcess(':id')}
               element={<ViewTaskProcess />}
             />
           </Route>
