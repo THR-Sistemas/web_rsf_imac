@@ -46,7 +46,7 @@ interface ActivityListItem {
 
 interface ActivityForm {
   name: string;
-  organizationUnit?: any;
+  organizationUnit: any;
 }
 
 const Activities = () => {
@@ -228,7 +228,7 @@ const Activities = () => {
 
     methods.setValue('name', selectedActivity!.name!);
     methods.setValue('organizationUnit', {
-      label: selectedActivity?.organization_unit?.name,
+      label: selectedActivity!.organization_unit!.name!,
     });
   }, [methods, selectedActivity, showModal.shouldEdit]);
 
@@ -287,7 +287,7 @@ const Activities = () => {
                     control={methods.control}
                     label=""
                     clearable
-                    options={organizationUnits as any}
+                    options={organizationUnits as ISelectOption[]}
                     validationName="organizationUnit"
                     selectStyles={{
                       control: (baseStyles) => ({
