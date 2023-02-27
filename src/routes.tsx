@@ -52,104 +52,149 @@ import { Parameterizations } from 'components/Registrations/ParameterizationsBox
 import { Accordion } from 'components/Accordion';
 import { ViewPropertyForm } from 'pages/Property/ViewProperty';
 import { Dashboard } from 'pages/Dashboards';
+import { ViewTaskProcess } from 'pages/TaskCenter/ViewTaskProcess';
+import { ROUTES } from 'utils/routes';
 
 function Routing() {
   return (
     <Routes>
-      <Route path="/singUp" element={<SingUp />} />
-      <Route path="/login" element={<SingIn />} />
-      <Route path="/singUP2" element={<SingUP2 />} />
+      <Route path={ROUTES.singUp} element={<SingUp />} />
+      <Route path={ROUTES.login} element={<SingIn />} />
+      <Route path={ROUTES.singUp2} element={<SingUP2 />} />
       <Route
-        path="/redefinir-senha/:uuid/:token"
+        path={ROUTES.redefinePassword(':uuid', ':token')}
         element={<RedefinePassword />}
       />
-      <Route path="/visao" element={<Visao />} />
+      <Route path={ROUTES.visao} element={<Visao />} />
       <Route element={<ProtectedRoute />}>
         <Route element={<Navbar />}>
-          <Route path="/" element={<Home />} />
-          <Route path="/dashboard" element={<Dashboard />} />
-          <Route path="/properties" element={<Properties />} />
-          <Route path="/personal-licenses" element={<PersonalLicenses />} />
-          <Route path="/licenses" element={<Licenses />} />
-          <Route path="/task-center" element={<TaskCenter />} />
-          <Route path="/notifications" element={<Notifications />} />
-          <Route path="/cadastros" element={<Cadastros />} />
+          <Route path={ROUTES.home} element={<Home />} />
+          <Route path={ROUTES.dashboard} element={<Dashboard />} />
+          <Route path={ROUTES.properties} element={<Properties />} />
           <Route
-            path="/UsuariosCadastrados"
+            path={ROUTES.personalLicenses}
+            element={<PersonalLicenses />}
+          />
+          <Route path={ROUTES.licenses} element={<Licenses />} />
+          <Route path="/task">
+            <Route path={ROUTES.taskCenter} element={<TaskCenter />} />
+            <Route
+              path={ROUTES.viewTaskProcess}
+              element={<ViewTaskProcess />}
+            />
+          </Route>
+          <Route path={ROUTES.notifications} element={<Notifications />} />
+          <Route path={ROUTES.cadastros} element={<Cadastros />} />
+          <Route
+            path={ROUTES.usuariosCadastrados}
             element={<UsuariosCadastrados />}
           />
-          <Route path="/DetalhesUsuario/:id" element={<DetalhesUsuario />} />
-          <Route path="/EditarUsuario/:id" element={<EditarUsuario />} />
-          <Route path="/CadastrarUsuario" element={<CadastrarUsuario />} />
+          <Route
+            path={ROUTES.detalhesUsuario(':id')}
+            element={<DetalhesUsuario />}
+          />
+          <Route
+            path={ROUTES.editarUsuario(':id')}
+            element={<EditarUsuario />}
+          />
+          <Route
+            path={ROUTES.cadastrarUsuario}
+            element={<CadastrarUsuario />}
+          />
           <Route path="/registrations">
-            <Route path="" element={<RegistrationsScreen />} />
-
-            <Route path="register" element={<Registrations />} />
-            <Route path="parameterizations" element={<Parameterizations />} />
-
-            <Route path="area" element={<Area />} />
-            <Route path="document-types" element={<DocumentTypes />} />
-            <Route path="document-types/:id" element={<Documents />} />
-            <Route path="divisions" element={<Divisions />} />
-            <Route path="divisions/:id/groups" element={<Groups />} />
             <Route
-              path="divisions/:id/groups/:groupId/activities"
+              path={ROUTES.registrationsScreen}
+              element={<RegistrationsScreen />}
+            />
+
+            <Route path={ROUTES.register} element={<Registrations />} />
+            <Route
+              path={ROUTES.parameterizations}
+              element={<Parameterizations />}
+            />
+
+            <Route path={ROUTES.area} element={<Area />} />
+            <Route path={ROUTES.documentTypes} element={<DocumentTypes />} />
+            <Route path={ROUTES.documents(':id')} element={<Documents />} />
+            <Route path={ROUTES.divisions} element={<Divisions />} />
+            <Route path={ROUTES.divisionsGroups(':id')} element={<Groups />} />
+            <Route
+              path={ROUTES.divisionsGroupActivities(':id', ':groupId')}
               element={<Activities />}
             />
             <Route
-              path="divisions/:id/groups/:groupId/activities/:activityId/documents"
+              path={ROUTES.divisionsGroupActivitiesDocuments(
+                ':id',
+                ':groupId',
+                ':activityId',
+              )}
               element={<ActivityDocuments />}
             />
-            <Route path="institution" element={<Institution />} />
-            <Route path="applicant-type" element={<ApplicantType />} />
-            <Route path="license-type" element={<LicenseType />} />
-            <Route path="position" element={<Position />} />
-            <Route path="role" element={<Role />} />
-            <Route path="conditional" element={<ConditionalCategories />} />
-            <Route path="conditional/:id" element={<Conditional />} />
+            <Route path={ROUTES.institution} element={<Institution />} />
+            <Route path={ROUTES.applicantType} element={<ApplicantType />} />
+            <Route path={ROUTES.licenseType} element={<LicenseType />} />
+            <Route path={ROUTES.position} element={<Position />} />
+            <Route path={ROUTES.role} element={<Role />} />
             <Route
-              path="organization-chart"
+              path={ROUTES.conditionalCategories}
+              element={<ConditionalCategories />}
+            />
+            <Route path={ROUTES.conditional(':id')} element={<Conditional />} />
+            <Route
+              path={ROUTES.organizationChart}
               element={<OrganizationChartPage />}
             />
             <Route
-              path="conditional/register/:id"
+              path={ROUTES.registerConditionals(':id')}
               element={<RegisterConditionals />}
             />
-            <Route path="conditional/edit/:id" element={<EditConditionals />} />
-            <Route path="recommendation" element={<ListRecommendations />} />
             <Route
-              path="recommendation/register"
+              path={ROUTES.editConditionals(':id')}
+              element={<EditConditionals />}
+            />
+            <Route
+              path={ROUTES.recommendation}
+              element={<ListRecommendations />}
+            />
+            <Route
+              path={ROUTES.registerRecommendation}
               element={<RegisterRecommendation />}
             />
             <Route
-              path="recommendation/edit/:id"
+              path={ROUTES.editRecommendation(':id')}
               element={<EditRecommendation />}
             />
           </Route>
 
-          <Route path="requirements/" element={<ListRequirements />} />
+          <Route path={ROUTES.requirements} element={<ListRequirements />} />
           <Route
-            path="requirements/document/:id"
+            path={ROUTES.requirementDocument(':id')}
             element={<RequirementDocument />}
           />
           <Route
-            path="/properties/:id/licenses"
+            path={ROUTES.propertyLicenses(':id')}
             element={<PropertyLicenses />}
           />
           <Route
-            path="/properties/:id/licenses/register"
+            path={ROUTES.propertyRegisterLicense(':id')}
             element={<PropertyRegisterLicense />}
           />
-          <Route path="/register/property" element={<RegisterProperty />} />
-          <Route path="/view/property/:id" element={<ViewPropertyForm />} />
           <Route
-            path="/register/property/form"
+            path={ROUTES.registerProperty}
+            element={<RegisterProperty />}
+          />
+          <Route
+            path={ROUTES.viewPropertyForm(':id')}
+            element={<ViewPropertyForm />}
+          />
+          <Route
+            path={ROUTES.registerPropertyForm}
             element={<RegisterPropertyForm />}
           />
-          <Route path="/profile" element={<Profile />} />
-          <Route path="/requests" element={<Requests />} />
-          <Route path="/processes" element={<Processes />} />
-          <Route path="/accordion" element={<Accordion />} />
+          <Route path={ROUTES.profile} element={<Profile />} />
+          <Route path={ROUTES.requests} element={<Requests />} />
+          <Route path={ROUTES.processes} element={<Processes />} />
+          <Route path={ROUTES.accordion} element={<Accordion />} />
         </Route>
       </Route>
     </Routes>
