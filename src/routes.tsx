@@ -193,8 +193,6 @@ function Routing() {
             path={ROUTES.registerPropertyForm}
             element={<RegisterPropertyForm />}
           />
-          <Route path="/profile" element={<Profile />} />
-          <Route path="/requests" element={<Requests />} />
 
           <Route path={ROUTES.profile} element={<Profile />} />
           <Route path={ROUTES.requests} element={<Requests />} />

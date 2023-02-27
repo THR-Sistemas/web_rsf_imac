@@ -41,11 +41,6 @@ const ProcessMovement = () => {
       width="100%"
       flexDirection="column"
       justifyContent="center"
-      pt={{
-        xxsm: '0rem',
-        xsm: '0rem',
-        md: '2.5rem',
-      }}
       px={{
         xxsm: '0rem',
         xsm: '0rem',
@@ -87,11 +82,7 @@ const ProcessMovement = () => {
         <Text mb="0.375rem" textAlign="center" fontSize="1.1rem">
           Número do Processo
         </Text>
-        <Flex
-          mb="1.875rem"
-          borderRadius="15px"
-          style={{ placeItems: 'center' }}
-        >
+        <Flex mb="1.875rem" style={{ placeItems: 'center' }}>
           <Text
             px={{
               xxsm: '1rem',
