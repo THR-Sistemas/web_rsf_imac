@@ -4,6 +4,7 @@ import Img from 'components/styled/Images/Img';
 import Text from 'components/styled/Texts/Text';
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
+import { ROUTES } from 'utils/routes';
 
 interface Props {
   userPermissions?: any;
@@ -15,27 +16,27 @@ const DashboardMenu = ({ userPermissions }: Props) => {
     {
       label: 'Central de Tarefas',
       icon: '/icons/property_icon.svg',
-      navigateTo: '/task-center',
+      navigateTo: ROUTES.taskCenter,
     },
     {
       label: 'Consultar Processo',
       icon: '/icons/property_icon.svg',
-      navigateTo: '/processes',
+      navigateTo: ROUTES.processes,
     },
     {
       label: 'Caixa de Entrada',
       icon: '/icons/property_icon.svg',
-      navigateTo: '/notifications',
+      navigateTo: ROUTES.notifications,
     },
     {
       label: 'Cadastro de Propriedade',
       icon: '/icons/property_icon.svg',
-      navigateTo: '/register/property',
+      navigateTo: ROUTES.registerProperty,
     },
     {
       label: 'Cadastros',
       icon: '/icons/property_icon.svg',
-      navigateTo: '/registrations',
+      navigateTo: ROUTES.registrationsScreen,
     },
   ];
 
