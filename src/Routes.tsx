@@ -53,6 +53,7 @@ import { Accordion } from 'components/Accordion';
 import { ViewPropertyForm } from 'pages/Property/ViewProperty';
 import { Dashboard } from 'pages/Dashboards';
 import { ProcessMovement } from 'pages/ProcessMovement';
+import { Protocol } from 'pages/Protocol';
 
 function Routing() {
   return (
@@ -151,6 +152,7 @@ function Routing() {
           <Route path="/requests" element={<Requests />} />
 
           <Route path="/process-movement" element={<ProcessMovement />} />
+          <Route path="/protocol" element={<Protocol />} />
           <Route path="/processes" element={<Processes />} />
           <Route path="/accordion" element={<Accordion />} />
         </Route>
