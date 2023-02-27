@@ -30,12 +30,12 @@ import { LoadingModal } from 'components/LoadingModal';
 import Button from 'components/Buttons/DefaultButton';
 import FormInput from 'components/Inputs/FormInput';
 import Label from 'components/styled/Containers/Labels';
-import { Controller, useForm } from 'react-hook-form';
+import { useForm } from 'react-hook-form';
 import { ISelectOption } from 'types/Select';
-import Select from 'react-select';
 import { ConditionalCategoryOrderingOptions } from 'utils/selectOptions';
 import Footer from 'components/Tables/DataTable/Footer';
 import { Pagination } from 'components/Tables/DataTable/types';
+import { FormReactSelect } from 'components/Selects/FormReactSelect';
 
 export interface IConditionalQueryForm {
   offset?: number;
@@ -427,32 +427,26 @@ const ConditionalCategories = () => {
                       >
                         Ordenar por:
                       </Text>
-                      <Controller
-                        name="ordering"
+                      <FormReactSelect
                         control={control}
-                        render={({ field: { onChange, value } }) => (
-                          <Select
-                            onChange={onChange}
-                            value={value}
-                            isClearable={true}
-                            placeholder=""
-                            options={ConditionalCategoryOrderingOptions}
-                            styles={{
-                              control: (baseStyles) => ({
-                                ...baseStyles,
-                                borderColor: '#9CDBAD !important',
-                                outline: 'none',
-                                borderRadius: '0.6rem',
-                                height: '2.5rem',
-                              }),
-                              container: (baseStyles) => ({
-                                ...baseStyles,
-                                outline: 'none',
-                              }),
-                            }}
-                          />
-                        )}
-                      />
+                        label=""
+                        clearable
+                        options={ConditionalCategoryOrderingOptions}
+                        validationName="ordering"
+                        selectStyles={{
+                          control: (baseStyles) => ({
+                            ...baseStyles,
+                            borderColor: '#9CDBAD !important',
+                            outline: 'none',
+                            borderRadius: '0.6rem',
+                            height: '2.5rem',
+                          }),
+                          container: (baseStyles) => ({
+                            ...baseStyles,
+                            outline: 'none',
+                          }),
+                        }}
+                      ></FormReactSelect>
                     </Label>
 
                     <Flex py="1rem" justifyContent="flex-end">

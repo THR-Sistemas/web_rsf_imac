@@ -14,7 +14,7 @@ export const ROUTES = {
   personalLicenses: '/personal-licenses',
   licenses: '/licenses',
   taskCenter: '/task/task-center',
-  viewTaskProcess: '/task/view-process',
+  viewTaskProcess: (id: string) => `/task/view-process/${id}`,
   notifications: '/notifications',
   cadastros: '/cadastros',
   usuariosCadastrados: '/UsuariosCadastrados',

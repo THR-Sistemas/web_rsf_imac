@@ -1,0 +1,63 @@
+import { getAxios } from 'hooks/useAxios';
+import { ENDPOINTS } from 'services/endpoints';
+import { IPaginate } from 'types/Pagination';
+import { ITask } from 'types/Task';
+
+export interface IGetAllTasks {
+  limit?: number;
+  offset?: number;
+  status?: string;
+}
+
+export const getAllTasks = async (query: IGetAllTasks) => {
+  const taskApi = getAxios();
+
+  const response = await taskApi.get<IPaginate<ITask>>(ENDPOINTS.task, {
+    params: { ...query },
+  });
+
+  return response.data;
+};
+
+export const getTaskById = async (id: string) => {
+  const taskApi = getAxios();
+
+  const response = await taskApi.get<ITask>(ENDPOINTS.taskById(id));
+
+  return response.data;
+};
+
+export const newTask = async (taskBody: ITask) => {
+  const taskApi = getAxios();
+
+  const response = await taskApi.post<ITask>(ENDPOINTS.task, taskBody);
+
+  return response.data;
+};
+
+export const putTask = async (id: string, task: Partial<ITask>) => {
+  const taskApi = getAxios();
+
+  const response = await taskApi.put<ITask>(ENDPOINTS.taskById(id), task);
+
+  return response.data;
+};
+
+export const patchTask = async (id: string, task: Partial<ITask>) => {
+  const taskApi = getAxios();
+
+  const response = await taskApi.patch<Partial<ITask>>(
+    ENDPOINTS.taskById(id),
+    task,
+  );
+
+  return response.data;
+};
+
+export const deleteTask = async (id: string) => {
+  const taskApi = getAxios();
+
+  const response = await taskApi.delete<{}>(ENDPOINTS.taskById(id));
+
+  return response.data;
+};
