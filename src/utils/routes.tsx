@@ -1,0 +1,67 @@
+export const ROUTES = {
+  //NO AUTH ROUTES
+  singUp: '/singUp',
+  login: '/login',
+  singUp2: '/singUP2',
+  redefinePassword: (uuid: string, token: string) =>
+    `/redefinir-senha/${uuid}/${token}`,
+  visao: '/visao',
+
+  //AUTH ROUTES
+  home: '/',
+  dashboard: '/dashboard',
+  properties: '/properties',
+  personalLicenses: '/personal-licenses',
+  licenses: '/licenses',
+  taskCenter: '/task/task-center',
+  viewTaskProcess: (id: string) => `/task/view-process/${id}`,
+  notifications: '/notifications',
+  cadastros: '/cadastros',
+  usuariosCadastrados: '/UsuariosCadastrados',
+  detalhesUsuario: (id: string) => `/DetalhesUsuario/${id}`,
+  editarUsuario: (id: string) => `/EditarUsuario/${id}`,
+  cadastrarUsuario: '/CadastrarUsuario',
+  registrationsScreen: '/registrations',
+  register: '/registrations/register',
+  parameterizations: '/registrations/parameterizations',
+  area: '/registrations/area',
+  documentTypes: '/registrations/document-types',
+  documents: (id: string) => `/registrations/document-types/${id}`,
+  divisions: '/registrations/divisions',
+  divisionsGroups: (id: string) => `/registrations/divisions/${id}/groups`,
+  divisionsGroupActivities: (id: string, groupId: string) =>
+    `/registrations/divisions/${id}/groups/${groupId}/activities`,
+  divisionsGroupActivitiesDocuments: (
+    id: string,
+    groupId: string,
+    activityId: string,
+  ) =>
+    `/registrations/divisions/${id}/groups/${groupId}/activities/${activityId}/documents`,
+  institution: '/registrations/institution',
+  applicantType: '/registrations/applicant-type',
+  licenseType: '/registrations/license-type',
+  position: '/registrations/position',
+  role: '/registrations/role',
+  conditionalCategories: '/registrations/conditional',
+  conditional: (id: string) => `/registrations/conditional/${id}`,
+  organizationChart: '/registrations/organization-chart',
+  registerConditionals: (id: string) =>
+    `/registrations/conditional/register/${id}`,
+  editConditionals: (id: string) => `/registrations/conditional/edit/${id}`,
+  recommendation: '/registrations/recommendation',
+  registerRecommendation: '/registrations/recommendation/register',
+  editRecommendation: (id: string) =>
+    `/registrations/recommendation/edit/${id}`,
+  requirements: '/requirements/',
+  requirementDocument: (id: string) => `/requirements/document/${id}`,
+  propertyLicenses: (id: string) => `/properties/${id}/licenses`,
+  propertyRegisterLicense: (id: string) =>
+    `/properties/${id}/licenses/register`,
+  registerProperty: '/register/property',
+  viewPropertyForm: (id: string) => `/view/property/${id}`,
+  registerPropertyForm: '/register/property/form',
+  profile: '/profile',
+  requests: '/requests',
+  processes: '/processes',
+  accordion: '/accordion',
+};

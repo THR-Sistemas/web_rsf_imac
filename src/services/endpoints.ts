@@ -49,4 +49,6 @@ export const ENDPOINTS = {
   recommendationById: (id: string) => `support/recommendation/${id}/`,
   requirement: 'support/requirement/',
   requirementById: (id: string) => `support/requirement/${id}/`,
+  task: 'task_center/task/',
+  taskById: (id: string) => `task_center/task/${id}/`,
 };

@@ -4,6 +4,7 @@ import {
 } from 'types/Conditional';
 import { RecommendationOrderingType } from 'types/Recommendation';
 import { ISelectOption } from 'types/Select';
+import { TaskOrderingType } from 'types/Task';
 
 export const ConditionalOrderingOptions: ISelectOption<ConditionalOrderingType>[] =
   [
@@ -36,3 +37,22 @@ export const RecommendationOrderingOptions: ISelectOption<RecommendationOrdering
     { value: 'active', label: 'Ativo - Crescente' },
     { value: '-active', label: 'Ativo - Decrescente' },
   ];
+
+export const TasksOrderingOptions: ISelectOption<TaskOrderingType>[] = [
+  { value: 'processNumber', label: 'Número do Processo' },
+  // { value: '-processNumber', label: 'Número do Processo' },
+  { value: 'process', label: 'Processo' },
+  // { value: '-process', label: 'Processo' },
+  { value: 'status', label: 'Status' },
+  // { value: '-status', label: 'Status' },
+  { value: 'userOrigin', label: 'Usuário Origem' },
+  // { value: '-userOrigin', label: 'Usuário Origem' },
+  { value: 'dispatch', label: 'Despacho' },
+  // { value: '-dispatch', label: 'Despacho' },
+  { value: 'dateSolic', label: 'Data' },
+  // { value: '-dateSolic', label: 'Data' },
+  { value: 'timeProcess', label: 'Tempo Processo' },
+  // { value: '-timeProcess', label: 'Tempo Processo' },
+  { value: 'totalTime', label: 'Tempo Total' },
+  // { value: '-totalTime', label: 'Tempo Total' },
+];

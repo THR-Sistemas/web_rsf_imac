@@ -17,12 +17,12 @@ const Header = ({ tableHeader, orderBy, setOrderBy }: Props) => {
   const tableColumnWidthPercentage = isMobile ? 100 : 100 / tableHeader.length;
 
   const orderTable = (orderTerm: string | undefined) => {
-    if (orderTerm) {
-      if (orderTerm === orderBy.by) {
-        setOrderBy({ by: '', ascendent: !orderBy.ascendent });
-      } else {
-        setOrderBy({ by: orderTerm, ascendent: true });
-      }
+    if (!orderTerm) return;
+
+    if (orderTerm === orderBy.by) {
+      setOrderBy({ by: '', ascendent: !orderBy.ascendent });
+    } else {
+      setOrderBy({ by: orderTerm, ascendent: true });
     }
   };
 
