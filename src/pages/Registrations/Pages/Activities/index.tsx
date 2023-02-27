@@ -210,11 +210,11 @@ const Activities = () => {
     };
 
     if (showModal?.shouldEdit) {
-      putActivityMutation(dataCreation as any);
+      putActivityMutation(dataCreation);
       return;
     }
 
-    createActivityMutation(dataCreation as any);
+    createActivityMutation(dataCreation);
 
     methods.reset();
   };
