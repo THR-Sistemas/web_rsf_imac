@@ -1,5 +1,4 @@
 import { useEffect, useReducer } from 'react';
-import { useParams } from 'react-router-dom';
 import { FormProvider, useForm } from 'react-hook-form';
 import { IpageCustom, reducer } from 'reducers/page';
 import Header from 'components/Forms/MultiStep/Header';
@@ -27,9 +26,11 @@ import {
 } from 'services/http/legalRepresentative';
 import steps from './steps';
 
-const ViewTaskProcessForm = () => {
-  const { id } = useParams();
+interface Props {
+  propertyId?: string;
+}
 
+const ViewTaskProcessForm = ({ propertyId }: Props) => {
   const initialState = (pages: Array<IpageCustom>) => {
     return pages[0];
   };
@@ -173,7 +174,7 @@ const ViewTaskProcessForm = () => {
     IProperties,
     AxiosError<ResponseErrors>,
     IProperties
-  >(['getProperty'], () => getPropertyById(id!), {
+  >(['getProperty'], () => getPropertyById(propertyId!), {
     onSuccess: async (res) => {
       await Promise.all(
         res.owners.map(async (owner) => {
@@ -230,17 +231,23 @@ const ViewTaskProcessForm = () => {
           >
             <Header pages={steps} currentPage={currentPage} />
             <Flex width="100%" maxHeight="3000px" justifyContent="center" p="2">
-              {
-                <currentPage.Component
-                  methods={methods}
-                ></currentPage.Component>
-              }
+              {!isLoading &&
+                !isGetOwnerLoading &&
+                !isGetDocumentLoading &&
+                !isGetLegalRepresentativeLoading &&
+                !isGetLegalRepresentativeDocumentLoading && (
+                  <currentPage.Component
+                    methods={methods}
+                    isDisabled={currentPage.number < 6 ? true : false}
+                  ></currentPage.Component>
+                )}
             </Flex>
           </Div>
           <Footer
             currentPage={currentPage}
             pages={steps}
             pageReducer={dispatch}
+            isDisabled={currentPage.number < 6 ? true : false}
             onSubmit={onSubmit}
           />
         </FormProvider>

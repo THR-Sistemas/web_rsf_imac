@@ -52,8 +52,8 @@ import { Parameterizations } from 'components/Registrations/ParameterizationsBox
 import { Accordion } from 'components/Accordion';
 import { ViewPropertyForm } from 'pages/Property/ViewProperty';
 import { Dashboard } from 'pages/Dashboards';
-import { ViewTaskProcess } from 'pages/ViewTaskProcess';
 import { ROUTES } from 'utils/routes';
+import { ViewTaskProcess } from 'pages/TaskCenter/ViewTaskProcess';
 
 function Routing() {
   return (

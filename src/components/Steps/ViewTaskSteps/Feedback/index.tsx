@@ -3,7 +3,7 @@ import Flex from 'components/styled/Containers/Flex';
 import Img from 'components/styled/Images/Img';
 import Text from 'components/styled/Texts/Text';
 
-const SpatialData = () => {
+const Feedback = () => {
   const [file, setFile] = useState<File | null>(null);
   const [imageHeight, setImageHeight] = useState('30%');
   const [imageWidth, setImageWidth] = useState('40%');
@@ -149,4 +149,4 @@ const SpatialData = () => {
   );
 };
 
-export default SpatialData;
+export { Feedback };

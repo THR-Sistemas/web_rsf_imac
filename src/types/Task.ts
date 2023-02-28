@@ -1,3 +1,7 @@
+import { IOrganizationUnit } from './OrganizationUnit';
+import { IProperties } from './Properties';
+import { ISolicitation } from './Solicitation';
+
 export interface ITask {
   id: string;
   creation_date?: string;
@@ -6,9 +10,9 @@ export interface ITask {
   status: string;
   process: string;
   dispatch: string;
-  property: string;
-  organization_unit: string;
-  solicitation: string;
+  property: IProperties;
+  organization_unit: IOrganizationUnit;
+  solicitation: ISolicitation;
 }
 
 export type TaskOrderingType =
