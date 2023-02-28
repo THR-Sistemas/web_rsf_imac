@@ -15,7 +15,11 @@ const Parameterizations = () => {
         my="2rem"
         mb="3rem"
         textAlign="center"
-        fontSize="28px"
+        fontSize={{
+          xxsm: '20px',
+          xsm: '24px',
+          md: '28px',
+        }}
         fontWeight="700"
         lineHeight="34px"
         color="green-primary-700"

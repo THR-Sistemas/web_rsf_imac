@@ -52,9 +52,23 @@ export const postActivity = async (activity?: IActivityPost) => {
   return response.data;
 };
 
-export const patchActivity = async (
-  activity: Partial<IActivityPost>,
+export const putActivity = async (
   activityId: string,
+  activity: Partial<IActivity>,
+) => {
+  const activityApi = getAxios();
+
+  const response = await activityApi.put<IActivity>(
+    ENDPOINTS.activityById(activityId),
+    activity,
+  );
+
+  return response.data;
+};
+
+export const patchActivity = async (
+  activityId: string,
+  activity: Partial<IActivityPost>,
 ) => {
   const activityApi = getAxios();
 
