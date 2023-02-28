@@ -79,7 +79,7 @@ function Routing() {
           <Route path="/task">
             <Route path={ROUTES.taskCenter} element={<TaskCenter />} />
             <Route
-              path={ROUTES.viewTaskProcess}
+              path={ROUTES.viewTaskProcess(':id')}
               element={<ViewTaskProcess />}
             />
           </Route>
