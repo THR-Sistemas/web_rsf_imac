@@ -23,7 +23,7 @@ import RegistrationsScreen from 'pages/Registrations';
 import Institution from 'pages/Registrations/Pages/Institution';
 import ApplicantType from 'pages/Registrations/Pages/ApplicantType';
 import Licenses from 'pages/Licenses';
-import TaskCenter from 'pages/TaskCenter';
+import { TaskCenter } from 'pages/TaskCenter';
 import LicenseType from 'pages/Registrations/Pages/LicenseType';
 import DocumentTypes from 'pages/Registrations/Pages/DocumentTypes';
 import Documents from 'pages/Registrations/Pages/Documents';
@@ -52,7 +52,7 @@ import { Parameterizations } from 'components/Registrations/ParameterizationsBox
 import { Accordion } from 'components/Accordion';
 import { ViewPropertyForm } from 'pages/Property/ViewProperty';
 import { Dashboard } from 'pages/Dashboards';
-import { ViewTaskProcess } from 'pages/TaskCenter/ViewTaskProcess';
+import { ViewTaskProcess } from 'pages/ViewTaskProcess';
 import { ROUTES } from 'utils/routes';
 
 function Routing() {

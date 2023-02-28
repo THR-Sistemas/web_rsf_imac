@@ -31,6 +31,10 @@ code {
   background-color: #ecedf1;
 }
 
+.table_row__hover_task:hover {
+  background-color: #afb7c2;
+}
+
 .scroll_table::-webkit-scrollbar {
   width: 4px;
 }

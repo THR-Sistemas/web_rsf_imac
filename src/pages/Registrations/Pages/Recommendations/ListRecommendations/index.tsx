@@ -23,7 +23,7 @@ import { LoadingModal } from 'components/LoadingModal';
 import Button from 'components/Buttons/DefaultButton';
 import FormInput from 'components/Inputs/FormInput';
 import Label from 'components/styled/Containers/Labels';
-import { Controller, useForm } from 'react-hook-form';
+import { useForm } from 'react-hook-form';
 import {
   deleteRecommendation,
   getRecommendation,
@@ -37,10 +37,10 @@ import {
 import Swal from 'sweetalert2';
 import withReactContent from 'sweetalert2-react-content';
 import { ISelectOption } from 'types/Select';
-import Select from 'react-select';
 import { RecommendationOrderingOptions } from 'utils/selectOptions';
 import Footer from 'components/Tables/DataTable/Footer';
 import { Pagination } from 'components/Tables/DataTable/types';
+import { FormReactSelect } from 'components/Selects/FormReactSelect';
 
 export interface IRecommendationsQueryForm {
   code?: number;
@@ -447,32 +447,26 @@ const ListRecommendations = () => {
                       >
                         Ordenar por:
                       </Text>
-                      <Controller
-                        name="ordering"
+                      <FormReactSelect
                         control={control}
-                        render={({ field: { onChange, value } }) => (
-                          <Select
-                            onChange={onChange}
-                            value={value}
-                            isClearable={true}
-                            placeholder=""
-                            options={RecommendationOrderingOptions}
-                            styles={{
-                              control: (baseStyles) => ({
-                                ...baseStyles,
-                                borderColor: '#9CDBAD !important',
-                                outline: 'none',
-                                borderRadius: '0.6rem',
-                                height: '2.5rem',
-                              }),
-                              container: (baseStyles) => ({
-                                ...baseStyles,
-                                outline: 'none',
-                              }),
-                            }}
-                          />
-                        )}
-                      />
+                        label=""
+                        clearable
+                        options={RecommendationOrderingOptions}
+                        validationName="ordering"
+                        selectStyles={{
+                          control: (baseStyles) => ({
+                            ...baseStyles,
+                            borderColor: '#9CDBAD !important',
+                            outline: 'none',
+                            borderRadius: '0.6rem',
+                            height: '2.5rem',
+                          }),
+                          container: (baseStyles) => ({
+                            ...baseStyles,
+                            outline: 'none',
+                          }),
+                        }}
+                      ></FormReactSelect>
                     </Label>
 
                     <Flex py="1rem" justifyContent="flex-end">

@@ -58,15 +58,16 @@ const FormReactSelect = ({
             placeholder="Selecione"
             noOptionsMessage={() => 'Nenhum dado encontrado'}
             styles={{
-              ...selectStyles,
               container: (baseStyles) => ({
                 ...baseStyles,
                 height: '3rem',
               }),
+
               control: (baseStyles) => ({
                 ...baseStyles,
                 height: '3rem',
               }),
+              ...selectStyles,
             }}
             {...props}
           />
