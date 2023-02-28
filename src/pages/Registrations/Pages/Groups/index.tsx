@@ -19,6 +19,7 @@ import {
 } from 'services/http/activity';
 import { ResponseErrors, parseErrors } from 'utils/parseErrors';
 import { getGroupList } from 'services/http/group';
+import GridNone from 'components/styled/Containers/GridNone';
 
 // PENDING: CREATE AN ENDPOINT THAT CAN GET A GROUP BY DIVISION ID
 
@@ -127,7 +128,7 @@ const Groups = () => {
   };
 
   return (
-    <Div mt="1rem">
+    <Div mt="1rem" minHeight="90vh" overflowY="hidden">
       <Modal show={showModal} width="400px" height="400px">
         <Flex
           width="100%"
@@ -137,11 +138,19 @@ const Groups = () => {
           justifyContent="center"
           alignItems="center"
         >
-          <Text fontSize="1.8rem" textAlign="center" fontWeight="900">
+          <Text
+            fontSize={{
+              xxsm: '1.5rem',
+              xsm: '1.5rem',
+              md: '1.8rem',
+            }}
+            textAlign="center"
+            fontWeight="700"
+          >
             Grupo: {selectedGroup?.id ? 'Edição' : 'Criação'}
           </Text>
 
-          <Text as="label" mt="1.5rem" fontWeight="bolder">
+          <Text as="label" mt="1.5rem" fontWeight="600">
             Grupo
           </Text>
           <Input
@@ -153,7 +162,7 @@ const Groups = () => {
                 name: e.target.value,
               })
             }
-            width="20rem"
+            width="80%"
             height="2.5rem"
             pl="1rem"
             bg="dark-primary-50"
@@ -161,15 +170,27 @@ const Groups = () => {
             borderRadius="0.6rem"
             fontSize="1rem"
           />
-          <Flex width="100%" mt="2rem" justifyContent="space-around">
+          <Flex
+            width="100%"
+            mt="2rem"
+            justifyContent="space-around"
+            alignItems="center"
+            flexDirection={{
+              xxsm: 'column',
+              xsm: 'column',
+              md: 'row',
+            }}
+          >
             <DefaultButton
               width="8rem"
               height="2rem"
               cursor="pointer"
               border="0"
-              borderRadius="0.6rem"
+              borderRadius="2rem"
+              letterSpacing="0.25rem"
               bg="dark-primary-100"
-              fontSize="1.1rem"
+              fontSize="1rem"
+              fontWeight="300"
               color="black"
               onClick={() => {
                 setShowModal(false);
@@ -183,10 +204,17 @@ const Groups = () => {
               height="2rem"
               cursor="pointer"
               border="0"
-              borderRadius="0.6rem"
+              borderRadius="2rem"
+              letterSpacing="0.25rem"
               bg="green-primary-600"
-              fontSize="1.1rem"
+              fontSize="1rem"
+              fontWeight="300"
               color="white"
+              mt={{
+                xxsm: '1rem',
+                xsm: '1rem',
+                md: '0rem',
+              }}
               onClick={() =>
                 selectedGroup?.id
                   ? updateGroup(selectedGroup!)
@@ -201,11 +229,6 @@ const Groups = () => {
 
       <Text
         as="h1"
-        // mt={{
-        //   xsm: '1rem',
-        //   sm: '2rem',
-        //   '2xl': '3rem',
-        // }}
         my="2rem"
         mb="3rem"
         textAlign="center"
@@ -222,23 +245,30 @@ const Groups = () => {
           <Div
             as="thead"
             display={{
-              xsm: 'none',
               md: 'grid',
             }}
             pb="0.5rem"
             borderBottom="1px solid #353D49"
           >
-            <Div as="tr" display="inline-flex" mb="1rem">
-              <Div as="td">
+            <Flex
+              as="tr"
+              mb="1rem"
+              flexDirection={{
+                xxsm: 'column',
+                xsm: 'column',
+                md: 'row',
+              }}
+            >
+              <Div as="td" mr="0.25rem">
                 <Link
-                  to="/registrations"
+                  to="/registrations/parameterizations"
                   style={{
                     textDecoration: 'none',
                     color: '#909AAA',
                     fontWeight: 'bolder',
                   }}
                 >
-                  Cadastros
+                  Parametrizações
                 </Link>
               </Div>
               <Div as="td">
@@ -249,7 +279,7 @@ const Groups = () => {
                   }}
                 />
               </Div>
-              <Div as="td">
+              <Div as="td" mr="0.25rem" ml="0.25rem">
                 <Link
                   to={`/registrations/divisions/`}
                   style={{
@@ -269,25 +299,25 @@ const Groups = () => {
                   }}
                 />
               </Div>
-              <Div as="td">
+              <Div as="td" ml="0.25rem">
                 <Text fontWeight="bolder">Grupos</Text>
               </Div>
-            </Div>
+            </Flex>
 
-            <Grid as="tr" gridTemplateColumns="repeat(4, 1fr)">
+            <GridNone as="tr" gridTemplateColumns="repeat(4, 1fr)">
               <Div as="th" justifySelf="start">
                 Grupo
               </Div>
               <Div as="th" justifySelf="end" mr="2.5rem">
                 Status
               </Div>
-              <Div as="th" justifySelf="end" mr="1.5rem">
+              <Div as="th" justifySelf="end" mr="0.75rem">
                 Editar
               </Div>
               <Div as="th" justifySelf="end" mr="1.5rem">
                 Atividades
               </Div>
-            </Grid>
+            </GridNone>
           </Div>
 
           <Div
@@ -304,10 +334,12 @@ const Groups = () => {
                   key={groupItem.id}
                   as="tr"
                   gridTemplateColumns={{
+                    xxsm: '100%',
                     xsm: '100%',
                     md: 'repeat(4, 1fr)',
                   }}
                   gridTemplateRows={{
+                    xxsm: 'repeat(4, 2rem)',
                     xsm: 'repeat(4, 2rem)',
                     md: '100%',
                   }}
@@ -316,23 +348,42 @@ const Groups = () => {
                   px="1.5rem"
                   py="0.3rem"
                   gridRowGap={{
-                    xsm: '0.6rem',
+                    xxsm: '1rem',
+                    xsm: '0rem',
                     md: '0rem',
                   }}
-                  maxHeight="8rem"
+                  maxHeight="15rem"
                   bg="dark-primary-50"
                   borderRadius="0.65rem"
                   className="registrations_list__hover"
                 >
-                  <Div as="td" justifySelf="start">
-                    <Text fontWeight="bolder" fontSize="1.2rem">
+                  <Div
+                    as="td"
+                    justifySelf={{
+                      xxsm: 'center',
+                      xsm: 'center',
+                      sm: 'center',
+                      md: 'left',
+                    }}
+                  >
+                    <Text
+                      fontWeight="700"
+                      fontSize={{
+                        xxsm: '0.9rem',
+                        xsm: '0.9rem',
+                        sm: '0.9rem',
+                        md: '1rem',
+                        lg: '1.2rem',
+                      }}
+                    >
                       {groupItem.name}
                     </Text>
                   </Div>
                   <Div
                     as="td"
                     justifySelf={{
-                      xsm: 'start',
+                      xxsm: 'center',
+                      xsm: 'center',
                       md: 'end',
                     }}
                   >
@@ -347,7 +398,7 @@ const Groups = () => {
                       cursor="pointer"
                       onClick={() => updateGroupStatus(groupItem.id!, index)}
                     >
-                      <Text color="white" fontSize="1.1rem">
+                      <Text color="white" fontSize="0.9rem">
                         {groupItem?.active ? 'Ativo' : 'Inativo'}
                       </Text>
                     </DefaultButton>
@@ -355,7 +406,8 @@ const Groups = () => {
                   <Div
                     as="td"
                     justifySelf={{
-                      xsm: 'start',
+                      xxsm: 'center',
+                      xsm: 'center',
                       md: 'end',
                     }}
                     onClick={() => {
@@ -368,7 +420,8 @@ const Groups = () => {
                   <Div
                     as="td"
                     justifySelf={{
-                      xsm: 'start',
+                      xxsm: 'center',
+                      xsm: 'center',
                       md: 'end',
                     }}
                     onClick={() =>
@@ -393,7 +446,19 @@ const Groups = () => {
               setShowModal(true);
             }}
           >
-            <Text textAlign="right" color="blue-positive" fontWeight="bolder">
+            <Text
+              textAlign="right"
+              color="blue-positive"
+              fontWeight="700"
+              fontSize={{
+                xxsm: '0.9rem',
+                xsm: '0.9rem',
+                sm: '0.9rem',
+                md: '1rem',
+                lg: '1.2rem',
+              }}
+              my="1rem"
+            >
               + Adicionar novo item
             </Text>
           </Div>
@@ -402,6 +467,7 @@ const Groups = () => {
 
       <Div
         display={{
+          xxsm: 'none',
           xsm: 'none',
           md: 'block',
         }}

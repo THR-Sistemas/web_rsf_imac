@@ -54,7 +54,7 @@ const FormReactSelect = ({
             isClearable={clearable}
             options={options}
             onChange={onChange}
-            value={value as any}
+            value={(value as any) || ''}
             placeholder="Selecione"
             noOptionsMessage={() => 'Nenhum dado encontrado'}
             styles={{
