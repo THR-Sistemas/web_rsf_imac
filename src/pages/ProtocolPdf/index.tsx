@@ -64,7 +64,8 @@ const ProtocolPdf = () => {
                   xxsm: 'center',
                   xsm: 'center',
                   md: 'center',
-                  lg: 'start',
+                  lg: 'center',
+                  xl: 'start',
                 }}
               >
                 Visualizador
@@ -80,20 +81,22 @@ const ProtocolPdf = () => {
               xxsm: 'column',
               xsm: 'column',
               md: 'column',
-              lg: 'row',
+              lg: 'column',
+              xl: 'row',
             }}
           >
             <Flex
               as="tbody"
               display="block"
               maxHeight="calc(100vh - 250px)"
-              overflow="auto"
-              className="scroll_table"
+              // overflow="auto"
+              // className="scroll_table"
               alignSelf={{
                 xxsm: 'center',
                 xsm: 'center',
                 md: 'center',
-                lg: 'flex-start',
+                lg: 'center',
+                xl: 'flex-start',
               }}
             >
               <Div as="td">
@@ -137,7 +140,8 @@ const ProtocolPdf = () => {
                 xxsm: 'center',
                 xsm: 'center',
                 md: 'center',
-                lg: 'flex-start',
+                lg: 'center',
+                xl: 'flex-start',
               }}
             >
               <a href={base64File} download>

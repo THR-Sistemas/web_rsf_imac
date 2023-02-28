@@ -57,6 +57,7 @@ import { Protocol } from 'pages/Protocol';
 import { ViewTaskProcess } from 'pages/ViewTaskProcess';
 import { ROUTES } from 'utils/routes';
 import { ProtocolPdf } from 'pages/ProtocolPdf';
+import RegisterDispatch from 'pages/TaskCenter/RegisterDispatch';
 
 function Routing() {
   return (
@@ -203,6 +204,8 @@ function Routing() {
           <Route path={ROUTES.processMovement} element={<ProcessMovement />} />
           <Route path={ROUTES.protocol} element={<Protocol />} />
           <Route path={ROUTES.protocolPdf} element={<ProtocolPdf />} />
+
+          <Route path={ROUTES.dispatch} element={<RegisterDispatch />} />
         </Route>
       </Route>
     </Routes>
