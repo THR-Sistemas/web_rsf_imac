@@ -24,6 +24,7 @@ const Accordion = () => {
 
   const handleDetail = () => {
     setShowModal((prev) => !prev);
+    window.scrollTo(0, 0);
   };
 
   const actions = (
@@ -67,6 +68,7 @@ const Accordion = () => {
   return (
     <Flex
       width="100%"
+      height="100vh"
       flexDirection="column"
       justifyContent="center"
       p={{
@@ -109,14 +111,7 @@ const Accordion = () => {
           borderRadius="15px"
           style={{ placeItems: 'center' }}
         >
-          <Text
-            px={{
-              xxsm: '1rem',
-              xsm: '1rem',
-              md: '3.75rem',
-            }}
-            fontSize="1.5rem"
-          >
+          <Text px="3.75rem" fontSize="1.5rem">
             LO-001/2023
           </Text>
         </Flex>
@@ -145,13 +140,6 @@ const Accordion = () => {
         <Div my="1.875rem" as="hr" width="100%" />
         <H3 mb="1.875rem">Movimentação do Processo</H3>
         <Div width="100%" mb="2.75rem">
-          <TableWithDetails
-            tableBody={tableBody}
-            tableHeaders={tableHeaders}
-            areColumnsEquallySized={areColumnsEquallySized}
-            columnsSizesInPercentage={columnsSizesInPercentage}
-          ></TableWithDetails>
-
           {showModal ? (
             <Flex
               width="100%"
@@ -162,7 +150,7 @@ const Accordion = () => {
                 xsm: 'column',
                 md: 'row',
               }}
-              pt="2rem"
+              pb="2rem"
             >
               <Label
                 width={{
@@ -219,6 +207,13 @@ const Accordion = () => {
               </Label>
             </Flex>
           ) : null}
+
+          <TableWithDetails
+            tableBody={tableBody}
+            tableHeaders={tableHeaders}
+            areColumnsEquallySized={areColumnsEquallySized}
+            columnsSizesInPercentage={columnsSizesInPercentage}
+          ></TableWithDetails>
         </Div>
 
         <Flex
