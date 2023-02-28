@@ -52,8 +52,11 @@ import { Parameterizations } from 'components/Registrations/ParameterizationsBox
 import { Accordion } from 'components/Accordion';
 import { ViewPropertyForm } from 'pages/Property/ViewProperty';
 import { Dashboard } from 'pages/Dashboards';
+import { ProcessMovement } from 'pages/ProcessMovement';
+import { Protocol } from 'pages/Protocol';
 import { ViewTaskProcess } from 'pages/ViewTaskProcess';
 import { ROUTES } from 'utils/routes';
+import { ProtocolPdf } from 'pages/ProtocolPdf';
 
 function Routing() {
   return (
@@ -191,10 +194,15 @@ function Routing() {
             path={ROUTES.registerPropertyForm}
             element={<RegisterPropertyForm />}
           />
+
           <Route path={ROUTES.profile} element={<Profile />} />
           <Route path={ROUTES.requests} element={<Requests />} />
           <Route path={ROUTES.processes} element={<Processes />} />
           <Route path={ROUTES.accordion} element={<Accordion />} />
+
+          <Route path={ROUTES.processMovement} element={<ProcessMovement />} />
+          <Route path={ROUTES.protocol} element={<Protocol />} />
+          <Route path={ROUTES.protocolPdf} element={<ProtocolPdf />} />
         </Route>
       </Route>
     </Routes>

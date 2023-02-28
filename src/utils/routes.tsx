@@ -64,4 +64,7 @@ export const ROUTES = {
   requests: '/requests',
   processes: '/processes',
   accordion: '/accordion',
+  processMovement: '/process-movement',
+  protocol: '/protocol',
+  protocolPdf: '/protocol-pdf',
 };
