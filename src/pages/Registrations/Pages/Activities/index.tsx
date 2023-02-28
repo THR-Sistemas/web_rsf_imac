@@ -228,7 +228,7 @@ const Activities = () => {
 
     methods.setValue('name', selectedActivity!.name!);
     methods.setValue('organizationUnit', {
-      label: selectedActivity!.organization_unit!.name!,
+      label: selectedActivity?.organization_unit?.name,
     });
   }, [methods, selectedActivity, showModal.shouldEdit]);
 
