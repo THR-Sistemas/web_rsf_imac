@@ -155,7 +155,7 @@ const TaskCenter = () => {
           justifyContent="center"
           backgroundColor="green-check"
           color="white"
-          // onClick={() => }
+          onClick={() => navigate(ROUTES.dispatch)}
           cursor="pointer"
           borderRadius="2rem"
         >

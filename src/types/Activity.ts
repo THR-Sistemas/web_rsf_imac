@@ -15,4 +15,5 @@ export interface IActivityPost {
   name: string;
   active?: boolean;
   group: string;
+  organization_unit: IOrganizationUnit;
 }
