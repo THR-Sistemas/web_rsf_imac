@@ -138,7 +138,9 @@ const ViewTaskProcess = () => {
             </Flex>
           </Grid>
 
-          {data && <ViewTaskProcessForm propertyId={data.property.id} />}
+          {data && (
+            <ViewTaskProcessForm propertyId={data.property.id} task={data} />
+          )}
         </Flex>
       </Flex>
     </>

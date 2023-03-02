@@ -1,151 +1,277 @@
-import React, { useState } from 'react';
+/* eslint-disable @typescript-eslint/no-unused-vars */
+import React, { useEffect, useState } from 'react';
 import Flex from 'components/styled/Containers/Flex';
+import SelectField, { FormSelectOption } from 'components/Selects/SelectField';
+import Div from 'components/styled/Containers/Div';
+import Grid from 'components/styled/Containers/Grid';
 import Img from 'components/styled/Images/Img';
+import Load from 'components/styled/Utils/Load';
 import Text from 'components/styled/Texts/Text';
+import { LoadingModal } from 'components/LoadingModal';
+import FormInput from 'components/Inputs/FormInput';
+import { useForm } from 'react-hook-form';
+import { ISolicitation } from 'types/Solicitation';
+import { dataUrlToFile } from 'utils/file';
 
-const Activity = () => {
-  const [file, setFile] = useState<File | null>(null);
-  const [imageHeight, setImageHeight] = useState('30%');
-  const [imageWidth, setImageWidth] = useState('40%');
+interface RequiredFile {
+  id: string;
+  name: string;
+  fileUploaded?: File;
+}
 
-  const changeWidth = () => {
-    if (imageWidth === '75%') {
-      setImageWidth('40%');
-      setImageHeight('30%');
-      return;
-    }
-    setImageWidth('75%');
-    setImageHeight('80%');
+interface Props {
+  isDisabled?: boolean;
+  solicitation?: ISolicitation;
+}
+
+const Activity = ({ isDisabled, solicitation }: Props) => {
+  const { register } = useForm();
+  const [requiredFiles, setRequiredFiles] = useState<Array<RequiredFile>>([]);
+
+  const setFiles = async () => {
+    const tempFIles: RequiredFile[] = await Promise.all(
+      solicitation!.documents.map(async (document, index) => {
+        const formattedFile: any = await dataUrlToFile(
+          document.file,
+          document.name,
+          document.type,
+        );
+
+        return {
+          id: String(index),
+          name: document.name,
+          fileUploaded: formattedFile as File,
+        };
+      }),
+    );
+
+    setRequiredFiles(tempFIles);
   };
 
-  return (
-    <Flex width="100%" height="100%" flexDirection="column" alignItems="center">
-      <Flex
-        height="225px"
-        width={{
-          xxsm: '10rem',
-          xsm: '18rem',
-          md: '27.5rem',
-        }}
-        bg="white"
-        borderRadius="0.75rem"
-        justifyContent="center"
-        alignItems="center"
-        className="shadow_lg"
-        cursor="pointer"
-        onClick={async () => {
-          const tempInput = document.createElement('input');
-          tempInput.type = 'file';
-          tempInput.onchange = () => {
-            if (!tempInput.files) {
-              return;
-            }
+  useEffect(() => {
+    if (solicitation?.documents && solicitation.documents?.length < 1) return;
 
-            const newFile = tempInput.files[0];
-            setFile(newFile);
-          };
-          tempInput.click();
-        }}
+    setFiles();
+  }, [solicitation]);
+
+  return (
+    <>
+      <Flex
+        width="100%"
+        height="100%"
+        flexDirection="column"
+        alignItems="center"
       >
         <Flex
-          width="90%"
-          height="80%"
+          maxHeight={{
+            xxsm: '40rem',
+            xsm: '40rem',
+            md: '35rem',
+            lg: '25rem',
+          }}
+          width={{
+            xsm: '90%',
+            xxsm: '90%',
+            md: '90%',
+            lg: '90%',
+            xl: '80%',
+          }}
           flexDirection="column"
-          alignItems="center"
-          justifyContent="center"
+          mt="1.5rem"
+          py="1rem"
           bg="dark-primary-50"
-          borderRadius="0.625rem"
-          border="2px dotted #ced4db"
-          cursor="pointer"
+          borderRadius="0.75rem"
         >
-          <Img
-            src="/icons/file_upload_icon.svg"
-            height="65px"
-            width="65px"
-            cursor="pointer"
-          />
-          {file ? (
-            <Text
-              mt="1rem"
-              color="blue-positive"
-              fontWeight="bolder"
-              fontSize="1.2rem"
+          <Flex
+            width="100%"
+            flexDirection="row"
+            justifyContent="space-around"
+            flexWrap={{
+              xxsm: 'wrap',
+              xsm: 'wrap',
+              lg: 'nowrap',
+            }}
+          >
+            <Div
+              as="label"
+              width={{
+                xxsm: '80%',
+                xsm: '80%',
+                sm: '40%',
+                md: '40%',
+                lg: '22%',
+                xl: '20%',
+              }}
+              mt={{
+                xxsm: '0rem',
+                xsm: '0rem',
+                md: '0rem',
+                lg: '0rem',
+              }}
             >
-              {file.name}
-            </Text>
-          ) : (
+              <FormInput
+                label="Divisão"
+                validationName="division"
+                register={register}
+                value={solicitation?.division?.name}
+                disabled={isDisabled}
+              />
+            </Div>{' '}
+            <Div
+              as="label"
+              width={{
+                xxsm: '80%',
+                xsm: '80%',
+                sm: '40%',
+                md: '40%',
+                lg: '22%',
+                xl: '20%',
+              }}
+              mt={{
+                xxsm: '0rem',
+                xsm: '0rem',
+                md: '0rem',
+                lg: '0rem',
+              }}
+            >
+              <FormInput
+                label="Grupo"
+                validationName="group"
+                register={register}
+                value={solicitation?.group?.name}
+                disabled={isDisabled}
+              />
+            </Div>{' '}
+            <Div
+              as="label"
+              width={{
+                xxsm: '80%',
+                xsm: '80%',
+                sm: '40%',
+                md: '40%',
+                lg: '22%',
+                xl: '20%',
+              }}
+              mt={{
+                xxsm: '1.5rem',
+                xsm: '1.5rem',
+                md: '1rem',
+                lg: '0rem',
+              }}
+            >
+              <FormInput
+                label="Atividade"
+                validationName="activity"
+                register={register}
+                value={solicitation?.activity?.name}
+                disabled={isDisabled}
+              />
+            </Div>{' '}
+            <Div
+              as="label"
+              width={{
+                xxsm: '80%',
+                xsm: '80%',
+                sm: '40%',
+                md: '40%',
+                lg: '22%',
+                xl: '20%',
+              }}
+              mt={{
+                xxsm: '1.5rem',
+                xsm: '1.5rem',
+                md: '1rem',
+                lg: '0rem',
+              }}
+            >
+              <FormInput
+                label="Tipologia da Licença"
+                validationName="typology"
+                register={register}
+                value={solicitation?.typology?.name}
+                disabled={isDisabled}
+              />
+            </Div>
+          </Flex>
+
+          {requiredFiles && (
             <>
-              <Text
-                mt="1rem"
-                color="blue-positive"
-                fontWeight="bolder"
-                fontSize="1.2rem"
+              <Div
+                mt="0.8rem"
+                height="100%"
+                overflowY="auto"
+                px="1rem"
+                className="scroll_table"
               >
-                Clique aqui
-              </Text>
-              <Text textAlign="center">
-                ou arraste o arquivo do <br /> documento
-              </Text>
+                {requiredFiles.map((requiredFile, index) => (
+                  <Grid
+                    key={requiredFile.id}
+                    gridTemplateColumns="repeat(3, 1fr)"
+                    bg="dark-primary-100"
+                    mb="1rem"
+                    px={{
+                      xxsm: '0',
+                      xsm: '0',
+                      sm: '0.5rem',
+                    }}
+                    borderRadius="0.5rem"
+                  >
+                    <Flex alignItems="center">
+                      <Img
+                        src={`${
+                          requiredFile.fileUploaded
+                            ? '/icons/green_circle_check_icon.svg'
+                            : '/icons/file_rounded_blue_icon.svg'
+                        }`}
+                        width="1.5rem"
+                        height="45px"
+                      />
+                      <Text
+                        ml="0.5rem"
+                        fontSize={{
+                          xxsm: '0.6rem',
+                          xsm: '0.9rem',
+                          sm: '0.9rem',
+                          md: '0.9rem',
+                          lg: '0.9rem',
+                          xl: '0.9rem',
+                        }}
+                      >
+                        {requiredFile.name}
+                      </Text>
+                    </Flex>
+
+                    <Div justifySelf="center">
+                      {requiredFile.fileUploaded && (
+                        <Text
+                          display={{
+                            xxsm: 'none',
+                            xsm: 'none',
+                            md: 'block',
+                          }}
+                          pt="0.8rem"
+                          fontWeight="bolder"
+                          fontSize={{
+                            xxsm: '0.6rem',
+                            xsm: '0.9rem',
+                            sm: '0.9rem',
+                            md: '0.9rem',
+                            lg: '0.9rem',
+                            xl: '0.9rem',
+                          }}
+                        >
+                          {requiredFile.fileUploaded.name}
+                        </Text>
+                      )}
+                    </Div>
+                  </Grid>
+                ))}
+              </Div>
             </>
           )}
         </Flex>
       </Flex>
-      {file && (
-        <>
-          <Flex
-            as="label"
-            mt={{
-              xxsm: '1rem',
-              xsm: '1rem',
-              md: '0rem',
-            }}
-            ml={{
-              xxsm: '0rem',
-              xsm: '0rem',
-              md: '1rem',
-            }}
-            flexDirection="column"
-            position="relative"
-            top="4rem"
-            right="8rem"
-          >
-            {/* <Input
-              type="text"
-              width="20rem"
-              height="2.5rem"
-              border="2px solid #DCDCDC"
-              borderRadius="0.6rem"
-              pl="1rem"
-              fontSize="1rem"
-              opacity="0.8"
-            /> */}
-          </Flex>
-          <Flex
-            width="100%"
-            marginTop="2rem"
-            position="relative"
-            onClick={() => changeWidth()}
-            maxWidth={977}
-          >
-            <Img
-              src="/images/map_background.png"
-              height="100%"
-              width="100%"
-              maxWidth={977}
-            />
-            <Img
-              src="/images/map_desc.png"
-              height={imageHeight}
-              width={imageWidth}
-              borderRadius="0.75rem"
-              position="absolute"
-              bottom="0"
-              right="0"
-            />
-          </Flex>
-        </>
-      )}
-    </Flex>
+    </>
   );
 };
 

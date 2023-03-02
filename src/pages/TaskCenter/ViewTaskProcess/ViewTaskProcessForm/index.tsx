@@ -25,12 +25,14 @@ import {
   ILegalRepresentativeDocumentRes,
 } from 'services/http/legalRepresentative';
 import steps from './steps';
+import { ITask } from 'types/Task';
 
 interface Props {
   propertyId?: string;
+  task?: ITask;
 }
 
-const ViewTaskProcessForm = ({ propertyId }: Props) => {
+const ViewTaskProcessForm = ({ propertyId, task }: Props) => {
   const initialState = (pages: Array<IpageCustom>) => {
     return pages[0];
   };
@@ -238,7 +240,8 @@ const ViewTaskProcessForm = ({ propertyId }: Props) => {
                 !isGetLegalRepresentativeDocumentLoading && (
                   <currentPage.Component
                     methods={methods}
-                    isDisabled={currentPage.number < 6 ? true : false}
+                    solicitation={task?.solicitation}
+                    isDisabled={true}
                   ></currentPage.Component>
                 )}
             </Flex>
@@ -247,7 +250,7 @@ const ViewTaskProcessForm = ({ propertyId }: Props) => {
             currentPage={currentPage}
             pages={steps}
             pageReducer={dispatch}
-            isDisabled={currentPage.number < 6 ? true : false}
+            isDisabled={true}
             onSubmit={onSubmit}
           />
         </FormProvider>

@@ -2,7 +2,7 @@ import { getAxios } from 'hooks/useAxios';
 import { ENDPOINTS } from 'services/endpoints';
 import { IActivity, IActivityPost } from 'types/Activity';
 
-interface IActivityQuery {
+export interface IActivityQuery {
   group?: string;
 }
 
