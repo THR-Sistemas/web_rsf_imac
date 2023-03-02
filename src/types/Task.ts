@@ -1,3 +1,6 @@
+import { IOrganizationUnit } from './OrganizationUnit';
+import { IProperties } from './Properties';
+
 export interface ITask {
   id: string;
   creation_date?: string;
@@ -6,25 +9,38 @@ export interface ITask {
   status: string;
   process: string;
   dispatch: string;
-  property: string;
-  organization_unit: string;
+  property: IProperties;
+  organization_unit: IOrganizationUnit;
   solicitation: string;
 }
 
 export type TaskOrderingType =
-  | 'processNumber'
-  | '-processNumber'
+  | 'code'
+  | '-code'
   | 'process'
   | '-process'
   | 'status'
   | '-status'
-  | 'userOrigin'
-  | '-userOrigin'
+  | 'organization_unit__name'
+  | '-organization_unit__name'
   | 'dispatch'
   | '-dispatch'
-  | 'dateSolic'
-  | '-dateSolic'
+  | 'creation_date'
+  | '-creation_date'
   | 'timeProcess'
   | '-timeProcess'
   | 'totalTime'
   | '-totalTime';
+
+export type SolicitationStatusOrderingType =
+  | 'processo_aberto'
+  | 'aguardando_analise_técnica'
+  | 'aguardando_ajjustes'
+  | 'aguardado_aprovacao'
+  | 'em_revisao'
+  | 'aguardando_minuta'
+  | 'aguardando_analise_minuta'
+  | 'aguardando_revisao_minuta'
+  | 'aguardando_aprovacao_minuta'
+  | 'aguardando_assinatura_eletronica'
+  | 'licenca_emitida';
