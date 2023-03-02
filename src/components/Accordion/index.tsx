@@ -46,8 +46,6 @@ const Accordion = () => {
     },
   );
 
-  console.log(taskData);
-
   const handleDetail = () => {
     setShowModal((prev) => !prev);
     window.scrollTo(0, 0);

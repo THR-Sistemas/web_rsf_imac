@@ -233,8 +233,6 @@ const Processes = () => {
   };
 
   const handleFilter = (data: ITasksQueryForm) => {
-    console.log(data);
-
     setQuery({
       ...query,
       year: data?.dateSolic?.split('-')[0],

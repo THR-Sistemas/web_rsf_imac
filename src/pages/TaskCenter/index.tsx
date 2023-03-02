@@ -94,7 +94,7 @@ const TaskCenter = () => {
     return (
       <Flex
         alignItems="center"
-        justifyContent="flex-start"
+        justifyContent="center"
         width="100%"
         height="2rem"
         border="0px"
@@ -243,8 +243,6 @@ const TaskCenter = () => {
   };
 
   const handleFilter = (data: ITasksQueryForm) => {
-    console.log(data);
-
     setQuery({
       ...query,
       code: data?.processNumber,

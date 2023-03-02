@@ -346,7 +346,6 @@ const RegisterDispatch = () => {
               lg: '15rem',
             }}
             color="dark-primary-900"
-            onClick={() => console.log(methods.formState)}
           >
             GERAR DESPACHO
           </Button>
