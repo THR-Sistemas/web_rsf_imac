@@ -1,5 +1,5 @@
 import { IOrganizationUnit } from './OrganizationUnit';
-import { IProperties } from './Properties';
+import { IPropertiesProcess } from './Properties';
 
 export interface ITask {
   id: string;
@@ -9,7 +9,7 @@ export interface ITask {
   status: string;
   process: string;
   dispatch: string;
-  property: IProperties;
+  property: IPropertiesProcess;
   organization_unit: IOrganizationUnit;
   solicitation: string;
 }

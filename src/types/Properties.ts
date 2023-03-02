@@ -1,6 +1,7 @@
 import { IActivity } from './Activity';
 import { IDivision } from './Division';
 import { IGroup } from './Group';
+import { ILegalRepresentative } from './LegalRepresentative';
 import { IOwners } from './Owner';
 import { IPaginate } from './Pagination';
 import { ISupportTable } from './SupportTable';
@@ -30,6 +31,30 @@ export interface IProperties {
   owners: string[];
   holder: string;
   local_representatives: string[];
+  creation_date: string;
+  modified_date: string;
+  type: string;
+  name: string;
+  car_number: string;
+  size: string;
+  institution: string;
+  mobile_number: string;
+  postal_code: string;
+  address: string;
+  number: string;
+  neighborhood: string;
+  complement: string;
+  state: string;
+  city: string;
+  file: string;
+}
+
+export interface IPropertiesProcess {
+  id: string;
+  is_partial: boolean;
+  owners: string[];
+  holder: string;
+  local_representatives: ILegalRepresentative[];
   creation_date: string;
   modified_date: string;
   type: string;

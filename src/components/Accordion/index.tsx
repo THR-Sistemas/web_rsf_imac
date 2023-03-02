@@ -157,8 +157,8 @@ const Accordion = () => {
             <Text mb="0.875rem">
               Interessado:{' '}
               <Text as="b">
-                {taskData?.property.local_representatives[0]
-                  ? taskData?.property.local_representatives[0]
+                {taskData?.property?.local_representatives[0]?.name
+                  ? taskData?.property?.local_representatives[0]?.name
                   : 'Nenhum interessado'}
               </Text>{' '}
             </Text>

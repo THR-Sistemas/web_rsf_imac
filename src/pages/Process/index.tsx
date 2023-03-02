@@ -275,7 +275,7 @@ const Processes = () => {
           alignItems="center"
           style={{ rowGap: '1rem' }}
         >
-          <Link to="/">
+          <Link to={ROUTES.dashboard}>
             <DefaultButton
               height="2.125rem"
               minWidth="5.75rem"
