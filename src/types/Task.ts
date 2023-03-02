@@ -1,5 +1,6 @@
 import { IOrganizationUnit } from './OrganizationUnit';
 import { IPropertiesProcess } from './Properties';
+import { ISolicitation } from './Solicitation';
 
 export interface ITask {
   id: string;
@@ -11,7 +12,7 @@ export interface ITask {
   dispatch: string;
   property: IPropertiesProcess;
   organization_unit: IOrganizationUnit;
-  solicitation: string;
+  solicitation: ISolicitation;
 }
 
 export type TaskOrderingType =

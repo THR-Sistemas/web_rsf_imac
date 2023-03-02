@@ -159,29 +159,33 @@ const Footer = ({
             xsm: 'center',
             md: 'flex-start',
           }}
+          mx="1rem"
         >
-          <DefaultButton
-            type="button"
-            minWidth="10rem"
-            height="2.5rem"
-            bg="blue-positive"
-            borderRadius="2rem"
-            border="0px"
-            color="white"
-            fontSize={{
-              xsm: '0.75rem',
-              sm: '0.75rem',
-              md: '0.9rem',
-            }}
-            cursor="pointer"
-            letterSpacing="0.25rem"
-            padding="0.5rem"
-            fontWeight="100"
-            mx="1rem"
-            onClick={() => onSubmit(true)}
-          >
-            SALVAR
-          </DefaultButton>
+          {isDisabled ? (
+            ''
+          ) : (
+            <DefaultButton
+              type="button"
+              minWidth="10rem"
+              height="2.5rem"
+              bg="blue-positive"
+              borderRadius="2rem"
+              border="0px"
+              color="white"
+              fontSize={{
+                xsm: '0.75rem',
+                sm: '0.75rem',
+                md: '0.9rem',
+              }}
+              cursor="pointer"
+              letterSpacing="0.25rem"
+              padding="0.5rem"
+              fontWeight="100"
+              onClick={() => onSubmit(true)}
+            >
+              SALVAR
+            </DefaultButton>
+          )}
         </Flex>
 
         <Flex
