@@ -2,7 +2,7 @@ import { getAxios } from 'hooks/useAxios';
 import { ENDPOINTS } from 'services/endpoints';
 import { IGroup } from 'types/Group';
 
-interface IGroupQuery {
+export interface IGroupQuery {
   division?: string;
 }
 

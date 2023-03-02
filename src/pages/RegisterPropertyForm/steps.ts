@@ -1,15 +1,15 @@
 import { IpageCustom } from '../../reducers/page';
-import PropertyData from './Steps/PropertyData';
-import OwnerData from './Steps/OwnerData';
-import LegalRepresentative from './Steps/LegalRepresentative';
-import SpatialData from './Steps/SpatialData';
+import SpatialData from '../../components/Steps/PropertySteps/SpatialData';
 import {
   LegalRepresentativeRules,
   OwnerDataRules,
   HolderDataRules,
   PropertyDataRules,
 } from './ValidationRules';
-import HolderData from './Steps/HolderData';
+import HolderData from 'components/Steps/PropertySteps/HolderData';
+import LegalRepresentative from 'components/Steps/PropertySteps/LegalRepresentative';
+import OwnerData from 'components/Steps/PropertySteps/OwnerData';
+import PropertyData from 'components/Steps/PropertySteps/PropertyData';
 
 const steps: Array<IpageCustom> = [
   {

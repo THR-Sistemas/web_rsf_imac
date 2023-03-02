@@ -1,9 +1,9 @@
 import React, { useState } from 'react';
-import Flex from '../../../../components/styled/Containers/Flex';
-import Img from '../../../../components/styled/Images/Img';
-import Text from '../../../../components/styled/Texts/Text';
+import Flex from 'components/styled/Containers/Flex';
+import Img from 'components/styled/Images/Img';
+import Text from 'components/styled/Texts/Text';
 
-const SpatialData = () => {
+const Bonds = () => {
   const [file, setFile] = useState<File | null>(null);
   const [imageHeight, setImageHeight] = useState('30%');
   const [imageWidth, setImageWidth] = useState('40%');
@@ -149,4 +149,4 @@ const SpatialData = () => {
   );
 };
 
-export default SpatialData;
+export { Bonds };

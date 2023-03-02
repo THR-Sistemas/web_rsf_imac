@@ -2,7 +2,7 @@ import { getAxios } from 'hooks/useAxios';
 import { ENDPOINTS } from 'services/endpoints';
 import { ISupportTable } from 'types/SupportTable';
 
-interface IDocumentQuery {
+export interface IDocumentQuery {
   activity?: string;
   active?: boolean;
 }
