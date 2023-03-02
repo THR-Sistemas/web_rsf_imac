@@ -86,6 +86,10 @@ function Routing() {
               path={ROUTES.viewTaskProcess(':id')}
               element={<ViewTaskProcess />}
             />
+            <Route
+              path={ROUTES.dispatch(':id')}
+              element={<RegisterDispatch />}
+            />
           </Route>
           <Route path={ROUTES.notifications} element={<Notifications />} />
           <Route path={ROUTES.cadastros} element={<Cadastros />} />
@@ -198,14 +202,16 @@ function Routing() {
 
           <Route path={ROUTES.profile} element={<Profile />} />
           <Route path={ROUTES.requests} element={<Requests />} />
+
           <Route path={ROUTES.processes} element={<Processes />} />
-          <Route path={ROUTES.accordion} element={<Accordion />} />
+          <Route
+            path={ROUTES.userProcessMovement(':id')}
+            element={<Accordion />}
+          />
 
           <Route path={ROUTES.processMovement} element={<ProcessMovement />} />
           <Route path={ROUTES.protocol} element={<Protocol />} />
           <Route path={ROUTES.protocolPdf} element={<ProtocolPdf />} />
-
-          <Route path={ROUTES.dispatch} element={<RegisterDispatch />} />
         </Route>
       </Route>
     </Routes>
