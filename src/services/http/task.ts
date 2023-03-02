@@ -1,12 +1,24 @@
 import { getAxios } from 'hooks/useAxios';
 import { ENDPOINTS } from 'services/endpoints';
 import { IPaginate } from 'types/Pagination';
-import { ITask } from 'types/Task';
+import {
+  ITask,
+  SolicitationStatusOrderingType,
+  TaskOrderingType,
+} from 'types/Task';
 
 export interface IGetAllTasks {
-  limit?: number;
   offset?: number;
-  status?: string;
+  limit?: number;
+  year?: string;
+  month?: string;
+  day?: string;
+  code?: string;
+  process?: string;
+  status?: SolicitationStatusOrderingType;
+  organization_unit?: string;
+  dispatch?: string;
+  ordering?: TaskOrderingType;
 }
 
 export const getAllTasks = async (query: IGetAllTasks) => {

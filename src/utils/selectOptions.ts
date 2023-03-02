@@ -4,6 +4,10 @@ import {
 } from 'types/Conditional';
 import { RecommendationOrderingType } from 'types/Recommendation';
 import { ISelectOption } from 'types/Select';
+import {
+  // SolicitationOrderingType,
+  SolicitationStatusOrderingType,
+} from 'types/Task';
 import { TaskOrderingType } from 'types/Task';
 
 export const ConditionalOrderingOptions: ISelectOption<ConditionalOrderingType>[] =
@@ -39,20 +43,61 @@ export const RecommendationOrderingOptions: ISelectOption<RecommendationOrdering
   ];
 
 export const TasksOrderingOptions: ISelectOption<TaskOrderingType>[] = [
-  { value: 'processNumber', label: 'Número do Processo' },
-  // { value: '-processNumber', label: 'Número do Processo' },
-  { value: 'process', label: 'Processo' },
-  // { value: '-process', label: 'Processo' },
-  { value: 'status', label: 'Status' },
-  // { value: '-status', label: 'Status' },
-  { value: 'userOrigin', label: 'Usuário Origem' },
-  // { value: '-userOrigin', label: 'Usuário Origem' },
-  { value: 'dispatch', label: 'Despacho' },
-  // { value: '-dispatch', label: 'Despacho' },
-  { value: 'dateSolic', label: 'Data' },
-  // { value: '-dateSolic', label: 'Data' },
-  { value: 'timeProcess', label: 'Tempo Processo' },
-  // { value: '-timeProcess', label: 'Tempo Processo' },
-  { value: 'totalTime', label: 'Tempo Total' },
-  // { value: '-totalTime', label: 'Tempo Total' },
+  { value: 'code', label: 'Número do Processo - Crescente' },
+  { value: '-code', label: 'Número do Processo - Decrescente' },
+  { value: 'process', label: 'Processo - Crescente' },
+  { value: '-process', label: 'Processo - Decrescente' },
+  { value: 'status', label: 'Status - Crescente' },
+  { value: '-status', label: 'Status - Decrescente' },
+  { value: 'organization_unit__name', label: 'Origem - Crescente' },
+  { value: '-organization_unit__name', label: 'Origem - Decrescente' },
+  { value: 'dispatch', label: 'Despacho - Crescente' },
+  { value: '-dispatch', label: 'Despacho - Decrescente' },
+  { value: 'creation_date', label: 'Data - Crescente' },
+  { value: '-creation_date', label: 'Data - Decrescente' },
+  { value: 'timeProcess', label: 'Tempo Processo - Crescente' },
+  { value: '-timeProcess', label: 'Tempo Processo - Decrescente' },
+  { value: 'totalTime', label: 'Tempo Total - Crescente' },
+  { value: '-totalTime', label: 'Tempo Total - Decrescente' },
 ];
+
+export const SolicitationOrderingOptions: ISelectOption<TaskOrderingType>[] = [
+  { value: 'creation_date', label: 'Data da solicitação - Crescente' },
+  { value: '-creation_date', label: 'Data da solicitação - Decrescente' },
+  { value: 'code', label: 'Número do processo - Crescente' },
+  { value: '-code', label: 'Número do processo - Decrescente' },
+  { value: 'process', label: 'Processo - Crescente' },
+  { value: '-process', label: 'Processo - Decrescente' },
+  { value: 'status', label: 'Status - Crescente' },
+  { value: '-status', label: 'Status - Decrescente' },
+];
+
+export const TasksStatusOrderingOptions: ISelectOption<SolicitationStatusOrderingType>[] =
+  [
+    { value: 'processo_aberto', label: 'Processo Aberto' },
+    {
+      value: 'aguardando_analise_técnica',
+      label: 'Aguardando Análise Técnica',
+    },
+    { value: 'aguardando_ajjustes', label: 'Aguardando Ajustes' },
+    { value: 'aguardado_aprovacao', label: 'Aguardando Aprovação' },
+    { value: 'em_revisao', label: 'Em Revisão' },
+    { value: 'aguardando_minuta', label: 'Aguardando Minuta' },
+    {
+      value: 'aguardando_analise_minuta',
+      label: 'Aguardando Análise da Minuta',
+    },
+    {
+      value: 'aguardando_revisao_minuta',
+      label: 'Aguardando Revisão da Minuta',
+    },
+    {
+      value: 'aguardando_aprovacao_minuta',
+      label: 'Aguardando Aprovação da Minuta',
+    },
+    {
+      value: 'aguardando_assinatura_eletronica',
+      label: 'Aguardando Assinatura Eletônica',
+    },
+    { value: 'licenca_emitida', label: 'Licença Emitida' },
+  ];

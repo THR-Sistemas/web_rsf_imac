@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-unused-vars */
 import DivCenter from '../../components/styled/Containers/CenterDiv';
 import Text from '../../components/styled/Texts/Text';
 import Flex from '../../components/styled/Containers/Flex';
@@ -13,53 +12,55 @@ import { ResponseErrors, parseErrors } from 'utils/parseErrors';
 import { LoadingModal } from 'components/LoadingModal';
 import DataTableTaskCenter from 'components/Tables/DataTableTaskCenter';
 import { Pagination, TableHeader } from 'components/Tables/DataTable/types';
-import { Controller, useForm } from 'react-hook-form';
+import { useForm } from 'react-hook-form';
 import FormInput from 'components/Inputs/FormInput';
-import MaskedInput from 'components/Inputs/MaskedInput';
-import FormSelect from 'components/Selects/FormSelect';
 import Label from 'components/styled/Containers/Labels';
 import Div from 'components/styled/Containers/Div';
-import { ITask, TaskOrderingType } from 'types/Task';
+import {
+  ITask,
+  SolicitationStatusOrderingType,
+  TaskOrderingType,
+} from 'types/Task';
 import { getAllTasks, IGetAllTasks } from 'services/http/task';
-import Select from 'react-select';
 import { ISelectOption } from 'types/Select';
-import { TasksOrderingOptions } from 'utils/selectOptions';
+import {
+  TasksOrderingOptions,
+  TasksStatusOrderingOptions,
+} from 'utils/selectOptions';
 import { format } from 'date-fns';
 import { FormReactSelect } from 'components/Selects/FormReactSelect';
 import DefaultButton from '../../components/Buttons/DefaultButton';
 import Img from 'components/styled/Images/Img';
 import { ROUTES } from 'utils/routes';
+import { SolicitationEnum } from 'utils/enums/solicitations.enum';
 
-interface ITableObject {
-  date: string;
-  text: string;
-}
-
-interface IUsersDataTable {
+interface ITaskDataTable {
   id: string;
-  name: string;
-  cpf: string;
-  institution?: string;
-  organizationalUnit: JSX.Element;
-  status: JSX.Element;
+  processNumber: number;
+  process: JSX.Element;
+  status: SolicitationEnum;
+  organizationUnit: string;
+  timeProcess: string;
+  totalTime: string;
   actions: JSX.Element;
 }
 
-interface IQueryForm {
-  dateSolic: string;
+interface ITasksQueryForm {
   processNumber: string;
   process: string;
+  status?: ISelectOption<SolicitationStatusOrderingType>;
+  organizationUnit: string;
+  dispatch: string;
+  dateSolic: string;
+  timeProcess: string;
+  totalTime: string;
   ordering: ISelectOption<TaskOrderingType>;
 }
 
 const TaskCenter = () => {
   const navigate = useNavigate();
 
-  const [solicitations, setSolicitations] = useState<Array<IUsersDataTable>>(
-    [],
-  );
-
-  const [tasks, setTasks] = useState<Array<any>>([]);
+  const [tasks, setTasks] = useState<Array<ITaskDataTable>>([]);
 
   const [pages, setPages] = useState<Pagination>({
     currentPage: 1,
@@ -75,13 +76,13 @@ const TaskCenter = () => {
     formState: { errors },
     control,
     reset,
-  } = useForm<IQueryForm>();
+  } = useForm<ITasksQueryForm>();
 
   const tableHeader: Array<TableHeader> = [
     { label: 'N° Processo' },
     { label: 'Processo' },
     { label: 'Status' },
-    { label: 'Usuário Origem' },
+    { label: 'Origem' },
     { label: 'Despacho' },
     { label: 'Data' },
     { label: 'Tempo Processo' },
@@ -93,7 +94,7 @@ const TaskCenter = () => {
     return (
       <Flex
         alignItems="center"
-        justifyContent="flex-start"
+        justifyContent="center"
         width="100%"
         height="2rem"
         border="0px"
@@ -113,7 +114,6 @@ const TaskCenter = () => {
         alignItems="center"
         justifyContent="center"
         flexDirection="column"
-        // background="white"
         style={{
           rowGap: '1rem',
         }}
@@ -155,7 +155,7 @@ const TaskCenter = () => {
           justifyContent="center"
           backgroundColor="green-check"
           color="white"
-          onClick={() => navigate(ROUTES.dispatch)}
+          onClick={() => navigate(ROUTES.dispatch(id))}
           cursor="pointer"
           borderRadius="2rem"
         >
@@ -197,16 +197,24 @@ const TaskCenter = () => {
       }),
     {
       onSuccess: (res) => {
-        const dataForTable: Array<any> = [];
+        const dataForTable: Array<ITaskDataTable> = [];
 
         res?.results.forEach(
-          ({ id, code, status, process, dispatch, creation_date }) => {
+          ({
+            id,
+            code,
+            status,
+            process,
+            dispatch,
+            creation_date,
+            organization_unit,
+          }) => {
             const temp = {
               id: String(id),
               processNumber: code,
               process: processFormatted(process),
-              status,
-              userOrigin: 'Diego - Responsável Divisão de Geoprocessamento',
+              status: SolicitationEnum[status as keyof typeof SolicitationEnum],
+              organizationUnit: organization_unit.name,
               dispatch,
               dateSolic: format(new Date(creation_date!), 'dd/MM/yyyy'),
               timeProcess: '18 dias',
@@ -234,7 +242,20 @@ const TaskCenter = () => {
     }, 100);
   };
 
-  const handleFilter = () => {
+  const handleFilter = (data: ITasksQueryForm) => {
+    setQuery({
+      ...query,
+      code: data?.processNumber,
+      process: data?.process,
+      status: data?.status?.value,
+      organization_unit: data?.organizationUnit,
+      dispatch: data?.dispatch,
+      year: data?.dateSolic?.split('-')[0],
+      month: data?.dateSolic?.split('-')[1],
+      day: data?.dateSolic?.split('-')[2],
+      ordering: data?.ordering?.value,
+    });
+
     setPages({
       currentPage: 1,
       totalPages: 0,
@@ -261,7 +282,7 @@ const TaskCenter = () => {
           alignItems="center"
           style={{ rowGap: '1rem' }}
         >
-          <Link to="/">
+          <Link to={ROUTES.dashboard}>
             <DefaultButton
               height="2.125rem"
               minWidth="5.75rem"
@@ -385,6 +406,37 @@ const TaskCenter = () => {
                           color="#353D49"
                           mt={{ xsm: '1.1rem', sm: '0', md: '0' }}
                         >
+                          Ordenar por:
+                        </Text>
+
+                        <FormReactSelect
+                          control={control}
+                          label=""
+                          clearable
+                          options={TasksOrderingOptions}
+                          validationName="ordering"
+                          selectStyles={{
+                            control: (baseStyles) => ({
+                              ...baseStyles,
+                              borderColor: '#9CDBAD !important',
+                              outline: 'none',
+                              borderRadius: '0.6rem',
+                              height: '2.5rem',
+                            }),
+                            container: (baseStyles) => ({
+                              ...baseStyles,
+                              outline: 'none',
+                            }),
+                          }}
+                        ></FormReactSelect>
+                      </Label>
+                      <Label>
+                        <Text
+                          fontSize="0.9rem"
+                          fontWeight="600"
+                          color="#353D49"
+                          mt={{ xsm: '1.1rem', sm: '0', md: '0' }}
+                        >
                           Número do processo:
                         </Text>
                         <FormInput
@@ -425,16 +477,26 @@ const TaskCenter = () => {
                         >
                           Status:
                         </Text>
-                        <FormInput
-                          type="text"
-                          width="100%"
-                          height="2.5rem"
+                        <FormReactSelect
+                          control={control}
                           label=""
-                          register={register}
-                          validationName="process"
-                          errors={errors?.process}
-                          border="1px solid #9CDBAD"
-                        />
+                          clearable
+                          options={TasksStatusOrderingOptions}
+                          validationName="status"
+                          selectStyles={{
+                            control: (baseStyles) => ({
+                              ...baseStyles,
+                              borderColor: '#9CDBAD !important',
+                              outline: 'none',
+                              borderRadius: '0.6rem',
+                              height: '2.5rem',
+                            }),
+                            container: (baseStyles) => ({
+                              ...baseStyles,
+                              outline: 'none',
+                            }),
+                          }}
+                        ></FormReactSelect>
                       </Label>
                       <Label>
                         <Text
@@ -442,7 +504,7 @@ const TaskCenter = () => {
                           fontWeight="600"
                           color="#353D49"
                         >
-                          Unidade organizacional:
+                          Origem:
                         </Text>
                         <FormInput
                           type="text"
@@ -450,8 +512,8 @@ const TaskCenter = () => {
                           height="2.5rem"
                           label=""
                           register={register}
-                          validationName="process"
-                          errors={errors?.process}
+                          validationName="organizationUnit"
+                          errors={errors?.organizationUnit}
                           border="1px solid #9CDBAD"
                         />
                       </Label>
@@ -469,8 +531,8 @@ const TaskCenter = () => {
                           height="2.5rem"
                           label=""
                           register={register}
-                          validationName="process"
-                          errors={errors?.process}
+                          validationName="dispatch"
+                          errors={errors?.dispatch}
                           border="1px solid #9CDBAD"
                         />
                       </Label>
@@ -483,7 +545,7 @@ const TaskCenter = () => {
                           Data:
                         </Text>
                         <FormInput
-                          type="text"
+                          type="date"
                           width="100%"
                           height="2.5rem"
                           label={''}
@@ -508,8 +570,8 @@ const TaskCenter = () => {
                           height="2.5rem"
                           label=""
                           register={register}
-                          validationName="process"
-                          errors={errors?.process}
+                          validationName="timeProcess"
+                          errors={errors?.timeProcess}
                           border="1px solid #9CDBAD"
                         />
                       </Label>
@@ -527,52 +589,13 @@ const TaskCenter = () => {
                           height="2.5rem"
                           label=""
                           register={register}
-                          validationName="process"
-                          errors={errors?.process}
+                          validationName="totalTime"
+                          errors={errors?.totalTime}
                           border="1px solid #9CDBAD"
                         />
                       </Label>
 
-                      <Label>
-                        <Text
-                          fontSize="0.9rem"
-                          fontWeight="600"
-                          color="#353D49"
-                          mt={{ xsm: '1.1rem', sm: '0', md: '0' }}
-                        >
-                          Ordenar por:
-                        </Text>
-
-                        <FormReactSelect
-                          control={control}
-                          label=""
-                          clearable
-                          options={TasksOrderingOptions}
-                          validationName="ordering"
-                          selectStyles={{
-                            control: (baseStyles) => ({
-                              ...baseStyles,
-                              borderColor: '#9CDBAD !important',
-                              outline: 'none',
-                              borderRadius: '0.6rem',
-                              height: '2.5rem',
-                            }),
-                            container: (baseStyles) => ({
-                              ...baseStyles,
-                              outline: 'none',
-                            }),
-                          }}
-                        ></FormReactSelect>
-                      </Label>
-
                       <Flex py="1rem" justifyContent="flex-end">
-                        {/* <DefaultButtonBlack
-                        type="button"
-                        width="6rem"
-                        onClick={() => methods.reset()}
-                      >
-                        Limpar
-                      </DefaultButtonBlack> */}
                         <Button
                           type="submit"
                           backgroundColor="blue-positive"
@@ -608,7 +631,7 @@ const TaskCenter = () => {
               'processNumber',
               'process',
               'status',
-              'userOrigin',
+              'organizationUnit',
               'dispatch',
               'dateSolic',
               'timeProcess',

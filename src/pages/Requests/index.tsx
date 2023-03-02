@@ -1,56 +1,78 @@
-/* eslint-disable @typescript-eslint/no-unused-vars */
-import DivCenter from '../../components/styled/Containers/CenterDiv';
 import Text from '../../components/styled/Texts/Text';
 import Flex from '../../components/styled/Containers/Flex';
 import Button from '../../components/Buttons/DefaultButton';
 import React, { useState } from 'react';
 import { AxiosError } from 'axios';
 import { Link } from 'react-router-dom';
-import { useQuery } from '@tanstack/react-query';
-import User from 'types/User';
+import { useMutation, useQuery } from '@tanstack/react-query';
 import { IPaginate } from 'types/Pagination';
 import { toast } from 'react-toastify';
-import { getAllUsers, IGetAllUsersQuery } from 'services/http/user';
 import { ResponseErrors, parseErrors } from 'utils/parseErrors';
 import { LoadingModal } from 'components/LoadingModal';
-import DataTable from 'components/Tables/DataTable';
 import { Pagination, TableHeader } from 'components/Tables/DataTable/types';
 import { useForm } from 'react-hook-form';
 import FormInput from 'components/Inputs/FormInput';
-import MaskedInput from 'components/Inputs/MaskedInput';
-import FormSelect from 'components/Selects/FormSelect';
 import Label from 'components/styled/Containers/Labels';
 import Div from 'components/styled/Containers/Div';
 import { TableWithGap } from 'components/Tables/TableWithGap';
 import Modal from 'components/Modal';
 import Grid from 'components/styled/Containers/Grid';
+import DefaultButton from '../../components/Buttons/DefaultButton';
 import H3 from 'components/styled/Texts/H3';
 import Img from 'components/styled/Images/Img';
+import { FormReactSelect } from 'components/Selects/FormReactSelect';
+import DataTableSolicitation from 'components/Tables/DataTableSolicitation';
+import { format } from 'date-fns';
+import { ISelectOption } from 'types/Select';
+import {
+  SolicitationStatusOrderingType,
+  ITask,
+  TaskOrderingType,
+} from 'types/Task';
+import { SolicitationEnum } from 'utils/enums/solicitations.enum';
+import {
+  SolicitationOrderingOptions,
+  TasksStatusOrderingOptions,
+} from 'utils/selectOptions';
+import { setColorAcordingToProcessStatus } from 'utils/statusColor';
+import { getAllTasks, getTaskById, IGetAllTasks } from 'services/http/task';
 
 interface ITableObject {
   date: string;
   text: string;
 }
 
-interface IUsersDataTable {
+interface ITaskDataTable {
   id: string;
-  name: string;
-  cpf: string;
-  institution?: string;
-  organizationalUnit: JSX.Element;
+  dateSolic: string;
+  processNumber: number;
+  process: JSX.Element;
   status: JSX.Element;
   actions: JSX.Element;
 }
 
-interface IFilter {
-  dateSolic: string;
-  processNumber: string;
-  process: string;
-  orderingStatus: { id: string; label: string };
-  ordering: { id: string; label: string };
+interface ITasksQueryForm {
+  offset?: number;
+  dateSolic?: string;
+  processNumber?: string;
+  process?: string;
+  status?: ISelectOption<SolicitationStatusOrderingType>;
+  ordering?: ISelectOption<TaskOrderingType>;
 }
 
 const Requests = () => {
+  const [tasks, setTasks] = useState<Array<ITaskDataTable>>([]);
+
+  const [pages, setPages] = useState<Pagination>({
+    currentPage: 1,
+    totalPages: 1,
+  });
+  const maxRowNumber = 10;
+  const [query, setQuery] = useState<IGetAllTasks>();
+  const [showModal, setShowModal] = useState<boolean>(false);
+  const [showViewProcessModal, setShowViewProcessModal] =
+    useState<boolean>(false);
+
   const tableHeaders = ['Teste', 'Teste2'];
   const tableBody: ITableObject[][] = [
     [
@@ -68,20 +90,13 @@ const Requests = () => {
   const areColumnsEquallySized = false;
   const columnsSizesInPercentage = [25, 75];
 
-  const [solicitations, setSolicitations] = useState<Array<IUsersDataTable>>(
-    [],
-  );
-  const [pages, setPages] = useState<Pagination>({
-    currentPage: 1,
-    totalPages: 1,
-  });
-  const maxRowNumber = 10;
-  const [query, setQuery] = useState<IGetAllUsersQuery>();
-  const [showModal, setShowModal] = useState<boolean>(false);
-  const [showViewProcessModal, setShowViewProcessModal] =
-    useState<boolean>(false);
-
-  const methods = useForm<IFilter>();
+  const {
+    handleSubmit,
+    register,
+    formState: { errors },
+    control,
+    reset,
+  } = useForm<ITasksQueryForm>();
 
   const tableHeader: Array<TableHeader> = [
     { label: 'Data da solicitação' },
@@ -91,35 +106,68 @@ const Requests = () => {
     { label: 'Status' },
   ];
 
+  const {
+    mutate,
+    data: taskData,
+    isLoading: isTaskLoading,
+  } = useMutation<ITask, AxiosError<ResponseErrors>, string>(
+    (id) => getTaskById(id),
+    {
+      onError: (error: AxiosError<ResponseErrors, any> | undefined) => {
+        toast.error(parseErrors(error));
+      },
+    },
+  );
+
   const statusFormatted = (statusText: string) => {
     return (
       <Flex justifyContent="center">
         <Flex
           alignItems="center"
-          justifyContent="flex-start"
+          justifyContent={{
+            xxsm: 'center',
+            xsm: 'center',
+            sm: 'center',
+            md: 'center',
+            lg: 'flex-start',
+            xl: 'flex-start',
+            '2xl': 'flex-start',
+          }}
           width={{
             xxsm: '8rem',
-            xsm: '10rem',
-            md: '15rem',
+            xsm: '8rem',
+            sm: '6rem',
+            md: '7rem',
+            lg: '10rem',
+            xl: '12rem',
+            '2xl': '15rem',
           }}
           height="2rem"
           ml="0.75rem"
           border="0px"
           borderRadius="1rem"
           color="#fff"
-          pl="1rem"
-          backgroundColor={
-            statusText === 'Enviado para aprovação'
-              ? 'dark-primary-400'
-              : 'green-check'
-          }
+          pl={{
+            xxsm: '0rem',
+            xsm: '0rem',
+            sm: '0rem',
+            md: '0rem',
+            lg: '1rem',
+            xl: '1rem',
+            '2xl': '1rem',
+          }}
+          backgroundColor={setColorAcordingToProcessStatus(statusText)}
         >
           <Text
+            textAlign="center"
             fontWeight="600"
             fontSize={{
               xxsm: '0.6rem',
               xsm: '0.6rem',
-              md: '0.8rem',
+              md: '0.6rem',
+              lg: '0.7rem',
+              xl: '0.9rem',
+              '2xl': '0.9rem',
             }}
           >
             {statusText}
@@ -129,19 +177,44 @@ const Requests = () => {
     );
   };
 
+  const textFormatted = (statusText: string) => {
+    return (
+      <Flex alignItems="center" width="100%">
+        <Text
+          fontSize={{
+            xxsm: '1rem',
+            xsm: '1rem',
+            sm: '0.6rem',
+            md: '0.6rem',
+            lg: '0.7rem',
+            xl: '0.8rem',
+            '2xl': '0.9rem',
+          }}
+        >
+          {statusText}
+        </Text>
+      </Flex>
+    );
+  };
+
   const actions = (id: string) => {
     return (
       <Flex
-        justifyContent={{
-          xxsm: 'flex-end',
-          xsm: 'flex-end',
-          md: 'flex-end',
-          lg: 'center',
+        justifyContent="center"
+        width={{
+          xxsm: '100%',
+          xsm: '100%',
+          md: '100%',
+          lg: '75%',
+          xl: '65%',
+          '2xl': '55%',
         }}
-        width="55%"
       >
         <Div
-          onClick={() => setShowViewProcessModal(!showViewProcessModal)}
+          onClick={() => {
+            setShowViewProcessModal(!showViewProcessModal);
+            mutate(id);
+          }}
           cursor="pointer"
         >
           <img
@@ -155,34 +228,36 @@ const Requests = () => {
     );
   };
 
-  const { isLoading: areUsersLoading, isRefetching } = useQuery<
-    IPaginate<User>,
+  const { isLoading: areTasksLoading, isRefetching } = useQuery<
+    IPaginate<ITask>,
     AxiosError<ResponseErrors>,
-    IPaginate<User>
+    IPaginate<ITask>
   >(
-    ['getAllUsers', pages, query],
+    ['getAllTasks', pages, query],
     () =>
-      getAllUsers({
+      getAllTasks({
         limit: maxRowNumber,
         offset: (pages.currentPage - 1) * maxRowNumber,
         ...query,
       }),
     {
       onSuccess: (res) => {
-        const dataForTable: Array<any> = [];
+        const dataForTable: Array<ITaskDataTable> = [];
 
-        res?.results.forEach(() => {
+        res?.results.forEach(({ id, creation_date, code, process, status }) => {
           const temp = {
-            id: 'testeID',
-            dateSolic: '00/00/0000',
-            processNumber: '0000000000000',
-            process: 'Cadastro Nova Propriedade',
-            showProcess: actions,
-            status: statusFormatted('Enviado para aprovação'),
+            id: String(id),
+            dateSolic: format(new Date(creation_date!), 'dd/MM/yyyy'),
+            processNumber: code,
+            process: textFormatted(process),
+            actions: actions(String(id)),
+            status: statusFormatted(
+              SolicitationEnum[status as keyof typeof SolicitationEnum],
+            ),
           };
           dataForTable.push(temp);
         });
-        setSolicitations(dataForTable);
+        setTasks(dataForTable);
         setPages({
           currentPage: pages.currentPage,
           totalPages: Math.ceil(res?.count / maxRowNumber),
@@ -196,11 +271,22 @@ const Requests = () => {
   const openModal = () => {
     setTimeout(() => {
       setShowModal((prev) => !prev);
-      methods.reset();
+      reset();
     }, 100);
   };
 
-  const handleFilter = () => {
+  const handleFilter = (data: ITasksQueryForm) => {
+    setQuery({
+      ...query,
+      year: data?.dateSolic?.split('-')[0],
+      month: data?.dateSolic?.split('-')[1],
+      day: data?.dateSolic?.split('-')[2],
+      code: data?.processNumber,
+      process: data?.process,
+      status: data?.status?.value,
+      ordering: data?.ordering?.value,
+    });
+
     setPages({
       currentPage: 1,
       totalPages: 0,
@@ -211,9 +297,15 @@ const Requests = () => {
 
   return (
     <>
-      {(areUsersLoading || isRefetching) && <LoadingModal />}
-      <DivCenter width="100%">
+      {(areTasksLoading || isRefetching) && <LoadingModal />}
+      <Flex
+        width="100%"
+        flexDirection="column"
+        alignItems="center"
+        justifyContent="center"
+      >
         <Modal width="75%" show={showViewProcessModal}>
+          {isTaskLoading && <LoadingModal />}
           <Flex
             padding="2rem"
             alignItems="center"
@@ -243,7 +335,7 @@ const Requests = () => {
               style={{ placeItems: 'center' }}
             >
               <Text px="3.75rem" fontSize="1.5rem">
-                LO-001/2023
+                {taskData?.code}
               </Text>
             </Flex>
             <Grid
@@ -259,13 +351,24 @@ const Requests = () => {
               </Text>
               <Text mb="0.875rem">
                 Interessado:{' '}
-                <Text as="b">Interessado: Almeirim Industrial LTDA </Text>{' '}
+                <Text as="b">
+                  {taskData?.property?.local_representatives[0]?.name
+                    ? taskData?.property?.local_representatives[0]?.name
+                    : 'Nenhum interessado'}
+                </Text>{' '}
               </Text>
               <Text mb="0.875rem">
-                Situação: <Text as="b">Em análise</Text>{' '}
+                Situação:{' '}
+                <Text as="b">
+                  {
+                    SolicitationEnum[
+                      taskData?.status as keyof typeof SolicitationEnum
+                    ]
+                  }
+                </Text>{' '}
               </Text>
               <Text mb="0.875rem">
-                Empreendimento: <Text as="b">Almeirim Industrial LTDA</Text>{' '}
+                Empreendimento: <Text as="b">{taskData?.property?.name}</Text>{' '}
               </Text>
             </Grid>
 
@@ -324,7 +427,8 @@ const Requests = () => {
 
         <Flex
           width="100%"
-          my="1rem"
+          my="2rem"
+          mb="3rem"
           justifyContent="center"
           alignContent="center"
           flexDirection={{
@@ -333,237 +437,260 @@ const Requests = () => {
             md: 'row',
           }}
           alignItems="center"
+          style={{ rowGap: '1rem' }}
         >
-          <Text
-            as="h1"
-            color="green-primary-700"
-            fontSize={{
-              xxsm: '1.2rem',
-              xsm: '1.5rem',
-              sm: '1.7rem',
-              lg: '2rem',
+          <Link to="/">
+            <DefaultButton
+              height="2.125rem"
+              minWidth="5.75rem"
+              backgroundColor="#D4D8DE"
+              border="none"
+              borderRadius="100px"
+              ml={{
+                xxsm: '0rem',
+                xsm: '0rem',
+                md: '2rem',
+              }}
+              style={{ alignSelf: 'center', cursor: 'pointer' }}
+            >
+              <Img
+                src="/icons/arrow_left.svg"
+                size="0.75rem"
+                mr="0.25rem"
+              ></Img>
+              Voltar
+            </DefaultButton>
+          </Link>
+          <Flex
+            marginX="auto"
+            alignItems="center"
+            flexDirection={{
+              xxs: 'column',
+              lg: 'row',
             }}
-            textAlign="center"
-            mr={{
-              xxsm: '0rem',
-              xsm: '0rem',
-              md: '2rem',
-            }}
+            style={{ rowGap: '1rem' }}
           >
-            Minhas Solicitações
-          </Text>
-          <Flex position="relative" alignItems="center" justifyContent="center">
+            <Text
+              as="h1"
+              color="green-primary-700"
+              fontSize={{
+                xxsm: '1.2rem',
+                xsm: '1.5rem',
+                sm: '1.7rem',
+                lg: '2rem',
+              }}
+              textAlign="center"
+              mr={{
+                xxsm: '0rem',
+                xsm: '0rem',
+                md: '2rem',
+              }}
+            >
+              Minhas Solicitações
+            </Text>
             <Flex
+              position="relative"
               alignItems="center"
               justifyContent="center"
-              cursor="pointer"
-              onClick={openModal}
             >
-              <img
-                id="filterIcon"
-                src="/icons/filter.svg"
-                height="20px"
-                alt="filter"
-              />
-
-              <Text fontWeight="700" color="dark-primary-600">
-                Filtro
-              </Text>
-            </Flex>
-
-            {showModal ? (
-              <form
-                onSubmit={methods.handleSubmit(handleFilter)}
-                className="formFilter"
+              <Flex
+                alignItems="center"
+                justifyContent="center"
+                cursor="pointer"
+                onClick={openModal}
               >
-                <Flex
-                  justifyContent="center"
-                  alignItems="center"
-                  width={{
-                    xxsm: '16rem',
-                    xsm: '19rem',
-                    md: '22rem',
-                    lg: '25rem',
-                  }}
-                  position="absolute"
-                  top="2rem"
-                  left={{
-                    xxsm: '-8rem',
-                    xsm: '-8rem',
-                    md: '-12rem',
-                    lg: '-10rem',
-                    xl: '0rem',
-                  }}
-                  background="#FFFFFF"
-                  borderRadius="0.5rem"
-                  className="shadow"
+                <img
+                  id="filterIcon"
+                  src="/icons/filter.svg"
+                  height="20px"
+                  alt="filter"
+                />
+
+                <Text fontWeight="700" color="dark-primary-600">
+                  Filtro
+                </Text>
+              </Flex>
+
+              {showModal ? (
+                <form
+                  onSubmit={handleSubmit(handleFilter)}
+                  className="formFilter"
                 >
-                  <Div
-                    py="0.75rem"
-                    position="absolute"
-                    right="3%"
-                    top="0%"
-                    onClick={openModal}
-                    cursor="pointer"
-                  >
-                    <img src={'/icons/x.png'} height="10px" alt="close" />
-                  </Div>
                   <Flex
-                    width="100%"
-                    height="100%"
-                    py="1rem"
-                    px="1rem"
-                    flexDirection="column"
                     justifyContent="center"
+                    alignItems="center"
+                    width={{
+                      xxsm: '16rem',
+                      xsm: '19rem',
+                      md: '22rem',
+                      lg: '25rem',
+                    }}
+                    position="absolute"
+                    top="2rem"
+                    left={{
+                      xxsm: '-8rem',
+                      xsm: '-8rem',
+                      md: '-12rem',
+                      lg: '-10rem',
+                      xl: '0rem',
+                    }}
+                    background="#FFFFFF"
+                    borderRadius="0.5rem"
+                    className="shadow"
                   >
-                    <Label>
-                      <Text fontSize="0.9rem" fontWeight="600" color="#353D49">
-                        Data da solicitação:
-                      </Text>
-                      <FormInput
-                        type="text"
-                        width="100%"
-                        height="2.5rem"
-                        label={''}
-                        register={methods.register}
-                        validationName="dateSolic"
-                        errors={methods.formState.errors?.dateSolic}
-                        border="1px solid #9CDBAD"
-                      />
-                    </Label>
-                    <Label>
-                      <Text
-                        fontSize="0.9rem"
-                        fontWeight="600"
-                        color="#353D49"
-                        mt={{ xsm: '1.1rem', sm: '0', md: '0' }}
-                      >
-                        Número do processo:
-                      </Text>
-                      <FormInput
-                        type="text"
-                        width="100%"
-                        height="2.5rem"
-                        label=""
-                        register={methods.register}
-                        validationName="processNumber"
-                        errors={methods.formState.errors?.processNumber}
-                        border="1px solid #9CDBAD"
-                      />
-                    </Label>
-                    <Label>
-                      <Text fontSize="0.9rem" fontWeight="600" color="#353D49">
-                        Processo:
-                      </Text>
-                      <FormInput
-                        type="text"
-                        width="100%"
-                        height="2.5rem"
-                        label=""
-                        register={methods.register}
-                        validationName="process"
-                        errors={methods.formState.errors?.process}
-                        border="1px solid #9CDBAD"
-                      />
-                    </Label>
+                    <Div
+                      py="0.75rem"
+                      position="absolute"
+                      right="3%"
+                      top="0%"
+                      onClick={openModal}
+                      cursor="pointer"
+                    >
+                      <img src={'/icons/x.png'} height="10px" alt="close" />
+                    </Div>
+                    <Flex
+                      width="100%"
+                      height="100%"
+                      py="1rem"
+                      px="1rem"
+                      flexDirection="column"
+                      justifyContent="center"
+                    >
+                      <Label>
+                        <Text
+                          fontSize="0.9rem"
+                          fontWeight="600"
+                          color="#353D49"
+                        >
+                          Data da solicitação:
+                        </Text>
+                        <FormInput
+                          type="date"
+                          width="100%"
+                          height="2.5rem"
+                          label={''}
+                          register={register}
+                          validationName="dateSolic"
+                          errors={errors?.dateSolic}
+                          border="1px solid #9CDBAD"
+                        />
+                      </Label>
+                      <Label>
+                        <Text
+                          fontSize="0.9rem"
+                          fontWeight="600"
+                          color="#353D49"
+                          mt={{ xsm: '1.1rem', sm: '0', md: '0' }}
+                        >
+                          Número do processo:
+                        </Text>
+                        <FormInput
+                          type="text"
+                          width="100%"
+                          height="2.5rem"
+                          label=""
+                          register={register}
+                          validationName="processNumber"
+                          errors={errors?.processNumber}
+                          border="1px solid #9CDBAD"
+                        />
+                      </Label>
+                      <Label>
+                        <Text
+                          fontSize="0.9rem"
+                          fontWeight="600"
+                          color="#353D49"
+                        >
+                          Processo:
+                        </Text>
+                        <FormInput
+                          type="text"
+                          width="100%"
+                          height="2.5rem"
+                          label=""
+                          register={register}
+                          validationName="process"
+                          errors={errors?.process}
+                          border="1px solid #9CDBAD"
+                        />
+                      </Label>
 
-                    <Label>
-                      <Text
-                        fontSize="0.9rem"
-                        fontWeight="600"
-                        color="#353D49"
-                        mt={{ xsm: '1.1rem', sm: '0', md: '0' }}
-                      >
-                        Status:
-                      </Text>
-                      <FormSelect
-                        label=""
-                        options={[
-                          { id: '', label: '' },
-                          { id: 'approval', label: 'Enviado para aprovação' },
-                          { id: 'Protocoled', label: 'Protocolado' },
-                          { id: 'adjustment', label: 'Solicitado ajuste' },
-                          { id: 'approved', label: 'Licença Aprovada' },
-                        ]}
-                        formContext={methods}
-                        validationName="orderingStatus"
-                        errors={methods.formState.errors?.ordering}
-                        inputStyles={{
-                          border: '1px solid #9CDBAD',
-                          height: '2.5rem',
-                        }}
-                        optionStyles={{
-                          border: '1px solid #9CDBAD',
-                        }}
-                      />
-                    </Label>
+                      <Label>
+                        <Text
+                          fontSize="0.9rem"
+                          fontWeight="600"
+                          color="#353D49"
+                          mt={{ xsm: '1.1rem', sm: '0', md: '0' }}
+                        >
+                          Status:
+                        </Text>
+                        <FormReactSelect
+                          control={control}
+                          label=""
+                          clearable
+                          options={TasksStatusOrderingOptions}
+                          validationName="status"
+                          selectStyles={{
+                            control: (baseStyles) => ({
+                              ...baseStyles,
+                              borderColor: '#9CDBAD !important',
+                              outline: 'none',
+                              borderRadius: '0.6rem',
+                              height: '2.5rem',
+                            }),
+                            container: (baseStyles) => ({
+                              ...baseStyles,
+                              outline: 'none',
+                            }),
+                          }}
+                        ></FormReactSelect>
+                      </Label>
 
-                    <Label>
-                      <Text
-                        fontSize="0.9rem"
-                        fontWeight="600"
-                        color="#353D49"
-                        mt={{ xsm: '1.1rem', sm: '0', md: '0' }}
-                      >
-                        Ordenar por:
-                      </Text>
-                      <FormSelect
-                        label=""
-                        options={[
-                          { id: '', label: '' },
-                          { id: '-date_joined', label: 'Mais recente' },
-                          { id: 'dateSolic', label: 'Data da solicitação' },
-                          { id: 'processNumber', label: 'Número do processo' },
-                          {
-                            id: 'process',
-                            label: 'Processo',
-                          },
-                          {
-                            id: 'status',
-                            label: 'Status',
-                          },
-                        ]}
-                        defaultValue={
-                          showModal
-                            ? {
-                                id: '-date_joined',
-                                label: 'Mais recente',
-                              }
-                            : undefined
-                        }
-                        formContext={methods}
-                        validationName="ordering"
-                        errors={methods.formState.errors?.ordering}
-                        inputStyles={{
-                          border: '1px solid #9CDBAD',
-                          height: '2.5rem',
-                        }}
-                        optionStyles={{
-                          border: '1px solid #9CDBAD',
-                        }}
-                      />
-                    </Label>
+                      <Label>
+                        <Text
+                          fontSize="0.9rem"
+                          fontWeight="600"
+                          color="#353D49"
+                          mt={{ xsm: '1.1rem', sm: '0', md: '0' }}
+                        >
+                          Ordenar por:
+                        </Text>
+                        <FormReactSelect
+                          control={control}
+                          label=""
+                          clearable
+                          options={SolicitationOrderingOptions}
+                          validationName="ordering"
+                          selectStyles={{
+                            control: (baseStyles) => ({
+                              ...baseStyles,
+                              borderColor: '#9CDBAD !important',
+                              outline: 'none',
+                              borderRadius: '0.6rem',
+                              height: '2.5rem',
+                            }),
+                            container: (baseStyles) => ({
+                              ...baseStyles,
+                              outline: 'none',
+                            }),
+                          }}
+                        ></FormReactSelect>
+                      </Label>
 
-                    <Flex py="1rem" justifyContent="flex-end">
-                      {/* <DefaultButtonBlack
-                        type="button"
-                        width="6rem"
-                        onClick={() => methods.reset()}
-                      >
-                        Limpar
-                      </DefaultButtonBlack> */}
-                      <Button
-                        type="submit"
-                        backgroundColor="blue-positive"
-                        width="6rem"
-                      >
-                        Aceitar
-                      </Button>
+                      <Flex py="1rem" justifyContent="flex-end">
+                        <Button
+                          type="submit"
+                          backgroundColor="blue-positive"
+                          width="6rem"
+                        >
+                          Aceitar
+                        </Button>
+                      </Flex>
                     </Flex>
                   </Flex>
-                </Flex>
-              </form>
-            ) : null}
+                </form>
+              ) : null}
+            </Flex>
           </Flex>
         </Flex>
         <Flex
@@ -579,40 +706,22 @@ const Requests = () => {
           alignItems="center"
           marginBottom="-5px"
         >
-          <DataTable
+          <DataTableSolicitation
             tableHeader={tableHeader}
-            tableData={solicitations}
+            tableData={tasks}
             columns={[
               'dateSolic',
               'processNumber',
               'process',
-              'showProcess',
+              'actions',
               'status',
             ]}
             hasPagination={true}
             pagination={pages}
             setPagination={setPages}
-          ></DataTable>
+          ></DataTableSolicitation>
         </Flex>
-        <Flex marginTop="2rem">
-          <Link to="/">
-            <Button
-              backgroundColor="dark-primary-200"
-              type="submit"
-              width={{
-                xxsm: '10rem',
-                xsm: '10rem',
-                sm: '10rem',
-                md: '12rem',
-                lg: '15rem',
-              }}
-              name="cadastrarUsuario"
-            >
-              Voltar
-            </Button>
-          </Link>
-        </Flex>
-      </DivCenter>
+      </Flex>
     </>
   );
 };
