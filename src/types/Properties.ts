@@ -61,6 +61,7 @@ export interface IPropertiesProcess {
   type: string;
   name: string;
   car_number: string;
+  cae_number?: string;
   size: string;
   institution: string;
   mobile_number: string;
