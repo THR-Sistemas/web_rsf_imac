@@ -12,16 +12,23 @@ interface Props {
   tableHeaders: string[];
   tableBody: object[][];
   areColumnsEquallySized: boolean;
+  areHeadersEquallySized: boolean;
   columnsSizesInPercentage?: number[];
+  headersSizesInPercentage?: number[];
+  // children: JSX.Element;
 }
 
 const TableWithDetails = ({
   tableHeaders,
   tableBody,
   areColumnsEquallySized,
+  areHeadersEquallySized,
   columnsSizesInPercentage,
-}: Props) => {
+  headersSizesInPercentage,
+}: // children,
+Props) => {
   const [columnsSizes, setColumnsSizes] = useState('');
+  const [headerSizes, setHeaderSizes] = useState('');
 
   const [showModal, setShowModal] = useState(true);
 
@@ -34,14 +41,30 @@ const TableWithDetails = ({
       }`;
     });
     setColumnsSizes(sizeFormatted);
-  }, []);
+  }, [columnsSizesInPercentage]);
+
+  useEffect(() => {
+    if (!headersSizesInPercentage) return;
+    let sizeFormatted = '';
+    headersSizesInPercentage.forEach((size, index) => {
+      sizeFormatted = `${sizeFormatted} ${
+        index === headersSizesInPercentage.length - 1 ? '1fr' : size + '%'
+      }`;
+    });
+    setHeaderSizes(sizeFormatted);
+  }, [headersSizesInPercentage]);
 
   return (
     <>
       <Grid gridTemplateRows="1fr" gridTemplateColumns="1fr">
         <Grid
           gridTemplateRows="1fr"
-          gridTemplateColumns={`repeat(${tableHeaders.length}, 1fr)`}
+          // gridTemplateColumns={`repeat(${tableHeaders.length}, 1fr)`}
+          gridTemplateColumns={
+            areHeadersEquallySized
+              ? `repeat(${tableHeaders.length}, 1fr)`
+              : `${headerSizes || '1fr'}`
+          }
           gridGap="1rem"
         >
           {tableHeaders.map((header, i) => {
@@ -62,7 +85,12 @@ const TableWithDetails = ({
         </Grid>
         <Grid
           gridTemplateRows="1fr"
-          gridTemplateColumns={`repeat(${tableBody.length}, 1fr)`}
+          // gridTemplateColumns={`repeat(${tableBody.length}, 1fr)`}
+          gridTemplateColumns={
+            areColumnsEquallySized
+              ? `repeat(${tableBody.length}, 1fr)`
+              : `${columnsSizes || '1fr'}`
+          }
           gridGap="1rem"
         >
           {tableBody.map((row) => {
@@ -106,6 +134,7 @@ const TableWithDetails = ({
                             </>
                           );
                         })}
+                        {/* {children} */}
                       </Grid>
                     );
 

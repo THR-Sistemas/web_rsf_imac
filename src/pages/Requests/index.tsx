@@ -1,7 +1,7 @@
+import React, { useState } from 'react';
 import Text from '../../components/styled/Texts/Text';
 import Flex from '../../components/styled/Containers/Flex';
 import Button from '../../components/Buttons/DefaultButton';
-import React, { useState } from 'react';
 import { AxiosError } from 'axios';
 import { Link } from 'react-router-dom';
 import { useMutation, useQuery } from '@tanstack/react-query';
@@ -73,22 +73,45 @@ const Requests = () => {
   const [showViewProcessModal, setShowViewProcessModal] =
     useState<boolean>(false);
 
-  const tableHeaders = ['Teste', 'Teste2'];
-  const tableBody: ITableObject[][] = [
-    [
-      { date: '11/11/1111', text: 'Linha 1' },
-      { date: '11/11/1111', text: 'Linha 2' },
-      { date: '11/11/1111', text: 'Linha 3' },
-      { date: '11/11/1111', text: 'Linha 4' },
-    ],
-    [
-      { date: '11/11/1111', text: 'Linha -1' },
-      { date: '11/11/1111', text: 'Linha -2' },
-      { date: '11/11/1111', text: 'Linha -3' },
-    ],
-  ];
+  const [tableBodyState, setTableBodyState] = useState<ITableObject[][]>([]);
+
+  const {
+    mutate,
+    data: taskData,
+    isLoading: isTaskLoading,
+  } = useMutation<ITask, AxiosError<ResponseErrors>, string>(
+    (id) => getTaskById(id),
+    {
+      onSuccess: (res) => {
+        const tableData: ITableObject[][] = [];
+
+        const originSector = res?.movements?.map((movement) => {
+          return {
+            date: format(new Date(movement.modified_date!), 'dd/MM/yyyy'),
+            text: movement.organization_unit_in,
+          };
+        });
+
+        const destinySector = res?.movements?.map((movement) => {
+          return {
+            date: format(new Date(movement.creation_date!), 'dd/MM/yyyy'),
+            text: movement.organization_unit_to,
+          };
+        });
+
+        tableData.push(originSector, destinySector);
+
+        setTableBodyState(tableData!);
+      },
+      onError: (error: AxiosError<ResponseErrors, any> | undefined) => {
+        toast.error(parseErrors(error));
+      },
+    },
+  );
+
+  const tableHeaders = ['Setor de Origem', 'Setor de destino'];
+  const columnsSizesInPercentage = [35, 65];
   const areColumnsEquallySized = false;
-  const columnsSizesInPercentage = [25, 75];
 
   const {
     handleSubmit,
@@ -105,19 +128,6 @@ const Requests = () => {
     { label: 'Visualizar Processo' },
     { label: 'Status' },
   ];
-
-  const {
-    mutate,
-    data: taskData,
-    isLoading: isTaskLoading,
-  } = useMutation<ITask, AxiosError<ResponseErrors>, string>(
-    (id) => getTaskById(id),
-    {
-      onError: (error: AxiosError<ResponseErrors, any> | undefined) => {
-        toast.error(parseErrors(error));
-      },
-    },
-  );
 
   const statusFormatted = (statusText: string) => {
     return (
@@ -297,7 +307,7 @@ const Requests = () => {
 
   return (
     <>
-      {(areTasksLoading || isRefetching) && <LoadingModal />}
+      {(areTasksLoading || isRefetching || isTaskLoading) && <LoadingModal />}
       <Flex
         width="100%"
         flexDirection="column"
@@ -305,7 +315,6 @@ const Requests = () => {
         justifyContent="center"
       >
         <Modal width="75%" show={showViewProcessModal}>
-          {isTaskLoading && <LoadingModal />}
           <Flex
             padding="2rem"
             alignItems="center"
@@ -321,7 +330,14 @@ const Requests = () => {
               right="1rem"
               top="1rem"
             ></Img>
-            <Text mb="0.375rem">Número do Processo</Text>
+            <Text
+              mb="0.375rem"
+              fontWeight="400"
+              color="dark-primary-800"
+              textAlign="center"
+            >
+              Número do Processo
+            </Text>
             <Flex
               minHeight="4.125rem"
               backgroundColor="#ECEDF1"
@@ -334,7 +350,12 @@ const Requests = () => {
               borderRadius="15px"
               style={{ placeItems: 'center' }}
             >
-              <Text px="3.75rem" fontSize="1.5rem">
+              <Text
+                px="3.75rem"
+                fontWeight="600"
+                fontSize="1.5rem"
+                color="dark-primary-800"
+              >
                 {taskData?.code}
               </Text>
             </Flex>
@@ -346,10 +367,10 @@ const Requests = () => {
               }}
               width="90%"
             >
-              <Text mb="0.875rem">
+              <Text mb="0.875rem" fontWeight="400" color="dark-primary-800">
                 Tipo de Processo: <Text as="b">Licenciamento</Text>{' '}
               </Text>
-              <Text mb="0.875rem">
+              <Text mb="0.875rem" fontWeight="400" color="dark-primary-800">
                 Interessado:{' '}
                 <Text as="b">
                   {taskData?.property?.local_representatives[0]?.name
@@ -357,7 +378,7 @@ const Requests = () => {
                     : 'Nenhum interessado'}
                 </Text>{' '}
               </Text>
-              <Text mb="0.875rem">
+              <Text mb="0.875rem" fontWeight="400" color="dark-primary-800">
                 Situação:{' '}
                 <Text as="b">
                   {
@@ -367,18 +388,25 @@ const Requests = () => {
                   }
                 </Text>{' '}
               </Text>
-              <Text mb="0.875rem">
+              <Text mb="0.875rem" fontWeight="400" color="dark-primary-800">
                 Empreendimento: <Text as="b">{taskData?.property?.name}</Text>{' '}
               </Text>
             </Grid>
 
-            <Div my="1.875rem" as="hr" width="100%" />
+            <Div
+              my="1.875rem"
+              as="hr"
+              width="100%"
+              backgroundColor="dark-primary-600"
+            />
 
-            <H3 mb="1.875rem">Movimentação do Processo</H3>
+            <H3 mb="1.875rem" fontWeight="700" color="dark-primary-800">
+              Movimentação do Processo
+            </H3>
 
             <Div maxWidth="896px" width="100%" mb="2.75rem">
               <TableWithGap
-                tableBody={tableBody}
+                tableBody={tableBodyState}
                 tableHeaders={tableHeaders}
                 areColumnsEquallySized={areColumnsEquallySized}
                 columnsSizesInPercentage={columnsSizesInPercentage}
@@ -393,7 +421,13 @@ const Requests = () => {
                 md: 'row',
               }}
             >
-              <Flex alignItems="center" justifyContent="center" mr="0.5rem">
+              <Flex
+                alignItems="center"
+                justifyContent="center"
+                mr="0.5rem"
+                fontWeight="400"
+                color="dark-primary-800"
+              >
                 Status:
               </Flex>
               <Flex
@@ -401,7 +435,14 @@ const Requests = () => {
                 justifyContent="center"
                 minHeight="2.125rem"
                 px="10%"
+                color="dark-primary-800"
                 backgroundColor="dark-primary-100"
+                fontWeight="600"
+                fontSize={{
+                  xxsm: '0.8rem',
+                  xsm: '0.9rem',
+                  md: '1rem',
+                }}
                 width={{
                   xxsm: '12rem',
                   xsm: '12rem',
@@ -409,12 +450,22 @@ const Requests = () => {
                 }}
                 borderRadius="100px"
               >
-                Aguardando processo
+                {
+                  SolicitationEnum[
+                    taskData?.status as keyof typeof SolicitationEnum
+                  ]
+                }
               </Flex>
             </Flex>
 
-            <Text mb="2.5rem" width="80%" textAlign="center">
-              Ficará disponível para visualização e impressão Somente após
+            <Text
+              mb="2.5rem"
+              width="80%"
+              textAlign="center"
+              fontWeight="400"
+              color="dark-primary-800"
+            >
+              Ficará disponível para visualização e impressão somente após
               aprovação do processo
             </Text>
 
