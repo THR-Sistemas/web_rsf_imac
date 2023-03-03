@@ -13,7 +13,7 @@ interface Props {
 }
 
 const Body = ({ columns, tableData }: Props) => {
-  const { isMobile, isTablet } = useViewport();
+  const { isMobile } = useViewport();
   const tableColumnWidthPercentage = 100 / columns.length;
 
   const [selectedRow, setSelectedRow] = useState<any>(null);
@@ -30,8 +30,10 @@ const Body = ({ columns, tableData }: Props) => {
         alignItems="center"
         className="table_row__hover_task"
         cursor="pointer"
-        border="1px solid #909AAA"
-        background="#ECEDF1"
+        borderLeft="1px solid #909AAA"
+        borderTop="1px solid #909AAA"
+        borderBottom="1px solid #909AAA"
+        backgroundColor="#ECEDF1"
       >
         {Object.entries(row).map(([prop, value]: any) => {
           if (!columns.includes(prop)) return null;
@@ -62,7 +64,6 @@ const Body = ({ columns, tableData }: Props) => {
               style={{
                 wordWrap: 'break-word',
                 wordBreak: 'break-all',
-                // fontSize: '1rem',
               }}
               borderRight="1px solid #909AAA"
             >

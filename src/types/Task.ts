@@ -13,6 +13,9 @@ export interface ITask {
   property: IPropertiesProcess;
   organization_unit: IOrganizationUnit;
   solicitation: ISolicitation;
+
+  time_process: string;
+  time_total: string;
 }
 
 export type TaskOrderingType =
@@ -28,10 +31,10 @@ export type TaskOrderingType =
   | '-dispatch'
   | 'creation_date'
   | '-creation_date'
-  | 'timeProcess'
-  | '-timeProcess'
-  | 'totalTime'
-  | '-totalTime';
+  | 'time_process'
+  | '-time_process'
+  | 'time_total'
+  | '-time_total';
 
 export type SolicitationStatusOrderingType =
   | 'processo_aberto'
