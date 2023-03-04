@@ -59,9 +59,9 @@ const Bonds = ({ task }: Props) => {
               </Div>
               <Div
                 width={{ xxs: '100%', md: '30%' }}
-                borderLeft={{ xxs: 'none', md: '1px solid' }}
-                borderTop={{ xxs: '1px solid', md: 'none' }}
-                borderColor="dark-primary-300"
+                borderLeft={{ xxs: 'none', md: '2px solid' }}
+                borderTop={{ xxs: '2px solid', md: 'none' }}
+                borderColor="#909aaa !important"
                 padding="1rem"
               >
                 <Text>

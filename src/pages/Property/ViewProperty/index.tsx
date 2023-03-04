@@ -210,7 +210,7 @@ const ViewPropertyForm = () => {
   const onSubmit = async () => {};
   useEffect(() => {
     methods.setValue('propertyData', data);
-  }, [data]);
+  }, [data, methods]);
 
   return (
     <>
