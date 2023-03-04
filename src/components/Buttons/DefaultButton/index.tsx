@@ -3,7 +3,7 @@ import BaseButton from '../base.styled';
 
 const DefaultButton = styled(BaseButton)`
 height: 40px;
-padding-top: 5px;
+padding-top: 0px;
 cursor: pointer;
 color: white;
 border: none;

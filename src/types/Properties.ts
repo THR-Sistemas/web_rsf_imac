@@ -28,9 +28,9 @@ export interface IPropertiesRegister {
 export interface IProperties {
   id: string;
   is_partial: boolean;
-  owners: string[];
+  owners: IOwners[];
   holder: string;
-  local_representatives: string[];
+  local_representatives: ILegalRepresentative[];
   creation_date: string;
   modified_date: string;
   type: string;

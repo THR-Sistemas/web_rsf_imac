@@ -1,62 +1,86 @@
 import React, { useState } from 'react';
 import Flex from 'components/styled/Containers/Flex';
+import { Controller, useForm } from 'react-hook-form';
+import ReactQuill from 'react-quill';
+import { formats, modules } from 'utils/editor';
+import Div from 'components/styled/Containers/Div';
+import { toast } from 'react-toastify';
 import Img from 'components/styled/Images/Img';
 import Text from 'components/styled/Texts/Text';
+import DefaultButton from 'components/Buttons/DefaultButton';
+
+interface IForm {
+  text: string;
+}
 
 const Feedback = () => {
+  const { control, handleSubmit } = useForm<IForm>();
   const [file, setFile] = useState<File | null>(null);
-  const [imageHeight, setImageHeight] = useState('30%');
-  const [imageWidth, setImageWidth] = useState('40%');
 
-  const changeWidth = () => {
-    if (imageWidth === '75%') {
-      setImageWidth('40%');
-      setImageHeight('30%');
-      return;
-    }
-    setImageWidth('75%');
-    setImageHeight('80%');
+  const onSubmit = (data: IForm) => {
+    console.log(data);
   };
 
   return (
-    <Flex width="100%" height="100%" flexDirection="column" alignItems="center">
+    <form
+      action="post"
+      onSubmit={handleSubmit(onSubmit)}
+      style={{ height: '100%', width: '100%' }}
+    >
       <Flex
-        height="225px"
-        width={{
-          xxsm: '10rem',
-          xsm: '18rem',
-          md: '27.5rem',
-        }}
-        bg="white"
-        borderRadius="0.75rem"
-        justifyContent="center"
+        width="100%"
+        height="100%"
+        flexDirection="column"
         alignItems="center"
-        className="shadow_lg"
-        cursor="pointer"
-        onClick={async () => {
-          const tempInput = document.createElement('input');
-          tempInput.type = 'file';
-          tempInput.onchange = () => {
-            if (!tempInput.files) {
-              return;
-            }
-
-            const newFile = tempInput.files[0];
-            setFile(newFile);
-          };
-          tempInput.click();
-        }}
       >
+        <Div width="100%" mb="1.5rem">
+          <Controller
+            name="text"
+            control={control}
+            render={({ field: { onChange, value } }) => (
+              <ReactQuill
+                theme="snow"
+                value={value}
+                onChange={onChange}
+                modules={modules}
+                formats={formats}
+                placeholder=""
+              />
+            )}
+          />
+        </Div>
+
         <Flex
-          width="90%"
+          mb="1.5rem"
+          width="100%"
+          maxWidth="39rem"
           height="80%"
+          p="1rem"
           flexDirection="column"
-          alignItems="center"
           justifyContent="center"
-          bg="dark-primary-50"
+          alignItems="center"
+          backgroundColor="#F0F0F0"
           borderRadius="0.625rem"
           border="2px dotted #ced4db"
           cursor="pointer"
+          onClick={async () => {
+            const tempInput = document.createElement('input');
+            tempInput.type = 'file';
+            tempInput.onchange = () => {
+              if (!tempInput.files) {
+                return;
+              }
+
+              const newFile = tempInput.files[0];
+              setFile(newFile);
+
+              if (newFile?.type !== 'application/pdf') {
+                setFile(null);
+                return toast.error('O arquivo deve ser um pdf');
+              }
+            };
+            tempInput.click();
+          }}
         >
           <Img
             src="/icons/file_upload_icon.svg"
@@ -89,63 +113,17 @@ const Feedback = () => {
             </>
           )}
         </Flex>
+
+        <DefaultButton
+          width="280px"
+          height="2rem"
+          backgroundColor="blue-positive"
+          mb="1rem"
+        >
+          Gerar Parecer
+        </DefaultButton>
       </Flex>
-      {file && (
-        <>
-          <Flex
-            as="label"
-            mt={{
-              xxsm: '1rem',
-              xsm: '1rem',
-              md: '0rem',
-            }}
-            ml={{
-              xxsm: '0rem',
-              xsm: '0rem',
-              md: '1rem',
-            }}
-            flexDirection="column"
-            position="relative"
-            top="4rem"
-            right="8rem"
-          >
-            {/* <Input
-              type="text"
-              width="20rem"
-              height="2.5rem"
-              border="2px solid #DCDCDC"
-              borderRadius="0.6rem"
-              pl="1rem"
-              fontSize="1rem"
-              opacity="0.8"
-            /> */}
-          </Flex>
-          <Flex
-            width="100%"
-            marginTop="2rem"
-            position="relative"
-            onClick={() => changeWidth()}
-            maxWidth={977}
-          >
-            <Img
-              src="/images/map_background.png"
-              height="100%"
-              width="100%"
-              maxWidth={977}
-            />
-            <Img
-              src="/images/map_desc.png"
-              height={imageHeight}
-              width={imageWidth}
-              borderRadius="0.75rem"
-              position="absolute"
-              bottom="0"
-              right="0"
-            />
-          </Flex>
-        </>
-      )}
-    </Flex>
+    </form>
   );
 };
 

@@ -1,151 +1,77 @@
-import React, { useState } from 'react';
+import React from 'react';
 import Flex from 'components/styled/Containers/Flex';
-import Img from 'components/styled/Images/Img';
 import Text from 'components/styled/Texts/Text';
+import { ITask } from 'types/Task';
+import { useQuery } from '@tanstack/react-query';
+import { AxiosError } from 'axios';
+import { toast } from 'react-toastify';
+import { getAllTasks } from 'services/http/task';
+import { IPaginate } from 'types/Pagination';
+import { ResponseErrors, parseErrors } from 'utils/parseErrors';
+import { LoadingModal } from 'components/LoadingModal';
+import Div from 'components/styled/Containers/CenterDiv';
+import { format } from 'date-fns';
 
-const Bonds = () => {
-  const [file, setFile] = useState<File | null>(null);
-  const [imageHeight, setImageHeight] = useState('30%');
-  const [imageWidth, setImageWidth] = useState('40%');
+interface Props {
+  task: ITask;
+}
 
-  const changeWidth = () => {
-    if (imageWidth === '75%') {
-      setImageWidth('40%');
-      setImageHeight('30%');
-      return;
-    }
-    setImageWidth('75%');
-    setImageHeight('80%');
-  };
+const Bonds = ({ task }: Props) => {
+  const { data, isLoading } = useQuery<
+    IPaginate<ITask>,
+    AxiosError<ResponseErrors>,
+    IPaginate<ITask>
+  >(
+    ['getAllTasks'],
+    () =>
+      getAllTasks({
+        property: task.property.id,
+        limit: 999,
+      }),
+    {
+      onError: (error) => toast.error(parseErrors(error)),
+      refetchOnMount: 'always',
+    },
+  );
 
   return (
-    <Flex width="100%" height="100%" flexDirection="column" alignItems="center">
+    <>
+      {isLoading && <LoadingModal />}
       <Flex
-        height="225px"
-        width={{
-          xxsm: '10rem',
-          xsm: '18rem',
-          md: '27.5rem',
-        }}
-        bg="white"
-        borderRadius="0.75rem"
-        justifyContent="center"
+        width="100%"
+        height="100%"
+        flexDirection="column"
         alignItems="center"
-        className="shadow_lg"
-        cursor="pointer"
-        onClick={async () => {
-          const tempInput = document.createElement('input');
-          tempInput.type = 'file';
-          tempInput.onchange = () => {
-            if (!tempInput.files) {
-              return;
-            }
-
-            const newFile = tempInput.files[0];
-            setFile(newFile);
-          };
-          tempInput.click();
-        }}
       >
-        <Flex
-          width="90%"
-          height="80%"
-          flexDirection="column"
-          alignItems="center"
-          justifyContent="center"
-          bg="dark-primary-50"
-          borderRadius="0.625rem"
-          border="2px dotted #ced4db"
-          cursor="pointer"
-        >
-          <Img
-            src="/icons/file_upload_icon.svg"
-            height="65px"
-            width="65px"
-            cursor="pointer"
-          />
-          {file ? (
-            <Text
-              mt="1rem"
-              color="blue-positive"
-              fontWeight="bolder"
-              fontSize="1.2rem"
-            >
-              {file.name}
-            </Text>
-          ) : (
-            <>
-              <Text
-                mt="1rem"
-                color="blue-positive"
-                fontWeight="bolder"
-                fontSize="1.2rem"
-              >
-                Clique aqui
-              </Text>
-              <Text textAlign="center">
-                ou arraste o arquivo do <br /> documento
-              </Text>
-            </>
-          )}
-        </Flex>
-      </Flex>
-      {file && (
-        <>
-          <Flex
-            as="label"
-            mt={{
-              xxsm: '1rem',
-              xsm: '1rem',
-              md: '0rem',
-            }}
-            ml={{
-              xxsm: '0rem',
-              xsm: '0rem',
-              md: '1rem',
-            }}
-            flexDirection="column"
-            position="relative"
-            top="4rem"
-            right="8rem"
-          >
-            {/* <Input
-              type="text"
-              width="20rem"
-              height="2.5rem"
-              border="2px solid #DCDCDC"
-              borderRadius="0.6rem"
-              pl="1rem"
-              fontSize="1rem"
-              opacity="0.8"
-            /> */}
-          </Flex>
-          <Flex
-            width="100%"
-            marginTop="2rem"
-            position="relative"
-            onClick={() => changeWidth()}
-            maxWidth={977}
-          >
-            <Img
-              src="/images/map_background.png"
-              height="100%"
+        {data &&
+          data.results.map((result) => (
+            <Flex
+              backgroundColor="#ECEDF1"
               width="100%"
-              maxWidth={977}
-            />
-            <Img
-              src="/images/map_desc.png"
-              height={imageHeight}
-              width={imageWidth}
-              borderRadius="0.75rem"
-              position="absolute"
-              bottom="0"
-              right="0"
-            />
-          </Flex>
-        </>
-      )}
-    </Flex>
+              minHeight="5.625rem"
+              border="1px solid"
+              borderColor="dark-primary-300"
+              color="dark-primary-700"
+              flexDirection={{ xxs: 'column', md: 'row' }}
+            >
+              <Div width={{ xxs: '100%', md: '70%' }} padding="1rem">
+                <Text>{result?.process}</Text>
+              </Div>
+              <Div
+                width={{ xxs: '100%', md: '30%' }}
+                borderLeft={{ xxs: 'none', md: '1px solid' }}
+                borderTop={{ xxs: '1px solid', md: 'none' }}
+                borderColor="dark-primary-300"
+                padding="1rem"
+              >
+                <Text>
+                  {format(new Date(result.creation_date!), 'dd/MM/yyyy')}
+                </Text>
+              </Div>
+            </Flex>
+          ))}
+      </Flex>
+    </>
   );
 };
 
