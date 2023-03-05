@@ -68,6 +68,7 @@ const Requests = () => {
     totalPages: 1,
   });
   const maxRowNumber = 10;
+
   const [query, setQuery] = useState<IGetAllTasks>();
   const [showModal, setShowModal] = useState<boolean>(false);
   const [showViewProcessModal, setShowViewProcessModal] =
@@ -265,8 +266,10 @@ const Requests = () => {
               SolicitationEnum[status as keyof typeof SolicitationEnum],
             ),
           };
+
           dataForTable.push(temp);
         });
+
         setTasks(dataForTable);
         setPages({
           currentPage: pages.currentPage,
@@ -351,6 +354,7 @@ const Requests = () => {
               style={{ placeItems: 'center' }}
             >
               <Text
+                textAlign="center"
                 px="3.75rem"
                 fontWeight="600"
                 fontSize="1.5rem"
@@ -359,6 +363,7 @@ const Requests = () => {
                 {taskData?.code}
               </Text>
             </Flex>
+
             <Grid
               gridTemplateColumns={{
                 xxsm: '1fr',
@@ -368,28 +373,31 @@ const Requests = () => {
               width="90%"
             >
               <Text mb="0.875rem" fontWeight="400" color="dark-primary-800">
-                Tipo de Processo: <Text as="b">Licenciamento</Text>{' '}
+                Tipo de Processo: <Text as="b">Licenciamento</Text>
               </Text>
+
               <Text mb="0.875rem" fontWeight="400" color="dark-primary-800">
-                Interessado:{' '}
+                Interessado:
                 <Text as="b">
                   {taskData?.property?.local_representatives[0]?.name
                     ? taskData?.property?.local_representatives[0]?.name
                     : 'Nenhum interessado'}
-                </Text>{' '}
+                </Text>
               </Text>
+
               <Text mb="0.875rem" fontWeight="400" color="dark-primary-800">
-                Situação:{' '}
+                Situação:
                 <Text as="b">
                   {
                     SolicitationEnum[
                       taskData?.status as keyof typeof SolicitationEnum
                     ]
                   }
-                </Text>{' '}
+                </Text>
               </Text>
+
               <Text mb="0.875rem" fontWeight="400" color="dark-primary-800">
-                Empreendimento: <Text as="b">{taskData?.property?.name}</Text>{' '}
+                Empreendimento: <Text as="b">{taskData?.property?.name}</Text>
               </Text>
             </Grid>
 
@@ -399,8 +407,13 @@ const Requests = () => {
               width="100%"
               backgroundColor="dark-primary-600"
             />
-
-            <H3 mb="1.875rem" fontWeight="700" color="dark-primary-800">
+            <H3
+              textAlign="center"
+              mb="1.875rem"
+              fontSize="1.375rem"
+              fontWeight="700"
+              color="dark-primary-700"
+            >
               Movimentação do Processo
             </H3>
 
@@ -430,6 +443,7 @@ const Requests = () => {
               >
                 Status:
               </Flex>
+
               <Flex
                 alignItems="center"
                 justifyContent="center"
@@ -561,7 +575,6 @@ const Requests = () => {
                   Filtro
                 </Text>
               </Flex>
-
               {showModal ? (
                 <form
                   onSubmit={handleSubmit(handleFilter)}
@@ -599,6 +612,7 @@ const Requests = () => {
                     >
                       <img src={'/icons/x.png'} height="10px" alt="close" />
                     </Div>
+
                     <Flex
                       width="100%"
                       height="100%"
@@ -615,6 +629,7 @@ const Requests = () => {
                         >
                           Data da solicitação:
                         </Text>
+
                         <FormInput
                           type="date"
                           width="100%"
@@ -626,6 +641,7 @@ const Requests = () => {
                           border="1px solid #9CDBAD"
                         />
                       </Label>
+
                       <Label>
                         <Text
                           fontSize="0.9rem"
@@ -635,6 +651,7 @@ const Requests = () => {
                         >
                           Número do processo:
                         </Text>
+
                         <FormInput
                           type="text"
                           width="100%"
@@ -646,6 +663,7 @@ const Requests = () => {
                           border="1px solid #9CDBAD"
                         />
                       </Label>
+
                       <Label>
                         <Text
                           fontSize="0.9rem"
@@ -654,6 +672,7 @@ const Requests = () => {
                         >
                           Processo:
                         </Text>
+
                         <FormInput
                           type="text"
                           width="100%"
@@ -675,6 +694,7 @@ const Requests = () => {
                         >
                           Status:
                         </Text>
+
                         <FormReactSelect
                           control={control}
                           label=""
@@ -727,7 +747,6 @@ const Requests = () => {
                           }}
                         ></FormReactSelect>
                       </Label>
-
                       <Flex py="1rem" justifyContent="flex-end">
                         <Button
                           type="submit"
@@ -744,6 +763,7 @@ const Requests = () => {
             </Flex>
           </Flex>
         </Flex>
+
         <Flex
           width="90%"
           my="1rem"
