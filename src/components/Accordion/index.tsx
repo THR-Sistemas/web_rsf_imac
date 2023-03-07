@@ -74,9 +74,9 @@ const Accordion = () => {
   const tableHeaders = ['Teste', 'Teste2', 'Qtd. dias', 'Detalhes'];
   const tableBody: ITableObject[][] = [
     [
-      { date: '11/11/1111', text: 'Linha 1' },
-      { date: '11/11/1111', text: 'Linha 2' },
-      { date: '11/11/1111', text: 'Linha 3' },
+      { date: '11/10/1111', text: 'Linha 1' },
+      { date: '11/12/1111', text: 'Linha 2' },
+      { date: '11/12/1111', text: 'Linha 3' },
     ],
     [
       { date: '11/11/1111', text: 'Linha -1' },
@@ -87,7 +87,9 @@ const Accordion = () => {
     [{ icon: actions }, { icon: actions }, { icon: actions }],
   ];
   const areColumnsEquallySized = true;
-  const columnsSizesInPercentage = [45, 45, 5, 5];
+  const areHeadersEquallySized = true;
+  const columnsSizesInPercentage = [60, 35, 15, 15];
+  const headersSizesInPercentage = [45, 45, 5, 5];
 
   return (
     <>
@@ -252,6 +254,8 @@ const Accordion = () => {
               tableHeaders={tableHeaders}
               areColumnsEquallySized={areColumnsEquallySized}
               columnsSizesInPercentage={columnsSizesInPercentage}
+              areHeadersEquallySized={areHeadersEquallySized}
+              headersSizesInPercentage={headersSizesInPercentage}
             ></TableWithDetails>
           </Div>
 
@@ -279,7 +283,11 @@ const Accordion = () => {
               }}
               borderRadius="100px"
             >
-              Aguardando processo
+              {
+                SolicitationEnum[
+                  taskData?.status as keyof typeof SolicitationEnum
+                ]
+              }
             </Flex>
           </Flex>
           <Text mb="2.5rem" width="80%" textAlign="center">

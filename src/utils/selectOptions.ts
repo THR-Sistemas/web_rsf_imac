@@ -55,10 +55,10 @@ export const TasksOrderingOptions: ISelectOption<TaskOrderingType>[] = [
   { value: '-dispatch', label: 'Despacho - Decrescente' },
   { value: 'creation_date', label: 'Data - Crescente' },
   { value: '-creation_date', label: 'Data - Decrescente' },
-  { value: 'timeProcess', label: 'Tempo Processo - Crescente' },
-  { value: '-timeProcess', label: 'Tempo Processo - Decrescente' },
-  { value: 'totalTime', label: 'Tempo Total - Crescente' },
-  { value: '-totalTime', label: 'Tempo Total - Decrescente' },
+  { value: 'time_process', label: 'Tempo Processo - Crescente' },
+  { value: '-time_process', label: 'Tempo Processo - Decrescente' },
+  { value: 'time_total', label: 'Tempo Total - Crescente' },
+  { value: '-time_total', label: 'Tempo Total - Decrescente' },
 ];
 
 export const SolicitationOrderingOptions: ISelectOption<TaskOrderingType>[] = [
