@@ -209,7 +209,10 @@ function Routing() {
             element={<Accordion />}
           />
 
-          <Route path={ROUTES.processMovement} element={<ProcessMovement />} />
+          <Route
+            path={ROUTES.processMovementQRCode(':id')}
+            element={<ProcessMovement />}
+          />
           <Route path={ROUTES.protocol} element={<Protocol />} />
           <Route path={ROUTES.protocolPdf} element={<ProtocolPdf />} />
         </Route>
