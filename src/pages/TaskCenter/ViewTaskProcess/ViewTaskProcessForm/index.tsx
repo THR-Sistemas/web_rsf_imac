@@ -180,7 +180,7 @@ const ViewTaskProcessForm = ({ propertyId, task }: Props) => {
     onSuccess: async (res) => {
       await Promise.all(
         res.owners.map(async (owner) => {
-          await getOwnerByIdMutation(owner, {
+          await getOwnerByIdMutation(owner.id!, {
             onSuccess: (ownerRes) => {
               setOwnerData(ownerRes, 'ownerData');
               return;
@@ -196,11 +196,14 @@ const ViewTaskProcessForm = ({ propertyId, task }: Props) => {
         },
       });
 
-      await getLegalRepresentativeByIdMutation(res.local_representatives[0], {
-        onSuccess: (legalRepresentativeRes) => {
-          setLegalRepresentativeData(legalRepresentativeRes);
+      await getLegalRepresentativeByIdMutation(
+        res.local_representatives[0].id!,
+        {
+          onSuccess: (legalRepresentativeRes) => {
+            setLegalRepresentativeData(legalRepresentativeRes);
+          },
         },
-      });
+      );
     },
     onError: (error) => toast.error(parseErrors(error)),
     refetchOnMount: 'always',
@@ -209,7 +212,7 @@ const ViewTaskProcessForm = ({ propertyId, task }: Props) => {
   const onSubmit = async () => {};
   useEffect(() => {
     methods.setValue('propertyData', data);
-  }, [data]);
+  }, [data, methods]);
 
   return (
     <>
@@ -241,6 +244,7 @@ const ViewTaskProcessForm = ({ propertyId, task }: Props) => {
                   <currentPage.Component
                     methods={methods}
                     solicitation={task?.solicitation}
+                    task={task}
                     isDisabled={true}
                   ></currentPage.Component>
                 )}

@@ -1,13 +1,9 @@
-/* eslint-disable @typescript-eslint/no-unused-vars */
 import React, { useEffect, useState } from 'react';
 import Flex from 'components/styled/Containers/Flex';
-import SelectField, { FormSelectOption } from 'components/Selects/SelectField';
 import Div from 'components/styled/Containers/Div';
 import Grid from 'components/styled/Containers/Grid';
 import Img from 'components/styled/Images/Img';
-import Load from 'components/styled/Utils/Load';
 import Text from 'components/styled/Texts/Text';
-import { LoadingModal } from 'components/LoadingModal';
 import FormInput from 'components/Inputs/FormInput';
 import { useForm } from 'react-hook-form';
 import { ISolicitation } from 'types/Solicitation';
@@ -203,7 +199,7 @@ const Activity = ({ isDisabled, solicitation }: Props) => {
                 px="1rem"
                 className="scroll_table"
               >
-                {requiredFiles.map((requiredFile, index) => (
+                {requiredFiles.map((requiredFile) => (
                   <Grid
                     key={requiredFile.id}
                     gridTemplateColumns="repeat(3, 1fr)"

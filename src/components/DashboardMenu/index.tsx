@@ -15,17 +15,17 @@ const DashboardMenu = ({ userPermissions }: Props) => {
   const menus = [
     {
       label: 'Central de Tarefas',
-      icon: '/icons/property_icon.svg',
+      icon: '/icons/task_center_icons.svg',
       navigateTo: ROUTES.taskCenter,
     },
     {
       label: 'Consultar Processo',
-      icon: '/icons/property_icon.svg',
+      icon: '/icons/consult_process_icon.svg',
       navigateTo: ROUTES.processes,
     },
     {
       label: 'Caixa de Entrada',
-      icon: '/icons/property_icon.svg',
+      icon: '/icons/notifications_icon.svg',
       navigateTo: ROUTES.notifications,
     },
     {
@@ -35,7 +35,7 @@ const DashboardMenu = ({ userPermissions }: Props) => {
     },
     {
       label: 'Cadastros',
-      icon: '/icons/property_icon.svg',
+      icon: '/icons/registrations_icon.svg',
       navigateTo: ROUTES.registrationsScreen,
     },
   ];

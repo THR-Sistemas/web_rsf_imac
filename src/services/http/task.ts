@@ -15,9 +15,14 @@ export interface IGetAllTasks {
   day?: string;
   code?: string;
   process?: string;
+  property?: string;
   status?: SolicitationStatusOrderingType;
   organization_unit?: string;
   dispatch?: string;
+
+  time_process?: string;
+  time_total?: string;
+
   ordering?: TaskOrderingType;
 }
 
