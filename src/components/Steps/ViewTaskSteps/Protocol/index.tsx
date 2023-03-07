@@ -1,150 +1,169 @@
-import React, { useState } from 'react';
+import React, { BaseSyntheticEvent, useMemo } from 'react';
 import Flex from 'components/styled/Containers/Flex';
-import Img from 'components/styled/Images/Img';
+import { StepperWithArrowAtHeader } from 'components/Steppers/StepperWithArrowAtHeader';
+import { ISteps } from 'types/Stepper';
+import { LicenseStep } from 'components/Steps/ProtocolSteps/License';
+import { ITask } from 'types/Task';
+import { PublicationModelStep } from 'components/Steps/ProtocolSteps/PublicationModel';
+import { TermsStep } from 'components/Steps/ProtocolSteps/Terms';
+import { ConditionalAndRecommendationStep } from 'components/Steps/ProtocolSteps/ConditionalAndRecommendation';
+import { EndingTermsStep } from 'components/Steps/ProtocolSteps/EndingTerms';
+import { FieldErrors, FormProvider, useForm } from 'react-hook-form';
+import FormInput from 'components/Inputs/FormInput';
 import Text from 'components/styled/Texts/Text';
+import * as yup from 'yup';
+import { yupResolver } from '@hookform/resolvers/yup';
+import {
+  ConditionalAndRecommendationRules,
+  EndingTermsRules,
+  LicenseRules,
+  PublicationModelRules,
+  TermsRules,
+} from 'components/Steps/ProtocolSteps/ValidationRules';
+import { toast } from 'react-toastify';
+import DefaultButton from 'components/Buttons/DefaultButton';
+import Div from 'components/styled/Containers/Div';
 
-const Protocol = () => {
-  const [file, setFile] = useState<File | null>(null);
-  const [imageHeight, setImageHeight] = useState('30%');
-  const [imageWidth, setImageWidth] = useState('40%');
+interface Props {
+  task: ITask;
+}
 
-  const changeWidth = () => {
-    if (imageWidth === '75%') {
-      setImageWidth('40%');
-      setImageHeight('30%');
-      return;
-    }
-    setImageWidth('75%');
-    setImageHeight('80%');
+interface IForm {
+  generateFact: string;
+  dueDate: string;
+  activityAddress: string;
+}
+
+const Protocol = ({ task }: Props) => {
+  const steps: ISteps[] = [
+    { content: <LicenseStep task={task} />, header: 'Licença' },
+    {
+      content: <PublicationModelStep task={task} />,
+      header: 'Modelo de publicação',
+    },
+    { content: <TermsStep task={task} />, header: 'Termo de compromisso' },
+    {
+      content: <ConditionalAndRecommendationStep task={task} />,
+      header: 'Recomendações e Condicionantes',
+    },
+    {
+      content: <EndingTermsStep task={task} />,
+      header: 'Termo de encerramento',
+    },
+  ];
+
+  const rules = yup.object().shape({
+    generateFact: yup.string().required('Campo obrigatório'),
+    dueDate: yup.string().required('Campo obrigatório'),
+    activityAddress: yup.string().required('Campo obrigatório'),
+    license: LicenseRules,
+    publicationModel: PublicationModelRules,
+    terms: TermsRules,
+    conditionalAndRecommendation: ConditionalAndRecommendationRules,
+    endingTerms: EndingTermsRules,
+  });
+
+  const methods = useForm<IForm>({
+    resolver: yupResolver(rules),
+  });
+
+  const {
+    register,
+    handleSubmit,
+    formState: { errors },
+  } = methods;
+
+  const onSubmit = (formData: IForm, e?: BaseSyntheticEvent) => {
+    e?.preventDefault();
+    console.log('a');
+
+    console.log(formData);
+    toast.success('submittado');
   };
+
+  const onError = (erro?: FieldErrors<IForm>, e?: BaseSyntheticEvent) => {
+    e?.preventDefault();
+    console.log('a', methods.getValues());
+
+    console.log(erro);
+    toast.error('Preencha todos os campos');
+  };
+
+  const defaultValues = useMemo(() => {
+    return {
+      license: {
+        text: 'TESTEEEEEEEEEE',
+      },
+    };
+  }, []);
+
+  // setInterval(() => {
+  //   console.log(getValues());
+  // }, 2000);
 
   return (
     <Flex width="100%" height="100%" flexDirection="column" alignItems="center">
-      <Flex
-        height="225px"
-        width={{
-          xxsm: '10rem',
-          xsm: '18rem',
-          md: '27.5rem',
-        }}
-        bg="white"
-        borderRadius="0.75rem"
-        justifyContent="center"
-        alignItems="center"
-        className="shadow_lg"
-        cursor="pointer"
-        onClick={async () => {
-          const tempInput = document.createElement('input');
-          tempInput.type = 'file';
-          tempInput.onchange = () => {
-            if (!tempInput.files) {
-              return;
-            }
-
-            const newFile = tempInput.files[0];
-            setFile(newFile);
-          };
-          tempInput.click();
-        }}
-      >
-        <Flex
-          width="90%"
-          height="80%"
-          flexDirection="column"
-          alignItems="center"
-          justifyContent="center"
-          bg="dark-primary-50"
-          borderRadius="0.625rem"
-          border="2px dotted #ced4db"
-          cursor="pointer"
+      <FormProvider {...methods}>
+        <form
+          action="post"
+          style={{ width: '100%', display: 'flex', flexDirection: 'column' }}
+          onSubmit={methods.handleSubmit(onSubmit, onError)}
         >
-          <Img
-            src="/icons/file_upload_icon.svg"
-            height="65px"
-            width="65px"
-            cursor="pointer"
-          />
-          {file ? (
-            <Text
-              mt="1rem"
-              color="blue-positive"
-              fontWeight="bolder"
-              fontSize="1.2rem"
-            >
-              {file.name}
-            </Text>
-          ) : (
-            <>
+          <Flex mb="0.625rem" flexDirection="column" style={{ rowGap: '1rem' }}>
+            <Div>
+              <FormInput
+                label="Fato Gerador"
+                register={register}
+                validationName="generateFact"
+                errors={errors?.generateFact}
+              />
+            </Div>
+            <Flex alignItems="center">
+              <Div width="30%">
+                <FormInput
+                  label="Validade"
+                  register={register}
+                  validationName="dueDate"
+                  type="number"
+                  errors={errors?.dueDate}
+                />
+              </Div>
               <Text
-                mt="1rem"
-                color="blue-positive"
-                fontWeight="bolder"
-                fontSize="1.2rem"
+                color="dark-primary-400"
+                fontWeight="600"
+                pl="0.375rem"
+                pr="1.25rem"
               >
-                Clique aqui
+                anos
               </Text>
-              <Text textAlign="center">
-                ou arraste o arquivo do <br /> documento
-              </Text>
-            </>
-          )}
-        </Flex>
-      </Flex>
-      {file && (
-        <>
-          <Flex
-            as="label"
-            mt={{
-              xxsm: '1rem',
-              xsm: '1rem',
-              md: '0rem',
-            }}
-            ml={{
-              xxsm: '0rem',
-              xsm: '0rem',
-              md: '1rem',
-            }}
-            flexDirection="column"
-            position="relative"
-            top="4rem"
-            right="8rem"
-          >
-            {/* <Input
-              type="text"
-              width="20rem"
-              height="2.5rem"
-              border="2px solid #DCDCDC"
-              borderRadius="0.6rem"
-              pl="1rem"
-              fontSize="1rem"
-              opacity="0.8"
-            /> */}
+              <Div width="70%">
+                <FormInput
+                  label="Endereço da Atividade"
+                  register={register}
+                  validationName="activityAddress"
+                  errors={errors?.activityAddress}
+                />
+              </Div>
+            </Flex>
           </Flex>
-          <Flex
-            width="100%"
-            marginTop="2rem"
-            position="relative"
-            onClick={() => changeWidth()}
-            maxWidth={977}
+
+          <StepperWithArrowAtHeader
+            steps={steps}
+            defaultValue={defaultValues}
+          />
+
+          <DefaultButton
+            width="280px"
+            height="2rem"
+            backgroundColor="blue-positive"
+            mb="1rem"
+            type="submit"
+            onClick={handleSubmit(onSubmit, onError)}
           >
-            <Img
-              src="/images/map_background.png"
-              height="100%"
-              width="100%"
-              maxWidth={977}
-            />
-            <Img
-              src="/images/map_desc.png"
-              height={imageHeight}
-              width={imageWidth}
-              borderRadius="0.75rem"
-              position="absolute"
-              bottom="0"
-              right="0"
-            />
-          </Flex>
-        </>
-      )}
+            Gerar Minuta
+          </DefaultButton>
+        </form>
+      </FormProvider>
     </Flex>
   );
 };

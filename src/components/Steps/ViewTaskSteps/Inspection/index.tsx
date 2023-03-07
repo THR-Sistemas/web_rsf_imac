@@ -75,7 +75,7 @@ const Inspection = ({ task }: Props) => {
               file: fileBase64 as string,
               name: file.file.name,
               inspection: res.id!,
-              type: file.file.type,
+              application_type: file.file.type,
             };
             await createInspectionDocumentMutationAsync(formattedFileForApi);
             return fileBase64;

@@ -53,6 +53,7 @@ const Bonds = ({ task }: Props) => {
               borderColor="dark-primary-300"
               color="dark-primary-700"
               flexDirection={{ xxs: 'column', md: 'row' }}
+              key={Math.random()}
             >
               <Div width={{ xxs: '100%', md: '70%' }} padding="1rem">
                 <Text>{result?.process}</Text>

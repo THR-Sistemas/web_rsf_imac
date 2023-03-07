@@ -59,6 +59,7 @@ const Feedback = ({ task }: Props) => {
       file: fileToBase64 as string,
       text,
       task: task.id,
+      application_type: file!.type!,
     };
 
     postFeedbackMutation(formattedDataForAPI);

@@ -5,6 +5,7 @@ import { IOpinion } from 'types/Opinion';
 export interface IPostOpinion {
   text: string;
   file?: string;
+  application_type: string;
   task: string;
 }
 

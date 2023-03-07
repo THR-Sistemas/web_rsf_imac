@@ -13,7 +13,7 @@ export interface IInspectionDocument {
   creation_date?: string;
   modified_date?: string;
   file: string;
-  type: string;
+  application_type: string;
   inspection: string;
 }
 
