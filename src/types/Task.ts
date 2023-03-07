@@ -2,6 +2,16 @@ import { IOrganizationUnit } from './OrganizationUnit';
 import { IPropertiesProcess } from './Properties';
 import { ISolicitation } from './Solicitation';
 
+export interface IMovements {
+  id: string;
+  creation_date: string;
+  modified_date: string;
+  days: number;
+  organization_unit_in: string;
+  organization_unit_to: string;
+  task: string;
+}
+
 export interface ITask {
   id: string;
   creation_date?: string;
@@ -13,6 +23,8 @@ export interface ITask {
   property: IPropertiesProcess;
   organization_unit: IOrganizationUnit;
   solicitation: ISolicitation;
+
+  movements: IMovements[];
 }
 
 export type TaskOrderingType =
