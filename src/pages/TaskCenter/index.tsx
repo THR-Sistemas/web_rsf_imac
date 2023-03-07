@@ -127,6 +127,7 @@ const TaskCenter = () => {
           onClick={() => navigate(ROUTES.viewTaskProcess(id))}
           cursor="pointer"
           borderRadius="2rem"
+          p="0.15rem"
         >
           <img
             id="downloadIcon"
@@ -135,15 +136,23 @@ const TaskCenter = () => {
             alt="download"
           />
           <Text
-            fontSize="0.9rem"
+            fontSize={{
+              xxsm: '1rem',
+              xsm: '1rem',
+              sm: '0.8rem',
+              md: '0.7rem',
+              lg: '0.6rem',
+              xl: '0.8rem',
+            }}
             fontWeight="600"
             display={{
-              xxsm: 'none',
-              xsm: 'none',
+              xxsm: 'block',
+              xsm: 'block',
+              sm: 'none',
               md: 'none',
               lg: 'block',
             }}
-            ml="0.75rem"
+            ml="0.5rem"
           >
             Visualizar
           </Text>
@@ -158,6 +167,7 @@ const TaskCenter = () => {
           onClick={() => navigate(ROUTES.dispatch(id))}
           cursor="pointer"
           borderRadius="2rem"
+          p="0.15rem"
         >
           <img
             id="downloadIcon"
@@ -166,11 +176,19 @@ const TaskCenter = () => {
             alt="download"
           />
           <Text
-            fontSize="0.9rem"
+            fontSize={{
+              xxsm: '1rem',
+              xsm: '1rem',
+              sm: '0.8rem',
+              md: '0.7rem',
+              lg: '0.6rem',
+              xl: '0.8rem',
+            }}
             fontWeight="600"
             display={{
-              xxsm: 'none',
-              xsm: 'none',
+              xxsm: 'block',
+              xsm: 'block',
+              sm: 'none',
               md: 'none',
               lg: 'block',
             }}
@@ -208,6 +226,8 @@ const TaskCenter = () => {
             dispatch,
             creation_date,
             organization_unit,
+            time_total,
+            time_process,
           }) => {
             const temp = {
               id: String(id),
@@ -217,8 +237,8 @@ const TaskCenter = () => {
               organizationUnit: organization_unit.name,
               dispatch,
               dateSolic: format(new Date(creation_date!), 'dd/MM/yyyy'),
-              timeProcess: '18 dias',
-              totalTime: '68 dias',
+              timeProcess: time_process,
+              totalTime: time_total,
               actions: actions(String(id)),
             };
             dataForTable.push(temp);
@@ -253,6 +273,8 @@ const TaskCenter = () => {
       year: data?.dateSolic?.split('-')[0],
       month: data?.dateSolic?.split('-')[1],
       day: data?.dateSolic?.split('-')[2],
+      time_process: data?.timeProcess,
+      time_total: data?.totalTime,
       ordering: data?.ordering?.value,
     });
 
