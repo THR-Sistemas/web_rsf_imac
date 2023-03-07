@@ -18,6 +18,10 @@ export interface IGetAllTasks {
   status?: SolicitationStatusOrderingType;
   organization_unit?: string;
   dispatch?: string;
+
+  time_process?: string;
+  time_total?: string;
+
   ordering?: TaskOrderingType;
 }
 
