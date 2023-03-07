@@ -1,151 +1,294 @@
 import React, { useState } from 'react';
 import Flex from 'components/styled/Containers/Flex';
-import Img from 'components/styled/Images/Img';
+import Div from 'components/styled/Containers/Div';
+import { useForm, Controller } from 'react-hook-form';
+import ReactQuill from 'react-quill';
+import { modules, formats } from 'utils/editor';
+import {
+  IInspectionDocument,
+  IPostInspection,
+  postInspection,
+  postInspectionDocument,
+} from 'services/http/inspection';
+import { IInspection } from 'types/Inspection';
+import { useMutation } from '@tanstack/react-query';
+import { AxiosError } from 'axios';
+import { LoadingModal } from 'components/LoadingModal';
+import { toast } from 'react-toastify';
+import Swal from 'sweetalert2';
+import withReactContent from 'sweetalert2-react-content';
+import { ResponseErrors, parseErrors } from 'utils/parseErrors';
+import { ITask } from 'types/Task';
 import Text from 'components/styled/Texts/Text';
+import Grid from 'components/styled/Containers/Grid';
+import Img from 'components/styled/Images/Img';
+import DefaultButton from 'components/Buttons/DefaultButton';
+import { toBase64 } from 'utils/file';
 
-const Inspection = () => {
-  const [file, setFile] = useState<File | null>(null);
-  const [imageHeight, setImageHeight] = useState('30%');
-  const [imageWidth, setImageWidth] = useState('40%');
+interface IFile {
+  file: File | null;
+  name: string;
+  wasUploaded: boolean;
+}
 
-  const changeWidth = () => {
-    if (imageWidth === '75%') {
-      setImageWidth('40%');
-      setImageHeight('30%');
-      return;
-    }
-    setImageWidth('75%');
-    setImageHeight('80%');
+interface IForm {
+  text: string;
+}
+
+interface Props {
+  task: ITask;
+}
+
+const Inspection = ({ task }: Props) => {
+  const { control, handleSubmit } = useForm<IForm>();
+  const [files, setFiles] = useState<IFile[]>([
+    { wasUploaded: false, name: '', file: null },
+  ]);
+
+  const MySwal = withReactContent(Swal);
+
+  const {
+    mutateAsync: createInspectionDocumentMutationAsync,
+    isLoading: createInspectionDocumentLoading,
+  } = useMutation<
+    IInspectionDocument,
+    AxiosError<ResponseErrors>,
+    IInspectionDocument
+  >((document) => postInspectionDocument(document), {
+    onError: (error) => {
+      toast.error(parseErrors(error));
+    },
+  });
+
+  const {
+    mutateAsync: postInspectionMutation,
+    isLoading: isPostInspectionLoading,
+  } = useMutation<IInspection, AxiosError<ResponseErrors>, IPostInspection>(
+    (body) => postInspection(body),
+    {
+      onSuccess: async (res) => {
+        await Promise.all(
+          files?.map(async (file: any) => {
+            if (!file.file) return;
+            const fileBase64 = await toBase64(file.file);
+            const formattedFileForApi: IInspectionDocument = {
+              file: fileBase64 as string,
+              name: file.file.name,
+              inspection: res.id!,
+              application_type: file.file.type,
+            };
+            await createInspectionDocumentMutationAsync(formattedFileForApi);
+            return fileBase64;
+          }),
+        );
+      },
+      onError: (error) => {
+        toast.error(parseErrors(error));
+      },
+      onSettled: (res, err) => {
+        if (err) {
+          return toast.error(parseErrors(err));
+        }
+        MySwal.fire({
+          title: <p>Parecer gerado com sucesso!</p>,
+          icon: 'success',
+          showConfirmButton: true,
+        });
+      },
+    },
+  );
+
+  const onSubmit = async ({ text }: IForm) => {
+    const formattedDataForAPI: IPostInspection = {
+      text,
+      task: task.id,
+    };
+
+    postInspectionMutation(formattedDataForAPI);
   };
 
   return (
-    <Flex width="100%" height="100%" flexDirection="column" alignItems="center">
-      <Flex
-        height="225px"
-        width={{
-          xxsm: '10rem',
-          xsm: '18rem',
-          md: '27.5rem',
-        }}
-        bg="white"
-        borderRadius="0.75rem"
-        justifyContent="center"
-        alignItems="center"
-        className="shadow_lg"
-        cursor="pointer"
-        onClick={async () => {
-          const tempInput = document.createElement('input');
-          tempInput.type = 'file';
-          tempInput.onchange = () => {
-            if (!tempInput.files) {
-              return;
-            }
-
-            const newFile = tempInput.files[0];
-            setFile(newFile);
-          };
-          tempInput.click();
-        }}
+    <>
+      {(isPostInspectionLoading || createInspectionDocumentLoading) && (
+        <LoadingModal />
+      )}
+      <form
+        action="post"
+        onSubmit={handleSubmit(onSubmit)}
+        style={{ height: '100%', width: '100%' }}
       >
         <Flex
-          width="90%"
-          height="80%"
+          width="100%"
+          height="100%"
           flexDirection="column"
           alignItems="center"
-          justifyContent="center"
-          bg="dark-primary-50"
-          borderRadius="0.625rem"
-          border="2px dotted #ced4db"
-          cursor="pointer"
         >
-          <Img
-            src="/icons/file_upload_icon.svg"
-            height="65px"
-            width="65px"
-            cursor="pointer"
-          />
-          {file ? (
-            <Text
-              mt="1rem"
-              color="blue-positive"
-              fontWeight="bolder"
-              fontSize="1.2rem"
-            >
-              {file.name}
-            </Text>
-          ) : (
-            <>
-              <Text
-                mt="1rem"
-                color="blue-positive"
-                fontWeight="bolder"
-                fontSize="1.2rem"
-              >
-                Clique aqui
-              </Text>
-              <Text textAlign="center">
-                ou arraste o arquivo do <br /> documento
-              </Text>
-            </>
-          )}
+          <Div width="100%" mb="1.5rem">
+            <Controller
+              name="text"
+              control={control}
+              render={({ field: { onChange, value } }) => (
+                <ReactQuill
+                  theme="snow"
+                  value={value}
+                  onChange={onChange}
+                  modules={modules}
+                  formats={formats}
+                  placeholder=""
+                />
+              )}
+            />
+          </Div>
+
+          <Flex flexDirection="column" width="100%" maxWidth="58rem">
+            {files?.length > 0 &&
+              files?.map((file, index) => {
+                if (file.wasUploaded) {
+                  return (
+                    <Flex
+                      key={index + file.name}
+                      width="100%"
+                      mt="1rem"
+                      flexDirection={{ xxs: 'column', md: 'row' }}
+                    >
+                      <Flex
+                        width={{
+                          md: '90%',
+                        }}
+                        minHeight={{
+                          xxsm: '3.8rem',
+                          xsm: '3.8rem',
+                          md: '3.5rem',
+                        }}
+                        alignItems="center"
+                        bg="green-primary-200"
+                        opacity="1"
+                        borderRadius="0.75rem"
+                      >
+                        <Img
+                          src="/icons/green_circle_check_icon.svg"
+                          height="50px"
+                          width="50px"
+                          ml="1rem"
+                          mr="1rem"
+                        />
+                        <Text fontSize="1.1rem" fontWeight="700">
+                          Documento: {file.file!.name}
+                        </Text>
+                      </Flex>
+                      <Img
+                        src="/icons/eye_icon.svg"
+                        ml="1rem"
+                        cursor="pointer"
+                        onClick={() => {
+                          window.open(
+                            URL.createObjectURL(file.file!),
+                            '_blank',
+                          );
+                        }}
+                      />
+                      <Img
+                        src="/icons/trash_icon.svg"
+                        ml="1rem"
+                        cursor="pointer"
+                        onClick={() => {
+                          const tempFiles = structuredClone(files);
+                          tempFiles.splice(index, 1);
+
+                          return setFiles(tempFiles);
+                        }}
+                      />
+                    </Flex>
+                  );
+                }
+
+                return (
+                  <Flex key={index + file.name} width="100%" mt="1rem">
+                    <Flex
+                      alignItems="center"
+                      width={{
+                        md: '90%',
+                      }}
+                      minHeight={{
+                        xxsm: '3.8rem',
+                        xsm: '3.8rem',
+                        md: '3.5rem',
+                      }}
+                      bg="dark-primary-50"
+                      opacity="1"
+                      borderRadius="0.75rem"
+                    >
+                      <Grid width="100%" gridTemplateColumns={'1fr'}>
+                        <Flex
+                          flexDirection={{ xxs: 'column', md: 'row' }}
+                          alignItems="center"
+                          pl="1.5rem"
+                        >
+                          <Img
+                            src="/icons/file_rounded_blue_icon.svg"
+                            mr="1rem"
+                          />
+                          <Text
+                            fontSize="1.1rem"
+                            fontWeight="700"
+                            color="blue-positive"
+                            mr="0.2rem"
+                            style={{
+                              cursor: 'pointer',
+                            }}
+                            onClick={async () => {
+                              const tempInput = document.createElement('input');
+                              tempInput.type = 'file';
+                              tempInput.onchange = () => {
+                                if (!tempInput.files) {
+                                  return;
+                                }
+
+                                const newFile = tempInput.files[0];
+                                const changedFiles = [...files];
+
+                                changedFiles.splice(index, 1, {
+                                  name: files[index].name!,
+                                  file: newFile,
+                                  wasUploaded: true,
+                                });
+
+                                changedFiles.push({
+                                  file: null,
+                                  name: '',
+                                  wasUploaded: false,
+                                });
+
+                                setFiles(changedFiles);
+                              };
+                              tempInput.click();
+                            }}
+                          >
+                            Clique aqui
+                          </Text>
+                          <Text fontSize="1.1rem" fontWeight="700">
+                            para inserir o documento
+                          </Text>
+                        </Flex>
+                      </Grid>
+                    </Flex>
+                  </Flex>
+                );
+              })}
+          </Flex>
+
+          <DefaultButton
+            width="280px"
+            height="2rem"
+            backgroundColor="blue-positive"
+            mb="1rem"
+            mt="2rem"
+          >
+            Gerar Vistoria
+          </DefaultButton>
         </Flex>
-      </Flex>
-      {file && (
-        <>
-          <Flex
-            as="label"
-            mt={{
-              xxsm: '1rem',
-              xsm: '1rem',
-              md: '0rem',
-            }}
-            ml={{
-              xxsm: '0rem',
-              xsm: '0rem',
-              md: '1rem',
-            }}
-            flexDirection="column"
-            position="relative"
-            top="4rem"
-            right="8rem"
-          >
-            {/* <Input
-              type="text"
-              width="20rem"
-              height="2.5rem"
-              border="2px solid #DCDCDC"
-              borderRadius="0.6rem"
-              pl="1rem"
-              fontSize="1rem"
-              opacity="0.8"
-            /> */}
-          </Flex>
-          <Flex
-            width="100%"
-            marginTop="2rem"
-            position="relative"
-            onClick={() => changeWidth()}
-            maxWidth={977}
-          >
-            <Img
-              src="/images/map_background.png"
-              height="100%"
-              width="100%"
-              maxWidth={977}
-            />
-            <Img
-              src="/images/map_desc.png"
-              height={imageHeight}
-              width={imageWidth}
-              borderRadius="0.75rem"
-              position="absolute"
-              bottom="0"
-              right="0"
-            />
-          </Flex>
-        </>
-      )}
-    </Flex>
+      </form>
+    </>
   );
 };
 

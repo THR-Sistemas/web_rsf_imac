@@ -51,6 +51,9 @@ export const ENDPOINTS = {
   requirementById: (id: string) => `support/requirement/${id}/`,
   task: 'task_center/task/',
   taskById: (id: string) => `task_center/task/${id}/`,
+  taskOpinion: 'task_center/opinion/',
+  taskInspection: 'task_center/inspection/',
+  taskInspectionDocument: 'task_center/inspection_document/',
 
   solicitation: 'framework-solicitation/solicitation/',
   solicitationById: (id: string) =>

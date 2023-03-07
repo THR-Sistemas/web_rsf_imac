@@ -178,7 +178,7 @@ const ViewPropertyForm = () => {
     onSuccess: async (res) => {
       await Promise.all(
         res.owners.map(async (owner) => {
-          await getOwnerByIdMutation(owner, {
+          await getOwnerByIdMutation(owner.id!, {
             onSuccess: (ownerRes) => {
               setOwnerData(ownerRes, 'ownerData');
               return;
@@ -194,11 +194,14 @@ const ViewPropertyForm = () => {
         },
       });
 
-      await getLegalRepresentativeByIdMutation(res.local_representatives[0], {
-        onSuccess: (legalRepresentativeRes) => {
-          setLegalRepresentativeData(legalRepresentativeRes);
+      await getLegalRepresentativeByIdMutation(
+        res.local_representatives[0].id!,
+        {
+          onSuccess: (legalRepresentativeRes) => {
+            setLegalRepresentativeData(legalRepresentativeRes);
+          },
         },
-      });
+      );
     },
     onError: (error) => toast.error(parseErrors(error)),
     refetchOnMount: 'always',
@@ -207,7 +210,7 @@ const ViewPropertyForm = () => {
   const onSubmit = async () => {};
   useEffect(() => {
     methods.setValue('propertyData', data);
-  }, [data]);
+  }, [data, methods]);
 
   return (
     <>
