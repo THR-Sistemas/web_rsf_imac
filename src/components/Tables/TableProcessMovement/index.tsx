@@ -32,7 +32,12 @@ const TableProcessMovement = ({
 
   return (
     <>
-      <Grid gridTemplateRows="1fr" gridTemplateColumns="1fr">
+      <Grid
+        gridTemplateRows="1fr"
+        gridTemplateColumns="1fr"
+        overflow="auto"
+        className="scroll_table"
+      >
         <Grid
           gridTemplateRows="1fr"
           gridTemplateColumns={`repeat(${tableHeaders.length}, 1fr)`}
@@ -41,19 +46,27 @@ const TableProcessMovement = ({
           {tableHeaders.map((header, i) => {
             return (
               <Flex
+                width="100%"
                 minHeight="3.5rem"
-                // backgroundColor="dark-primary-600"
                 backgroundColor={i % 2 ? '#D4D8DE' : 'dark-primary-600'}
                 alignItems="center"
                 justifyContent="center"
                 borderTopLeftRadius={i % 2 ? '0rem' : '1rem'}
                 borderTopRightRadius={i % 2 ? '1rem' : '0rem'}
                 key={header + i}
+                px="2rem"
               >
                 <Text
-                  color={i % 2 ? 'dark-primary-800' : 'white'}
-                  fontSize="1.2rem"
-                  fontWeight="600"
+                  color={i % 2 ? 'dark-primary-800' : '#F0F0F0'}
+                  fontSize={{
+                    xxsm: '0.8rem',
+                    xsm: '0.8rem',
+                    md: '0.8rem',
+                    lg: '0.9rem',
+                    xl: '1rem',
+                    '2xl': '1.2rem',
+                  }}
+                  fontWeight="700"
                 >
                   {header}
                 </Text>
@@ -86,16 +99,31 @@ const TableProcessMovement = ({
                           <>
                             {
                               <Flex
-                                backgroundColor={
-                                  index % 2 ? 'dark-primary-100' : '#ECEDF1'
-                                }
-                                minHeight="2rem"
+                                width="100%"
+                                height={{
+                                  xxsm: '4rem',
+                                  xsm: '4rem',
+                                  md: '4rem',
+                                  lg: '2.5rem',
+                                  xl: '2.5rem',
+                                }}
                                 alignItems="center"
                                 justifyContent="center"
+                                backgroundColor={
+                                  index % 2 ? '#D2D5DF' : '#ECEDF1'
+                                }
+                                style={{ wordBreak: 'break-word' }}
                               >
                                 <Text
-                                  color="dark-primary-800"
-                                  fontSize="1rem"
+                                  color="dark-primary-700"
+                                  fontSize={{
+                                    xxsm: '0.7rem',
+                                    xsm: '0.7rem',
+                                    md: '0.7rem',
+                                    lg: '0.8rem',
+                                    xl: '1rem',
+                                    '2xl': '1rem',
+                                  }}
                                   fontWeight="500"
                                 >
                                   {value}
