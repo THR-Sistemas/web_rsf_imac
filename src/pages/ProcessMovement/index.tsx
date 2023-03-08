@@ -64,8 +64,6 @@ const ProcessMovement = () => {
     },
   );
 
-  console.log(taskData);
-
   const tableHeaders = ['Setor de Origem', 'Setor de Destino'];
   const columnsSizesInPercentage = [35, 65];
   const areColumnsEquallySized = false;

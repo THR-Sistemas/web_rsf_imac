@@ -1,20 +1,18 @@
-/* eslint-disable @typescript-eslint/no-unused-vars */
+import React, { useEffect, useState } from 'react';
+import { ITask } from 'types/Task';
 import Flex from 'components/styled/Containers/Flex';
 import Grid from 'components/styled/Containers/Grid';
-import Label from 'components/styled/Containers/Labels';
-import Input from 'components/styled/Inputs/Input';
+import Img from 'components/styled/Images/Img';
 import Text from 'components/styled/Texts/Text';
-// import Img from 'components/styled/Images/Img';
-import React, { useEffect, useState } from 'react';
 import Div from '../../styled/Containers/Div';
 
 interface Props {
   tableHeaders: string[];
   tableBody: object[][];
   areColumnsEquallySized: boolean;
-  areHeadersEquallySized: boolean;
   columnsSizesInPercentage?: number[];
-  headersSizesInPercentage?: number[];
+  handleSets: (data: ITask, index: number) => void;
+  task?: ITask;
   children: JSX.Element | null;
 }
 
@@ -22,15 +20,14 @@ const TableWithDetails = ({
   tableHeaders,
   tableBody,
   areColumnsEquallySized,
-  areHeadersEquallySized,
   columnsSizesInPercentage,
-  headersSizesInPercentage,
+  handleSets,
+  task,
   children,
 }: Props) => {
   const [columnsSizes, setColumnsSizes] = useState('');
-  const [headerSizes, setHeaderSizes] = useState('');
 
-  const [showModal, setShowModal] = useState(true);
+  const [canShow, setCanShow] = useState<boolean[]>([]);
 
   useEffect(() => {
     if (!columnsSizesInPercentage) return;
@@ -43,16 +40,20 @@ const TableWithDetails = ({
     setColumnsSizes(sizeFormatted);
   }, [columnsSizesInPercentage]);
 
-  // useEffect(() => {
-  //   if (!headersSizesInPercentage) return;
-  //   let sizeFormatted = '';
-  //   headersSizesInPercentage.forEach((size, index) => {
-  //     sizeFormatted = `${sizeFormatted} ${
-  //       index === headersSizesInPercentage.length - 1 ? '1fr' : size + '%'
-  //     }`;
-  //   });
-  //   setHeaderSizes(sizeFormatted);
-  // }, [headersSizesInPercentage]);
+  const handleDetail = (index: number) => {
+    let tempCanShowInfo = structuredClone(canShow);
+
+    let tempEmptyInfo = [];
+
+    tempEmptyInfo[index] =
+      typeof tempCanShowInfo[index] === 'boolean'
+        ? !tempCanShowInfo[index]
+        : true;
+
+    setCanShow(tempEmptyInfo);
+
+    handleSets(task!, index);
+  };
 
   return (
     <>
@@ -65,12 +66,7 @@ const TableWithDetails = ({
         <Grid
           gridTemplateRows="1fr"
           gridTemplateColumns={`repeat(${tableHeaders.length}, 1fr)`}
-          // gridTemplateColumns={
-          //   areHeadersEquallySized
-          //     ? `repeat(${tableHeaders.length}, 1fr)`
-          //     : `${headerSizes || '1fr'}`
-          // }
-          gridGap="8px"
+          gridGap="4px"
         >
           {tableHeaders.map((header, i) => {
             return (
@@ -123,67 +119,91 @@ const TableWithDetails = ({
                 <Div key={Math.random()}>
                   {row.map((rowContent, index) => {
                     return (
-                      <Grid
-                        width="100%"
-                        gridTemplateColumns={
-                          areColumnsEquallySized
-                            ? `repeat(${Object.keys(rowContent).length}, 1fr)`
-                            : `${columnsSizes || '1fr'}`
-                        }
-                        gridGap="4px"
-                        marginY="4px"
-                        key={Math.random()}
-                      >
-                        {Object.values(rowContent).map((value) => {
-                          return (
-                            <>
-                              {
-                                <Flex
-                                  key={value}
-                                  width="100%"
-                                  height={{
-                                    xxsm: '6rem',
-                                    xsm: '6rem',
-                                    sm: '5rem',
-                                    md: '4rem',
-                                    lg: '4rem',
-                                    xl: '4rem',
-                                    '2xl': '3rem',
-                                  }}
-                                  backgroundColor={
-                                    index % 2 ? 'dark-primary-100' : '#ECEDF1'
-                                  }
-                                  alignItems="center"
-                                  justifyContent="center"
-                                  style={{ wordBreak: 'break-word' }}
-                                >
-                                  <Text
+                      <>
+                        <Grid
+                          width="100%"
+                          gridTemplateColumns={
+                            areColumnsEquallySized
+                              ? `repeat(${
+                                  Object.keys(rowContent).length + 1
+                                }, 1fr)`
+                              : `${columnsSizes || '1fr'}`
+                          }
+                          gridGap="4px"
+                          marginY="4px"
+                          key={Math.random()}
+                        >
+                          {Object.values(rowContent).map((value) => {
+                            return (
+                              <>
+                                {
+                                  <Flex
+                                    key={value}
                                     width="100%"
-                                    textAlign="center"
-                                    fontSize={{
-                                      xxsm: '0.7rem',
-                                      xsm: '0.7rem',
-                                      md: '0.7rem',
-                                      lg: '0.8rem',
-                                      xl: '0.9rem',
-                                      '2xl': '0.9rem',
+                                    height={{
+                                      xxsm: '6rem',
+                                      xsm: '6rem',
+                                      sm: '5rem',
+                                      md: '4rem',
+                                      lg: '4rem',
+                                      xl: '4rem',
+                                      '2xl': '3rem',
                                     }}
-                                    fontWeight="400"
-                                    color="dark-primary-800"
+                                    backgroundColor={
+                                      index % 2 ? 'dark-primary-100' : '#ECEDF1'
+                                    }
+                                    alignItems="center"
+                                    justifyContent="center"
+                                    style={{ wordBreak: 'break-word' }}
                                   >
-                                    {value}
-                                  </Text>
-                                </Flex>
-                              }
-                            </>
-                          );
-                        })}
-                      </Grid>
+                                    <Text
+                                      width="100%"
+                                      textAlign="center"
+                                      fontSize={{
+                                        xxsm: '0.7rem',
+                                        xsm: '0.7rem',
+                                        md: '0.7rem',
+                                        lg: '0.8rem',
+                                        xl: '0.9rem',
+                                        '2xl': '0.9rem',
+                                      }}
+                                      fontWeight="400"
+                                      color="dark-primary-800"
+                                    >
+                                      {value}
+                                    </Text>
+                                  </Flex>
+                                }
+                              </>
+                            );
+                          })}
+                          <Flex
+                            backgroundColor={
+                              index % 2 ? 'dark-primary-100' : '#ECEDF1'
+                            }
+                            width="100%"
+                            zIndex="1000"
+                            justifyContent="center"
+                            alignItems="center"
+                            cursor="pointer"
+                            onClick={() => handleDetail(index)}
+                          >
+                            {canShow[index] ? (
+                              <Img
+                                src="/icons/details_icon_open.svg"
+                                cursor="pointer"
+                              />
+                            ) : (
+                              <Img
+                                src="/icons/details_icon.svg"
+                                cursor="pointer"
+                              />
+                            )}
+                          </Flex>
+                        </Grid>
+                        {canShow[index] ? children : null}
+                      </>
                     );
-
-                    // <Text backgroundColor={index % 2 ? 'gray' : 'white'}>
-                    //   {rowContent}
-                    // </Text>
                   })}
                 </Div>
               </>

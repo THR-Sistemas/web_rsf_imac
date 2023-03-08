@@ -1,5 +1,4 @@
-/* eslint-disable @typescript-eslint/no-unused-vars */
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import Text from '../../components/styled/Texts/Text';
 import Flex from '../../components/styled/Containers/Flex';
 import { TableWithDetails } from 'components/Tables/TableWithDetails';
@@ -10,25 +9,25 @@ import Div from 'components/styled/Containers/Div';
 import DefaultButton from 'components/Buttons/DefaultButton';
 import { useNavigate, useParams } from 'react-router-dom';
 import Label from 'components/styled/Containers/Labels';
-import Input from 'components/styled/Inputs/Input';
 import { useQuery } from '@tanstack/react-query';
 import { AxiosError } from 'axios';
 import { toast } from 'react-toastify';
 import { getTaskById } from 'services/http/task';
-import { IMovements, ITask } from 'types/Task';
+import { ITask } from 'types/Task';
 import { ResponseErrors, parseErrors } from 'utils/parseErrors';
 import { LoadingModal } from 'components/LoadingModal';
 import { SolicitationEnum } from 'utils/enums/solicitations.enum';
 import { format } from 'date-fns';
-import { TableWithGap } from 'components/Tables/TableWithGap';
 import { useForm } from 'react-hook-form';
 import FormInput from 'components/Inputs/FormInput';
+import { ROUTES } from 'utils/routes';
 
 interface ITableObject {
-  date?: string;
-  text?: string;
+  creation_date?: string;
+  modified_date?: string;
+  organization_unit_in?: string;
+  organization_unit_to?: string;
   days?: number;
-  actions?: JSX.Element;
 }
 
 interface IProcessForm {
@@ -42,159 +41,19 @@ const AttendantMovement = () => {
 
   const { id } = useParams();
 
-  const [showModal, setShowModal] = useState<boolean>(false);
-
-  const [canShowInfo, setCanShowInfo] = useState<boolean[]>([]);
-
   const [tableBodyState, setTableBodyState] = useState<ITableObject[][]>([]);
 
   const { register, setValue } = useForm<IProcessForm>();
 
-  const handleSets = (data: IMovements) => {
+  const handleSets = (data: ITask, index: number) => {
     if (!data) return;
 
-    setValue('date', format(new Date(data!.modified_date!), 'dd/MM/yyyy'));
-    setValue('dispatch', data?.task);
-    setValue('responsible', data?.organization_unit_in);
-  };
-
-  // const formDetails = (index: number) => {
-  //   console.log(index);
-
-  //   return (
-  //     <>
-  //       {/* {showModal && ( */}
-  //       <form>
-  //         <Flex
-  //           width="100%"
-  //           justifyContent="center"
-  //           alignItems="center"
-  //           flexDirection={{
-  //             xxsm: 'column',
-  //             xsm: 'column',
-  //             md: 'row',
-  //           }}
-  //           pb="2rem"
-  //         >
-  //           <Label
-  //             width={{
-  //               xxsm: '100%',
-  //               xsm: '100%',
-  //               md: '50%',
-  //             }}
-  //           >
-  //             <Text fontSize="1rem" fontWeight="400" color="dark-primary-800">
-  //               Data
-  //             </Text>
-  //             <FormInput
-  //               type="text"
-  //               width="100%"
-  //               height="3rem"
-  //               border="1px solid #DCDCDC"
-  //               backgroundColor="#ECEDF1"
-  //               fontWeight="400"
-  //               color="dark-primary-800"
-  //               borderRadius="0.6rem"
-  //               fontSize="1rem"
-  //               disabled
-  //               label=""
-  //               register={register}
-  //               validationName="date"
-  //             />
-  //           </Label>
-
-  //           <Label width="100%">
-  //             <Text fontSize="1rem" fontWeight="400" color="dark-primary-800">
-  //               Responsável
-  //             </Text>
-  //             <FormInput
-  //               type="text"
-  //               width="100%"
-  //               height="3rem"
-  //               border="1px solid #DCDCDC"
-  //               backgroundColor="#ECEDF1"
-  //               fontWeight="400"
-  //               color="dark-primary-800"
-  //               borderRadius="0.6rem"
-  //               fontSize="1rem"
-  //               disabled
-  //               label=""
-  //               register={register}
-  //               validationName="responsible"
-  //             />
-  //           </Label>
-
-  //           <Label width="100%">
-  //             <Text fontSize="1rem" fontWeight="400" color="dark-primary-800">
-  //               Despacho
-  //             </Text>
-  //             <FormInput
-  //               type="text"
-  //               width="100%"
-  //               height="3rem"
-  //               border="1px solid #DCDCDC"
-  //               backgroundColor="#ECEDF1"
-  //               fontWeight="400"
-  //               color="dark-primary-800"
-  //               borderRadius="0.6rem"
-  //               fontSize="1rem"
-  //               disabled
-  //               label=""
-  //               register={register}
-  //               validationName="dispatch"
-  //             />
-  //           </Label>
-  //         </Flex>
-  //       </form>
-  //       {/* )} */}
-  //       );
-  //     </>
-  //   );
-  // };
-
-  const handleDetail = (movements: IMovements, index: number) => {
-    window.scrollTo(0, 0);
-
-    setCanShowInfo([]);
-
-    setShowModal(true);
-
-    let tempCanShowInfo = structuredClone(canShowInfo);
-
-    tempCanShowInfo[index] =
-      typeof tempCanShowInfo[index] === 'boolean'
-        ? !tempCanShowInfo[index]
-        : true;
-
-    // tempCanShowInfo[index] = !tempCanShowInfo[index];
-
-    handleSets(movements);
-
-    setCanShowInfo(tempCanShowInfo);
-  };
-
-  const actions = (movements: IMovements, movementId: number) => {
-    return (
-      <Flex
-        width="100%"
-        zIndex="1000"
-        justifyContent="center"
-        alignItems="center"
-        cursor="pointer"
-        onClick={() => {
-          handleDetail(movements, movementId);
-        }}
-      >
-        <Img
-          src={
-            canShowInfo[movementId]
-              ? '/icons/details_icon_open.svg'
-              : '/icons/details_icon.svg'
-          }
-          cursor="pointer"
-        />
-      </Flex>
+    setValue(
+      'date',
+      format(new Date(data.movements[index].modified_date!), 'dd/MM/yyyy'),
     );
+    setValue('dispatch', data?.dispatch);
+    setValue('responsible', data?.property.name);
   };
 
   const {
@@ -202,34 +61,29 @@ const AttendantMovement = () => {
     isLoading: isTaskLoading,
     isRefetching,
   } = useQuery<ITask, AxiosError<ResponseErrors>, ITask>(
-    ['getTaskById', canShowInfo],
+    ['getTaskById'],
     () => getTaskById(id!),
     {
       onSuccess: (res) => {
         const tableData: ITableObject[][] = [];
 
-        const originSector = res?.movements?.map((movement) => {
+        const allColumns = res?.movements?.map((movement) => {
           return {
-            date: format(new Date(movement.modified_date!), 'dd/MM/yyyy'),
-            text: movement.organization_unit_in,
-          };
-        });
-
-        const destinySector = res?.movements?.map((movement) => {
-          return {
-            date: format(new Date(movement.creation_date!), 'dd/MM/yyyy'),
-            text: movement.organization_unit_to,
-          };
-        });
-
-        const daysQuantity = res?.movements?.map((movement, index) => {
-          return {
+            modified_date: format(
+              new Date(movement.modified_date!),
+              'dd/MM/yyyy',
+            ),
+            organization_unit_in: movement.organization_unit_in,
+            creation_date: format(
+              new Date(movement.creation_date!),
+              'dd/MM/yyyy',
+            ),
+            organization_unit_to: movement.organization_unit_to,
             days: movement.days,
-            actions: actions(movement, index),
           };
         });
 
-        tableData.push(originSector, destinySector, daysQuantity);
+        tableData.push(allColumns);
 
         setTableBodyState(tableData!);
       },
@@ -237,8 +91,6 @@ const AttendantMovement = () => {
       refetchOnMount: 'always',
     },
   );
-
-  // console.log(taskData, 'taskData');
 
   const tableHeaders = [
     'Setor de Origem',
@@ -248,18 +100,6 @@ const AttendantMovement = () => {
 
   const columnsSizesInPercentage = [35, 65];
   const areColumnsEquallySized = true;
-  const headersSizesInPercentage = [35, 65];
-  const areHeadersEquallySized = false;
-
-  // useEffect(() => {
-  //   if (!taskData) return;
-
-  //   // console.log(taskData);
-
-  //   setValue('date', format(new Date(taskData!.creation_date!), 'dd/MM/yyyy'));
-  //   setValue('dispatch', taskData?.dispatch);
-  //   setValue('responsible', taskData?.organization_unit?.name);
-  // }, [setValue, taskData, canShowInfo]);
 
   return (
     <>
@@ -291,7 +131,7 @@ const AttendantMovement = () => {
             backgroundColor="#D4D8DE"
             border="none"
             borderRadius="100px"
-            onClick={() => navigate('/processes')}
+            onClick={() => navigate(ROUTES.processes)}
             style={{ alignSelf: 'start' }}
           >
             <Img src="/icons/arrow_left.svg" size="0.75rem" mr="0.25rem"></Img>
@@ -336,10 +176,28 @@ const AttendantMovement = () => {
             }}
             width="90%"
           >
-            <Text mb="0.875rem" fontWeight="400" color="dark-primary-800">
+            <Text
+              mb="0.875rem"
+              fontWeight="400"
+              color="dark-primary-800"
+              textAlign={{
+                xxsm: 'center',
+                xsm: 'center',
+                md: 'left',
+              }}
+            >
               Tipo de Processo: <Text as="b">Licenciamento</Text>{' '}
             </Text>
-            <Text mb="0.875rem" fontWeight="400" color="dark-primary-800">
+            <Text
+              mb="0.875rem"
+              fontWeight="400"
+              color="dark-primary-800"
+              textAlign={{
+                xxsm: 'center',
+                xsm: 'center',
+                md: 'left',
+              }}
+            >
               Interessado:{' '}
               <Text as="b">
                 {taskData?.property?.local_representatives[0]?.name
@@ -347,7 +205,16 @@ const AttendantMovement = () => {
                   : 'Nenhum interessado'}
               </Text>{' '}
             </Text>
-            <Text mb="0.875rem" fontWeight="400" color="dark-primary-800">
+            <Text
+              mb="0.875rem"
+              fontWeight="400"
+              color="dark-primary-800"
+              textAlign={{
+                xxsm: 'center',
+                xsm: 'center',
+                md: 'left',
+              }}
+            >
               Situação:{' '}
               <Text as="b">
                 {
@@ -357,7 +224,16 @@ const AttendantMovement = () => {
                 }
               </Text>{' '}
             </Text>
-            <Text mb="0.875rem" fontWeight="400" color="dark-primary-800">
+            <Text
+              mb="0.875rem"
+              fontWeight="400"
+              color="dark-primary-800"
+              textAlign={{
+                xxsm: 'center',
+                xsm: 'center',
+                md: 'left',
+              }}
+            >
               Empreendimento: <Text as="b">{taskData?.property.name}</Text>{' '}
             </Text>
           </Grid>
@@ -380,324 +256,110 @@ const AttendantMovement = () => {
           </H3>
 
           <Div width="100%" mb="2.75rem">
-            {showModal ? (
-              <form>
-                <Flex
-                  width="100%"
-                  justifyContent="center"
-                  alignItems="center"
-                  flexDirection={{
-                    xxsm: 'column',
-                    xsm: 'column',
-                    md: 'row',
-                  }}
-                  pb="2rem"
-                >
-                  <Label
-                    width={{
-                      xxsm: '100%',
-                      xsm: '100%',
-                      md: '50%',
-                    }}
-                  >
-                    <Text
-                      fontSize="1rem"
-                      fontWeight="400"
-                      color="dark-primary-800"
-                    >
-                      Data
-                    </Text>
-                    <FormInput
-                      type="text"
-                      width="100%"
-                      height="3rem"
-                      border="1px solid #DCDCDC"
-                      backgroundColor="#ECEDF1"
-                      fontWeight="400"
-                      color="dark-primary-800"
-                      borderRadius="0.6rem"
-                      fontSize="1rem"
-                      disabled
-                      label=""
-                      register={register}
-                      validationName="date"
-                    />
-                  </Label>
-
-                  <Label width="100%">
-                    <Text
-                      fontSize="1rem"
-                      fontWeight="400"
-                      color="dark-primary-800"
-                    >
-                      Responsável
-                    </Text>
-                    <FormInput
-                      type="text"
-                      width="100%"
-                      height="3rem"
-                      border="1px solid #DCDCDC"
-                      backgroundColor="#ECEDF1"
-                      fontWeight="400"
-                      color="dark-primary-800"
-                      borderRadius="0.6rem"
-                      fontSize="1rem"
-                      disabled
-                      label=""
-                      register={register}
-                      validationName="responsible"
-                    />
-                  </Label>
-
-                  <Label width="100%">
-                    <Text
-                      fontSize="1rem"
-                      fontWeight="400"
-                      color="dark-primary-800"
-                    >
-                      Despacho
-                    </Text>
-                    <FormInput
-                      type="text"
-                      width="100%"
-                      height="3rem"
-                      border="1px solid #DCDCDC"
-                      backgroundColor="#ECEDF1"
-                      fontWeight="400"
-                      color="dark-primary-800"
-                      borderRadius="0.6rem"
-                      fontSize="1rem"
-                      disabled
-                      label=""
-                      register={register}
-                      validationName="dispatch"
-                    />
-                  </Label>
-                </Flex>
-              </form>
-            ) : null}
-
-            {/* {taskData?.movements?.map((_movement, index) => {
-              formDetails(index)}
-            })} */}
-
-            {/* <Div>
-              {taskData?.movements?.map((movement, index) => {
-                return (
-                  <form>
-                    <Flex
-                      width="100%"
-                      justifyContent="center"
-                      alignItems="center"
-                      flexDirection={{
-                        xxsm: 'column',
-                        xsm: 'column',
-                        md: 'row',
-                      }}
-                      pb="2rem"
-                    >
-                      <Label
-                        width={{
-                          xxsm: '100%',
-                          xsm: '100%',
-                          md: '50%',
-                        }}
-                      >
-                        <Text
-                          fontSize="1rem"
-                          fontWeight="400"
-                          color="dark-primary-800"
-                        >
-                          Data
-                        </Text>
-                        <FormInput
-                          type="text"
-                          width="100%"
-                          height="3rem"
-                          border="1px solid #DCDCDC"
-                          backgroundColor="#ECEDF1"
-                          fontWeight="400"
-                          color="dark-primary-800"
-                          borderRadius="0.6rem"
-                          fontSize="1rem"
-                          disabled
-                          label=""
-                          register={register}
-                          validationName="date"
-                        />
-                      </Label>
-
-                      <Label width="100%">
-                        <Text
-                          fontSize="1rem"
-                          fontWeight="400"
-                          color="dark-primary-800"
-                        >
-                          Responsável
-                        </Text>
-                        <FormInput
-                          type="text"
-                          width="100%"
-                          height="3rem"
-                          border="1px solid #DCDCDC"
-                          backgroundColor="#ECEDF1"
-                          fontWeight="400"
-                          color="dark-primary-800"
-                          borderRadius="0.6rem"
-                          fontSize="1rem"
-                          disabled
-                          label=""
-                          register={register}
-                          validationName="responsible"
-                        />
-                      </Label>
-
-                      <Label width="100%">
-                        <Text
-                          fontSize="1rem"
-                          fontWeight="400"
-                          color="dark-primary-800"
-                        >
-                          Despacho
-                        </Text>
-                        <FormInput
-                          type="text"
-                          width="100%"
-                          height="3rem"
-                          border="1px solid #DCDCDC"
-                          backgroundColor="#ECEDF1"
-                          fontWeight="400"
-                          color="dark-primary-800"
-                          borderRadius="0.6rem"
-                          fontSize="1rem"
-                          disabled
-                          label=""
-                          register={register}
-                          validationName="dispatch"
-                        />
-                      </Label>
-                    </Flex>
-                  </form>
-                );
-              })}
-            </Div> */}
-
-            {/* <Div>
-              {taskData?.movements?.map((movement, index) => {
-                console.log(index);
-
-                return (
-                  <>
-                    {showModal && canShowInfo[index] ? (
-                      <form key={index}>
-                        <Flex
-                          width="100%"
-                          justifyContent="center"
-                          alignItems="center"
-                          flexDirection={{
-                            xxsm: 'column',
-                            xsm: 'column',
-                            md: 'row',
-                          }}
-                          pb="2rem"
-                        >
-                          <Label
-                            width={{
-                              xxsm: '100%',
-                              xsm: '100%',
-                              md: '50%',
-                            }}
-                          >
-                            <Text
-                              fontSize="1rem"
-                              fontWeight="400"
-                              color="dark-primary-800"
-                            >
-                              Data
-                            </Text>
-                            <FormInput
-                              type="text"
-                              width="100%"
-                              height="3rem"
-                              border="1px solid #DCDCDC"
-                              backgroundColor="#ECEDF1"
-                              fontWeight="400"
-                              color="dark-primary-800"
-                              borderRadius="0.6rem"
-                              fontSize="1rem"
-                              disabled
-                              label=""
-                              register={register}
-                              validationName="date"
-                            />
-                          </Label>
-
-                          <Label width="100%">
-                            <Text
-                              fontSize="1rem"
-                              fontWeight="400"
-                              color="dark-primary-800"
-                            >
-                              Responsável
-                            </Text>
-                            <FormInput
-                              type="text"
-                              width="100%"
-                              height="3rem"
-                              border="1px solid #DCDCDC"
-                              backgroundColor="#ECEDF1"
-                              fontWeight="400"
-                              color="dark-primary-800"
-                              borderRadius="0.6rem"
-                              fontSize="1rem"
-                              disabled
-                              label=""
-                              register={register}
-                              validationName="responsible"
-                            />
-                          </Label>
-
-                          <Label width="100%">
-                            <Text
-                              fontSize="1rem"
-                              fontWeight="400"
-                              color="dark-primary-800"
-                            >
-                              Despacho
-                            </Text>
-                            <FormInput
-                              type="text"
-                              width="100%"
-                              height="3rem"
-                              border="1px solid #DCDCDC"
-                              backgroundColor="#ECEDF1"
-                              fontWeight="400"
-                              color="dark-primary-800"
-                              borderRadius="0.6rem"
-                              fontSize="1rem"
-                              disabled
-                              label=""
-                              register={register}
-                              validationName="dispatch"
-                            />
-                          </Label>
-                        </Flex>
-                      </form>
-                    ) : null}
-                  </>
-                );
-              })}
-            </Div> */}
-
             <TableWithDetails
               tableBody={tableBodyState}
               tableHeaders={tableHeaders}
               areColumnsEquallySized={areColumnsEquallySized}
               columnsSizesInPercentage={columnsSizesInPercentage}
-              areHeadersEquallySized={areHeadersEquallySized}
-              headersSizesInPercentage={headersSizesInPercentage}
+              handleSets={handleSets}
+              task={taskData}
             >
-              {null}
+              <>
+                <form>
+                  <Flex
+                    width="100%"
+                    justifyContent="center"
+                    alignItems="center"
+                    flexDirection={{
+                      xxsm: 'column',
+                      xsm: 'column',
+                      md: 'row',
+                    }}
+                    pb="2rem"
+                  >
+                    <Label
+                      width={{
+                        xxsm: '100%',
+                        xsm: '100%',
+                        md: '50%',
+                      }}
+                    >
+                      <Text
+                        fontSize="1rem"
+                        fontWeight="400"
+                        color="dark-primary-800"
+                      >
+                        Data
+                      </Text>
+                      <FormInput
+                        type="text"
+                        width="100%"
+                        height="3rem"
+                        border="1px solid #DCDCDC"
+                        backgroundColor="#ECEDF1"
+                        fontWeight="400"
+                        color="dark-primary-800"
+                        borderRadius="0.6rem"
+                        fontSize="1rem"
+                        disabled
+                        label=""
+                        register={register}
+                        validationName="date"
+                      />
+                    </Label>
+
+                    <Label width="100%">
+                      <Text
+                        fontSize="1rem"
+                        fontWeight="400"
+                        color="dark-primary-800"
+                      >
+                        Responsável
+                      </Text>
+                      <FormInput
+                        type="text"
+                        width="100%"
+                        height="3rem"
+                        border="1px solid #DCDCDC"
+                        backgroundColor="#ECEDF1"
+                        fontWeight="400"
+                        color="dark-primary-800"
+                        borderRadius="0.6rem"
+                        fontSize="1rem"
+                        disabled
+                        label=""
+                        register={register}
+                        validationName="responsible"
+                      />
+                    </Label>
+
+                    <Label width="100%">
+                      <Text
+                        fontSize="1rem"
+                        fontWeight="400"
+                        color="dark-primary-800"
+                      >
+                        Despacho
+                      </Text>
+                      <FormInput
+                        type="text"
+                        width="100%"
+                        height="3rem"
+                        border="1px solid #DCDCDC"
+                        backgroundColor="#ECEDF1"
+                        fontWeight="400"
+                        color="dark-primary-800"
+                        borderRadius="0.6rem"
+                        fontSize="1rem"
+                        disabled
+                        label=""
+                        register={register}
+                        validationName="dispatch"
+                      />
+                    </Label>
+                  </Flex>
+                </form>
+              </>
             </TableWithDetails>
           </Div>
 
