@@ -27,6 +27,7 @@ import {
   getConditionalCategories,
 } from 'services/http/conditional';
 import { ICategory, IConditional } from 'types/Conditional';
+import { generateRecommendationAndConditionalsText } from 'utils/editorTemplates';
 
 interface ISelectsForm {
   recommendation: ISelectOption<IRecommendation>[];
@@ -54,26 +55,17 @@ const ConditionalAndRecommendationStep = ({ defaultValue }: Props) => {
 
   const [showRecommendationModal, setShowRecommendationModal] = useState(false);
   const [showConditionalModal, setShowConditionalModal] = useState(false);
-  const [recommendationsText, setRecommendationsText] = useState<string>(
-    '<h1> Recomendações </h1>',
-  );
-  const [conditionalsText, setConditionalsText] = useState<string>(
-    '<h1> Condicionantes </h1>',
-  );
 
   const conditionalCategoryWatch = selectsWatch('conditionalCategories');
 
   const includeRecommendationTextOnEditor = (
     recommendations: ISelectOption<IRecommendation>[],
   ) => {
-    setRecommendationsText('<h1> Recomendações </h1>');
-    let recommendationsTextTemp = recommendationsText;
-    recommendations.forEach((recommendation) => {
-      recommendationsTextTemp = `${recommendationsTextTemp} <br /> <p>${recommendation.value.code_str}</p>`;
-    });
-    setRecommendationsText(recommendationsTextTemp);
-
-    const fullText = `${recommendationsTextTemp} <br /> ${conditionalsText}`;
+    const fullText = generateRecommendationAndConditionalsText(
+      conditionalCategoryWatch,
+      recommendations,
+      selectsGetValues('conditionals'),
+    );
     setValue('conditionalAndRecommendation.text', '');
     setValue('conditionalAndRecommendation.text', fullText);
     setShowRecommendationModal(false);
@@ -82,13 +74,11 @@ const ConditionalAndRecommendationStep = ({ defaultValue }: Props) => {
   const includeConditionalTextOnEditor = (
     conditionals: ISelectOption<IConditional>[],
   ) => {
-    let conditionalsTextTemp = '<h1> Condicionantes </h1>';
-    conditionals.forEach((conditional) => {
-      conditionalsTextTemp = `${conditionalsTextTemp} <br /> <p><span>Categoria: ${conditionalCategoryWatch.label} </span> <span> Descrição: ${conditional.value.file} </span> <span> Prazo: ${conditional.value.deadline} ${conditional.value.type_name} </span> Periodicidade: ${conditional.value.frequency}</p> <br />`;
-    });
-    setConditionalsText(conditionalsTextTemp);
-
-    const fullText = `${recommendationsText} <br /> ${conditionalsTextTemp}`;
+    const fullText = generateRecommendationAndConditionalsText(
+      conditionalCategoryWatch,
+      selectsGetValues('recommendation'),
+      conditionals,
+    );
     setValue('conditionalAndRecommendation.text', '');
     setValue('conditionalAndRecommendation.text', fullText);
     setShowConditionalModal(false);

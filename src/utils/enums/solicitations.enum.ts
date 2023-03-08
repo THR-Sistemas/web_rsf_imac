@@ -1,7 +1,7 @@
 export enum SolicitationEnum {
   'processo_aberto' = 'Processo Aberto',
-  'aguardando_analise_técnica' = 'Aguardando Análise Técnica',
-  'aguardando_ajjustes' = 'Aguardando Ajustes',
+  'aguardando_analise_tecnica' = 'Aguardando Análise Técnica',
+  'aguardando_ajustes' = 'Aguardando Ajustes',
   'aguardado_aprovacao' = 'Aguardando Aprovação',
   'em_revisao' = 'Em Revisão',
   'aguardando_minuta' = 'Aguardando Minuta',
