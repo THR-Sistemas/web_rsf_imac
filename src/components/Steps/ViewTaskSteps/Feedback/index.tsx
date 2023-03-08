@@ -18,6 +18,7 @@ import { LoadingModal } from 'components/LoadingModal';
 import { ITask } from 'types/Task';
 import Swal from 'sweetalert2';
 import withReactContent from 'sweetalert2-react-content';
+import { SolicitationEnum } from 'utils/enums/solicitations.enum';
 
 interface IForm {
   text: string;
@@ -30,6 +31,8 @@ interface Props {
 const Feedback = ({ task }: Props) => {
   const { control, handleSubmit } = useForm<IForm>();
   const [file, setFile] = useState<File | null>(null);
+  const isDisabled =
+    task.status !== SolicitationEnum.aguardando_analise_tecnica;
 
   const MySwal = withReactContent(Swal);
 
@@ -79,12 +82,17 @@ const Feedback = ({ task }: Props) => {
           flexDirection="column"
           alignItems="center"
         >
-          <Div width="100%" mb="1.5rem">
+          <Div
+            width="100%"
+            mb="1.5rem"
+            cursor={isDisabled ? 'not-allowed' : ''}
+          >
             <Controller
               name="text"
               control={control}
               render={({ field: { onChange, value } }) => (
                 <ReactQuill
+                  readOnly={isDisabled}
                   theme="snow"
                   value={value}
                   onChange={onChange}
@@ -108,8 +116,9 @@ const Feedback = ({ task }: Props) => {
             backgroundColor="#F0F0F0"
             borderRadius="0.625rem"
             border="2px dotted #ced4db"
-            cursor="pointer"
+            cursor={isDisabled ? 'not-allowed' : 'pointer'}
             onClick={async () => {
+              if (isDisabled) return;
               const tempInput = document.createElement('input');
               tempInput.type = 'file';
               tempInput.onchange = () => {
@@ -165,6 +174,7 @@ const Feedback = ({ task }: Props) => {
             height="2rem"
             backgroundColor="blue-positive"
             mb="1rem"
+            disabled={isDisabled}
           >
             Gerar Parecer
           </DefaultButton>
