@@ -3,6 +3,7 @@ export interface IRecommendation {
   title: string;
   file: string;
   code: number;
+  code_str: string;
   creation_date: string;
   modified_date: string;
   active: boolean;

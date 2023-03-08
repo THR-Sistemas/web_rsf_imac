@@ -25,6 +25,7 @@ interface Props {
   selectStyles?: StylesConfig<any, false, GroupBase<any>>;
   errorStyles?: IStyledObject;
   optionStyles?: IStyledObject;
+  [key: string]: any;
 }
 
 const FormReactSelect = ({
