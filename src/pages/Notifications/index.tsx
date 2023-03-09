@@ -211,7 +211,7 @@ const Notifications = () => {
 
         <Grid
           as="main"
-          height="78%"
+          height="78vh"
           gridTemplateColumns="40% 60%"
           position="relative"
         >

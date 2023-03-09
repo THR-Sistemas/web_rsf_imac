@@ -31,7 +31,7 @@ const DashboardMenu = ({ userPermissions }: Props) => {
     {
       label: 'Cadastro de Propriedade',
       icon: '/icons/property_icon.svg',
-      navigateTo: ROUTES.registerProperty,
+      navigateTo: ROUTES.properties,
     },
     {
       label: 'Cadastros',
