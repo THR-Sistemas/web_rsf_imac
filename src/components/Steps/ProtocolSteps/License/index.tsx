@@ -14,7 +14,7 @@ interface Props extends IStepsProps {
 }
 
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
-const LicenseStep = ({ task, defaultValue }: Props) => {
+const LicenseStep = ({ task, defaultValue, isDisabled }: Props) => {
   const {
     control,
     formState: { errors },
@@ -40,6 +40,8 @@ const LicenseStep = ({ task, defaultValue }: Props) => {
                 modules={modules}
                 formats={formats}
                 placeholder=""
+                readOnly={isDisabled}
+                style={{ cursor: isDisabled ? 'not-allowed' : 'initial' }}
               />
             )}
           />

@@ -237,13 +237,14 @@ const OwnerData = ({ methods, isDisabled }: Props) => {
                       justifyContent="center"
                     >
                       <Img
-                        display="inline-block"
+                        display={isDisabled ? 'none' : 'inline-block'}
                         src="/icons/trash_icon.svg"
                         height="2rem"
                         width="2rem"
                         ml="1rem"
-                        cursor="pointer"
+                        cursor={isDisabled ? 'not-allowed' : 'pointer'}
                         onClick={() => {
+                          if (isDisabled) return;
                           const tempOwnerData = getValues('ownerData');
                           tempOwnerData?.splice(index, 1);
                           setValue(`ownerData`, tempOwnerData);
@@ -852,6 +853,7 @@ const OwnerData = ({ methods, isDisabled }: Props) => {
                           }}
                         />
                         <Img
+                          display={isDisabled ? 'none' : 'initial'}
                           src="/icons/trash_icon.svg"
                           ml="1rem"
                           cursor="pointer"

@@ -649,6 +649,7 @@ const HolderData = ({ methods, isDisabled }: Props) => {
                       }}
                     />
                     <Img
+                      display={isDisabled ? 'none' : 'initial'}
                       src="/icons/trash_icon.svg"
                       ml="1rem"
                       cursor="pointer"

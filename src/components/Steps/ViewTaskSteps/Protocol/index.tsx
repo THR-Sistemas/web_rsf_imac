@@ -23,6 +23,7 @@ import {
 import { toast } from 'react-toastify';
 import DefaultButton from 'components/Buttons/DefaultButton';
 import Div from 'components/styled/Containers/Div';
+import { SolicitationEnum } from 'utils/enums/solicitations.enum';
 
 interface Props {
   task: ITask;
@@ -51,6 +52,8 @@ const Protocol = ({ task }: Props) => {
       header: 'Termo de encerramento',
     },
   ];
+
+  const isDisabled = task.status !== SolicitationEnum.aguardando_minuta;
 
   const rules = yup.object().shape({
     generateFact: yup.string().required('Campo obrigatório'),
@@ -116,6 +119,7 @@ const Protocol = ({ task }: Props) => {
                 register={register}
                 validationName="generateFact"
                 errors={errors?.generateFact}
+                disabled={isDisabled}
               />
             </Div>
             <Flex alignItems="center">
@@ -126,6 +130,7 @@ const Protocol = ({ task }: Props) => {
                   validationName="dueDate"
                   type="number"
                   errors={errors?.dueDate}
+                  disabled={isDisabled}
                 />
               </Div>
               <Text
@@ -142,6 +147,7 @@ const Protocol = ({ task }: Props) => {
                   register={register}
                   validationName="activityAddress"
                   errors={errors?.activityAddress}
+                  disabled={isDisabled}
                 />
               </Div>
             </Flex>
@@ -150,6 +156,7 @@ const Protocol = ({ task }: Props) => {
           <StepperWithArrowAtHeader
             steps={steps}
             defaultValue={defaultValues}
+            isDisabled={isDisabled}
           />
 
           <DefaultButton
@@ -158,6 +165,10 @@ const Protocol = ({ task }: Props) => {
             backgroundColor="blue-positive"
             mb="1rem"
             type="submit"
+            disabled={isDisabled}
+            cursor={
+              isDisabled ? 'not-allowed !important' : 'pointer !important'
+            }
             onClick={handleSubmit(onSubmit, onError)}
           >
             Gerar Minuta
