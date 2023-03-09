@@ -372,12 +372,30 @@ const Requests = () => {
               }}
               width="90%"
             >
-              <Text mb="0.875rem" fontWeight="400" color="dark-primary-800">
+              <Text
+                mb="0.875rem"
+                fontWeight="400"
+                color="dark-primary-800"
+                textAlign={{
+                  xxsm: 'center',
+                  xsm: 'center',
+                  md: 'left',
+                }}
+              >
                 Tipo de Processo: <Text as="b">Licenciamento</Text>
               </Text>
 
-              <Text mb="0.875rem" fontWeight="400" color="dark-primary-800">
-                Interessado:
+              <Text
+                mb="0.875rem"
+                fontWeight="400"
+                color="dark-primary-800"
+                textAlign={{
+                  xxsm: 'center',
+                  xsm: 'center',
+                  md: 'left',
+                }}
+              >
+                Representante Legal:{' '}
                 <Text as="b">
                   {taskData?.property?.local_representatives[0]?.name
                     ? taskData?.property?.local_representatives[0]?.name
@@ -385,8 +403,17 @@ const Requests = () => {
                 </Text>
               </Text>
 
-              <Text mb="0.875rem" fontWeight="400" color="dark-primary-800">
-                Situação:
+              <Text
+                mb="0.875rem"
+                fontWeight="400"
+                color="dark-primary-800"
+                textAlign={{
+                  xxsm: 'center',
+                  xsm: 'center',
+                  md: 'left',
+                }}
+              >
+                Situação:{' '}
                 <Text as="b">
                   {
                     SolicitationEnum[
@@ -396,8 +423,17 @@ const Requests = () => {
                 </Text>
               </Text>
 
-              <Text mb="0.875rem" fontWeight="400" color="dark-primary-800">
-                Empreendimento: <Text as="b">{taskData?.property?.name}</Text>
+              <Text
+                mb="0.875rem"
+                fontWeight="400"
+                color="dark-primary-800"
+                textAlign={{
+                  xxsm: 'center',
+                  xsm: 'center',
+                  md: 'left',
+                }}
+              >
+                Propriedade: <Text as="b">{taskData?.property?.name}</Text>
               </Text>
             </Grid>
 

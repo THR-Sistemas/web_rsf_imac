@@ -64,7 +64,7 @@ export const ROUTES = {
   profile: '/profile',
   requests: '/requests',
   processes: '/processes',
-  userProcessMovement: (id: string) => `/processes/userProcessMovement/${id}`,
+  userProcessMovement: (id: string) => `/processes/process-movement/${id}`,
   processMovementQRCode: (id: string) => `/process-movement-QRCode/${id}`,
   protocol: '/protocol',
   protocolPdf: '/protocol-pdf',
