@@ -209,7 +209,7 @@ const ProcessMovement = () => {
                 fontWeight="400"
                 color="dark-primary-700"
               >
-                Interessado:{' '}
+                Representante Legal:{' '}
                 <Text as="b">
                   {taskData?.property?.local_representatives[0]?.name
                     ? taskData?.property?.local_representatives[0]?.name
@@ -280,7 +280,7 @@ const ProcessMovement = () => {
                 fontWeight="400"
                 color="dark-primary-700"
               >
-                Empreendimento: <Text as="b">{taskData?.property?.name}</Text>{' '}
+                Propriedade: <Text as="b">{taskData?.property?.name}</Text>{' '}
               </Text>
             </Flex>
           </Flex>

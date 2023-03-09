@@ -395,7 +395,7 @@ const Requests = () => {
                   md: 'left',
                 }}
               >
-                Interessado:{' '}
+                Representante Legal:{' '}
                 <Text as="b">
                   {taskData?.property?.local_representatives[0]?.name
                     ? taskData?.property?.local_representatives[0]?.name
@@ -433,7 +433,7 @@ const Requests = () => {
                   md: 'left',
                 }}
               >
-                Empreendimento: <Text as="b">{taskData?.property?.name}</Text>
+                Propriedade: <Text as="b">{taskData?.property?.name}</Text>
               </Text>
             </Grid>
 
