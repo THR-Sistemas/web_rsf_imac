@@ -81,23 +81,65 @@ const RegisterProperty = () => {
       </Modal>
 
       <Flex height="calc(100vh - 70px)" flexDirection="column">
-        <Text
-          as="h1"
-          mt={{
-            xxsm: '1rem',
-            xsm: '1rem',
-            '2xl': '2rem',
-          }}
-          color="green-primary-600"
-          textAlign="center"
-          fontSize={{
-            xxsm: '1.2rem',
-            xsm: '1.2rem',
-            md: '2rem',
-          }}
+        <Flex
+          flexDirection={{ xxs: 'column', md: 'row' }}
+          my="2.125rem"
+          style={{ rowGap: '1rem' }}
+          maxWidth="40rem"
+          width="90%"
+          alignSelf="center"
+          position="relative"
         >
-          Cadastrar Propriedade
-        </Text>
+          <Flex
+            marginX={{ xxs: '0', md: 'auto' }}
+            alignItems="center"
+            flexDirection={{
+              xxs: 'column',
+              lg: 'row',
+            }}
+            style={{ rowGap: '1rem' }}
+          >
+            <Flex
+              marginX={{ xxs: '0', md: 'auto' }}
+              alignItems="center"
+              flexDirection={{
+                xxs: 'column',
+                lg: 'row',
+              }}
+              style={{ rowGap: '1rem' }}
+            >
+              <DefaultButton
+                height="2.125rem"
+                minWidth="5.75rem"
+                backgroundColor="#D4D8DE"
+                border="none"
+                borderRadius="100px"
+                onClick={() => navigate(-1)}
+                cursor="pointer"
+                position={{ xxs: 'relative', md: 'absolute' }}
+                left="0"
+                style={{ alignSelf: 'start' }}
+              >
+                <Img
+                  src="/icons/arrow_left.svg"
+                  size="0.75rem"
+                  mr="0.25rem"
+                ></Img>
+                Voltar
+              </DefaultButton>
+              <Text
+                as="h1"
+                textAlign="center"
+                fontSize={{ xxsm: '1.5rem', sm: '1.75rem' }}
+                fontWeight="700"
+                lineHeight="34px"
+                color="green-primary-700"
+              >
+                Cadastrar Propriedade
+              </Text>
+            </Flex>
+          </Flex>
+        </Flex>
         <Text
           as="h2"
           mt={{

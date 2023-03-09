@@ -7,4 +7,5 @@ export interface ISteps {
 
 export interface IStepsProps<T = any> {
   defaultValue?: T;
+  isDisabled?: boolean;
 }

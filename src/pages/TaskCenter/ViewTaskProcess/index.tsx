@@ -3,7 +3,7 @@ import Flex from 'components/styled/Containers/Flex';
 import Text from 'components/styled/Texts/Text';
 import Grid from 'components/styled/Containers/Grid';
 import { ViewTaskProcessForm } from './ViewTaskProcessForm';
-import { useParams } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { AxiosError } from 'axios';
 import { toast } from 'react-toastify';
@@ -11,9 +11,12 @@ import { getTaskById } from 'services/http/task';
 import { ITask } from 'types/Task';
 import { ResponseErrors, parseErrors } from 'utils/parseErrors';
 import { LoadingModal } from 'components/LoadingModal';
+import DefaultButton from 'components/styled/Buttons/DefaultButton';
+import Img from 'components/styled/Images/Img';
 
 const ViewTaskProcess = () => {
   const { id } = useParams();
+  const navigate = useNavigate();
 
   const { data, isLoading } = useQuery<
     ITask,
@@ -44,15 +47,41 @@ const ViewTaskProcess = () => {
           flexDirection="column"
           position="relative"
         >
-          <Text
-            as="h1"
-            mb="1rem"
-            fontSize="1.6rem"
-            color="green-primary-700"
-            textAlign="center"
+          <Flex
+            flexDirection={{ xxs: 'column', lg: 'row' }}
+            width="100%"
+            position="relative"
+            style={{ rowGap: '1rem' }}
           >
-            Processo: {data?.process}
-          </Text>
+            <DefaultButton
+              height="2.125rem"
+              minWidth="5.75rem"
+              backgroundColor="#D4D8DE"
+              border="none"
+              borderRadius="100px"
+              onClick={() => navigate(-1)}
+              cursor="pointer"
+              position="relative"
+              style={{ alignSelf: 'start' }}
+            >
+              <Img
+                src="/icons/arrow_left.svg"
+                size="0.75rem"
+                mr="0.25rem"
+              ></Img>
+              Voltar
+            </DefaultButton>
+            <Text
+              as="h1"
+              mb="1rem"
+              fontSize="1.6rem"
+              color="green-primary-700"
+              textAlign="center"
+              mx="auto"
+            >
+              Processo: {data?.process}
+            </Text>
+          </Flex>
           <Grid
             minHeight="10.25rem"
             backgroundColor="#ECEDF1"

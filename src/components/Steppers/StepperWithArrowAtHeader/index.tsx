@@ -8,10 +8,15 @@ import Div from 'components/styled/Containers/Div';
 
 interface Props extends IStepsProps {
   steps: ISteps[];
+  isDisabled?: boolean;
 }
 
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
-const StepperWithArrowAtHeader = ({ steps, defaultValue }: Props) => {
+const StepperWithArrowAtHeader = ({
+  steps,
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  defaultValue,
+  isDisabled,
+}: Props) => {
   const [currentPage, setCurrentPage] = useState(0);
 
   return (
@@ -68,7 +73,7 @@ const StepperWithArrowAtHeader = ({ steps, defaultValue }: Props) => {
                 display={index === currentPage ? 'flex' : 'none'}
                 width="100%"
               >
-                {cloneElement(step.content)}
+                {cloneElement(step.content, { isDisabled })}
               </Div>
             );
           })}

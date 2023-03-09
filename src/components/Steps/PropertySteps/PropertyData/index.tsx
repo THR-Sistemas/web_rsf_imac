@@ -37,6 +37,7 @@ const PropertyData = ({ methods, isDisabled }: Props) => {
   const { register, watch, setValue, getValues } = useFormContext();
   const postalCodeLastSearch = useRef<string>('');
   const [showInvalidCar, setShowInvalidCar] = useState<boolean>(false);
+  const [isUrban, setIsUrban] = useState(false);
 
   const [institutions, setInstitutions] = useState<
     Array<InstitutionProps | ISelectOption>
@@ -54,7 +55,6 @@ const PropertyData = ({ methods, isDisabled }: Props) => {
   ];
 
   const location = useLocation();
-  const isUrban = location.state?.propertyType?.URBAN || false;
 
   const postalCode = watch('propertyData.postal_code');
   const car = watch('propertyData.car_number');
@@ -97,6 +97,20 @@ const PropertyData = ({ methods, isDisabled }: Props) => {
     }
   }, [car]);
 
+  useEffect(() => {
+    if (location.state?.propertyType?.URBAN) {
+      return setIsUrban(location.state?.propertyType?.URBAN || false);
+    }
+    if (typeof getValues('propertyData.type') === 'string') {
+      return setIsUrban(
+        getValues('propertyData.type') === typeOptions[1].value,
+      );
+    }
+    return setIsUrban(
+      getValues('propertyData.type')?.value === typeOptions[1].value,
+    );
+  }, []);
+
   useQuery<
     IPaginate<InstitutionProps>,
     AxiosError<ResponseErrors>,
@@ -123,7 +137,9 @@ const PropertyData = ({ methods, isDisabled }: Props) => {
   );
 
   useEffect(() => {
-    setValue('propertyData.type', isUrban ? typeOptions[1] : typeOptions[0]);
+    // if (!getValues('propertyData.type')) {
+    //   setValue('propertyData.type', isUrban ? typeOptions[1] : typeOptions[0]);
+    // }
 
     setDefaultSelectValues(
       'propertyData.institution',
@@ -186,7 +202,7 @@ const PropertyData = ({ methods, isDisabled }: Props) => {
           md: '1 / span 4',
         }}
         marginBottom="1rem"
-        display={isUrban ? 'none' : 'initial'}
+        display={isUrban && !isDisabled ? 'none' : 'initial'}
       >
         {isUrban ? (
           <MaskedInput
@@ -194,7 +210,6 @@ const PropertyData = ({ methods, isDisabled }: Props) => {
             register={register}
             validationName="propertyData.cae_number"
             mask={/[0-9]/}
-            value={0}
             errors={methods.formState.errors?.propertyData?.cae_number}
             disabled={isDisabled}
           />
