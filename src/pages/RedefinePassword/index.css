@@ -49,8 +49,8 @@
 .background-green {
   transform: rotate(90deg);
   z-index: 0;
-  height: 100%;
-  width: 150%;
+  /* height: 100%;
+  width: 150%; */
   position: fixed;
   top: 0;
   left: 0;

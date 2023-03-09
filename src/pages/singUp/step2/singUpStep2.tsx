@@ -96,6 +96,7 @@ function SingUp2() {
       identity_document: step1.rg,
       birth_date: format(new Date(step1.birthDate), 'yyyy-MM-dd'),
       mobile_number: step1.phone,
+      is_staff: true,
     };
 
     createUserMutation(formattedDataForApi);

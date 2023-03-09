@@ -118,8 +118,9 @@ const UsuariosCadastrados = () => {
         <Link to={`/DetalhesUsuario/${id}`}>
           <img
             id="downloadIcon"
-            src="/icons/document_download_icon.svg"
-            height="20px"
+            src="/icons/search_icon.svg"
+            width="20px"
+            height="17px"
             alt="download"
           />
         </Link>
