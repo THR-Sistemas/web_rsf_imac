@@ -16,6 +16,8 @@ import {
   LetterSpacingProps,
   PaddingProps,
   FontWeightProps,
+  position,
+  PositionProps,
 } from 'styled-system';
 
 interface Props {
@@ -31,6 +33,7 @@ const BaseButton = styled.button<
     LetterSpacingProps &
     PaddingProps &
     FontWeightProps &
+    PositionProps &
     Props
 >`
 ${layout}
@@ -41,6 +44,7 @@ ${fontSize}
 ${letterSpacing}
 ${padding}
 ${fontWeight}
+${position}
 cursor: ${(props: Props) => props.cursor ?? 'default'}
 `;
 

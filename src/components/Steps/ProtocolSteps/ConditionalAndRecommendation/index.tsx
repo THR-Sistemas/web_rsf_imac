@@ -39,8 +39,11 @@ interface Props extends IStepsProps {
   task: ITask;
 }
 
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
-const ConditionalAndRecommendationStep = ({ defaultValue }: Props) => {
+const ConditionalAndRecommendationStep = ({
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  defaultValue,
+  isDisabled,
+}: Props) => {
   const {
     control,
     formState: { errors },
@@ -340,6 +343,10 @@ const ConditionalAndRecommendationStep = ({ defaultValue }: Props) => {
               backgroundColor="dark-primary-600"
               color="white"
               style={{ letterSpacing: '2px' }}
+              cursor={
+                isDisabled ? 'not-allowed !important' : 'pointer !important'
+              }
+              disabled={isDisabled}
               onClick={() =>
                 setShowRecommendationModal(!showRecommendationModal)
               }
@@ -353,6 +360,10 @@ const ConditionalAndRecommendationStep = ({ defaultValue }: Props) => {
               backgroundColor="dark-primary-600"
               color="white"
               style={{ letterSpacing: '2px' }}
+              cursor={
+                isDisabled ? 'not-allowed !important' : 'pointer !important'
+              }
+              disabled={isDisabled}
               onClick={() => setShowConditionalModal(!showRecommendationModal)}
             >
               Condicionantes
@@ -363,12 +374,14 @@ const ConditionalAndRecommendationStep = ({ defaultValue }: Props) => {
             control={control}
             render={({ field: { onChange, value } }) => (
               <ReactQuill
+                readOnly={isDisabled}
                 theme="snow"
                 value={value}
                 onChange={onChange}
                 modules={modules}
                 formats={formats}
                 placeholder=""
+                style={{ cursor: isDisabled ? 'not-allowed' : 'initial' }}
               />
             )}
           />

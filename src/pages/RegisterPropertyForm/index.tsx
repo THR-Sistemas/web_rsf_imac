@@ -39,6 +39,8 @@ import {
   postOwner,
   postOwnerDocument,
 } from 'services/http/owner';
+import DefaultButton from 'components/styled/Buttons/DefaultButton';
+import Img from 'components/styled/Images/Img';
 
 const RegisterPropertyForm = () => {
   const { state } = useLocation();
@@ -472,15 +474,52 @@ const RegisterPropertyForm = () => {
           xl: '12rem"',
         }}
       >
-        <Text
-          as="h1"
-          mt="1rem"
-          fontSize="1.6rem"
-          color="green-primary-700"
-          textAlign="center"
+        <Flex
+          flexDirection={{ xxs: 'column', md: 'row' }}
+          my="2.125rem"
+          position="relative"
+          style={{ rowGap: '1rem' }}
         >
-          Cadastrar Propriedade
-        </Text>
+          <Flex
+            marginX={{ xxs: '0', md: 'auto' }}
+            alignItems="center"
+            flexDirection={{
+              xxs: 'column',
+              lg: 'row',
+            }}
+            style={{ rowGap: '1rem' }}
+          >
+            <DefaultButton
+              height="2.125rem"
+              minWidth="5.75rem"
+              backgroundColor="#D4D8DE"
+              border="none"
+              borderRadius="100px"
+              onClick={() => navigate(-1)}
+              cursor="pointer"
+              position={{ xxs: 'relative', md: 'absolute' }}
+              left="0"
+              style={{ alignSelf: 'start' }}
+            >
+              <Img
+                src="/icons/arrow_left.svg"
+                size="0.75rem"
+                mr="0.25rem"
+              ></Img>
+              Voltar
+            </DefaultButton>
+            <Text
+              as="h1"
+              textAlign="center"
+              fontSize={{ xxsm: '1.5rem', sm: '1.75rem' }}
+              fontWeight="700"
+              lineHeight="34px"
+              color="green-primary-700"
+            >
+              Cadastrar Propriedade
+            </Text>
+          </Flex>
+        </Flex>
         <FormProvider {...methods}>
           <Div
             width="100%"

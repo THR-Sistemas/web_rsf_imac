@@ -7,13 +7,14 @@ import Div from 'components/styled/Containers/Div';
 import { ITask } from 'types/Task';
 import { ErrorMessage } from '@hookform/error-message';
 import { ErrorText } from 'components/styled/Texts/ErrorText';
+import { IStepsProps } from 'types/Stepper';
 
-interface Props {
+interface Props extends IStepsProps {
   task: ITask;
 }
 
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
-const PublicationModelStep = ({ task }: Props) => {
+const PublicationModelStep = ({ task, isDisabled }: Props) => {
   const {
     control,
     formState: { errors },
@@ -39,6 +40,8 @@ const PublicationModelStep = ({ task }: Props) => {
                 modules={modules}
                 formats={formats}
                 placeholder=""
+                readOnly={isDisabled}
+                style={{ cursor: isDisabled ? 'not-allowed' : 'initial' }}
               />
             )}
           />

@@ -174,6 +174,7 @@ const Feedback = ({ task }: Props) => {
             height="2rem"
             backgroundColor="blue-positive"
             mb="1rem"
+            cursor={isDisabled ? 'not-allowed !important' : 'pointer'}
             disabled={isDisabled}
           >
             Gerar Parecer
