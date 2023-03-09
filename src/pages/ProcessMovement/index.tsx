@@ -1,7 +1,5 @@
-/* eslint-disable @typescript-eslint/no-unused-vars */
 import React, { useState } from 'react';
 import { TableProcessMovement } from 'components/Tables/TableProcessMovement';
-// import Grid from 'components/styled/Containers/Grid';
 import H3 from 'components/styled/Texts/H3';
 import Img from 'components/styled/Images/Img';
 import Div from 'components/styled/Containers/Div';

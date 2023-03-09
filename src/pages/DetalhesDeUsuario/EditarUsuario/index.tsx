@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-unused-vars */
 import React, { useState } from 'react';
 import Div from '../../../components/styled/Containers/Div';
 import Text from '../../../components/styled/Texts/Text';
@@ -34,7 +35,6 @@ import {
 } from 'services/http/supportTable';
 import { ISupportTable } from 'types/SupportTable';
 import { SupportTableEnum } from 'utils/enums/supportTable.enum';
-// import DefaultButton from 'components/styled/Buttons/DefaultButton';
 import { IPermissions } from 'types/Permissions';
 import { getAllInstitutions } from 'services/http/institution';
 import { InstitutionProps } from 'types/Institution';
@@ -45,6 +45,7 @@ import { IOrganizationUnit } from 'types/OrganizationUnit';
 import { LoadingModal } from 'components/LoadingModal';
 import { ISelectOption } from 'types/Select';
 import { getOrganizationUnits } from 'services/http/organizationUnit';
+import { FormReactSelect } from 'components/Selects/FormReactSelect';
 
 interface IUserForm {
   name: string;
@@ -72,14 +73,14 @@ const UsuariosCadastrados = () => {
 
   const { id } = useParams();
 
-  const [positions, setPositions] = useState<Array<FormSelectOption>>([]);
+  const [positions, setPositions] = useState<Array<ISelectOption>>([]);
   const [institutions, setInstitutions] = useState<
-    Array<InstitutionProps | FormSelectOption>
+    Array<InstitutionProps | ISelectOption>
   >([]);
   const [organizationUnits, setOrganizationUnits] = useState<
     Array<ISelectOption>
   >([]);
-  const [functions, setFunctions] = useState<Array<FormSelectOption>>([]);
+  const [functions, setFunctions] = useState<Array<ISelectOption>>([]);
 
   const MySwal = withReactContent(Swal);
 
@@ -146,14 +147,20 @@ const UsuariosCadastrados = () => {
         test: (value) => !!value,
       }),
     }),
-    first_period: yup.string().when('permissions.collaborator', {
-      is: true,
-      then: yup.string().required('Campo obrigatório.'),
-    }),
-    last_period: yup.string().when('permissions.collaborator', {
-      is: true,
-      then: yup.string().required('Campo obrigatório.'),
-    }),
+    first_period: yup
+      .string()
+      .nullable()
+      .when('permissions.collaborator', {
+        is: true,
+        then: yup.string().required('Campo obrigatório.'),
+      }),
+    last_period: yup
+      .string()
+      .nullable()
+      .when('permissions.collaborator', {
+        is: true,
+        then: yup.string().required('Campo obrigatório.'),
+      }),
 
     permissions: yup.object().required('Campo obrigatório.'),
     is_active: yup.boolean().when('permissions.collaborator', {
@@ -198,8 +205,8 @@ const UsuariosCadastrados = () => {
           data?.results?.map((institution: InstitutionProps) => {
             return {
               ...institution,
-              id: institution.id,
               label: institution.label,
+              value: institution.id,
             };
           }),
         );
@@ -288,8 +295,8 @@ const UsuariosCadastrados = () => {
     {
       onSuccess: (data) => {
         setPositions(
-          data?.map((position) => {
-            return { ...position, id: position.id, label: position.name };
+          data?.map((role) => {
+            return { ...role, value: role.id, label: role.name };
           }),
         );
       },
@@ -305,7 +312,7 @@ const UsuariosCadastrados = () => {
       onSuccess: (data) => {
         setFunctions(
           data?.map((role) => {
-            return { ...role, id: role.id, label: role.name };
+            return { ...role, value: role.id, label: role.name };
           }),
         );
       },
@@ -633,21 +640,27 @@ const UsuariosCadastrados = () => {
                     <Text fontSize="0.9rem" fontWeight="600" color="#353D49">
                       Cargo
                     </Text>
-                    <FormSelect
+                    <FormReactSelect
+                      control={methods.control}
                       label=""
-                      options={positions as FormSelectOption[]}
-                      defaultValue={
-                        userData
-                          ? {
-                              ...userData.position,
-                              label: userData?.position?.name || '',
-                            }
-                          : undefined
-                      }
-                      formContext={methods}
                       validationName="position"
                       errors={methods.formState.errors?.position}
-                    />
+                      options={positions}
+                      selectStyles={{
+                        control: (baseStyles) => ({
+                          ...baseStyles,
+                          minHeight: '3rem',
+                          border: '1px solid #DCDCDC',
+                          borderRadius: '0.6rem',
+                          pl: '1rem',
+                          fontSize: '1rem',
+                        }),
+                        container: (baseStyles) => ({
+                          ...baseStyles,
+                          outline: 'none',
+                        }),
+                      }}
+                    ></FormReactSelect>
                   </Label>
                   <Label>
                     <Text
@@ -658,21 +671,27 @@ const UsuariosCadastrados = () => {
                     >
                       Instituição
                     </Text>
-                    <FormSelect
+                    <FormReactSelect
+                      control={methods.control}
                       label=""
-                      options={institutions as FormSelectOption[]}
-                      // defaultValue={
-                      //   userData
-                      //     ? {
-                      //         ...userData.institution,
-                      //         label: userData?.institution?.label || '',
-                      //       }
-                      //     : undefined
-                      // }
-                      formContext={methods}
                       validationName="institution"
                       errors={methods.formState.errors?.institution}
-                    />
+                      options={institutions as ISelectOption[]}
+                      selectStyles={{
+                        control: (baseStyles) => ({
+                          ...baseStyles,
+                          minHeight: '3rem',
+                          border: '1px solid #DCDCDC',
+                          borderRadius: '0.6rem',
+                          pl: '1rem',
+                          fontSize: '1rem',
+                        }),
+                        container: (baseStyles) => ({
+                          ...baseStyles,
+                          outline: 'none',
+                        }),
+                      }}
+                    ></FormReactSelect>
                   </Label>
                 </Grid>
                 <Grid gridTemplateColumns={{ lg: '66.6% 33.3%' }}>
@@ -690,6 +709,7 @@ const UsuariosCadastrados = () => {
                           onChange={onChange}
                           value={value}
                           isMulti
+                          placeholder="Selecione"
                           className="basic-multi-select"
                           classNamePrefix="select"
                           styles={{
@@ -725,21 +745,27 @@ const UsuariosCadastrados = () => {
                     <Text fontSize="0.9rem" fontWeight="600" color="#353D49">
                       Função
                     </Text>
-                    <FormSelect
+                    <FormReactSelect
+                      control={methods.control}
                       label=""
-                      options={functions as FormSelectOption[]}
-                      defaultValue={
-                        userData
-                          ? {
-                              ...userData.function,
-                              label: userData?.function?.name,
-                            }
-                          : undefined
-                      }
-                      formContext={methods}
                       validationName="function"
                       errors={methods.formState.errors?.function}
-                    />
+                      options={functions}
+                      selectStyles={{
+                        control: (baseStyles) => ({
+                          ...baseStyles,
+                          minHeight: '3rem',
+                          border: '1px solid #DCDCDC',
+                          borderRadius: '0.6rem',
+                          pl: '1rem',
+                          fontSize: '1rem',
+                        }),
+                        container: (baseStyles) => ({
+                          ...baseStyles,
+                          outline: 'none',
+                        }),
+                      }}
+                    ></FormReactSelect>
                   </Label>
                 </Grid>
                 <Grid gridTemplateColumns={{ lg: '33.3% 33.3% 33.3%' }}>
@@ -1019,6 +1045,7 @@ const UsuariosCadastrados = () => {
             }}
             name="cadastrarUsuario"
             color="dark-primary-900"
+            onClick={() => console.log(methods.formState)}
           >
             SALVAR
           </Button>

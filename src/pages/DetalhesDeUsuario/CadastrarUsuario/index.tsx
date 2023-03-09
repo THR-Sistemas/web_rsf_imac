@@ -8,7 +8,6 @@ import Label from '../../../components/styled/Containers/Labels/index';
 import { Link } from 'react-router-dom';
 import { AxiosError } from 'axios';
 import DefaultButtonBlack from 'components/Buttons/DefaultButtonBlack';
-// import SearchBar from 'components/SearchBar';
 import * as yup from 'yup';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { useForm, Controller } from 'react-hook-form';
@@ -27,7 +26,6 @@ import { toast } from 'react-toastify';
 import { IRegisterUser } from 'types/User';
 import Swal from 'sweetalert2';
 import withReactContent from 'sweetalert2-react-content';
-import FormSelect, { FormSelectOption } from 'components/Selects/FormSelect';
 import {
   ISupportTableQuery,
   getSupportTable,
@@ -35,7 +33,6 @@ import {
 import { ISupportTable } from 'types/SupportTable';
 import { SupportTableEnum } from 'utils/enums/supportTable.enum';
 import Switch from 'react-switch';
-// import DefaultButton from 'components/styled/Buttons/DefaultButton';
 import { IPermissions } from 'types/Permissions';
 import { getAllInstitutions } from 'services/http/institution';
 import { InstitutionProps } from 'types/Institution';
@@ -43,6 +40,8 @@ import { IPaginate } from 'types/Pagination';
 import Select from 'react-select';
 import { IOrganizationUnit } from 'types/OrganizationUnit';
 import { getOrganizationUnits } from 'services/http/organizationUnit';
+import { FormReactSelect } from 'components/Selects/FormReactSelect';
+import { ISelectOption } from 'types/Select';
 
 interface IUserForm {
   name: string;
@@ -54,9 +53,9 @@ interface IUserForm {
   password: string;
   registration: string;
 
-  position: FormSelectOption | ISupportTable;
-  function: FormSelectOption | ISupportTable;
-  institution: FormSelectOption | InstitutionProps;
+  position: ISupportTable;
+  function: ISupportTable;
+  institution: InstitutionProps;
   organizationUnit: any;
 
   first_period: string;
@@ -69,14 +68,14 @@ interface IUserForm {
 const CadastrarUsuario = () => {
   const navigate = useNavigate();
 
-  const [positions, setPositions] = useState<Array<FormSelectOption>>([]);
+  const [positions, setPositions] = useState<Array<ISelectOption>>([]);
   const [institutions, setInstitutions] = useState<
-    Array<InstitutionProps | FormSelectOption>
+    Array<InstitutionProps | ISelectOption>
   >([]);
   const [organizationUnits, setOrganizationUnits] = useState<
-    Array<IOrganizationUnit | FormSelectOption>
+    Array<IOrganizationUnit | ISelectOption>
   >([]);
-  const [functions, setFunctions] = useState<Array<FormSelectOption>>([]);
+  const [functions, setFunctions] = useState<Array<ISelectOption>>([]);
 
   const MySwal = withReactContent(Swal);
 
@@ -151,14 +150,20 @@ const CadastrarUsuario = () => {
         test: (value) => !!value,
       }),
     }),
-    first_period: yup.string().when('permissions.collaborator', {
-      is: true,
-      then: yup.string().required('Campo obrigatório.'),
-    }),
-    last_period: yup.string().when('permissions.collaborator', {
-      is: true,
-      then: yup.string().required('Campo obrigatório.'),
-    }),
+    first_period: yup
+      .string()
+      .nullable()
+      .when('permissions.collaborator', {
+        is: true,
+        then: yup.string().required('Campo obrigatório.'),
+      }),
+    last_period: yup
+      .string()
+      .nullable()
+      .when('permissions.collaborator', {
+        is: true,
+        then: yup.string().required('Campo obrigatório.'),
+      }),
 
     permissions: yup.object().required('Campo obrigatório.'),
     is_active: yup.boolean().when('permissions.collaborator', {
@@ -184,8 +189,8 @@ const CadastrarUsuario = () => {
           data?.results?.map((institution: InstitutionProps) => {
             return {
               ...institution,
-              id: institution.id,
               label: institution.label,
+              value: institution.id,
             };
           }),
         );
@@ -294,8 +299,8 @@ const CadastrarUsuario = () => {
     {
       onSuccess: (data) => {
         setPositions(
-          data?.map((position) => {
-            return { ...position, id: position.id, label: position.name };
+          data?.map((role) => {
+            return { ...role, value: role.id, label: role.name };
           }),
         );
       },
@@ -311,7 +316,7 @@ const CadastrarUsuario = () => {
       onSuccess: (data) => {
         setFunctions(
           data?.map((role) => {
-            return { ...role, id: role.id, label: role.name };
+            return { ...role, value: role.id, label: role.name };
           }),
         );
       },
@@ -601,13 +606,35 @@ const CadastrarUsuario = () => {
                     <Text fontSize="0.9rem" fontWeight="600" color="#353D49">
                       Cargo
                     </Text>
-                    <FormSelect
+                    {/* <FormSelect
                       label=""
                       options={positions as FormSelectOption[]}
                       formContext={methods}
                       validationName="position"
                       errors={methods.formState.errors?.position}
-                    />
+                    /> */}
+
+                    <FormReactSelect
+                      control={methods.control}
+                      label=""
+                      validationName="position"
+                      errors={methods.formState.errors?.position}
+                      options={positions}
+                      selectStyles={{
+                        control: (baseStyles) => ({
+                          ...baseStyles,
+                          minHeight: '3rem',
+                          border: '1px solid #DCDCDC',
+                          borderRadius: '0.6rem',
+                          pl: '1rem',
+                          fontSize: '1rem',
+                        }),
+                        container: (baseStyles) => ({
+                          ...baseStyles,
+                          outline: 'none',
+                        }),
+                      }}
+                    ></FormReactSelect>
                   </Label>
                   <Label>
                     <Text
@@ -618,13 +645,27 @@ const CadastrarUsuario = () => {
                     >
                       Instituição
                     </Text>
-                    <FormSelect
+                    <FormReactSelect
+                      control={methods.control}
                       label=""
-                      options={institutions as FormSelectOption[]}
-                      formContext={methods}
                       validationName="institution"
                       errors={methods.formState.errors?.institution}
-                    />
+                      options={institutions as ISelectOption[]}
+                      selectStyles={{
+                        control: (baseStyles) => ({
+                          ...baseStyles,
+                          minHeight: '3rem',
+                          border: '1px solid #DCDCDC',
+                          borderRadius: '0.6rem',
+                          pl: '1rem',
+                          fontSize: '1rem',
+                        }),
+                        container: (baseStyles) => ({
+                          ...baseStyles,
+                          outline: 'none',
+                        }),
+                      }}
+                    ></FormReactSelect>
                   </Label>
                 </Grid>
                 <Grid gridTemplateColumns={{ lg: '66.6% 33.3%' }}>
@@ -642,6 +683,7 @@ const CadastrarUsuario = () => {
                           onChange={onChange}
                           value={value as any}
                           isMulti
+                          placeholder="Selecione"
                           className="basic-multi-select"
                           classNamePrefix="select"
                           styles={{
@@ -677,13 +719,27 @@ const CadastrarUsuario = () => {
                     <Text fontSize="0.9rem" fontWeight="600" color="#353D49">
                       Função
                     </Text>
-                    <FormSelect
+                    <FormReactSelect
+                      control={methods.control}
                       label=""
-                      options={functions as FormSelectOption[]}
-                      formContext={methods}
                       validationName="function"
                       errors={methods.formState.errors?.function}
-                    />
+                      options={functions}
+                      selectStyles={{
+                        control: (baseStyles) => ({
+                          ...baseStyles,
+                          minHeight: '3rem',
+                          border: '1px solid #DCDCDC',
+                          borderRadius: '0.6rem',
+                          pl: '1rem',
+                          fontSize: '1rem',
+                        }),
+                        container: (baseStyles) => ({
+                          ...baseStyles,
+                          outline: 'none',
+                        }),
+                      }}
+                    ></FormReactSelect>
                   </Label>
                 </Grid>
                 <Grid gridTemplateColumns={{ lg: '33.3% 33.3% 33.3%' }}>
