@@ -69,6 +69,10 @@ function Routing() {
         path={ROUTES.redefinePassword(':uuid', ':token')}
         element={<RedefinePassword />}
       />
+      <Route
+        path={ROUTES.processMovementQRCode(':id')}
+        element={<ProcessMovement />}
+      />
       <Route path={ROUTES.visao} element={<Visao />} />
       <Route element={<ProtectedRoute />}>
         <Route element={<Navbar />}>
@@ -209,10 +213,6 @@ function Routing() {
             element={<AttendantMovement />}
           />
 
-          <Route
-            path={ROUTES.processMovementQRCode(':id')}
-            element={<ProcessMovement />}
-          />
           <Route path={ROUTES.protocol} element={<Protocol />} />
           <Route path={ROUTES.protocolPdf} element={<ProtocolPdf />} />
         </Route>
