@@ -3,19 +3,18 @@ import { TableProcessMovement } from 'components/Tables/TableProcessMovement';
 import H3 from 'components/styled/Texts/H3';
 import Img from 'components/styled/Images/Img';
 import Div from 'components/styled/Containers/Div';
-import DefaultButton from 'components/Buttons/DefaultButton';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useParams } from 'react-router-dom';
 import Flex from 'components/styled/Containers/Flex';
 import Text from 'components/styled/Texts/Text';
 import { useQuery } from '@tanstack/react-query';
 import { AxiosError } from 'axios';
 import { format } from 'date-fns';
 import { toast } from 'react-toastify';
-import { getTaskById } from 'services/http/task';
 import { ITask } from 'types/Task';
 import { ResponseErrors, parseErrors } from 'utils/parseErrors';
 import { LoadingModal } from 'components/LoadingModal';
 import { SolicitationEnum } from 'utils/enums/solicitations.enum';
+import { getTaskByQRCodeId } from 'services/http/task';
 
 interface ITableObject {
   date?: string;
@@ -23,7 +22,6 @@ interface ITableObject {
 }
 
 const ProcessMovement = () => {
-  const navigate = useNavigate();
   const { id } = useParams();
 
   const [tableBodyState, setTableBodyState] = useState<ITableObject[][]>([]);
@@ -33,8 +31,8 @@ const ProcessMovement = () => {
     isLoading: isTaskLoading,
     isRefetching,
   } = useQuery<ITask, AxiosError<ResponseErrors>, ITask>(
-    ['getTaskById'],
-    () => getTaskById(id!),
+    ['getTaskByQRCodeId'],
+    () => getTaskByQRCodeId(id!),
     {
       onSuccess: (res) => {
         const tableData: ITableObject[][] = [];
@@ -82,6 +80,7 @@ const ProcessMovement = () => {
           xl: '10rem',
           '2xl': '10rem',
         }}
+        pt="5rem"
       >
         <Flex
           p="1rem"
@@ -90,32 +89,6 @@ const ProcessMovement = () => {
           flexDirection="column"
           position="relative"
         >
-          <Flex
-            alignSelf={{
-              xxsm: 'center',
-              xsm: 'center',
-              md: 'start',
-            }}
-          >
-            <DefaultButton
-              mb="1rem"
-              height="2.125rem"
-              minWidth="5.75rem"
-              backgroundColor="#D4D8DE"
-              border="none"
-              borderRadius="100px"
-              onClick={() => navigate('/')}
-              // style={{ alignSelf: 'start' }}
-            >
-              <Img
-                src="/icons/arrow_left.svg"
-                size="0.75rem"
-                mr="0.25rem"
-              ></Img>
-              Voltar
-            </DefaultButton>
-          </Flex>
-
           <Text
             mb="0.375rem"
             textAlign="center"

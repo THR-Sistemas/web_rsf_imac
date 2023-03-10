@@ -1,11 +1,10 @@
-/* eslint-disable @typescript-eslint/no-unused-vars */
 import React, { useState } from 'react';
 import Div from 'components/styled/Containers/Div';
 import Text from 'components/styled/Texts/Text';
 import Flex from 'components/styled/Containers/Flex';
 import Button from 'components/Buttons/DefaultButton';
 import Label from 'components/styled/Containers/Labels/index';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import DefaultButtonBlack from 'components/Buttons/DefaultButtonBlack';
 import * as yup from 'yup';
 import { yupResolver } from '@hookform/resolvers/yup';
@@ -25,16 +24,23 @@ import { IOrganizationUnit } from 'types/OrganizationUnit';
 import { IPaginate } from 'types/Pagination';
 import { ResponseErrors, parseErrors } from 'utils/parseErrors';
 import Img from 'components/styled/Images/Img';
-// import { useMutation } from '@tanstack/react-query';
+import { useMutation } from '@tanstack/react-query';
 import { toBase64 } from 'utils/file';
+import Swal from 'sweetalert2';
+import withReactContent from 'sweetalert2-react-content';
+import { IDispatch, newDispatch } from 'services/http/task';
+import { LoadingModal } from 'components/LoadingModal';
 
 export interface IDispatchForm {
   text: string;
-  // file: string;
   organizationUnit: ISelectOption;
 }
 
 const RegisterDispatch = () => {
+  const { id } = useParams();
+  const navigate = useNavigate();
+  const MySwal = withReactContent(Swal);
+
   const [organizationUnits, setOrganizationUnits] = useState<
     Array<IOrganizationUnit | ISelectOption>
   >([]);
@@ -73,7 +79,6 @@ const RegisterDispatch = () => {
 
   const rules = yup.object().shape({
     text: yup.string().required('Campo obrigatório.'),
-    // file: yup.object().required('Campo obrigatório.'),
     organizationUnit: yup
       .object()
       .nullable()
@@ -87,11 +92,25 @@ const RegisterDispatch = () => {
     resolver: yupResolver(rules),
   });
 
-  // useEffect(() => {
-  //   if (!recommendationData) return;
-
-  //   methods.setValue('file', recommendationData!.file!);
-  // }, [methods, recommendationData]);
+  const { mutate: createDispatch, isLoading } = useMutation<
+    IDispatch,
+    AxiosError<ResponseErrors>,
+    IDispatch
+  >((dispatch) => newDispatch(dispatch), {
+    onSuccess: () => {
+      MySwal.fire({
+        title: <p>Dispacho criado com sucesso!</p>,
+        icon: 'success',
+        showConfirmButton: true,
+        didClose: () => {
+          navigate(ROUTES.taskCenter);
+        },
+      });
+    },
+    onError: (error) => {
+      toast.error(parseErrors(error));
+    },
+  });
 
   const onSubmit = async (data: IDispatchForm) => {
     let fileBase64 = file ? await toBase64(file) : null;
@@ -99,226 +118,248 @@ const RegisterDispatch = () => {
     if (!fileBase64) return toast.error('O arquivo deve ser um pdf');
 
     const dataCreation = {
-      file: fileBase64,
+      task: id!,
+      file: fileBase64 as string,
       text: data.text,
-      organizationUnit: data.organizationUnit.label,
+      organization_unit: data.organizationUnit.value,
     };
 
-    // mutate(dataCreation);
+    createDispatch(dataCreation);
   };
 
   return (
-    <Flex
-      width="100%"
-      flexDirection="column"
-      justifyContent="center"
-      px={{
-        xxsm: '0.5rem',
-        xsm: '1rem',
-        md: '2rem',
-        lg: '2rem',
-        xl: '4rem',
-        '2xl': '6rem',
-      }}
-    >
+    <>
+      {isLoading && <LoadingModal />}
       <Flex
         width="100%"
-        my="2rem"
-        mb="3rem"
+        flexDirection="column"
         justifyContent="center"
-        alignContent="center"
-        alignSelf="center"
-        alignItems="center"
+        px={{
+          xxsm: '0.5rem',
+          xsm: '1rem',
+          md: '2rem',
+          lg: '2rem',
+          xl: '4rem',
+          '2xl': '6rem',
+        }}
       >
-        <Text
-          as="h1"
-          color="green-primary-700"
-          fontSize={{
-            xxsm: '1.2rem',
-            xsm: '1.2rem',
-            sm: '1.7rem',
-            lg: '2rem',
-          }}
-          textAlign="center"
+        <Flex
+          width="100%"
+          my="2rem"
+          mb="3rem"
+          justifyContent="center"
+          alignContent="center"
+          alignSelf="center"
+          alignItems="center"
         >
-          Despacho
-        </Text>
-      </Flex>
+          <Text
+            as="h1"
+            color="green-primary-700"
+            fontSize={{
+              xxsm: '1.2rem',
+              xsm: '1.2rem',
+              sm: '1.7rem',
+              lg: '2rem',
+            }}
+            textAlign="center"
+          >
+            Despacho
+          </Text>
+        </Flex>
 
-      <form onSubmit={methods.handleSubmit(onSubmit)}>
-        <Div
-          px={{
-            xxsm: '0rem',
-            xsm: '0rem',
-            md: '5rem',
-            lg: '10rem',
-            xl: '10rem',
-            '2xl': '15rem',
-          }}
-        >
-          <Label pb="1rem">
-            <Text
-              fontSize="0.9rem"
-              fontWeight="600"
-              color="#353D49"
-              pb="0.5rem"
-            >
-              Unidade Organizacional
-            </Text>
+        <form onSubmit={methods.handleSubmit(onSubmit)}>
+          <Div
+            px={{
+              xxsm: '0rem',
+              xsm: '0rem',
+              md: '5rem',
+              lg: '10rem',
+              xl: '10rem',
+              '2xl': '12rem',
+            }}
+          >
+            <Label>
+              <Text
+                fontSize="0.9rem"
+                fontWeight="600"
+                color="#353D49"
+                pb="0.5rem"
+              >
+                Unidade Organizacional
+              </Text>
 
-            <FormReactSelect
-              control={methods.control}
-              label=""
-              clearable
-              options={organizationUnits as ISelectOption[]}
-              validationName="organizationUnit"
-              selectStyles={{
-                control: (baseStyles) => ({
-                  ...baseStyles,
-                  minHeight: '3rem',
-                  borderRadius: '0.5rem',
-                  fontSize: '1rem',
-                }),
-                container: (baseStyles) => ({
-                  ...baseStyles,
-                  outline: 'none',
-                }),
-              }}
-            ></FormReactSelect>
+              <FormReactSelect
+                control={methods.control}
+                label=""
+                clearable
+                options={organizationUnits as ISelectOption[]}
+                validationName="organizationUnit"
+                selectStyles={{
+                  control: (baseStyles) => ({
+                    ...baseStyles,
+                    minHeight: '3rem',
+                    borderRadius: '0.5rem',
+                    fontSize: '1rem',
+                  }),
+                  container: (baseStyles) => ({
+                    ...baseStyles,
+                    outline: 'none',
+                  }),
+                }}
+              ></FormReactSelect>
 
-            <ErrorMessage
-              errors={methods.formState.errors}
-              name="organizationUnit"
-              render={({ message }) => (
-                <Text
-                  fontSize="1rem"
-                  fontWeight="500"
-                  textAlign="left"
-                  color="red-negative"
-                >
-                  {message}
-                </Text>
-              )}
-            />
-          </Label>
-
-          <Label pb="1rem">
-            <Controller
-              name="text"
-              control={methods.control}
-              render={({ field: { onChange, value } }) => (
-                <ReactQuill
-                  theme="snow"
-                  value={value}
-                  onChange={onChange}
-                  modules={modules}
-                  formats={formats}
-                  placeholder={'Despacho...'}
-                />
-              )}
-            />
-
-            <ErrorMessage
-              errors={methods.formState.errors}
-              name="text"
-              render={({ message }) => (
-                <Text
-                  fontSize="1rem"
-                  fontWeight="500"
-                  textAlign="left"
-                  color="red-negative"
-                >
-                  {message}
-                </Text>
-              )}
-            />
-          </Label>
-
-          <Label>
-            <Flex
-              mt="2rem"
-              width="100%"
-              height="80%"
-              p="1rem"
-              flexDirection="column"
-              justifyContent="center"
-              alignItems="center"
-              backgroundColor="#F0F0F0"
-              borderRadius="0.625rem"
-              border="2px dotted #ced4db"
-              cursor="pointer"
-              onClick={async () => {
-                const tempInput = document.createElement('input');
-                tempInput.type = 'file';
-                tempInput.onchange = () => {
-                  if (!tempInput.files) {
-                    return;
-                  }
-
-                  const newFile = tempInput.files[0];
-                  setFile(newFile);
-
-                  if (newFile?.type !== 'application/pdf') {
-                    setFile(null);
-                    return toast.error('O arquivo deve ser um pdf');
-                  }
-                };
-                tempInput.click();
-              }}
-            >
-              <Img
-                src="/icons/file_upload_icon.svg"
-                height="65px"
-                width="65px"
-                cursor="pointer"
+              <ErrorMessage
+                errors={methods.formState.errors}
+                name="organizationUnit"
+                render={({ message }) => (
+                  <Text
+                    fontSize="1rem"
+                    fontWeight="500"
+                    textAlign="left"
+                    color="red-negative"
+                  >
+                    {message}
+                  </Text>
+                )}
               />
-              {file ? (
-                <Text
-                  mt="1rem"
-                  color="blue-positive"
-                  fontWeight="bolder"
-                  fontSize="1.2rem"
-                >
-                  {file.name}
-                </Text>
-              ) : (
-                <>
+            </Label>
+
+            <Label py="2rem">
+              <Controller
+                name="text"
+                control={methods.control}
+                render={({ field: { onChange, value } }) => (
+                  <ReactQuill
+                    theme="snow"
+                    value={value}
+                    onChange={onChange}
+                    modules={modules}
+                    formats={formats}
+                    placeholder={'Despacho...'}
+                  />
+                )}
+              />
+
+              <ErrorMessage
+                errors={methods.formState.errors}
+                name="text"
+                render={({ message }) => (
+                  <Text
+                    fontSize="1rem"
+                    fontWeight="500"
+                    textAlign="left"
+                    color="red-negative"
+                  >
+                    {message}
+                  </Text>
+                )}
+              />
+            </Label>
+
+            <Label>
+              <Flex
+                // mt="2rem"
+                width="100%"
+                height="80%"
+                p="1rem"
+                flexDirection="column"
+                justifyContent="center"
+                alignItems="center"
+                backgroundColor="#F0F0F0"
+                borderRadius="0.5rem"
+                border="2px dotted #ced4db"
+                cursor="pointer"
+                onClick={async () => {
+                  const tempInput = document.createElement('input');
+                  tempInput.type = 'file';
+                  tempInput.onchange = () => {
+                    if (!tempInput.files) {
+                      return;
+                    }
+
+                    const newFile = tempInput.files[0];
+                    setFile(newFile);
+
+                    if (newFile?.type !== 'application/pdf') {
+                      setFile(null);
+                      return toast.error('O arquivo deve ser um pdf');
+                    }
+                  };
+                  tempInput.click();
+                }}
+              >
+                <Img
+                  src="/icons/file_upload_icon.svg"
+                  height="65px"
+                  width="65px"
+                  cursor="pointer"
+                />
+                {file ? (
                   <Text
                     mt="1rem"
                     color="blue-positive"
                     fontWeight="bolder"
                     fontSize="1.2rem"
                   >
-                    Clique aqui
+                    {file.name}
                   </Text>
-                  <Text textAlign="center">
-                    ou arraste o arquivo do <br /> documento
-                  </Text>
-                </>
-              )}
-            </Flex>
-          </Label>
-        </Div>
+                ) : (
+                  <>
+                    <Text
+                      mt="1rem"
+                      color="blue-positive"
+                      fontWeight="bolder"
+                      fontSize="1.2rem"
+                    >
+                      Clique aqui
+                    </Text>
+                    <Text textAlign="center">
+                      para anexar o arquivo do documento
+                    </Text>
+                  </>
+                )}
+              </Flex>
+            </Label>
+          </Div>
 
-        <Flex
-          width="100%"
-          alignItems="center"
-          justifyContent="center"
-          flexWrap={{
-            xxsm: 'wrap',
-            xsm: 'wrap',
-            sm: 'wrap',
-            md: 'wrap',
-            lg: 'nowrap',
-          }}
-          marginTop="1%"
-          mb="1rem"
-        >
-          <Link to={ROUTES.taskCenter}>
-            <DefaultButtonBlack
+          <Flex
+            width="100%"
+            alignItems="center"
+            justifyContent="center"
+            flexWrap={{
+              xxsm: 'wrap',
+              xsm: 'wrap',
+              sm: 'wrap',
+              md: 'wrap',
+              lg: 'nowrap',
+            }}
+            marginTop="1%"
+            mb="1rem"
+          >
+            <Link to={ROUTES.taskCenter}>
+              <DefaultButtonBlack
+                mt="2rem"
+                mb="1.5rem"
+                type="button"
+                width={{
+                  xxsm: '10rem',
+                  xsm: '10rem',
+                  sm: '10rem',
+                  md: '12rem',
+                  lg: '15rem',
+                }}
+                backgroundColor="dark-primary-100"
+                color="dark-primary-900"
+              >
+                DESCARTAR
+              </DefaultButtonBlack>
+            </Link>
+            <Button
+              type="submit"
+              ml={{ lg: '15px', xsm: '0px' }}
               mt="2rem"
               mb="1.5rem"
-              type="button"
+              backgroundColor="blue-positive"
               width={{
                 xxsm: '10rem',
                 xsm: '10rem',
@@ -326,32 +367,14 @@ const RegisterDispatch = () => {
                 md: '12rem',
                 lg: '15rem',
               }}
-              name="cadastrarUsuario"
               color="dark-primary-900"
             >
-              DESCARTAR
-            </DefaultButtonBlack>
-          </Link>
-          <Button
-            type="submit"
-            ml={{ lg: '15px', xsm: '0px' }}
-            mt="2rem"
-            mb="1.5rem"
-            backgroundColor="blue-positive"
-            width={{
-              xxsm: '10rem',
-              xsm: '10rem',
-              sm: '10rem',
-              md: '12rem',
-              lg: '15rem',
-            }}
-            color="dark-primary-900"
-          >
-            GERAR DESPACHO
-          </Button>
-        </Flex>
-      </form>
-    </Flex>
+              GERAR DESPACHO
+            </Button>
+          </Flex>
+        </form>
+      </Flex>
+    </>
   );
 };
 
