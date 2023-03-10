@@ -52,8 +52,6 @@ interface ITasksQueryForm {
   organizationUnit: string;
   dispatch: string;
   dateSolic: string;
-  timeProcess: string;
-  totalTime: string;
   ordering: ISelectOption<TaskOrderingType>;
 }
 
@@ -273,8 +271,6 @@ const TaskCenter = () => {
       year: data?.dateSolic?.split('-')[0],
       month: data?.dateSolic?.split('-')[1],
       day: data?.dateSolic?.split('-')[2],
-      time_process: data?.timeProcess,
-      time_total: data?.totalTime,
       ordering: data?.ordering?.value,
     });
 
