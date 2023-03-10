@@ -578,45 +578,6 @@ const TaskCenter = () => {
                         />
                       </Label>
 
-                      <Label>
-                        <Text
-                          fontSize="0.9rem"
-                          fontWeight="600"
-                          color="#353D49"
-                        >
-                          Tempo Processo:
-                        </Text>
-                        <FormInput
-                          type="text"
-                          width="100%"
-                          height="2.5rem"
-                          label=""
-                          register={register}
-                          validationName="timeProcess"
-                          errors={errors?.timeProcess}
-                          border="1px solid #9CDBAD"
-                        />
-                      </Label>
-                      <Label>
-                        <Text
-                          fontSize="0.9rem"
-                          fontWeight="600"
-                          color="#353D49"
-                        >
-                          Tempo Total:
-                        </Text>
-                        <FormInput
-                          type="text"
-                          width="100%"
-                          height="2.5rem"
-                          label=""
-                          register={register}
-                          validationName="totalTime"
-                          errors={errors?.totalTime}
-                          border="1px solid #9CDBAD"
-                        />
-                      </Label>
-
                       <Flex py="1rem" justifyContent="flex-end">
                         <Button
                           type="submit"

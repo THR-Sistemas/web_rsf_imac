@@ -41,11 +41,7 @@ export type TaskOrderingType =
   | 'dispatch'
   | '-dispatch'
   | 'creation_date'
-  | '-creation_date'
-  | 'time_process'
-  | '-time_process'
-  | 'time_total'
-  | '-time_total';
+  | '-creation_date';
 
 export type SolicitationStatusOrderingType =
   | 'processo_aberto'
