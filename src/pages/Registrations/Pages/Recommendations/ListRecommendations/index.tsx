@@ -546,7 +546,7 @@ const ListRecommendations = () => {
             <Div
               as="tbody"
               display="block"
-              maxHeight="60vh"
+              maxHeight="50vh"
               overflow="auto"
               mt="0.5rem"
               className="scroll_table"
