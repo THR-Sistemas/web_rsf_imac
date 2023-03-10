@@ -178,7 +178,7 @@ const ListRecommendations = () => {
           <LoadingModal />
         </>
       )}
-      <Div mt="1rem" minHeight="90vh" overflowY="hidden" paddingBottom="5rem">
+      <Div minHeight="90vh" overflowY="hidden" paddingBottom="5rem">
         <Modal show={showModal} width="400px" height="400px">
           <Flex
             width="100%"
@@ -546,7 +546,7 @@ const ListRecommendations = () => {
             <Div
               as="tbody"
               display="block"
-              maxHeight="calc(100vh - 250px)"
+              maxHeight="60vh"
               overflow="auto"
               mt="0.5rem"
               className="scroll_table"
