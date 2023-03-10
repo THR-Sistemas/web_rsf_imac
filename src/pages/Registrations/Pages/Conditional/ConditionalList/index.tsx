@@ -147,7 +147,7 @@ const Conditional = () => {
           <LoadingModal />
         </>
       )}
-      <Div mt="1rem" minHeight="90vh" overflowY="hidden" paddingBottom="5rem">
+      <Div minHeight="90vh" overflowY="hidden" paddingBottom="5rem">
         <Flex
           width={{
             xxs: '90%',
@@ -517,7 +517,7 @@ const Conditional = () => {
             <Div
               as="tbody"
               display="block"
-              maxHeight="calc(100vh - 250px)"
+              maxHeight="60vh"
               overflow="auto"
               mt="0.5rem"
               className="scroll_table"

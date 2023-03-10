@@ -100,7 +100,7 @@ const DocumentTypes = () => {
   // };
 
   return (
-    <Div mt="1rem" minHeight="90vh" overflowY="hidden">
+    <Div minHeight="90vh" overflowY="hidden">
       <Text
         as="h1"
         // mt={{
@@ -180,7 +180,7 @@ const DocumentTypes = () => {
           <Div
             as="tbody"
             display="block"
-            maxHeight="calc(100vh - 250px)"
+            maxHeight="60vh"
             overflow="auto"
             mt="0.5rem"
             className="scroll_table"

@@ -141,7 +141,7 @@ const Role = () => {
   };
 
   return (
-    <Div mt="1rem" minHeight="90vh" overflowY="hidden">
+    <Div minHeight="90vh" overflowY="hidden">
       <Modal show={showModal} width="400px" height="400px">
         <Flex
           width="100%"
@@ -322,7 +322,7 @@ const Role = () => {
           <Div
             as="tbody"
             display="block"
-            maxHeight="calc(100vh - 250px)"
+            maxHeight="60vh"
             overflow="auto"
             mt="0.5rem"
             className="scroll_table"
