@@ -39,7 +39,7 @@ const ListRequirements = () => {
           <LoadingModal />
         </>
       )}
-      <Div mt="1rem" minHeight="90vh" overflowY="hidden">
+      <Div>
         <Text
           as="h1"
           my="2rem"
@@ -78,7 +78,7 @@ const ListRequirements = () => {
             <Div
               as="tbody"
               display="block"
-              maxHeight="calc(100vh - 250px)"
+              maxHeight="60vh"
               overflow="auto"
               mt="0.5rem"
               className="scroll_table"

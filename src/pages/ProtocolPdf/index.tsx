@@ -35,7 +35,7 @@ const ProtocolPdf = () => {
   });
 
   return (
-    <Div mt="1rem" minHeight="90vh" overflow="hidden">
+    <Div>
       <Text
         as="h1"
         my="2rem"

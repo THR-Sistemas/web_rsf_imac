@@ -31,7 +31,10 @@ function SingUp() {
   const navigate = useNavigate();
 
   const rules = yup.object().shape({
-    name: yup.string().required('Campo obrigatório.'),
+    name: yup
+      .string()
+      .matches(/^[a-zA-ZÀ-ÖØ-öø-ÿ ]+$/, 'Por favor, insira um nome válido')
+      .required('Campo obrigatório.'),
     rg: yup.string().required('Campo obrigatório.'),
     cpfCnpj: yup
       .string()
