@@ -21,8 +21,8 @@ const HomeRequester = () => {
         xxsm: 'wrap',
         xsm: 'wrap',
         md: 'wrap',
-        lg: 'wrap',
-        xl: 'wrap',
+        lg: 'nowrap',
+        xl: 'nowrap',
         '2xl': 'nowrap',
       }}
       style={{ columnGap: '1.5rem' }}
@@ -39,7 +39,7 @@ const HomeRequester = () => {
           xxsm: '15rem',
           xsm: '22rem',
           md: '20rem',
-          lg: '25rem',
+          lg: '22rem',
           '2xl': '28rem',
         }}
         mt="2rem"
@@ -78,7 +78,11 @@ const HomeRequester = () => {
           fontWeight="600"
           fontSize={{
             xxsm: '1rem',
-            xsm: '1.75rem',
+            xsm: '1.5rem',
+            md: '1.5rem',
+            lg: '1.15rem',
+            xl: '1.25rem',
+            '2xl': '1.75rem',
           }}
         >
           Caixa de Entrada
@@ -97,7 +101,7 @@ const HomeRequester = () => {
           xxsm: '15rem',
           xsm: '22rem',
           md: '20rem',
-          lg: '25rem',
+          lg: '22rem',
           '2xl': '28rem',
         }}
         mt="2rem"
@@ -155,7 +159,11 @@ const HomeRequester = () => {
           fontWeight="600"
           fontSize={{
             xxsm: '1rem',
-            xsm: '1.75rem',
+            xsm: '1.5rem',
+            md: '1.5rem',
+            lg: '1.15rem',
+            xl: '1.25rem',
+            '2xl': '1.75rem',
           }}
         >
           Minhas Propriedades
@@ -174,7 +182,7 @@ const HomeRequester = () => {
           xxsm: '15rem',
           xsm: '22rem',
           md: '20rem',
-          lg: '25rem',
+          lg: '22rem',
           '2xl': '28rem',
         }}
         mt="2rem"
@@ -232,7 +240,11 @@ const HomeRequester = () => {
           fontWeight="600"
           fontSize={{
             xxsm: '1rem',
-            xsm: '1.75rem',
+            xsm: '1.5rem',
+            md: '1.5rem',
+            lg: '1.15rem',
+            xl: '1.25rem',
+            '2xl': '1.75rem',
           }}
         >
           Minhas solicitações
@@ -251,7 +263,7 @@ const HomeRequester = () => {
           xxsm: '15rem',
           xsm: '22rem',
           md: '20rem',
-          lg: '25rem',
+          lg: '22rem',
           '2xl': '28rem',
         }}
         mt="2rem"
@@ -311,7 +323,11 @@ const HomeRequester = () => {
           fontWeight="600"
           fontSize={{
             xxsm: '1rem',
-            xsm: '1.75rem',
+            xsm: '1.5rem',
+            md: '1.5rem',
+            lg: '1.15rem',
+            xl: '1.25rem',
+            '2xl': '1.75rem',
           }}
         >
           Minhas Licenças
@@ -330,7 +346,7 @@ const HomeRequester = () => {
           xxsm: '15rem',
           xsm: '22rem',
           md: '20rem',
-          lg: '25rem',
+          lg: '22rem',
           '2xl': '28rem',
         }}
         mt="2rem"
@@ -376,7 +392,11 @@ const HomeRequester = () => {
           fontWeight="600"
           fontSize={{
             xxsm: '1rem',
-            xsm: '1.75rem',
+            xsm: '1.5rem',
+            md: '1.5rem',
+            lg: '1.15rem',
+            xl: '1.25rem',
+            '2xl': '1.75rem',
           }}
         >
           Requerimentos

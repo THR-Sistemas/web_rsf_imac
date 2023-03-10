@@ -29,6 +29,7 @@ import { useQuery } from '@tanstack/react-query';
 import { AxiosError } from 'axios';
 import { ResponseErrors } from 'utils/parseErrors';
 import { toast } from 'react-toastify';
+import { ROUTES } from 'utils/routes';
 
 interface RequiredFile {
   id: string;
@@ -209,7 +210,8 @@ const PropertyRegisterLicense = () => {
       setTimeout(() => {
         setShowModal(false);
 
-        navigate(`/properties/${params.id}/licenses`);
+        navigate(ROUTES.protocolPdf);
+        // navigate(`/properties/${params.id}/licenses`);
       }, 1900);
     } catch (error) {
       //

@@ -90,7 +90,10 @@ const CadastrarUsuario = () => {
   };
 
   const rules = yup.object().shape({
-    name: yup.string().required('Campo obrigatório.'),
+    name: yup
+      .string()
+      .matches(/^[a-zA-ZÀ-ÖØ-öø-ÿ ]+$/, 'Por favor, insira um nome válido')
+      .required('Campo obrigatório.'),
     rg: yup.string().required('Campo obrigatório.'),
     cpfCnpj: yup
       .string()
@@ -100,7 +103,14 @@ const CadastrarUsuario = () => {
         'Digite um CPF ou CNPJ válido',
         (value) => validateCPF(value || '') || validateCNPJ(value || ''),
       ),
-    birthDate: yup.string().required('Campo obrigatório.'),
+    birthDate: yup
+      .date()
+      .nullable()
+      .max(
+        new Date(),
+        'A data de nascimento deve ser anterior ou igual à data atual',
+      )
+      .required('Campo obrigatório.'),
     phone: yup.string().required('Campo obrigatório.'),
     email: yup
       .string()
