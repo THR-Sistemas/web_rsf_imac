@@ -17,6 +17,7 @@ export interface ITask {
   creation_date?: string;
   modified_date?: string;
   code: number;
+  process_number: string;
   status: string;
   process: string;
   dispatch: string;

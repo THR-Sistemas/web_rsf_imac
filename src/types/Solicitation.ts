@@ -1,4 +1,3 @@
-import { IDocument } from 'services/http/document';
 import { IActivity } from './Activity';
 import { IDivision } from './Division';
 import { IGroup } from './Group';
@@ -11,7 +10,7 @@ export interface ISolicitation {
   activity: IActivity;
   creation_date: string;
   division: IDivision;
-  documents: IDocument[];
+  documents: string[];
   group: IGroup;
   modified_date: string;
   property: IProperties;
