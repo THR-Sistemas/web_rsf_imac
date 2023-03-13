@@ -195,10 +195,10 @@ const PropertyRegisterLicense = () => {
           const base64File = await toBase64(fileUploaded);
 
           await postDocument({
-            name,
+            name: fileUploaded!.name,
             solicitation: response.id,
             file: base64File as string,
-            type: 'PDF',
+            application_type: fileUploaded!.type,
           });
         });
       } catch (error) {

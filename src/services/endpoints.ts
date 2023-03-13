@@ -32,7 +32,7 @@ export const ENDPOINTS = {
   supportTableById: (id: string) => `support/support-table/${id}/`,
   activityDocumentList: 'activity/document/',
   activityDocumentById: (id: string) => `activity/document/${id}/`,
-  postDocument: 'framework-solicitation/document/',
+  frameworkSolicitationDocument: 'framework-solicitation/document/',
   institutions: 'support/institution/',
   institutionById: (id: string) => `support/institution/${id}/`,
   organizationUnit: 'support/organization_unit/',
