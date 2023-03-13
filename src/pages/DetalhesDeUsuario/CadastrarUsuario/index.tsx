@@ -42,6 +42,7 @@ import { IOrganizationUnit } from 'types/OrganizationUnit';
 import { getOrganizationUnits } from 'services/http/organizationUnit';
 import { FormReactSelect } from 'components/Selects/FormReactSelect';
 import { ISelectOption } from 'types/Select';
+import { format } from 'date-fns';
 
 interface IUserForm {
   name: string;
@@ -103,14 +104,7 @@ const CadastrarUsuario = () => {
         'Digite um CPF ou CNPJ válido',
         (value) => validateCPF(value || '') || validateCNPJ(value || ''),
       ),
-    birthDate: yup
-      .date()
-      .nullable()
-      .max(
-        new Date(),
-        'A data de nascimento deve ser anterior ou igual à data atual',
-      )
-      .required('Campo obrigatório.'),
+    birthDate: yup.string().required('Campo obrigatório.'),
     phone: yup.string().required('Campo obrigatório.'),
     email: yup
       .string()
@@ -276,13 +270,21 @@ const CadastrarUsuario = () => {
         })
       : undefined;
 
+    const firstPeriodFormatted = data.first_period
+      ? format(new Date(data.first_period!), 'yyyy-MM-dd')
+      : undefined;
+
+    const lastPeriodFormatted = data.last_period
+      ? format(new Date(data.last_period!), 'yyyy-MM-dd')
+      : undefined;
+
     const dataCreation = {
       username: cnpjCpfUnmasked,
       password: data.password,
       name: data.name,
       email: data.email,
       identity_document: rgUnmasked,
-      birth_date: data.birthDate,
+      birth_date: format(new Date(data.birthDate!), 'yyyy-MM-dd'),
       mobile_number: numberUnmasked,
       registration: data.registration,
       position: data?.position?.id,
@@ -296,8 +298,8 @@ const CadastrarUsuario = () => {
       is_collaborator: data.permissions.collaborator,
       is_active: data.is_active,
 
-      first_period: data.first_period,
-      last_period: data.last_period,
+      first_period: firstPeriodFormatted,
+      last_period: lastPeriodFormatted,
     };
 
     createUserMutation(dataCreation);
@@ -336,9 +338,6 @@ const CadastrarUsuario = () => {
   );
 
   const permissions = methods.watch('permissions');
-  methods.watch('permissions.collaborator');
-  methods.watch('permissions.attendant');
-
   const checked = methods.watch('is_active');
 
   return (
@@ -381,16 +380,6 @@ const CadastrarUsuario = () => {
         >
           Cadastro de Usuário
         </Text>
-        {/* <Div
-            display={{ lg: 'flex', xsm: 'none', sm: 'none' }}
-            mt={{ xsm: '1rem', md: '0rem' }}
-          >
-            <SearchBar
-              handleSearch={handleSearchTerm}
-              activeOnMobile={setShowSearchBarInMobile}
-              isActiveOnMobile={showSearchBarInMobile}
-            />
-          </Div> */}
       </Flex>
       <form onSubmit={methods.handleSubmit(onSubmit)} className="form">
         <FlexGap
@@ -454,7 +443,6 @@ const CadastrarUsuario = () => {
                   register={methods.register}
                   validationName="rg"
                   errors={methods.formState.errors?.rg}
-                  // mask="**.***.***-*"
                   type="text"
                   width="100%"
                 />
@@ -616,14 +604,6 @@ const CadastrarUsuario = () => {
                     <Text fontSize="0.9rem" fontWeight="600" color="#353D49">
                       Cargo
                     </Text>
-                    {/* <FormSelect
-                      label=""
-                      options={positions as FormSelectOption[]}
-                      formContext={methods}
-                      validationName="position"
-                      errors={methods.formState.errors?.position}
-                    /> */}
-
                     <FormReactSelect
                       control={methods.control}
                       label=""
