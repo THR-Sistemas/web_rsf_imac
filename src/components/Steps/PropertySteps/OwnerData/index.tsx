@@ -1,12 +1,12 @@
 import MaskedInput from 'components/Inputs/MaskedInput';
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import FormInput from 'components/Inputs/FormInput';
 import Div from 'components/styled/Containers/Div';
 import Flex from 'components/styled/Containers/Flex';
 import Grid from 'components/styled/Containers/Grid';
 import Img from 'components/styled/Images/Img';
 import Text from 'components/styled/Texts/Text';
-import axios from 'axios';
+import axios, { AxiosError } from 'axios';
 import { getSupportTable } from 'services/http/supportTable';
 import { SupportTableEnum } from 'utils/enums/supportTable.enum';
 import { useDebounce } from 'hooks/useDebounce';
@@ -14,7 +14,10 @@ import DefaultButton from 'components/Buttons/DefaultButton';
 import { setDefaultSelectValues } from 'utils/select';
 import { FormReactSelect } from 'components/Selects/FormReactSelect';
 import { ISelectOption } from 'types/Select';
-// import { findValueInSelectOption } from 'utils/select';
+import { useQuery } from '@tanstack/react-query';
+import { toast } from 'react-toastify';
+import { ISupportTable } from 'types/SupportTable';
+import { ResponseErrors, parseErrors } from 'utils/parseErrors';
 
 interface Props {
   methods: any;
@@ -36,7 +39,6 @@ const OwnerData = ({ methods, isDisabled }: Props) => {
   const [ownersList, setOwnersList] = useState<any[]>(
     getValues('ownerData') || [],
   );
-  const applicantTypes = useRef<Array<ISelectOption>>([]);
   const postalCodeLastSearch = useRef<string>('');
 
   const postalCode = useDebounce(
@@ -44,32 +46,38 @@ const OwnerData = ({ methods, isDisabled }: Props) => {
     800,
   );
 
-  const addressTypeOption = [
-    { value: '1', label: 'Alameda' },
-    { value: '2', label: 'Avenida' },
-    { value: '3', label: 'Chacara' },
-    { value: '4', label: 'Colonia' },
-    { value: '5', label: 'Conjunto' },
-    { value: '6', label: 'Distrito' },
-    { value: '7', label: 'Industrial' },
-    { value: '8', label: 'Estrada' },
-    { value: '9', label: 'Fazenda' },
-    { value: '10', label: 'Loteamento' },
-    { value: '11', label: 'Rio' },
-    { value: '12', label: 'Rodovia' },
-    { value: '13', label: 'Rua' },
-    { value: '14', label: 'Sitio' },
-    { value: '15', label: 'Travessa' },
-    { value: '16', label: 'Vila' },
-  ];
+  const addressTypeOption = useMemo(
+    () => [
+      { value: '1', label: 'Alameda' },
+      { value: '2', label: 'Avenida' },
+      { value: '3', label: 'Chacara' },
+      { value: '4', label: 'Colonia' },
+      { value: '5', label: 'Conjunto' },
+      { value: '6', label: 'Distrito' },
+      { value: '7', label: 'Industrial' },
+      { value: '8', label: 'Estrada' },
+      { value: '9', label: 'Fazenda' },
+      { value: '10', label: 'Loteamento' },
+      { value: '11', label: 'Rio' },
+      { value: '12', label: 'Rodovia' },
+      { value: '13', label: 'Rua' },
+      { value: '14', label: 'Sitio' },
+      { value: '15', label: 'Travessa' },
+      { value: '16', label: 'Vila' },
+    ],
+    [],
+  );
 
-  const maritalStatusOptions = [
-    { value: 'solteiro', label: 'Solteiro(a)' },
-    { value: 'casado', label: 'Casado(a)' },
-    { value: 'separado', label: 'Separado(a)' },
-    { value: 'divorciado', label: 'Divorciado(a)' },
-    { value: 'viuvo', label: 'Viúvo(a)' },
-  ];
+  const maritalStatusOptions = useMemo(
+    () => [
+      { value: 'solteiro', label: 'Solteiro(a)' },
+      { value: 'casado', label: 'Casado(a)' },
+      { value: 'separado', label: 'Separado(a)' },
+      { value: 'divorciado', label: 'Divorciado(a)' },
+      { value: 'viuvo', label: 'Viúvo(a)' },
+    ],
+    [],
+  );
 
   const searchAddressBypostalCode = (postalCodeSearch: string) => {
     try {
@@ -100,18 +108,30 @@ const OwnerData = ({ methods, isDisabled }: Props) => {
     }
   }, [postalCode]);
 
-  useEffect(() => {
-    register(`ownerData[${currentOwnerIndex}].files`);
-
-    const getData = async () => {
-      const applicantTypesRequest = await getSupportTable({
+  const { data: applicantTypesOptions } = useQuery<
+    ISupportTable[],
+    AxiosError<ResponseErrors>,
+    ISelectOption<string>[]
+  >(
+    ['supportTableTipoDoRequerent'],
+    () =>
+      getSupportTable({
         type: SupportTableEnum.TipoDoRequerente,
         active: true,
-      });
-      applicantTypesRequest.forEach((item: any) =>
-        applicantTypes.current.push({ value: item.id, label: item.name }),
-      );
-    };
+      }),
+    {
+      select: (data) => {
+        return data?.map((role) => {
+          return { value: role.id, label: role.name };
+        });
+      },
+      onError: (error) => toast.error(parseErrors(error)),
+      refetchOnMount: 'always',
+    },
+  );
+
+  useEffect(() => {
+    register(`ownerData[${currentOwnerIndex}].files`);
 
     const getFiles = async () => {
       try {
@@ -129,7 +149,6 @@ const OwnerData = ({ methods, isDisabled }: Props) => {
         setFiles(temp);
       } catch (error) {}
     };
-    getData();
     const values = getValues('ownerData');
     if (values[currentOwnerIndex].files) {
       setFiles(values[currentOwnerIndex].files);
@@ -151,12 +170,14 @@ const OwnerData = ({ methods, isDisabled }: Props) => {
       setValue,
     );
 
-    setDefaultSelectValues(
-      `ownerData[${currentOwnerIndex}].application_type`,
-      applicantTypes.current,
-      getValues,
-      setValue,
-    );
+    if (applicantTypesOptions) {
+      setDefaultSelectValues(
+        `ownerData[${currentOwnerIndex}].application_type`,
+        applicantTypesOptions,
+        getValues,
+        setValue,
+      );
+    }
 
     setDefaultSelectValues(
       `ownerData[${currentOwnerIndex}].marital_status`,
@@ -170,6 +191,7 @@ const OwnerData = ({ methods, isDisabled }: Props) => {
     getValues,
     maritalStatusOptions,
     setValue,
+    applicantTypesOptions,
   ]);
 
   return (
@@ -316,16 +338,6 @@ const OwnerData = ({ methods, isDisabled }: Props) => {
               lg: '1 / span 3',
             }}
           >
-            {/* <FormSelect
-              label="Requerente"
-              options={applicantTypes.current}
-              validationName={`ownerData[${currentOwnerIndex}].application_type`}
-              formContext={methods}
-              errors={
-                methods.formState.errors?.ownerData?.[currentOwnerIndex]
-                  ?.application_type
-              }
-            /> */}
             <FormReactSelect
               control={methods.control}
               label="Requerente"
@@ -334,7 +346,7 @@ const OwnerData = ({ methods, isDisabled }: Props) => {
                 methods.formState.errors?.ownerData?.[currentOwnerIndex]
                   ?.application_type
               }
-              options={applicantTypes.current}
+              options={applicantTypesOptions}
               disabled={isDisabled}
             ></FormReactSelect>
           </Div>

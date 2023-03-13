@@ -98,8 +98,14 @@ const PropertyData = ({ methods, isDisabled }: Props) => {
   }, [car]);
 
   useEffect(() => {
-    if (location.state?.propertyType?.URBAN) {
-      return setIsUrban(location.state?.propertyType?.URBAN || false);
+    if (location.state?.propertyType) {
+      const isUrbanTemp = location.state?.propertyType?.URBAN || false;
+
+      setValue(
+        'propertyData.type',
+        isUrbanTemp ? typeOptions[1] : typeOptions[0],
+      );
+      return setIsUrban(isUrbanTemp);
     }
     if (typeof getValues('propertyData.type') === 'string') {
       return setIsUrban(
@@ -109,7 +115,13 @@ const PropertyData = ({ methods, isDisabled }: Props) => {
     return setIsUrban(
       getValues('propertyData.type')?.value === typeOptions[1].value,
     );
-  }, []);
+  }, [
+    getValues,
+    location.state,
+    location.state?.propertyType?.URBAN,
+    setValue,
+    typeOptions,
+  ]);
 
   useQuery<
     IPaginate<InstitutionProps>,
