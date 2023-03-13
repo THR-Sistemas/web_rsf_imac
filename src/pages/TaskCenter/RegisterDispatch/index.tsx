@@ -99,7 +99,7 @@ const RegisterDispatch = () => {
   >((dispatch) => newDispatch(dispatch), {
     onSuccess: () => {
       MySwal.fire({
-        title: <p>Dispacho criado com sucesso!</p>,
+        title: <p>Despacho criado com sucesso!</p>,
         icon: 'success',
         showConfirmButton: true,
         didClose: () => {
