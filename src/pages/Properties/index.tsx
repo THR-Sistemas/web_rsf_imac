@@ -23,6 +23,7 @@ import { IPaginate } from 'types/Pagination';
 import { IProperties } from 'types/Properties';
 import { ResponseErrors, parseErrors } from 'utils/parseErrors';
 import { LoadingModal } from 'components/LoadingModal';
+import { ROUTES } from 'utils/routes';
 
 interface PropertiesDataTable {
   id: string;
@@ -72,14 +73,17 @@ const Properties = () => {
     if (!isMobile) {
       if (row.is_partial) {
         return (
-          <Link style={{ marginLeft: '2px' }} to={`/edit/property/${row.id}`}>
+          <Link
+            style={{ marginLeft: '2px' }}
+            to={ROUTES.editPropertyForm(row.id)}
+          >
             <img src="/icons/editarIcon.png" alt="Editar"></img>
           </Link>
         );
       }
 
       return (
-        <Link to={`/view/property/${row.id}`}>
+        <Link to={ROUTES.viewPropertyForm(row.id)}>
           <img
             src="/icons/document_download_icon.svg"
             alt="Download Icon"
@@ -88,10 +92,21 @@ const Properties = () => {
       );
     }
 
+    if (row.is_partial) {
+      return (
+        <Link
+          style={{ marginLeft: '2px' }}
+          to={ROUTES.editPropertyForm(row.id)}
+        >
+          <img src="/icons/editarIcon.png" alt="Editar"></img>
+        </Link>
+      );
+    }
+
     return (
       <DefaultButton
         className="w-full py-1 rounded-lg bg-blue-positive text-white"
-        onClick={() => navigate(`/view/property/${row.id}`)}
+        onClick={() => navigate(ROUTES.viewPropertyForm(row.id))}
       >
         Detalhes
       </DefaultButton>

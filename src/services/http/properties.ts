@@ -36,6 +36,34 @@ export const postProperties = async (body: IPropertiesRegister) => {
   return response.data;
 };
 
+export const patchProperty = async (
+  id: string,
+  body: Partial<IPropertiesRegister>,
+) => {
+  const propertiesApi = getAxios();
+
+  const response = await propertiesApi.patch<IPropertiesRegister>(
+    ENDPOINTS.propertyById(id),
+    body,
+  );
+
+  return response.data;
+};
+
+export const putProperty = async (
+  id: string,
+  body: Partial<IPropertiesRegister>,
+) => {
+  const propertiesApi = getAxios();
+
+  const response = await propertiesApi.put<IPropertiesRegister>(
+    ENDPOINTS.propertyById(id),
+    body,
+  );
+
+  return response.data;
+};
+
 export const postPropertiesPartial = async (
   body: Partial<IPropertiesRegister>,
 ) => {

@@ -58,6 +58,7 @@ import { ProcessMovement } from 'pages/ProcessMovement';
 import { Protocol } from 'pages/Protocol';
 import { ProtocolPdf } from 'pages/ProtocolPdf';
 import RegisterDispatch from 'pages/TaskCenter/RegisterDispatch';
+import { EditPropertyForm } from 'pages/Property/EditProperty';
 
 function Routing() {
   return (
@@ -194,6 +195,10 @@ function Routing() {
           <Route
             path={ROUTES.viewPropertyForm(':id')}
             element={<ViewPropertyForm />}
+          />
+          <Route
+            path={ROUTES.editPropertyForm(':id')}
+            element={<EditPropertyForm />}
           />
           <Route
             path={ROUTES.registerPropertyForm}
