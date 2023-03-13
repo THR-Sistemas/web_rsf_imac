@@ -1,4 +1,4 @@
-import { useEffect, useReducer } from 'react';
+import { useEffect, useReducer, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { FormProvider, useForm } from 'react-hook-form';
 import { IpageCustom, reducer } from 'reducers/page';
@@ -33,6 +33,8 @@ import Img from 'components/styled/Images/Img';
 const ViewPropertyForm = () => {
   const { id } = useParams();
   const navigate = useNavigate();
+
+  const [isFunctionaLoading, setIsFunctionaLoading] = useState(false);
 
   const initialState = (pages: Array<IpageCustom>) => {
     return pages[0];
@@ -73,6 +75,7 @@ const ViewPropertyForm = () => {
     ownerData: IOwners,
     objectName: 'ownerData' | 'holderData',
   ) => {
+    setIsFunctionaLoading(true);
     let tempFiles;
     if (ownerData.owner_documents) {
       tempFiles = await Promise.all(
@@ -112,11 +115,13 @@ const ViewPropertyForm = () => {
     }
 
     methods.setValue(objectName, tempOwners);
+    setIsFunctionaLoading(false);
   };
 
   const setLegalRepresentativeData = async (
     legalRepresentative: ILegalRepresentative,
   ) => {
+    setIsFunctionaLoading(true);
     let tempFiles;
     if (legalRepresentative.local_representative_documents) {
       tempFiles = await Promise.all(
@@ -148,6 +153,7 @@ const ViewPropertyForm = () => {
     };
 
     methods.setValue('legalRepresentative', tempLegalRepresentative);
+    setIsFunctionaLoading(false);
   };
 
   const { mutateAsync: getOwnerByIdMutation, isLoading: isGetOwnerLoading } =
@@ -191,11 +197,14 @@ const ViewPropertyForm = () => {
           return;
         }),
       );
-      await getOwnerByIdMutation(res.holder, {
-        onSuccess: (holderRes) => {
-          setOwnerData(holderRes, 'holderData');
-        },
-      });
+
+      if (res.holder) {
+        await getOwnerByIdMutation(res.holder, {
+          onSuccess: (holderRes) => {
+            setOwnerData(holderRes, 'holderData');
+          },
+        });
+      }
 
       await getLegalRepresentativeByIdMutation(
         res.local_representatives[0].id!,
@@ -221,7 +230,8 @@ const ViewPropertyForm = () => {
         isGetOwnerLoading ||
         isGetDocumentLoading ||
         isGetLegalRepresentativeLoading ||
-        isGetLegalRepresentativeDocumentLoading) && <LoadingModal />}
+        isGetLegalRepresentativeDocumentLoading ||
+        isFunctionaLoading) && <LoadingModal />}
       <Div
         width={{
           xxsm: '70vw',
