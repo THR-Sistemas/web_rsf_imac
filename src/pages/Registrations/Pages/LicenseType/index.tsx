@@ -196,8 +196,7 @@ const LicenseType = () => {
     updateLicenseTypeMutation(
       {
         supportTable: {
-          name: edittedLicenseType.name!,
-          validity: edittedLicenseType.validity!,
+          ...edittedLicenseType,
         },
         id: edittedLicenseType.id!,
         file: fileBase64 as string,
@@ -525,7 +524,7 @@ const LicenseType = () => {
             </Flex>
             <GridNone as="tr" gridTemplateColumns="repeat(4, 1fr)">
               <Div as="th" justifySelf="start">
-                Tipo do Licença
+                Tipo da Licença
               </Div>
               <Div as="th" justifySelf="end" mr="1rem">
                 Vigência

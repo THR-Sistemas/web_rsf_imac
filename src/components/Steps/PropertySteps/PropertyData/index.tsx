@@ -1,5 +1,5 @@
 /* eslint-disable @typescript-eslint/no-unused-vars */
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Controller,
   FieldValues,
@@ -43,10 +43,13 @@ const PropertyData = ({ methods, isDisabled }: Props) => {
     Array<InstitutionProps | ISelectOption>
   >([]);
 
-  const typeOptions = [
-    { value: 'R', label: 'Rural' },
-    { value: 'U', label: 'Urbana' },
-  ];
+  const typeOptions = useMemo(
+    () => [
+      { value: 'R', label: 'Rural' },
+      { value: 'U', label: 'Urbana' },
+    ],
+    [],
+  );
 
   const sizeOptions = [
     { value: 'P', label: 'Pequeno' },
