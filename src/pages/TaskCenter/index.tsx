@@ -2,7 +2,7 @@ import DivCenter from '../../components/styled/Containers/CenterDiv';
 import Text from '../../components/styled/Texts/Text';
 import Flex from '../../components/styled/Containers/Flex';
 import Button from '../../components/Buttons/DefaultButton';
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { AxiosError } from 'axios';
 import { Link, useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
@@ -67,6 +67,7 @@ const TaskCenter = () => {
   const maxRowNumber = 10;
   const [query, setQuery] = useState<IGetAllTasks>();
   const [showModal, setShowModal] = useState<boolean>(false);
+  const modalRef = useRef<HTMLDivElement>(null);
 
   const {
     handleSubmit,
@@ -260,6 +261,28 @@ const TaskCenter = () => {
     }, 100);
   };
 
+  useEffect(() => {
+    function handleClickOutside(event: MouseEvent) {
+      const targetElement = event.target as Element;
+      const divElement = modalRef.current as HTMLDivElement;
+
+      if (
+        divElement &&
+        !divElement.contains(event.target as Node) &&
+        targetElement.tagName !== 'svg' &&
+        targetElement.tagName !== 'path'
+      ) {
+        openModal();
+      }
+    }
+
+    document.addEventListener('mousedown', handleClickOutside);
+
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+    };
+  }, [modalRef]);
+
   const handleFilter = (data: ITasksQueryForm) => {
     setQuery({
       ...query,
@@ -378,6 +401,7 @@ const TaskCenter = () => {
                   className="formFilter"
                 >
                   <Flex
+                    ref={modalRef}
                     justifyContent="center"
                     alignItems="center"
                     width={{

@@ -186,7 +186,9 @@ const ViewPropertyForm = () => {
               setOwnerData(ownerRes, 'ownerData');
               return;
             },
-            onError: () => console.log('erro'),
+            onError: () => {
+              console.log('erro');
+            },
           });
           return;
         }),

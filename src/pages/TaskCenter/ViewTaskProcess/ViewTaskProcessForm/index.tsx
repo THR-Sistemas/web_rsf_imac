@@ -185,7 +185,9 @@ const ViewTaskProcessForm = ({ propertyId, task }: Props) => {
               setOwnerData(ownerRes, 'ownerData');
               return;
             },
-            onError: () => console.log('erro'),
+            onError: () => {
+              console.log('erro');
+            },
           });
           return;
         }),

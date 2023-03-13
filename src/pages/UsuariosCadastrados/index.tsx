@@ -3,7 +3,7 @@ import Text from '../../components/styled/Texts/Text';
 import Flex from '../../components/styled/Containers/Flex';
 import './meu.css';
 import Button from '../../components/Buttons/DefaultButton';
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { AxiosError } from 'axios';
 import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
@@ -53,6 +53,7 @@ const UsuariosCadastrados = () => {
   const maxRowNumber = 10;
   const [query, setQuery] = useState<IGetAllUsersQuery>();
   const [showModal, setShowModal] = useState<boolean>(false);
+  const modalRef = useRef<HTMLDivElement>(null);
 
   const methods = useForm<IFilter>();
 
@@ -234,6 +235,23 @@ const UsuariosCadastrados = () => {
     openModal();
   };
 
+  useEffect(() => {
+    function handleClickOutside(event: MouseEvent) {
+      if (
+        modalRef.current &&
+        !modalRef.current.contains(event.target as Node)
+      ) {
+        openModal();
+      }
+    }
+
+    document.addEventListener('mousedown', handleClickOutside);
+
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+    };
+  }, [modalRef]);
+
   return (
     <>
       {(areUsersLoading || isRefetching) && <LoadingModal />}
@@ -293,6 +311,7 @@ const UsuariosCadastrados = () => {
                 className="formFilter"
               >
                 <Flex
+                  ref={modalRef}
                   justifyContent="center"
                   alignItems="center"
                   width={{
