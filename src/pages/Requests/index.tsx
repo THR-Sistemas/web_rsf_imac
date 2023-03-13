@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+/* eslint-disable @typescript-eslint/no-unused-vars */
+import React, { useEffect, useRef, useState } from 'react';
 import Text from '../../components/styled/Texts/Text';
 import Flex from '../../components/styled/Containers/Flex';
 import Button from '../../components/Buttons/DefaultButton';
@@ -71,6 +72,8 @@ const Requests = () => {
 
   const [query, setQuery] = useState<IGetAllTasks>();
   const [showModal, setShowModal] = useState<boolean>(false);
+  const modalRef = useRef<HTMLDivElement>(null);
+  const modalMovementRef = useRef<HTMLDivElement>(null);
   const [showViewProcessModal, setShowViewProcessModal] =
     useState<boolean>(false);
 
@@ -308,6 +311,36 @@ const Requests = () => {
     openModal();
   };
 
+  useEffect(() => {
+    function handleClickOutside(event: MouseEvent) {
+      const targetElement = event.target as Element;
+      const divElement = modalRef.current as HTMLDivElement;
+      const divMovementElement = modalMovementRef.current as HTMLDivElement;
+
+      if (
+        divElement &&
+        !divElement.contains(event.target as Node) &&
+        targetElement.tagName !== 'svg' &&
+        targetElement.tagName !== 'path'
+      ) {
+        openModal();
+      }
+
+      if (
+        divMovementElement &&
+        !divMovementElement.contains(event.target as Node)
+      ) {
+        setShowViewProcessModal(false);
+      }
+    }
+
+    document.addEventListener('mousedown', handleClickOutside);
+
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+    };
+  }, [modalRef, modalMovementRef]);
+
   return (
     <>
       {(areTasksLoading || isRefetching || isTaskLoading) && <LoadingModal />}
@@ -316,9 +349,11 @@ const Requests = () => {
         flexDirection="column"
         alignItems="center"
         justifyContent="center"
+        // onClick={() => openModal()}
       >
         <Modal width="75%" show={showViewProcessModal}>
           <Flex
+            ref={modalMovementRef}
             padding="2rem"
             alignItems="center"
             justifyContent="center"
@@ -617,6 +652,7 @@ const Requests = () => {
                   className="formFilter"
                 >
                   <Flex
+                    ref={modalRef}
                     justifyContent="center"
                     alignItems="center"
                     width={{

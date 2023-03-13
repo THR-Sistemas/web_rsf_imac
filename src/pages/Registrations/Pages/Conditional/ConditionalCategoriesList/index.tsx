@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import Modal from 'components/Modal';
 import DefaultButton from 'components/styled/Buttons/DefaultButton';
 import Div from 'components/styled/Containers/Div';
@@ -52,10 +52,10 @@ const ConditionalCategories = () => {
 
   const [showModal, setShowModal] = useState<boolean>(false);
   const [showFilterModal, setShowFilterModal] = useState<boolean>(false);
+  const modalRef = useRef<HTMLDivElement>(null);
   const [isInactive, setIsInactive] = useState<boolean>(false);
   const [isActive, setIsActive] = useState<boolean>(false);
 
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const [query, setQuery] = useState<IConditionalCategoriesQuery>();
 
   const [pages, setPages] = useState<Pagination>({
@@ -146,6 +146,28 @@ const ConditionalCategories = () => {
       toast.error(parseErrors(error));
     },
   });
+
+  useEffect(() => {
+    function handleClickOutside(event: MouseEvent) {
+      const targetElement = event.target as Element;
+      const divElement = modalRef.current as HTMLDivElement;
+
+      if (
+        divElement &&
+        !divElement.contains(event.target as Node) &&
+        targetElement.tagName !== 'svg' &&
+        targetElement.tagName !== 'path'
+      ) {
+        setShowFilterModal(false);
+      }
+    }
+
+    document.addEventListener('mousedown', handleClickOutside);
+
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+    };
+  }, [modalRef]);
 
   return (
     <>
@@ -299,6 +321,7 @@ const ConditionalCategories = () => {
                 className="formFilter"
               >
                 <Flex
+                  ref={modalRef}
                   justifyContent="center"
                   alignItems="center"
                   width={{
