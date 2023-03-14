@@ -72,4 +72,16 @@ export interface IUserOrganizationUnit {
   user: string;
 }
 
+export type UserOrderingType =
+  | 'date_joined'
+  | '-date_joined'
+  | 'name'
+  | '-name'
+  | 'username'
+  | '-username'
+  | 'institution__corporate_name'
+  | '-institution__corporate_name'
+  | 'user_organization_units__organization_unit__institution__corporate_name'
+  | '-user_organization_units__organization_unit__institution__corporate_name';
+
 export default User;

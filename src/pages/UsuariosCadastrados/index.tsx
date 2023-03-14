@@ -7,7 +7,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { AxiosError } from 'axios';
 import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import User from 'types/User';
+import User, { UserOrderingType } from 'types/User';
 import { IPaginate } from 'types/Pagination';
 import { toast } from 'react-toastify';
 import { getAllUsers, IGetAllUsersQuery } from 'services/http/user';
@@ -19,10 +19,12 @@ import { Pagination, TableHeader } from 'components/Tables/DataTable/types';
 import { useForm } from 'react-hook-form';
 import FormInput from 'components/Inputs/FormInput';
 import MaskedInput from 'components/Inputs/MaskedInput';
-import FormSelect from 'components/Selects/FormSelect';
 import Label from 'components/styled/Containers/Labels';
 import Input from 'components/styled/Inputs/Input';
 import Div from 'components/styled/Containers/Div';
+import { FormReactSelect } from 'components/Selects/FormReactSelect';
+import { UsersOrderingOptions } from 'utils/selectOptions';
+import { ISelectOption } from 'types/Select';
 
 interface IUsersDataTable {
   id: string;
@@ -41,7 +43,7 @@ interface IFilter {
   organizationalUnit: string;
   active: boolean;
   inactive: boolean;
-  ordering: { id: string; label: string };
+  ordering: ISelectOption<UserOrderingType>;
 }
 
 const UsuariosCadastrados = () => {
@@ -200,7 +202,7 @@ const UsuariosCadastrados = () => {
 
     let orderingFormatted;
     if (data.ordering) {
-      orderingFormatted = data.ordering.id;
+      orderingFormatted = data.ordering.value;
     } else {
       orderingFormatted = undefined;
     }
@@ -488,51 +490,29 @@ const UsuariosCadastrados = () => {
                       >
                         Ordenar por:
                       </Text>
-                      <FormSelect
+                      <FormReactSelect
+                        control={methods.control}
                         label=""
-                        options={[
-                          { id: '', label: '' },
-                          { id: '-date_joined', label: 'Mais recente' },
-                          { id: 'name', label: 'Nome' },
-                          { id: 'username', label: 'CPF' },
-                          {
-                            id: 'institution__corporate_name',
-                            label: 'Instituição',
-                          },
-                          {
-                            id: 'user_organization_units__organization_unit__institution__corporate_name',
-                            label: 'Unid. Organizacional',
-                          },
-                        ]}
-                        defaultValue={
-                          showModal
-                            ? {
-                                id: '-date_joined',
-                                label: 'Mais recente',
-                              }
-                            : undefined
-                        }
-                        formContext={methods}
+                        clearable
+                        options={UsersOrderingOptions}
                         validationName="ordering"
-                        errors={methods.formState.errors?.ordering}
-                        inputStyles={{
-                          border: '1px solid #9CDBAD',
-                          height: '2.5rem',
+                        selectStyles={{
+                          control: (baseStyles) => ({
+                            ...baseStyles,
+                            borderColor: '#9CDBAD !important',
+                            outline: 'none',
+                            borderRadius: '0.6rem',
+                            height: '2.5rem',
+                          }),
+                          container: (baseStyles) => ({
+                            ...baseStyles,
+                            outline: 'none',
+                          }),
                         }}
-                        optionStyles={{
-                          border: '1px solid #9CDBAD',
-                        }}
-                      />
+                      ></FormReactSelect>
                     </Label>
 
                     <Flex py="1rem" justifyContent="flex-end">
-                      {/* <DefaultButtonBlack
-                        type="button"
-                        width="6rem"
-                        onClick={() => methods.reset()}
-                      >
-                        Limpar
-                      </DefaultButtonBlack> */}
                       <Button
                         type="submit"
                         backgroundColor="blue-positive"
@@ -546,16 +526,6 @@ const UsuariosCadastrados = () => {
               </form>
             ) : null}
           </Flex>
-          {/* <Div
-            mt={{ xsm: '1rem', md: '0rem' }}
-            display={{ lg: 'flex', xsm: 'none', sm: 'none' }}
-          >
-            <SearchBar
-              handleSearch={handleSearchTerm}
-              activeOnMobile={setShowSearchBarInMobile}
-              isActiveOnMobile={showSearchBarInMobile}
-            />
-          </Div> */}
         </Flex>
         <Flex
           width="90%"
