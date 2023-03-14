@@ -36,7 +36,7 @@ import { SolicitationEnum } from 'utils/enums/solicitations.enum';
 
 interface ITaskDataTable {
   id: string;
-  processNumber: number;
+  processNumber: string;
   process: JSX.Element;
   status: SolicitationEnum;
   organizationUnit: string;
@@ -219,7 +219,7 @@ const TaskCenter = () => {
         res?.results.forEach(
           ({
             id,
-            code,
+            process_number,
             status,
             process,
             dispatch,
@@ -230,7 +230,7 @@ const TaskCenter = () => {
           }) => {
             const temp = {
               id: String(id),
-              processNumber: code,
+              processNumber: process_number,
               process: processFormatted(process),
               status: SolicitationEnum[status as keyof typeof SolicitationEnum],
               organizationUnit: organization_unit.name,
