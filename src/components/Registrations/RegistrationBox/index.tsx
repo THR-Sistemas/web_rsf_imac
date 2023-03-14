@@ -4,6 +4,7 @@ import Text from 'components/styled/Texts/Text';
 import Flex from 'components/styled/Containers/Flex';
 import Img from 'components/styled/Images/Img';
 import { useNavigate } from 'react-router-dom';
+import { ROUTES } from 'utils/routes';
 
 const Registrations = () => {
   const navigate = useNavigate();
@@ -55,7 +56,7 @@ const Registrations = () => {
           borderRadius="0.5rem"
           cursor="pointer"
           className="registrations_list__hover"
-          onClick={() => navigate('/registrations/institution')}
+          onClick={() => navigate(ROUTES.institution)}
         >
           <Text
             as="h6"
@@ -96,7 +97,7 @@ const Registrations = () => {
           borderRadius="0.5rem"
           cursor="pointer"
           className="registrations_list__hover"
-          onClick={() => navigate('/registrations/organization-chart')}
+          onClick={() => navigate(ROUTES.organizationChart)}
         >
           <Text
             as="h6"
@@ -137,7 +138,7 @@ const Registrations = () => {
           borderRadius="0.5rem"
           cursor="pointer"
           className="registrations_list__hover"
-          onClick={() => navigate('/UsuariosCadastrados')}
+          onClick={() => navigate(ROUTES.usuariosCadastrados)}
         >
           <Text
             as="h6"
