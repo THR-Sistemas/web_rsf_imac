@@ -37,7 +37,7 @@ import { getAllTasks, IGetAllTasks } from 'services/http/task';
 interface ITaskDataTable {
   id: string;
   dateSolic: string;
-  processNumber: number;
+  processNumber: string;
   process: JSX.Element;
   status: JSX.Element;
   actions: JSX.Element;
@@ -202,19 +202,21 @@ const Processes = () => {
       onSuccess: (res) => {
         const dataForTable: Array<ITaskDataTable> = [];
 
-        res?.results.forEach(({ id, creation_date, code, process, status }) => {
-          const temp = {
-            id: String(id),
-            dateSolic: format(new Date(creation_date!), 'dd/MM/yyyy'),
-            processNumber: code,
-            process: textFormatted(process),
-            actions: actions(String(id)),
-            status: statusFormatted(
-              SolicitationEnum[status as keyof typeof SolicitationEnum],
-            ),
-          };
-          dataForTable.push(temp);
-        });
+        res?.results.forEach(
+          ({ id, creation_date, process_number, process, status }) => {
+            const temp = {
+              id: String(id),
+              dateSolic: format(new Date(creation_date!), 'dd/MM/yyyy'),
+              processNumber: process_number,
+              process: textFormatted(process),
+              actions: actions(String(id)),
+              status: statusFormatted(
+                SolicitationEnum[status as keyof typeof SolicitationEnum],
+              ),
+            };
+            dataForTable.push(temp);
+          },
+        );
         setTasks(dataForTable);
         setPages({
           currentPage: pages.currentPage,
