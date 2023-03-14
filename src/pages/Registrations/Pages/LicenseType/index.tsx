@@ -196,8 +196,7 @@ const LicenseType = () => {
     updateLicenseTypeMutation(
       {
         supportTable: {
-          name: edittedLicenseType.name!,
-          validity: edittedLicenseType.validity!,
+          ...edittedLicenseType,
         },
         id: edittedLicenseType.id!,
         file: fileBase64 as string,
@@ -243,7 +242,7 @@ const LicenseType = () => {
   };
 
   return (
-    <Div mt="1rem" minHeight="90vh" overflowY="hidden">
+    <Div minHeight="90vh" overflowY="hidden">
       {(isGetRequirementLoading ||
         isCreateRequirementLoading ||
         isCreateSupportTableLoading ||
@@ -525,7 +524,7 @@ const LicenseType = () => {
             </Flex>
             <GridNone as="tr" gridTemplateColumns="repeat(4, 1fr)">
               <Div as="th" justifySelf="start">
-                Tipo do Licença
+                Tipo da Licença
               </Div>
               <Div as="th" justifySelf="end" mr="1rem">
                 Vigência
@@ -542,7 +541,7 @@ const LicenseType = () => {
           <Div
             as="tbody"
             display="block"
-            maxHeight="calc(100vh - 250px)"
+            maxHeight="50vh"
             overflow="auto"
             mt="0.5rem"
             className="scroll_table"

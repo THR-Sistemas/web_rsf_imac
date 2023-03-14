@@ -79,7 +79,7 @@ const ViewTaskProcess = () => {
               textAlign="center"
               mx="auto"
             >
-              Processo: {data?.process}
+              Processo: {data?.process_number} - {data?.process}
             </Text>
           </Flex>
           <Grid
@@ -155,7 +155,7 @@ const ViewTaskProcess = () => {
               <Flex style={{ columnGap: '0.25rem' }}>
                 <Text fontSize="1rem">Proprietário:</Text>
                 <Text fontSize="1rem" fontWeight="700">
-                  LO-001/2023
+                  {data?.property?.local_representatives[0]?.name}
                 </Text>
               </Flex>
               <Flex style={{ columnGap: '0.25rem' }}>

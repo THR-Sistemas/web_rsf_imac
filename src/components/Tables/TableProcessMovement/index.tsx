@@ -115,6 +115,7 @@ const TableProcessMovement = ({
                                 style={{ wordBreak: 'break-word' }}
                               >
                                 <Text
+                                  textAlign="center"
                                   color="dark-primary-700"
                                   fontSize={{
                                     xxsm: '0.7rem',

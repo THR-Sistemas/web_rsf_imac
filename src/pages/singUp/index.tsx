@@ -2,11 +2,11 @@ import Text from '../../components/styled/Texts/Text';
 import './index.css';
 import Button from '../../components/Buttons/DefaultButton';
 import Div from '../../components/styled/Containers/Div';
-import InLine from '../../components/styled/Containers/DivInLine';
+// import InLine from '../../components/styled/Containers/DivInLine';
 import Flex from '../../components/styled/Containers/Flex';
 import Grid from '../../components/styled/Containers/Grid';
 import H2 from '../../components/styled/Texts/H2';
-import { Link } from 'react-router-dom';
+// import { Link } from 'react-router-dom';
 import Img from 'components/styled/Images/Img';
 import * as yup from 'yup';
 import { useForm } from 'react-hook-form';
@@ -31,7 +31,10 @@ function SingUp() {
   const navigate = useNavigate();
 
   const rules = yup.object().shape({
-    name: yup.string().required('Campo obrigatório.'),
+    name: yup
+      .string()
+      .matches(/^[a-zA-ZÀ-ÖØ-öø-ÿ ]+$/, 'Por favor, insira um nome válido')
+      .required('Campo obrigatório.'),
     rg: yup.string().required('Campo obrigatório.'),
     cpfCnpj: yup
       .string()
@@ -69,7 +72,7 @@ function SingUp() {
   };
 
   return (
-    <div className="main">
+    <Div className="main" overflow="hidden">
       <Img
         src={'/images/stripes.png'}
         zIndex="5"
@@ -127,7 +130,7 @@ function SingUp() {
               md: '3rem',
             }}
           >
-            <Flex
+            {/* <Flex
               alignItems="center"
               justifyContent={{
                 xsm: 'start',
@@ -166,7 +169,7 @@ function SingUp() {
                   </Text>
                 </Link>
               </InLine>
-            </Flex>
+            </Flex> */}
             <Div className="titleProfileData" marginTop="1rem">
               <H2
                 color="green-primary-700"
@@ -415,7 +418,7 @@ function SingUp() {
           />
         </Div>
       </Grid>
-    </div>
+    </Div>
   );
 }
 

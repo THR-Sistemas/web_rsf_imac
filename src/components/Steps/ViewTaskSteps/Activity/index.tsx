@@ -8,6 +8,16 @@ import FormInput from 'components/Inputs/FormInput';
 import { useForm } from 'react-hook-form';
 import { ISolicitation } from 'types/Solicitation';
 import { dataUrlToFile } from 'utils/file';
+import { useMutation } from '@tanstack/react-query';
+import { AxiosError } from 'axios';
+import { toast } from 'react-toastify';
+import {
+  IDocument,
+  IFrameworkSolicitationDocumentQuery,
+  getFrameworkSolicitationDocument,
+} from 'services/http/document';
+import { ResponseErrors, parseErrors } from 'utils/parseErrors';
+import { LoadingModal } from 'components/LoadingModal';
 
 interface RequiredFile {
   id: string;
@@ -24,24 +34,43 @@ const Activity = ({ isDisabled, solicitation }: Props) => {
   const { register } = useForm();
   const [requiredFiles, setRequiredFiles] = useState<Array<RequiredFile>>([]);
 
+  const {
+    mutateAsync: getFrameworkSolicitationDocumentMutation,
+    isLoading: isDocumentLoading,
+  } = useMutation<
+    IDocument[],
+    AxiosError<ResponseErrors>,
+    IFrameworkSolicitationDocumentQuery
+  >((mutation) => getFrameworkSolicitationDocument(mutation), {
+    onError: (error) => {
+      toast.error(parseErrors(error));
+    },
+  });
+
   const setFiles = async () => {
-    const tempFIles: RequiredFile[] = await Promise.all(
+    const tempFiles: RequiredFile[] = await Promise.all(
       solicitation!.documents.map(async (document, index) => {
+        const files = await getFrameworkSolicitationDocumentMutation({
+          id: document,
+        });
+
+        const file = files[0];
+
         const formattedFile: any = await dataUrlToFile(
-          document.file,
-          document.name,
-          document.type,
+          file.file,
+          file.name,
+          file.application_type,
         );
 
         return {
           id: String(index),
-          name: document.name,
+          name: file.name,
           fileUploaded: formattedFile as File,
         };
       }),
     );
 
-    setRequiredFiles(tempFIles);
+    setRequiredFiles(tempFiles);
   };
 
   useEffect(() => {
@@ -52,6 +81,7 @@ const Activity = ({ isDisabled, solicitation }: Props) => {
 
   return (
     <>
+      {isDocumentLoading && <LoadingModal />}
       <Flex
         width="100%"
         height="100%"
@@ -239,27 +269,50 @@ const Activity = ({ isDisabled, solicitation }: Props) => {
 
                     <Div justifySelf="center">
                       {requiredFile.fileUploaded && (
-                        <Text
-                          display={{
-                            xxsm: 'none',
-                            xsm: 'none',
-                            md: 'block',
-                          }}
-                          pt="0.8rem"
-                          fontWeight="bolder"
-                          fontSize={{
-                            xxsm: '0.6rem',
-                            xsm: '0.9rem',
-                            sm: '0.9rem',
-                            md: '0.9rem',
-                            lg: '0.9rem',
-                            xl: '0.9rem',
-                          }}
-                        >
-                          {requiredFile.fileUploaded.name}
-                        </Text>
+                        <>
+                          <Text
+                            display={{
+                              xxsm: 'none',
+                              xsm: 'none',
+                              md: 'block',
+                            }}
+                            pt="0.8rem"
+                            fontWeight="bolder"
+                            fontSize={{
+                              xxsm: '0.6rem',
+                              xsm: '0.9rem',
+                              sm: '0.9rem',
+                              md: '0.9rem',
+                              lg: '0.9rem',
+                              xl: '0.9rem',
+                            }}
+                          >
+                            {requiredFile.fileUploaded.name}
+                          </Text>
+                        </>
                       )}
                     </Div>
+                    <Flex
+                      alignItems="center"
+                      justifyContent="center"
+                      justifySelf="center"
+                    >
+                      {requiredFile.fileUploaded && (
+                        <Img
+                          src="/icons/eye_icon.svg"
+                          ml="1rem"
+                          cursor="pointer"
+                          onClick={() => {
+                            console.log(requiredFile);
+
+                            window.open(
+                              URL.createObjectURL(requiredFile.fileUploaded!),
+                              '_blank',
+                            );
+                          }}
+                        />
+                      )}
+                    </Flex>
                   </Grid>
                 ))}
               </Div>

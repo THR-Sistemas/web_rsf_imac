@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import DefaultButton from 'components/styled/Buttons/DefaultButton';
 import Button from 'components/Buttons/DefaultButton';
 import Div from 'components/styled/Containers/Div';
@@ -55,6 +55,7 @@ const Conditional = () => {
   const maxRowNumber = 10;
 
   const [showModal, setShowModal] = useState<boolean>(false);
+  const modalRef = useRef<HTMLDivElement>(null);
 
   const [query, setQuery] = useState<IConditionalQuery>();
 
@@ -140,6 +141,28 @@ const Conditional = () => {
     },
   );
 
+  useEffect(() => {
+    function handleClickOutside(event: MouseEvent) {
+      const targetElement = event.target as Element;
+      const divElement = modalRef.current as HTMLDivElement;
+
+      if (
+        divElement &&
+        !divElement.contains(event.target as Node) &&
+        targetElement.tagName !== 'svg' &&
+        targetElement.tagName !== 'path'
+      ) {
+        setShowModal(false);
+      }
+    }
+
+    document.addEventListener('mousedown', handleClickOutside);
+
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+    };
+  }, [modalRef]);
+
   return (
     <>
       {(areCategoriesLoading || isDeletingConditional) && (
@@ -147,7 +170,7 @@ const Conditional = () => {
           <LoadingModal />
         </>
       )}
-      <Div mt="1rem" minHeight="90vh" overflowY="hidden" paddingBottom="5rem">
+      <Div minHeight="90vh" overflowY="hidden" paddingBottom="5rem">
         <Flex
           width={{
             xxs: '90%',
@@ -222,6 +245,7 @@ const Conditional = () => {
                   className="formFilter"
                 >
                   <Flex
+                    ref={modalRef}
                     justifyContent="center"
                     alignItems="center"
                     width={{
@@ -517,7 +541,7 @@ const Conditional = () => {
             <Div
               as="tbody"
               display="block"
-              maxHeight="calc(100vh - 250px)"
+              maxHeight="50vh"
               overflow="auto"
               mt="0.5rem"
               className="scroll_table"

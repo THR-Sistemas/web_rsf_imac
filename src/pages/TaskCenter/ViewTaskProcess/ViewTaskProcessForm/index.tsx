@@ -80,7 +80,7 @@ const ViewTaskProcessForm = ({ propertyId, task }: Props) => {
           const fileConvertedBack = await dataUrlToFile(
             fileFromApi.file,
             fileFromApi.name,
-            fileFromApi.type,
+            fileFromApi.application_type,
           );
           return {
             name: fileConvertedBack.name,
@@ -185,7 +185,9 @@ const ViewTaskProcessForm = ({ propertyId, task }: Props) => {
               setOwnerData(ownerRes, 'ownerData');
               return;
             },
-            onError: () => console.log('erro'),
+            onError: () => {
+              console.log('erro');
+            },
           });
           return;
         }),
