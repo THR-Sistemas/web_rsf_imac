@@ -239,9 +239,14 @@ const UsuariosCadastrados = () => {
 
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
+      const targetElement = event.target as Element;
+      const divElement = modalRef.current as HTMLDivElement;
+
       if (
-        modalRef.current &&
-        !modalRef.current.contains(event.target as Node)
+        divElement &&
+        !divElement.contains(event.target as Node) &&
+        targetElement.tagName !== 'svg' &&
+        targetElement.tagName !== 'path'
       ) {
         openModal();
       }
