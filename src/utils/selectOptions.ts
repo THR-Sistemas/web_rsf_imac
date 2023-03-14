@@ -4,11 +4,9 @@ import {
 } from 'types/Conditional';
 import { RecommendationOrderingType } from 'types/Recommendation';
 import { ISelectOption } from 'types/Select';
-import {
-  // SolicitationOrderingType,
-  SolicitationStatusOrderingType,
-} from 'types/Task';
+import { SolicitationStatusOrderingType } from 'types/Task';
 import { TaskOrderingType } from 'types/Task';
+import { UserOrderingType } from 'types/User';
 
 export const ConditionalOrderingOptions: ISelectOption<ConditionalOrderingType>[] =
   [
@@ -97,3 +95,24 @@ export const TasksStatusOrderingOptions: ISelectOption<SolicitationStatusOrderin
     },
     { value: 'licenca_emitida', label: 'Licença Emitida' },
   ];
+
+export const UsersOrderingOptions: ISelectOption<UserOrderingType>[] = [
+  { value: 'date_joined', label: 'Mais Antigo' },
+  { value: '-date_joined', label: 'Mais Recente' },
+  { value: 'name', label: 'Nome - Crescente' },
+  { value: '-name', label: 'Nome - Decrescente' },
+  { value: 'username', label: 'CPF - Crescente' },
+  { value: '-username', label: 'CPF - Decrescente' },
+  { value: 'institution__corporate_name', label: 'Instituição - Crescente' },
+  { value: '-institution__corporate_name', label: 'Instituição - Decrescente' },
+  {
+    value:
+      'user_organization_units__organization_unit__institution__corporate_name',
+    label: 'Unid. Organizacional - Crescente',
+  },
+  {
+    value:
+      '-user_organization_units__organization_unit__institution__corporate_name',
+    label: 'Unid. Organizacional - Decrescente',
+  },
+];
