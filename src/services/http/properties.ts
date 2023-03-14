@@ -6,13 +6,18 @@ import {
   IPropertiesRegister,
   IPropertyLicensesPaginate,
   IProperties,
+  PropertyOrderingType,
 } from 'types/Properties';
 
 export interface IPropertyQuery {
-  limit?: number;
+  registrationDate?: string;
+  car?: string;
   name?: string;
-  offset?: number;
   type?: string;
+  city?: string;
+  limit?: number;
+  offset?: number;
+  ordering?: PropertyOrderingType;
 }
 
 export interface IPropertyLicensesQuery {

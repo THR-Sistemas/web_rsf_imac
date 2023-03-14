@@ -40,11 +40,20 @@ const Body = ({ columns, tableData }: Props) => {
           return (
             <Flex
               as="td"
+              height="100%"
               key={Math.random() * 1000}
               justifyContent="space-between"
               alignItems="center"
               width={tableColumnWidthPercentage + '%'}
               cursor="pointer"
+              fontSize={{
+                xxsm: '1rem',
+                xsm: '0.7rem',
+                md: '0.8rem',
+                lg: '0.9rem',
+                xl: '1rem',
+                '2xl': '1rem',
+              }}
               style={{
                 wordWrap: 'break-word',
                 wordBreak: 'break-all',

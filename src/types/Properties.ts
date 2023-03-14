@@ -94,3 +94,15 @@ export interface IPropertyLicensesPaginate
   extends IPaginate<IPropertyLicenses> {
   results: IPropertyLicenses[];
 }
+
+export type PropertyOrderingType =
+  | 'registrationDate'
+  | '-registrationDate'
+  | 'car'
+  | '-car'
+  | 'name'
+  | '-name'
+  | 'type'
+  | '-type'
+  | 'city'
+  | '-city';

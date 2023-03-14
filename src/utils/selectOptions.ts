@@ -2,6 +2,7 @@ import {
   ConditionalCategoryOrderingType,
   ConditionalOrderingType,
 } from 'types/Conditional';
+import { PropertyOrderingType } from 'types/Properties';
 import { RecommendationOrderingType } from 'types/Recommendation';
 import { ISelectOption } from 'types/Select';
 import { SolicitationStatusOrderingType } from 'types/Task';
@@ -116,3 +117,17 @@ export const UsersOrderingOptions: ISelectOption<UserOrderingType>[] = [
     label: 'Unid. Organizacional - Decrescente',
   },
 ];
+
+export const PropertiesOrderingOptions: ISelectOption<PropertyOrderingType>[] =
+  [
+    { value: 'registrationDate', label: 'Data de registro - Crescente' },
+    { value: '-registrationDate', label: 'Data de registro - Decrescente' },
+    { value: 'car', label: 'CAR - Crescente' },
+    { value: '-car', label: 'CAR - Decrescente' },
+    { value: 'name', label: 'Nome - Crescente' },
+    { value: '-name', label: 'Nome - Decrescente' },
+    { value: 'type', label: 'Tipo - Crescente' },
+    { value: '-type', label: 'Tipo - Decrescente' },
+    { value: 'city', label: 'Cidade - Crescente' },
+    { value: '-city', label: 'Cidade - Decrescente' },
+  ];
