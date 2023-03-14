@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-unused-vars */
 import React, { useEffect, useRef, useState } from 'react';
 import Text from '../../components/styled/Texts/Text';
 import Flex from '../../components/styled/Containers/Flex';
@@ -46,7 +45,7 @@ interface ITableObject {
 interface ITaskDataTable {
   id: string;
   dateSolic: string;
-  processNumber: number;
+  processNumber: string;
   process: JSX.Element;
   status: JSX.Element;
   actions: JSX.Element;
@@ -258,20 +257,22 @@ const Requests = () => {
       onSuccess: (res) => {
         const dataForTable: Array<ITaskDataTable> = [];
 
-        res?.results.forEach(({ id, creation_date, code, process, status }) => {
-          const temp = {
-            id: String(id),
-            dateSolic: format(new Date(creation_date!), 'dd/MM/yyyy'),
-            processNumber: code,
-            process: textFormatted(process),
-            actions: actions(String(id)),
-            status: statusFormatted(
-              SolicitationEnum[status as keyof typeof SolicitationEnum],
-            ),
-          };
+        res?.results.forEach(
+          ({ id, creation_date, process_number, process, status }) => {
+            const temp = {
+              id: String(id),
+              dateSolic: format(new Date(creation_date!), 'dd/MM/yyyy'),
+              processNumber: process_number,
+              process: textFormatted(process),
+              actions: actions(String(id)),
+              status: statusFormatted(
+                SolicitationEnum[status as keyof typeof SolicitationEnum],
+              ),
+            };
 
-          dataForTable.push(temp);
-        });
+            dataForTable.push(temp);
+          },
+        );
 
         setTasks(dataForTable);
         setPages({
