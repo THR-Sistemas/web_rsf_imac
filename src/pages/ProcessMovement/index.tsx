@@ -110,7 +110,7 @@ const ProcessMovement = () => {
               fontWeight="700"
               color="green-primary-700"
             >
-              Processo: {taskData?.code}
+              Processo: {taskData?.process_number}
             </Text>
           </Flex>
 

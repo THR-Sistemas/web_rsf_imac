@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/no-unused-vars */
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import Modal from 'components/Modal';
+// import Modal from 'components/Modal';
 import DefaultButton from 'components/styled/Buttons/DefaultButton';
 import Div from 'components/styled/Containers/Div';
 import Flex from 'components/styled/Containers/Flex';
@@ -30,6 +30,8 @@ import { AxiosError } from 'axios';
 import { ResponseErrors } from 'utils/parseErrors';
 import { toast } from 'react-toastify';
 import { ROUTES } from 'utils/routes';
+import Swal from 'sweetalert2';
+import withReactContent from 'sweetalert2-react-content';
 
 interface RequiredFile {
   id: string;
@@ -48,6 +50,7 @@ interface IForm {
 const PropertyRegisterLicense = () => {
   const navigate = useNavigate();
   const params = useParams();
+  const MySwal = withReactContent(Swal);
 
   const { register, getValues, setValue, watch } = useForm<IForm>({
     defaultValues: {
@@ -66,7 +69,7 @@ const PropertyRegisterLicense = () => {
   const [requiredFiles, setRequiredFiles] = useState<Array<RequiredFile>>([]);
 
   const [showToast, setShowToast] = useState(false);
-  const [showModal, setShowModal] = useState(false);
+  // const [showModal, setShowModal] = useState(false);
 
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const canDisplayRequiredFiles = useRef<boolean>(false);
@@ -201,21 +204,29 @@ const PropertyRegisterLicense = () => {
             application_type: fileUploaded!.type,
           });
         });
+
+        MySwal.fire({
+          title: <p>Pedido de Licença enviado com sucesso!</p>,
+          icon: 'success',
+          showConfirmButton: true,
+          didClose: () => {
+            navigate(ROUTES.protocolPdf(response.task.id, response.property));
+          },
+        });
       } catch (error) {
         console.log(error);
       }
-
-      setShowModal(true);
-
-      setTimeout(() => {
-        setShowModal(false);
-
-        navigate(ROUTES.protocolPdf);
-        // navigate(`/properties/${params.id}/licenses`);
-      }, 1900);
     } catch (error) {
       //
     }
+
+    // setShowModal(true);
+
+    // setTimeout(() => {
+    //   setShowModal(false);
+
+    //   navigate(`/properties/${params.id}/licenses`);
+    // }, 3000);
   };
 
   const {
@@ -283,7 +294,7 @@ const PropertyRegisterLicense = () => {
         <Text px="0.5rem">O arquivo não pode ter mais de 15 megabytes.</Text>
       </Toast>
 
-      <Modal show={showModal} width="566px" height="392px">
+      {/* <Modal show={showModal} width="566px" height="392px">
         <Flex
           width="100%"
           height="100%"
@@ -297,7 +308,7 @@ const PropertyRegisterLicense = () => {
             Pedido de Licença enviado com sucesso!
           </Text>
         </Flex>
-      </Modal>
+      </Modal> */}
 
       <Flex
         width="100%"
