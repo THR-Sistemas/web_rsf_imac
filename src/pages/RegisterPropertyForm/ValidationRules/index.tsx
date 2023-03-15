@@ -1,6 +1,7 @@
 import * as yup from 'yup';
 import { validateCPF } from 'validations-br';
 import { validateCNPJ } from 'validations-br/lib/validations/validateCNPJ';
+import parse from 'date-fns/parse';
 
 export const PropertyDataRules = yup.object().shape({
   propertyData: yup.object().shape(
@@ -58,7 +59,18 @@ export const OwnerDataRules = yup.object().shape({
         ),
       identity_document: yup.string().required('Campo obrigatório.'),
       name: yup.string().required('Campo obrigatório.'),
-      birth_date: yup.string().required('Campo obrigatório.'),
+      birth_date: yup
+        .string()
+        .required('Campo obrigatório.')
+        .test(
+          'future-date',
+          'A data de nascimento não pode ser maior que a atual',
+          (value) => {
+            const valueFormattedToJs = parse(value!, 'dd/MM/yyyy', new Date());
+            const currentDate = new Date();
+            return valueFormattedToJs <= currentDate;
+          },
+        ),
       nativity: yup.string().required('Campo obrigatório.'),
       nationality: yup.string().required('Campo obrigatório.'),
       marital_status: yup.object().test({
@@ -79,8 +91,12 @@ export const OwnerDataRules = yup.object().shape({
       state: yup.string().required('Campo obrigatório.'),
       city: yup.string().required('Campo obrigatório.'),
       files: yup.array().test({
+        name: 'all-files-uploaded',
+        exclusive: true,
         message: 'Todos os documentos obrigatórios precisam ser informados',
         test: (value) => {
+          console.log(!!(value && value.every((v: any) => v.wasUploaded)));
+
           return !!(value && value.every((v: any) => v.wasUploaded));
         },
       }),
@@ -108,7 +124,18 @@ export const HolderDataRules = yup.object().shape({
         ),
       identity_document: yup.string().required('Campo obrigatório.'),
       name: yup.string().required('Campo obrigatório.'),
-      birth_date: yup.string().required('Campo obrigatório.'),
+      birth_date: yup
+        .string()
+        .required('Campo obrigatório.')
+        .test(
+          'future-date',
+          'A data de nascimento não pode ser maior que a atual',
+          (value) => {
+            const valueFormattedToJs = parse(value!, 'dd/MM/yyyy', new Date());
+            const currentDate = new Date();
+            return valueFormattedToJs <= currentDate;
+          },
+        ),
       nativity: yup.string().required('Campo obrigatório.'),
       nationality: yup.string().required('Campo obrigatório.'),
       marital_status: yup.object().test({
