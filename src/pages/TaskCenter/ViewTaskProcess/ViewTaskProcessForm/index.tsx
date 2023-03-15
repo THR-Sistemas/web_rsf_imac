@@ -46,6 +46,7 @@ const ViewTaskProcessForm = ({ propertyId, task }: Props) => {
   const {
     mutateAsync: getDocumentByIdMutation,
     isLoading: isGetDocumentLoading,
+    isIdle: isGetDocumentIdle,
   } = useMutation<IDocument, AxiosError<ResponseErrors>, string>(
     (documentId) => getOwnerDocumentByID(documentId),
     {
@@ -58,6 +59,7 @@ const ViewTaskProcessForm = ({ propertyId, task }: Props) => {
   const {
     mutateAsync: getLegalRepresentativeDocumentByIdMutation,
     isLoading: isGetLegalRepresentativeDocumentLoading,
+    isIdle: isGetLegalRepresentativeDocumentIdle,
   } = useMutation<
     ILegalRepresentativeDocumentRes,
     AxiosError<ResponseErrors>,
@@ -224,7 +226,9 @@ const ViewTaskProcessForm = ({ propertyId, task }: Props) => {
         isGetOwnerLoading ||
         isGetDocumentLoading ||
         isGetLegalRepresentativeLoading ||
-        isGetLegalRepresentativeDocumentLoading) && <LoadingModal />}
+        isGetLegalRepresentativeDocumentLoading ||
+        isGetDocumentIdle ||
+        isGetLegalRepresentativeDocumentIdle) && <LoadingModal />}
       <Div width="100%" height="calc(100vh - 70px)">
         <FormProvider {...methods}>
           <Div
@@ -244,7 +248,9 @@ const ViewTaskProcessForm = ({ propertyId, task }: Props) => {
                 !isGetOwnerLoading &&
                 !isGetDocumentLoading &&
                 !isGetLegalRepresentativeLoading &&
-                !isGetLegalRepresentativeDocumentLoading && (
+                !isGetLegalRepresentativeDocumentLoading &&
+                !isGetDocumentIdle &&
+                !isGetLegalRepresentativeDocumentIdle && (
                   <currentPage.Component
                     methods={methods}
                     solicitation={task?.solicitation}
