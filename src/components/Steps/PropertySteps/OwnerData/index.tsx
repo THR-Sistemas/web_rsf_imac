@@ -348,6 +348,19 @@ const OwnerData = ({ methods, isDisabled }: Props) => {
               }
               options={applicantTypesOptions}
               disabled={isDisabled}
+              selectStyles={{
+                control: (baseStyles) => ({
+                  ...baseStyles,
+                  borderColor: '#DCDCDC !important',
+                  outline: 'none',
+                  borderRadius: '0.6rem',
+                  height: '3rem',
+                }),
+                container: (baseStyles) => ({
+                  ...baseStyles,
+                  outline: 'none',
+                }),
+              }}
             ></FormReactSelect>
           </Div>
           <Div
@@ -535,6 +548,19 @@ const OwnerData = ({ methods, isDisabled }: Props) => {
               }
               options={maritalStatusOptions}
               disabled={isDisabled}
+              selectStyles={{
+                control: (baseStyles) => ({
+                  ...baseStyles,
+                  borderColor: '#DCDCDC !important',
+                  outline: 'none',
+                  borderRadius: '0.6rem',
+                  height: '3rem',
+                }),
+                container: (baseStyles) => ({
+                  ...baseStyles,
+                  outline: 'none',
+                }),
+              }}
             ></FormReactSelect>
           </Div>
           <Div
@@ -618,6 +644,19 @@ const OwnerData = ({ methods, isDisabled }: Props) => {
               }
               options={addressTypeOption}
               disabled={isDisabled}
+              selectStyles={{
+                control: (baseStyles) => ({
+                  ...baseStyles,
+                  borderColor: '#DCDCDC !important',
+                  outline: 'none',
+                  borderRadius: '0.6rem',
+                  height: '3rem',
+                }),
+                container: (baseStyles) => ({
+                  ...baseStyles,
+                  outline: 'none',
+                }),
+              }}
             ></FormReactSelect>
           </Div>
           <Div
@@ -848,9 +887,7 @@ const OwnerData = ({ methods, isDisabled }: Props) => {
                           </Text>
                           <Text fontSize="1.1rem" fontWeight="700">
                             {''}
-                            Especificação do Documento:
-                            {''}
-                            {file.file!.name}
+                            Especificação do Documento: {file.file!.name}
                           </Text>
                         </Flex>
                         <Img

@@ -58,6 +58,7 @@ import { ViewTaskProcess } from 'pages/TaskCenter/ViewTaskProcess';
 import { ProcessMovement } from 'pages/ProcessMovement';
 import { ProtocolPdf } from 'pages/ProtocolPdf';
 import RegisterDispatch from 'pages/TaskCenter/RegisterDispatch';
+import { EditTaskProcess } from 'pages/TaskCenter/EditTaskProcess';
 
 function Routing() {
   return (
@@ -94,6 +95,10 @@ function Routing() {
             <Route
               path={ROUTES.viewTaskProcess(':id')}
               element={<ViewTaskProcess />}
+            />
+            <Route
+              path={ROUTES.editTaskProcess(':id')}
+              element={<EditTaskProcess />}
             />
             <Route
               path={ROUTES.dispatch(':id')}

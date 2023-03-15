@@ -123,12 +123,17 @@ const Inspection = ({ task }: Props) => {
           flexDirection="column"
           alignItems="center"
         >
-          <Div width="100%" mb="1.5rem">
+          <Div
+            width="100%"
+            mb="1.5rem"
+            // cursor={isDisabled ? 'not-allowed' : ''}
+          >
             <Controller
               name="text"
               control={control}
               render={({ field: { onChange, value } }) => (
                 <ReactQuill
+                  // readOnly={isDisabled}
                   theme="snow"
                   value={value}
                   onChange={onChange}
