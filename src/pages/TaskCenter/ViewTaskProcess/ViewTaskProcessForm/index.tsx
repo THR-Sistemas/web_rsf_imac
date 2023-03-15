@@ -192,11 +192,13 @@ const ViewTaskProcessForm = ({ propertyId, task }: Props) => {
           return;
         }),
       );
-      await getOwnerByIdMutation(res.holder, {
-        onSuccess: (holderRes) => {
-          setOwnerData(holderRes, 'holderData');
-        },
-      });
+      if (res.holder) {
+        await getOwnerByIdMutation(res.holder, {
+          onSuccess: (holderRes) => {
+            setOwnerData(holderRes, 'holderData');
+          },
+        });
+      }
 
       await getLegalRepresentativeByIdMutation(
         res.local_representatives[0].id!,

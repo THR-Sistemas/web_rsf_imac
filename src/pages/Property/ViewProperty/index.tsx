@@ -50,6 +50,7 @@ const ViewPropertyForm = () => {
   const {
     mutateAsync: getDocumentByIdMutation,
     isLoading: isGetDocumentLoading,
+    isIdle: isGetDocumentIdle,
   } = useMutation<IDocument, AxiosError<ResponseErrors>, string>(
     (documentId) => getOwnerDocumentByID(documentId),
     {
@@ -62,6 +63,7 @@ const ViewPropertyForm = () => {
   const {
     mutateAsync: getLegalRepresentativeDocumentByIdMutation,
     isLoading: isGetLegalRepresentativeDocumentLoading,
+    isIdle: isGetLegalRepresentativeDocumentIdle,
   } = useMutation<
     ILegalRepresentativeDocumentRes,
     AxiosError<ResponseErrors>,
@@ -235,7 +237,9 @@ const ViewPropertyForm = () => {
         isGetDocumentLoading ||
         isGetLegalRepresentativeLoading ||
         isGetLegalRepresentativeDocumentLoading ||
-        isFunctionaLoading) && <LoadingModal />}
+        isFunctionaLoading ||
+        isGetDocumentIdle ||
+        isGetLegalRepresentativeDocumentIdle) && <LoadingModal />}
       <Div
         width={{
           xxsm: '70vw',
@@ -316,7 +320,10 @@ const ViewPropertyForm = () => {
                 !isGetOwnerLoading &&
                 !isGetDocumentLoading &&
                 !isGetLegalRepresentativeLoading &&
-                !isGetLegalRepresentativeDocumentLoading && (
+                !isGetLegalRepresentativeDocumentLoading &&
+                !isFunctionaLoading &&
+                !isGetDocumentIdle &&
+                !isGetLegalRepresentativeDocumentIdle && (
                   <currentPage.Component
                     methods={methods}
                     isDisabled={true}
