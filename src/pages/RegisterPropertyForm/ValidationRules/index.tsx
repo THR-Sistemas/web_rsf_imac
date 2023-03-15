@@ -95,8 +95,6 @@ export const OwnerDataRules = yup.object().shape({
         exclusive: true,
         message: 'Todos os documentos obrigatórios precisam ser informados',
         test: (value) => {
-          console.log(!!(value && value.every((v: any) => v.wasUploaded)));
-
           return !!(value && value.every((v: any) => v.wasUploaded));
         },
       }),

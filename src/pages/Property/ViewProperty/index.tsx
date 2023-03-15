@@ -29,6 +29,7 @@ import {
 } from 'services/http/legalRepresentative';
 import DefaultButton from 'components/styled/Buttons/DefaultButton';
 import Img from 'components/styled/Images/Img';
+import { format } from 'date-fns';
 
 const ViewPropertyForm = () => {
   const { id } = useParams();
@@ -104,16 +105,17 @@ const ViewPropertyForm = () => {
       tempOwners.push({
         ...ownerData,
         cpfCnpj: ownerData?.document_number,
+        birth_date: format(new Date(ownerData.birth_date), 'dd/MM/yyyy'),
         files: tempFiles,
       });
     } else {
       tempOwners = {
         ...ownerData,
         cpfCnpj: ownerData.document_number,
+        birth_date: format(new Date(ownerData.birth_date), 'dd/MM/yyyy'),
         files: tempFiles,
       };
     }
-
     methods.setValue(objectName, tempOwners);
     setIsFunctionaLoading(false);
   };
