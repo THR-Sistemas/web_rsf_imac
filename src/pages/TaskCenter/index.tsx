@@ -286,7 +286,7 @@ const TaskCenter = () => {
   const handleFilter = (data: ITasksQueryForm) => {
     setQuery({
       ...query,
-      code: data?.processNumber,
+      process_number: data?.processNumber,
       process: data?.process,
       status: data?.status?.value,
       organization_unit: data?.organizationUnit,
@@ -490,6 +490,7 @@ const TaskCenter = () => {
                           validationName="processNumber"
                           errors={errors?.processNumber}
                           border="1px solid #9CDBAD"
+                          mask="aa-9999/9999"
                         />
                       </Label>
                       <Label>
