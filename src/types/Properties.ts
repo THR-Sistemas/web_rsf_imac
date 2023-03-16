@@ -98,11 +98,21 @@ export interface IPropertyLicensesPaginate
 export type PropertyOrderingType =
   | 'registrationDate'
   | '-registrationDate'
-  | 'car'
-  | '-car'
+  | 'carCae'
+  | '-carCae'
   | 'name'
   | '-name'
   | 'type'
   | '-type'
   | 'city'
   | '-city';
+
+export type PersonalLicenseOrderingType =
+  | 'issueDate'
+  | '-issueDate'
+  | 'proccessNumber'
+  | '-proccessNumber'
+  | 'dueDate'
+  | '-dueDate'
+  | 'status'
+  | '-status';

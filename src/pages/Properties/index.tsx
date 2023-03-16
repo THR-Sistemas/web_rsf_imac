@@ -29,7 +29,6 @@ import FormInput from 'components/Inputs/FormInput';
 import Button from '../../components/Buttons/DefaultButton';
 import { PropertiesOrderingOptions } from 'utils/selectOptions';
 import { ISelectOption } from 'types/Select';
-import DataTableSolicitation from 'components/Tables/DataTableSolicitation';
 
 interface PropertiesDataTable {
   id: string;
@@ -45,7 +44,7 @@ interface PropertiesDataTable {
 
 interface ITasksQueryForm {
   registrationDate: string;
-  car: string;
+  carCae: string;
   name: string;
   type: string;
   city: string;
@@ -269,7 +268,7 @@ const Properties = () => {
     setQuery({
       ...query,
       registrationDate: data?.registrationDate,
-      car: data?.car,
+      carCae: data?.carCae,
       name: data?.name,
       type: data?.type,
       city: data?.city,
@@ -459,7 +458,7 @@ const Properties = () => {
                         color="#353D49"
                         mt={{ xsm: '1.1rem', sm: '0', md: '0' }}
                       >
-                        CAR:
+                        CAR/CAE:
                       </Text>
                       <FormInput
                         type="text"
@@ -467,8 +466,8 @@ const Properties = () => {
                         height="2.5rem"
                         label=""
                         register={register}
-                        validationName="car"
-                        errors={errors?.car}
+                        validationName="carCae"
+                        errors={errors?.carCae}
                         border="1px solid #9CDBAD"
                       />
                     </Label>

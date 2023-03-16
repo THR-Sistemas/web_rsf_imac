@@ -2,7 +2,10 @@ import {
   ConditionalCategoryOrderingType,
   ConditionalOrderingType,
 } from 'types/Conditional';
-import { PropertyOrderingType } from 'types/Properties';
+import {
+  PersonalLicenseOrderingType,
+  PropertyOrderingType,
+} from 'types/Properties';
 import { RecommendationOrderingType } from 'types/Recommendation';
 import { ISelectOption } from 'types/Select';
 import { SolicitationStatusOrderingType } from 'types/Task';
@@ -122,12 +125,24 @@ export const PropertiesOrderingOptions: ISelectOption<PropertyOrderingType>[] =
   [
     { value: 'registrationDate', label: 'Data de registro - Crescente' },
     { value: '-registrationDate', label: 'Data de registro - Decrescente' },
-    { value: 'car', label: 'CAR - Crescente' },
-    { value: '-car', label: 'CAR - Decrescente' },
+    { value: 'carCae', label: 'CAR/CAE - Crescente' },
+    { value: '-carCae', label: 'CAR/CAE - Decrescente' },
     { value: 'name', label: 'Nome - Crescente' },
     { value: '-name', label: 'Nome - Decrescente' },
     { value: 'type', label: 'Tipo - Crescente' },
     { value: '-type', label: 'Tipo - Decrescente' },
     { value: 'city', label: 'Cidade - Crescente' },
     { value: '-city', label: 'Cidade - Decrescente' },
+  ];
+
+export const PersonalLicensesOrderingOptions: ISelectOption<PersonalLicenseOrderingType>[] =
+  [
+    { value: 'issueDate', label: 'Data da emissão - Crescente' },
+    { value: '-issueDate', label: 'Data da emissão - Decrescente' },
+    { value: 'proccessNumber', label: 'Número do Processo - Crescente' },
+    { value: '-proccessNumber', label: 'Número do Processo - Decrescente' },
+    { value: 'dueDate', label: 'Data de vencimento - Crescente' },
+    { value: '-dueDate', label: 'Data de vencimento - Decrescente' },
+    { value: 'status', label: 'Status - Crescente' },
+    { value: '-status', label: 'Status - Decrescente' },
   ];
