@@ -42,7 +42,7 @@ import { IOrganizationUnit } from 'types/OrganizationUnit';
 import { getOrganizationUnits } from 'services/http/organizationUnit';
 import { FormReactSelect } from 'components/Selects/FormReactSelect';
 import { ISelectOption } from 'types/Select';
-import { format } from 'date-fns';
+import { format, parseISO } from 'date-fns';
 
 interface IUserForm {
   name: string;
@@ -271,11 +271,11 @@ const CadastrarUsuario = () => {
       : undefined;
 
     const firstPeriodFormatted = data.first_period
-      ? format(new Date(data.first_period!), 'yyyy-MM-dd')
+      ? format(parseISO(data.first_period!), 'yyyy-MM-dd')
       : undefined;
 
     const lastPeriodFormatted = data.last_period
-      ? format(new Date(data.last_period!), 'yyyy-MM-dd')
+      ? format(parseISO(data.last_period!), 'yyyy-MM-dd')
       : undefined;
 
     const dataCreation = {
@@ -284,7 +284,7 @@ const CadastrarUsuario = () => {
       name: data.name,
       email: data.email,
       identity_document: rgUnmasked,
-      birth_date: format(new Date(data.birthDate!), 'yyyy-MM-dd'),
+      birth_date: format(parseISO(data.birthDate!), 'yyyy-MM-dd'),
       mobile_number: numberUnmasked,
       registration: data.registration,
       position: data?.position?.id,

@@ -25,7 +25,7 @@ import { AxiosError } from 'axios';
 import { toast } from 'react-toastify';
 import { getUserById, putNewUser } from 'services/http/user';
 import { ResponseErrors, parseErrors } from 'utils/parseErrors';
-import { format } from 'date-fns';
+import { format, parseISO } from 'date-fns';
 import Switch from 'react-switch';
 import {
   ISupportTableQuery,
@@ -105,7 +105,7 @@ const UsuariosCadastrados = () => {
         'Digite um CPF ou CNPJ válido',
         (value) => validateCPF(value!) || validateCNPJ(value!),
       ),
-    birthDate: yup.string().required('Campo obrigatório.'),
+    birthDate: yup.string().nullable().required('Campo obrigatório.'),
     phone: yup.string().required('Campo obrigatório.'),
     email: yup
       .string()
@@ -278,11 +278,11 @@ const UsuariosCadastrados = () => {
       : undefined;
 
     const firstPeriodFormatted = data.first_period
-      ? format(new Date(data.first_period!), 'yyyy-MM-dd')
+      ? format(parseISO(data.first_period!), 'yyyy-MM-dd')
       : undefined;
 
     const lastPeriodFormatted = data.last_period
-      ? format(new Date(data.last_period!), 'yyyy-MM-dd')
+      ? format(parseISO(data.last_period!), 'yyyy-MM-dd')
       : undefined;
 
     const formattedDataForApi = {
@@ -290,7 +290,7 @@ const UsuariosCadastrados = () => {
       name: data.name,
       email: data.email,
       identity_document: rgUnmasked,
-      birth_date: format(new Date(data.birthDate!), 'yyyy-MM-dd'),
+      birth_date: format(parseISO(data.birthDate!), 'yyyy-MM-dd'),
       mobile_number: phoneUnmasked,
 
       registration: data?.registration,
@@ -309,9 +309,6 @@ const UsuariosCadastrados = () => {
 
       is_active: data.is_active,
     };
-
-    console.log(data);
-    console.log(formattedDataForApi);
 
     putUserMutation(formattedDataForApi);
   };
@@ -1082,9 +1079,6 @@ const UsuariosCadastrados = () => {
             }}
             name="cadastrarUsuario"
             color="dark-primary-900"
-            onClick={() => {
-              console.log(methods.formState);
-            }}
           >
             SALVAR
           </Button>
