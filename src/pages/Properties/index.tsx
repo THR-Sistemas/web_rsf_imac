@@ -28,7 +28,7 @@ interface PropertiesDataTable {
   id: string;
   is_partial: boolean;
   registerDate: string;
-  car: string;
+  carCae: string;
   name: string;
   type: string;
   city: string;
@@ -51,7 +51,7 @@ const Properties = () => {
 
   const tableHeader: Array<TableHeader> = [
     { label: 'Data de registro' },
-    { label: 'CAR' },
+    { label: 'CAR/CAE' },
     { label: 'Nome' },
     { label: 'Tipo' },
     { label: 'Cidade' },
@@ -185,11 +185,20 @@ const Properties = () => {
       onSuccess: (res) => {
         const dataForTable: Array<PropertiesDataTable> = [];
         res?.results.forEach(
-          ({ id, creation_date, car_number, name, type, city, is_partial }) => {
+          ({
+            id,
+            creation_date,
+            car_number,
+            cae_number,
+            name,
+            type,
+            city,
+            is_partial,
+          }) => {
             const temp = {
               id,
               registerDate: format(new Date(creation_date), 'dd/MM/yyyy'),
-              car: car_number,
+              carCae: car_number || cae_number || '',
               name,
               type: type === 'U' ? 'Urbana' : 'Rural',
               city,
@@ -265,7 +274,7 @@ const Properties = () => {
           tableData={properties}
           columns={[
             'registerDate',
-            'car',
+            'carCae',
             'name',
             'type',
             'city',

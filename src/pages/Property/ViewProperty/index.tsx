@@ -29,6 +29,7 @@ import {
 } from 'services/http/legalRepresentative';
 import DefaultButton from 'components/styled/Buttons/DefaultButton';
 import Img from 'components/styled/Images/Img';
+import { format } from 'date-fns';
 
 const ViewPropertyForm = () => {
   const { id } = useParams();
@@ -49,6 +50,7 @@ const ViewPropertyForm = () => {
   const {
     mutateAsync: getDocumentByIdMutation,
     isLoading: isGetDocumentLoading,
+    isIdle: isGetDocumentIdle,
   } = useMutation<IDocument, AxiosError<ResponseErrors>, string>(
     (documentId) => getOwnerDocumentByID(documentId),
     {
@@ -61,6 +63,7 @@ const ViewPropertyForm = () => {
   const {
     mutateAsync: getLegalRepresentativeDocumentByIdMutation,
     isLoading: isGetLegalRepresentativeDocumentLoading,
+    isIdle: isGetLegalRepresentativeDocumentIdle,
   } = useMutation<
     ILegalRepresentativeDocumentRes,
     AxiosError<ResponseErrors>,
@@ -104,16 +107,17 @@ const ViewPropertyForm = () => {
       tempOwners.push({
         ...ownerData,
         cpfCnpj: ownerData?.document_number,
+        birth_date: format(new Date(ownerData.birth_date), 'dd/MM/yyyy'),
         files: tempFiles,
       });
     } else {
       tempOwners = {
         ...ownerData,
         cpfCnpj: ownerData.document_number,
+        birth_date: format(new Date(ownerData.birth_date), 'dd/MM/yyyy'),
         files: tempFiles,
       };
     }
-
     methods.setValue(objectName, tempOwners);
     setIsFunctionaLoading(false);
   };
@@ -233,7 +237,9 @@ const ViewPropertyForm = () => {
         isGetDocumentLoading ||
         isGetLegalRepresentativeLoading ||
         isGetLegalRepresentativeDocumentLoading ||
-        isFunctionaLoading) && <LoadingModal />}
+        isFunctionaLoading ||
+        isGetDocumentIdle ||
+        isGetLegalRepresentativeDocumentIdle) && <LoadingModal />}
       <Div
         width={{
           xxsm: '70vw',
@@ -314,7 +320,10 @@ const ViewPropertyForm = () => {
                 !isGetOwnerLoading &&
                 !isGetDocumentLoading &&
                 !isGetLegalRepresentativeLoading &&
-                !isGetLegalRepresentativeDocumentLoading && (
+                !isGetLegalRepresentativeDocumentLoading &&
+                !isFunctionaLoading &&
+                !isGetDocumentIdle &&
+                !isGetLegalRepresentativeDocumentIdle && (
                   <currentPage.Component
                     methods={methods}
                     isDisabled={true}
