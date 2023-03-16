@@ -31,8 +31,8 @@ export interface ITask {
 }
 
 export type TaskOrderingType =
-  | 'code'
-  | '-code'
+  | 'process_number'
+  | '-process_number'
   | 'process'
   | '-process'
   | 'status'
