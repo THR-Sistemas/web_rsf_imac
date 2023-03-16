@@ -807,7 +807,8 @@ const OwnerData = ({ methods, isDisabled }: Props) => {
               Upload de documentos
             </Text>
 
-            {methods.formState.errors?.ownerData?.files?.message && (
+            {methods.formState.errors?.ownerData?.[currentOwnerIndex]?.files
+              ?.message && (
               <Text color="red-negative">
                 {
                   methods.formState.errors?.ownerData?.[currentOwnerIndex]

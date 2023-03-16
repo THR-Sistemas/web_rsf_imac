@@ -20,7 +20,7 @@ import { toast } from 'react-toastify';
 import { ResponseErrors, parseErrors } from 'utils/parseErrors';
 import Swal from 'sweetalert2';
 import withReactContent from 'sweetalert2-react-content';
-import { format } from 'date-fns';
+import { format, parseISO } from 'date-fns';
 
 interface IForm {
   password: string;
@@ -94,7 +94,7 @@ function SingUp2() {
       name: step1.name,
       email: step1.email,
       identity_document: step1.rg,
-      birth_date: format(new Date(step1.birthDate), 'yyyy-MM-dd'),
+      birth_date: format(parseISO(step1.birthDate), 'yyyy-MM-dd'),
       mobile_number: step1.phone,
       is_staff: true,
     };

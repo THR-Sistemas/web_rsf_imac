@@ -272,27 +272,27 @@ code {
   font-size: small;
 }
 
-.Example__container__document {
+.document {
   margin: 1rem 0;
 }
 
-.Example__container__document .react-pdf__Document {
+.document .react-pdf__Document {
   display: flex;
   flex-direction: column;
   align-items: center;
 }
 
-.Example__container__document .react-pdf__Page {
+.document .react-pdf__Page {
   max-width: calc(100% - 2em);
   box-shadow: 0 0 8px rgba(0, 0, 0, 0.5);
   margin: 1em;
 }
 
-.Example__container__document .react-pdf__Page canvas {
+.document .react-pdf__Page canvas {
   max-width: 100%;
   height: auto !important;
 }
 
-.Example__container__document .react-pdf__message {
+.document .react-pdf__message {
   padding: 20px;
 }
