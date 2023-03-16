@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-unused-vars */
 import React, { useContext, useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { getProperties, IPropertyQuery } from 'services/http/properties';
@@ -52,6 +51,8 @@ interface ITasksQueryForm {
 }
 
 const Properties = () => {
+  const navigate = useNavigate();
+
   const { isMobile } = useViewport();
   const [properties, setProperties] = useState<Array<PropertiesDataTable>>([]);
   const [query, setQuery] = useState<IPropertyQuery>();
@@ -61,7 +62,6 @@ const Properties = () => {
     currentPage: 1,
     totalPages: 1,
   });
-  const navigate = useNavigate();
   const maxRowNumber = 10;
   const { getUser } = useContext(AuthContext);
 
@@ -84,30 +84,15 @@ const Properties = () => {
   } = useForm<ITasksQueryForm>();
 
   const registerProperty = (row: PropertiesDataTable) => {
-    if (!isMobile) {
-      if (row.is_partial) {
-        return (
-          <Flex
-            justifyContent="center"
-            width={{
-              xxsm: '100%',
-              xsm: '100%',
-              md: '80%',
-              lg: '65%',
-              xl: '55%',
-              '2xl': '35%',
-            }}
-          >
-            <Link to={`/edit/property/${row.id}`}>
-              <img src="/icons/editarIcon.png" alt="Editar"></img>
-            </Link>
-          </Flex>
-        );
-      }
-
+    if (row.is_partial) {
       return (
         <Flex
-          justifyContent="center"
+          justifyContent={{
+            xxsm: 'start',
+            xsm: 'start',
+            sm: 'center',
+            md: 'center',
+          }}
           width={{
             xxsm: '100%',
             xsm: '100%',
@@ -117,20 +102,37 @@ const Properties = () => {
             '2xl': '35%',
           }}
         >
-          <Link to={`/view/property/${row.id}`}>
-            <img
-              src="/icons/document_download_icon.svg"
-              alt="Download Icon"
-            ></img>
+          <Link to={`/edit/property/${row.id}`}>
+            <img src="/icons/editarIcon.png" alt="Editar"></img>
           </Link>
         </Flex>
       );
     }
 
     return (
-      <DefaultButton onClick={() => navigate(`/view/property/${row.id}`)}>
-        Detalhes
-      </DefaultButton>
+      <Flex
+        justifyContent={{
+          xxsm: 'start',
+          xsm: 'start',
+          sm: 'center',
+          md: 'center',
+        }}
+        width={{
+          xxsm: '100%',
+          xsm: '100%',
+          md: '80%',
+          lg: '65%',
+          xl: '55%',
+          '2xl': '35%',
+        }}
+      >
+        <Link to={`/view/property/${row.id}`}>
+          <img
+            src="/icons/document_download_icon.svg"
+            alt="Download Icon"
+          ></img>
+        </Link>
+      </Flex>
     );
   };
 
@@ -568,7 +570,14 @@ const Properties = () => {
         </Flex>
       </Flex>
 
-      <Div width="100%" px="2rem" my="1rem">
+      <Flex
+        width="100%"
+        px="2rem"
+        my="1rem"
+        justifyContent="center"
+        alignContent="center"
+        alignItems="center"
+      >
         <DataTable
           tableHeader={tableHeader}
           tableData={properties}
@@ -585,7 +594,7 @@ const Properties = () => {
           pagination={pages}
           setPagination={setPages}
         ></DataTable>
-      </Div>
+      </Flex>
       <Flex
         width="100%"
         justifyContent="center"

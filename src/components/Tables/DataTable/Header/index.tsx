@@ -60,7 +60,18 @@ const Header = ({ tableHeader, orderBy, setOrderBy }: Props) => {
         key={header.label + header.label}
       >
         {header.canOrder && <Img src="/icons/pink_arrow_down.svg" />}
-        <p>{header.label}</p>
+        <Text
+          fontSize={{
+            xxsm: '1rem',
+            xsm: '0.8rem',
+            sm: '0.7rem',
+            md: '0.8rem',
+            lg: '0.9rem',
+            xl: '1rem',
+          }}
+        >
+          {header.label}
+        </Text>
       </Flex>
     );
   };

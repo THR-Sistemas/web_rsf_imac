@@ -49,8 +49,8 @@ const Body = ({ columns, tableData }: Props) => {
               fontSize={{
                 xxsm: '1rem',
                 xsm: '0.7rem',
-                md: '0.8rem',
-                lg: '0.9rem',
+                md: '0.7rem',
+                lg: '0.8rem',
                 xl: '1rem',
                 '2xl': '1rem',
               }}
@@ -59,6 +59,7 @@ const Body = ({ columns, tableData }: Props) => {
                 wordBreak: 'break-all',
                 fontWeight: '400',
               }}
+              pr="0.5rem"
             >
               {typeof value === 'function' ? value(row, index) : value}
             </Flex>

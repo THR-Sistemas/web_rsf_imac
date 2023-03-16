@@ -1,7 +1,6 @@
 /* eslint-disable @typescript-eslint/no-unused-vars */
 import React, { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import SearchBar from 'components/SearchBar';
 import Div from 'components/styled/Containers/Div';
 import Flex from 'components/styled/Containers/Flex';
 import Img from 'components/styled/Images/Img';
@@ -41,12 +40,16 @@ interface PersonalLicensesDataTable {
 interface IPersonalLicensesQueryForm {
   issueDate: string;
   proccessNumber: string;
+  licenseTypology: string;
+  activity: string;
   dueDate: string;
   status: string;
   ordering: ISelectOption<PersonalLicenseOrderingType>;
 }
 
 const PersonalLicenses = () => {
+  const navigate = useNavigate();
+
   const { isMobile } = useViewport();
   const [personalLicenses, setPersonalLicenses] = useState<
     Array<PersonalLicensesDataTable>
@@ -60,11 +63,12 @@ const PersonalLicenses = () => {
     totalPages: 1,
   });
   const maxRowNumber = 10;
-  const navigate = useNavigate();
 
   const tableHeader: Array<TableHeader> = [
     { label: 'Data da emissão' },
-    { label: 'Número do Processo' },
+    { label: 'N° Processo' },
+    { label: 'Tipologia da Licença' },
+    { label: 'Atividade' },
     { label: 'Data de vencimento' },
     { label: 'Licença' },
     { label: 'Status' },
@@ -80,59 +84,46 @@ const PersonalLicenses = () => {
   } = useForm<IPersonalLicensesQueryForm>();
 
   const displayLinkColumn = (row: PersonalLicensesDataTable) => {
-    if (!isMobile) {
-      return (
-        <Flex
-          justifyContent="center"
-          width={{
-            xxsm: '100%',
-            xsm: '80%',
-            md: '50%',
-            lg: '35%',
-            xl: '35%',
-            '2xl': '25%',
-          }}
-        >
-          <Link to={`/${row.id}`}>
-            <img
-              src="/icons/document_download_icon.svg"
-              alt="Download Icon"
-            ></img>
-          </Link>
-        </Flex>
-      );
-    }
-
     return (
-      <DefaultButton
-        width="100%"
-        height="2rem"
-        py="0.25rem"
-        borderRadius="1rem"
-        bg="green-primary-200"
-        color="white"
-        fontSize={{
-          xxsm: '0.75rem',
-          xsm: '0.75rem',
-          sm: '0.75rem',
-          md: '0.9rem',
+      <Flex
+        justifyContent={{
+          xxsm: 'start',
+          xsm: 'start',
+          sm: 'center',
+          md: 'center',
         }}
-        border="none"
-        cursor="pointer"
-        onClick={() => navigate(`/`)}
+        width={{
+          xxsm: '100%',
+          xsm: '90%',
+          sm: '80%',
+          md: '80%',
+          lg: '60%',
+          xl: '45%',
+          '2xl': '35%',
+        }}
       >
-        Detalhes
-      </DefaultButton>
+        <Link to={`/${row.id}`}>
+          <img
+            src="/icons/document_download_icon.svg"
+            alt="Download Icon"
+          ></img>
+        </Link>
+      </Flex>
     );
   };
 
   const displayRequestRenewalColumn = () => {
     return (
-      <Flex width="100%" height="100%" alignItems="center">
+      <Flex
+        width="100%"
+        height="100%"
+        alignItems="center"
+        justifyContent="center"
+      >
         <Flex
           justifyContent="center"
           alignItems="center"
-          width="25%"
+          width="55%"
           height="100%"
           bg="dark-primary-100"
           border="0px"
@@ -177,6 +168,8 @@ const PersonalLicenses = () => {
             id: Math.round(Math.random() * 10000),
             issueDate: '10/10/2022',
             proccessNumber: '000000000000',
+            licenseTypology: '000000000000',
+            activity: '000000000000',
             dueDate: '10/10/2022',
             license: displayLinkColumn,
             status: textFormatted('Vencida'),
@@ -387,7 +380,6 @@ const PersonalLicenses = () => {
                         border="1px solid #9CDBAD"
                       />
                     </Label>
-
                     <Label>
                       <Text
                         fontSize="0.9rem"
@@ -405,6 +397,48 @@ const PersonalLicenses = () => {
                         register={register}
                         validationName="proccessNumber"
                         errors={errors?.proccessNumber}
+                        border="1px solid #9CDBAD"
+                        mask="aa-9999/9999"
+                      />
+                    </Label>
+                    <Label>
+                      <Text
+                        fontSize="0.9rem"
+                        fontWeight="600"
+                        color="#353D49"
+                        mt={{ xsm: '1.1rem', sm: '0', md: '0' }}
+                      >
+                        Tipologia da Licença:
+                      </Text>
+                      <FormInput
+                        type="text"
+                        width="100%"
+                        height="2.5rem"
+                        label=""
+                        register={register}
+                        validationName="licenseTypology"
+                        errors={errors?.licenseTypology}
+                        border="1px solid #9CDBAD"
+                      />
+                    </Label>
+
+                    <Label>
+                      <Text
+                        fontSize="0.9rem"
+                        fontWeight="600"
+                        color="#353D49"
+                        mt={{ xsm: '1.1rem', sm: '0', md: '0' }}
+                      >
+                        Atividade:
+                      </Text>
+                      <FormInput
+                        type="text"
+                        width="100%"
+                        height="2.5rem"
+                        label=""
+                        register={register}
+                        validationName="activity"
+                        errors={errors?.activity}
                         border="1px solid #9CDBAD"
                       />
                     </Label>
@@ -424,7 +458,6 @@ const PersonalLicenses = () => {
                         border="1px solid #9CDBAD"
                       />
                     </Label>
-
                     <Label>
                       <Text fontSize="0.9rem" fontWeight="600" color="#353D49">
                         Status:
@@ -440,7 +473,6 @@ const PersonalLicenses = () => {
                         border="1px solid #9CDBAD"
                       />
                     </Label>
-
                     <Label>
                       <Text
                         fontSize="0.9rem"
@@ -471,7 +503,6 @@ const PersonalLicenses = () => {
                         }}
                       ></FormReactSelect>
                     </Label>
-
                     <Flex py="1rem" justifyContent="flex-end">
                       <Button
                         type="submit"
@@ -489,13 +520,22 @@ const PersonalLicenses = () => {
         </Flex>
       </Flex>
 
-      <Div width="100%" px="2rem" my="1rem">
+      <Flex
+        width="100%"
+        px="2rem"
+        my="1rem"
+        justifyContent="center"
+        alignContent="center"
+        alignItems="center"
+      >
         <DataTable
           tableHeader={tableHeader}
           tableData={personalLicenses}
           columns={[
             'issueDate',
             'proccessNumber',
+            'licenseTypology',
+            'activity',
             'dueDate',
             'license',
             'status',
@@ -505,7 +545,7 @@ const PersonalLicenses = () => {
           pagination={pages}
           setPagination={setPages}
         ></DataTable>
-      </Div>
+      </Flex>
       <Flex
         width="100%"
         justifyContent="center"
