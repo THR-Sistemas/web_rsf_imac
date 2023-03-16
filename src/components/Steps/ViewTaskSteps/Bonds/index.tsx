@@ -56,7 +56,7 @@ const Bonds = ({ task }: Props) => {
               key={Math.random()}
             >
               <Div width={{ xxs: '100%', md: '70%' }} padding="1rem">
-                <Text>{`${task.process_number} - ${result?.process}`}</Text>
+                <Text>{`${result.process_number} - ${result?.process}`}</Text>
               </Div>
               <Div
                 width={{ xxs: '100%', md: '30%' }}
