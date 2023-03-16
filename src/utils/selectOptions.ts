@@ -41,8 +41,8 @@ export const RecommendationOrderingOptions: ISelectOption<RecommendationOrdering
   ];
 
 export const TasksOrderingOptions: ISelectOption<TaskOrderingType>[] = [
-  { value: 'code', label: 'Número do Processo - Crescente' },
-  { value: '-code', label: 'Número do Processo - Decrescente' },
+  { value: 'process_number', label: 'Número do Processo - Crescente' },
+  { value: '-process_number', label: 'Número do Processo - Decrescente' },
   { value: 'process', label: 'Processo - Crescente' },
   { value: '-process', label: 'Processo - Decrescente' },
   { value: 'status', label: 'Status - Crescente' },
@@ -58,8 +58,8 @@ export const TasksOrderingOptions: ISelectOption<TaskOrderingType>[] = [
 export const SolicitationOrderingOptions: ISelectOption<TaskOrderingType>[] = [
   { value: 'creation_date', label: 'Data da solicitação - Crescente' },
   { value: '-creation_date', label: 'Data da solicitação - Decrescente' },
-  { value: 'code', label: 'Número do processo - Crescente' },
-  { value: '-code', label: 'Número do processo - Decrescente' },
+  { value: 'process_number', label: 'Número do processo - Crescente' },
+  { value: '-process_number', label: 'Número do processo - Decrescente' },
   { value: 'process', label: 'Processo - Crescente' },
   { value: '-process', label: 'Processo - Decrescente' },
   { value: 'status', label: 'Status - Crescente' },
