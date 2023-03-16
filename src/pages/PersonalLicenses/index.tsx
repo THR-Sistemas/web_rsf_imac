@@ -82,12 +82,24 @@ const PersonalLicenses = () => {
   const displayLinkColumn = (row: PersonalLicensesDataTable) => {
     if (!isMobile) {
       return (
-        <Link to={`/${row.id}`}>
-          <img
-            src="/icons/document_download_icon.svg"
-            alt="Download icon"
-          ></img>
-        </Link>
+        <Flex
+          justifyContent="center"
+          width={{
+            xxsm: '100%',
+            xsm: '80%',
+            md: '50%',
+            lg: '35%',
+            xl: '35%',
+            '2xl': '25%',
+          }}
+        >
+          <Link to={`/${row.id}`}>
+            <img
+              src="/icons/document_download_icon.svg"
+              alt="Download Icon"
+            ></img>
+          </Link>
+        </Flex>
       );
     }
 
@@ -116,17 +128,20 @@ const PersonalLicenses = () => {
 
   const displayRequestRenewalColumn = () => {
     return (
-      <Flex
-        justifyContent="center"
-        alignItems="center"
-        width="50%"
-        height="100%"
-        bg="dark-primary-100"
-        border="0px"
-        borderRadius="1rem"
-        cursor="pointer"
-      >
-        <Img src="/icons/update_icon.svg" cursor="pointer" />
+      <Flex width="100%" height="100%" alignItems="center">
+        <Flex
+          justifyContent="center"
+          alignItems="center"
+          width="25%"
+          height="100%"
+          bg="dark-primary-100"
+          border="0px"
+          borderRadius="1rem"
+          cursor="pointer"
+          p="1rem"
+        >
+          <Img src="/icons/update_icon.svg" cursor="pointer" />
+        </Flex>
       </Flex>
     );
   };
