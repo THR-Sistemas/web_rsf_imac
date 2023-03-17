@@ -208,7 +208,12 @@ const Inspection = ({ task }: Props) => {
                 }
 
                 return (
-                  <Flex key={index + file.name} width="100%" mt="1rem">
+                  <Flex
+                    key={index + file.name}
+                    width="100%"
+                    mt="1rem"
+                    overflow="auto"
+                  >
                     <Flex
                       alignItems="center"
                       width={{
@@ -225,7 +230,7 @@ const Inspection = ({ task }: Props) => {
                     >
                       <Grid width="100%" gridTemplateColumns={'1fr'}>
                         <Flex
-                          flexDirection={{ xxs: 'column', md: 'row' }}
+                          flexDirection="row"
                           alignItems="center"
                           pl="1.5rem"
                         >
@@ -233,6 +238,7 @@ const Inspection = ({ task }: Props) => {
                             src="/icons/file_rounded_blue_icon.svg"
                             mr="1rem"
                           />
+
                           <Text
                             fontSize="1.1rem"
                             fontWeight="700"
@@ -283,7 +289,11 @@ const Inspection = ({ task }: Props) => {
           </Flex>
 
           <DefaultButton
-            width="280px"
+            width={{
+              xxsm: '12rem',
+              xsm: '15rem',
+              md: '17.5rem',
+            }}
             height="2rem"
             backgroundColor="blue-positive"
             mb="1rem"

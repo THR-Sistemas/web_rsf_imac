@@ -122,8 +122,21 @@ const Protocol = ({ task }: Props) => {
                 disabled={isDisabled}
               />
             </Div>
-            <Flex alignItems="center">
-              <Div width="30%">
+            <Flex
+              alignItems="center"
+              flexDirection={{
+                xxsm: 'column',
+                xsm: 'column',
+                md: 'row',
+              }}
+            >
+              <Div
+                width={{
+                  xxsm: '100%',
+                  xsm: '100%',
+                  md: '30%',
+                }}
+              >
                 <FormInput
                   label="Validade"
                   register={register}
@@ -141,7 +154,18 @@ const Protocol = ({ task }: Props) => {
               >
                 anos
               </Text>
-              <Div width="70%">
+              <Div
+                width={{
+                  xxsm: '100%',
+                  xsm: '100%',
+                  md: '70%',
+                }}
+                mt={{
+                  xxsm: '0.5rem',
+                  xsm: '0.5rem',
+                  md: '0',
+                }}
+              >
                 <FormInput
                   label="Endereço da Atividade"
                   register={register}
@@ -160,7 +184,11 @@ const Protocol = ({ task }: Props) => {
           />
 
           <DefaultButton
-            width="280px"
+            width={{
+              xxsm: '12rem',
+              xsm: '15rem',
+              md: '17.5rem',
+            }}
             height="2rem"
             backgroundColor="blue-positive"
             mb="1rem"

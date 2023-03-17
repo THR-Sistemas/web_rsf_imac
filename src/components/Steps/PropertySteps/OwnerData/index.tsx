@@ -307,7 +307,17 @@ const OwnerData = ({ methods, isDisabled }: Props) => {
                   borderRadius="50%"
                   mr="0.5rem"
                 />
-                <span>Adicionar Proprietário</span>
+                <Text
+                  width="1.875rem"
+                  as="span"
+                  fontSize={{
+                    xxsm: '0.7rem',
+                    xsm: '0.9rem',
+                    md: '0.9rem',
+                  }}
+                >
+                  Adicionar Proprietário
+                </Text>
               </DefaultButton>
             </Div>
           </Flex>
@@ -1017,7 +1027,7 @@ const OwnerData = ({ methods, isDisabled }: Props) => {
             <Div key={Math.random()}>
               <DefaultButton
                 minWidth={{
-                  xxsm: '10rem',
+                  xxsm: '8rem',
                   xsm: '12rem',
                   md: '18rem',
                 }}
@@ -1035,6 +1045,7 @@ const OwnerData = ({ methods, isDisabled }: Props) => {
                   setOwnersList(tempOwners);
                   openModal();
                 }}
+                overflow="auto"
               >
                 <Img
                   src="/icons/user_icon_inverted.svg"
@@ -1045,7 +1056,17 @@ const OwnerData = ({ methods, isDisabled }: Props) => {
                   borderRadius="50%"
                   mr="0.5rem"
                 />
-                <span>Salvar Proprietário</span>
+                <Text
+                  width="1.875rem"
+                  as="span"
+                  fontSize={{
+                    xxsm: '0.7rem',
+                    xsm: '0.9rem',
+                    md: '0.9rem',
+                  }}
+                >
+                  Salvar Proprietário
+                </Text>
               </DefaultButton>
             </Div>
           </Flex>
