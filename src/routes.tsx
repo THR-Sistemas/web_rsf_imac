@@ -56,7 +56,6 @@ import { Dashboard } from 'pages/Dashboards';
 import { ROUTES } from 'utils/routes';
 import { ViewTaskProcess } from 'pages/TaskCenter/ViewTaskProcess';
 import { ProcessMovement } from 'pages/ProcessMovement';
-import { Protocol } from 'pages/Protocol';
 import { ProtocolPdf } from 'pages/ProtocolPdf';
 import RegisterDispatch from 'pages/TaskCenter/RegisterDispatch';
 import { ProtocolCategories } from 'pages/Registrations/Pages/Protocols/ProtocolCategoriesList';
@@ -241,8 +240,10 @@ function Routing() {
             element={<AttendantMovement />}
           />
 
-          <Route path={ROUTES.protocol} element={<Protocol />} />
-          <Route path={ROUTES.protocolPdf} element={<ProtocolPdf />} />
+          <Route
+            path={ROUTES.protocolPdf(':id', ':propertyId')}
+            element={<ProtocolPdf />}
+          />
         </Route>
       </Route>
     </Routes>

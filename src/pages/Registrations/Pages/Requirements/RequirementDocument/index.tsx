@@ -125,11 +125,7 @@ const RequirementDocument = () => {
               </Div>
             </Flex>
 
-            <Flex
-              as="tr"
-              className="Example__container__document"
-              alignSelf="center"
-            >
+            <Flex as="tr" className="document" alignSelf="center">
               <Document file={base64File} onLoadSuccess={onDocumentLoadSuccess}>
                 {Array.from(new Array(numPages), (el, index) => (
                   <Page key={`page_${index + 1}`} pageNumber={index + 1} />

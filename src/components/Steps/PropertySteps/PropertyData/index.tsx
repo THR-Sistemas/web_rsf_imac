@@ -215,20 +215,18 @@ const PropertyData = ({ methods, isDisabled }: Props) => {
           display={isUrban && !isDisabled ? 'none' : 'initial'}
         >
           {isUrban ? (
-            <MaskedInput
+            <FormInput
               label="CAE"
               register={register}
               validationName="propertyData.cae_number"
-              mask={/[0-9]/}
               errors={methods.formState.errors?.propertyData?.cae_number}
               disabled={isDisabled}
             />
           ) : (
-            <MaskedInput
+            <FormInput
               label="CAR"
               register={register}
               validationName="propertyData.car_number"
-              mask={/[0-9]/}
               errors={methods.formState.errors?.propertyData?.car_number}
               disabled={isUrban || isDisabled}
             />

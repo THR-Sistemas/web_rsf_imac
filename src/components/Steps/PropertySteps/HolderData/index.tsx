@@ -732,9 +732,10 @@ const HolderData = ({ methods, isDisabled }: Props) => {
                           color="blue-positive"
                           mr="0.2rem"
                           style={{
-                            cursor: 'pointer',
+                            cursor: isDisabled ? 'not-allowed' : 'pointer',
                           }}
                           onClick={async () => {
+                            if (isDisabled) return;
                             const tempInput = document.createElement('input');
                             tempInput.type = 'file';
                             tempInput.onchange = () => {

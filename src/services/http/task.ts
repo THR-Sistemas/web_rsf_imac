@@ -15,6 +15,7 @@ export interface IGetAllTasks {
   day?: string;
   code?: string;
   process?: string;
+  process_number?: string;
   property?: string;
   status?: SolicitationStatusOrderingType;
   organization_unit?: string;
@@ -27,6 +28,10 @@ export interface IDispatch {
   file: string;
   task: string;
   organization_unit: string;
+}
+
+export interface IProtocolPdf {
+  file: string;
 }
 
 export const getAllTasks = async (query: IGetAllTasks) => {
@@ -96,6 +101,16 @@ export const newDispatch = async (dispatchBody: IDispatch) => {
   const response = await dispatchApi.post<IDispatch>(
     ENDPOINTS.dispatch,
     dispatchBody,
+  );
+
+  return response.data;
+};
+
+export const getProtocolPdfById = async (id: string) => {
+  const protocolPdfApi = getAxios();
+
+  const response = await protocolPdfApi.get<IProtocolPdf>(
+    ENDPOINTS.protocolPdfById(id),
   );
 
   return response.data;

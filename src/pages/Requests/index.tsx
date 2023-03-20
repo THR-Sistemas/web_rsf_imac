@@ -126,7 +126,7 @@ const Requests = () => {
 
   const tableHeader: Array<TableHeader> = [
     { label: 'Data da solicitação' },
-    { label: 'Número do Processo' },
+    { label: 'N° Processo' },
     { label: 'Processo' },
     { label: 'Visualizar Processo' },
     { label: 'Status' },
@@ -298,7 +298,7 @@ const Requests = () => {
       year: data?.dateSolic?.split('-')[0],
       month: data?.dateSolic?.split('-')[1],
       day: data?.dateSolic?.split('-')[2],
-      code: data?.processNumber,
+      process_number: data?.processNumber,
       process: data?.process,
       status: data?.status?.value,
       ordering: data?.ordering?.value,
@@ -396,7 +396,7 @@ const Requests = () => {
                 fontSize="1.5rem"
                 color="dark-primary-800"
               >
-                {taskData?.code}
+                {taskData?.process_number}
               </Text>
             </Flex>
 
@@ -734,6 +734,7 @@ const Requests = () => {
                           validationName="processNumber"
                           errors={errors?.processNumber}
                           border="1px solid #9CDBAD"
+                          mask="aa-9999/9999"
                         />
                       </Label>
 
