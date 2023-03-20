@@ -170,7 +170,11 @@ const Feedback = ({ task }: Props) => {
           </Flex>
 
           <DefaultButton
-            width="280px"
+            width={{
+              xxsm: '12rem',
+              xsm: '15rem',
+              md: '17.5rem',
+            }}
             height="2rem"
             backgroundColor="blue-positive"
             mb="1rem"

@@ -94,74 +94,110 @@ const ViewTaskProcess = () => {
               lg: 'repeat(3, 1fr)',
             }}
             gridColumnGap="3.25rem"
+            style={{ wordBreak: 'break-word' }}
           >
             <Flex
               flexDirection="column"
               justifyContent="space-between"
               style={{ rowGap: '0.5rem' }}
+              mt={{
+                xxsm: '0.5rem',
+                xsm: '0.5rem',
+                md: '0.5rem',
+                lg: '0rem',
+              }}
             >
               <Flex style={{ columnGap: '0.25rem' }}>
                 <Text fontSize="1rem">
                   {data?.property.car_number ? 'CAR:' : 'CAE:'}
+
+                  <Text as="b" fontSize="1rem" fontWeight="700">
+                    {data?.property.car_number
+                      ? data?.property.car_number
+                      : data?.property?.cae_number}
+                  </Text>
                 </Text>
-                <Text fontSize="1rem" fontWeight="700">
-                  {data?.property.car_number
-                    ? data?.property.car_number
-                    : data?.property?.cae_number}
+              </Flex>
+              <Flex width="100%" style={{ columnGap: '0.25rem' }}>
+                <Text fontSize="1rem">
+                  Nº Licença:{' '}
+                  <Text as="b" fontSize="1rem" fontWeight="700">
+                    {data?.status === 'licenca_emitida' ? 'xxx' : 'Em Análise'}
+                  </Text>
                 </Text>
               </Flex>
               <Flex style={{ columnGap: '0.25rem' }}>
-                <Text fontSize="1rem">Nº Licença:</Text>
-                <Text fontSize="1rem" fontWeight="700">
-                  {data?.status === 'licenca_emitida' ? 'xxx' : 'Em Análise'}
+                <Text fontSize="1rem">
+                  Processo:{' '}
+                  <Text as="b" fontSize="1rem" fontWeight="700">
+                    {data?.process}
+                  </Text>
                 </Text>
               </Flex>
               <Flex style={{ columnGap: '0.25rem' }}>
-                <Text fontSize="1rem">Processo:</Text>
-                <Text fontSize="1rem" fontWeight="700">
-                  {data?.process}
-                </Text>
-              </Flex>
-              <Flex style={{ columnGap: '0.25rem' }}>
-                <Text fontSize="1rem">Área:</Text>
-                <Text fontSize="1rem" fontWeight="700">
-                  {data?.solicitation?.activity?.organization_unit?.name}
+                <Text fontSize="1rem">
+                  Área:{' '}
+                  <Text as="b" fontSize="1rem" fontWeight="700">
+                    {data?.solicitation?.activity?.organization_unit?.name}
+                  </Text>
                 </Text>
               </Flex>
             </Flex>
+
             <Flex
               flexDirection="column"
               justifyContent="space-between"
               style={{ rowGap: '0.5rem' }}
+              mt={{
+                xxsm: '0.5rem',
+                xsm: '0.5rem',
+                md: '0.5rem',
+                lg: '0rem',
+              }}
             >
               <Flex style={{ columnGap: '0.25rem' }}>
-                <Text fontSize="1rem">Propriedade:</Text>
-                <Text fontSize="1rem" fontWeight="700">
-                  {data?.property?.name}
+                <Text fontSize="1rem">
+                  Propriedade:{' '}
+                  <Text as="b" fontSize="1rem" fontWeight="700">
+                    {data?.property?.name}
+                  </Text>
                 </Text>
               </Flex>
               <Flex style={{ columnGap: '0.25rem' }}>
-                <Text fontSize="1rem">Atividades:</Text>
-                <Text fontSize="1rem" fontWeight="700">
-                  {data?.solicitation?.activity?.name}
+                <Text fontSize="1rem">
+                  Atividades:{' '}
+                  <Text as="b" fontSize="1rem" fontWeight="700">
+                    {data?.solicitation?.activity?.name}
+                  </Text>
                 </Text>
               </Flex>
             </Flex>
+
             <Flex
               flexDirection="column"
               justifyContent="space-between"
               style={{ rowGap: '0.5rem' }}
+              mt={{
+                xxsm: '0.5rem',
+                xsm: '0.5rem',
+                md: '0.5rem',
+                lg: '0rem',
+              }}
             >
               <Flex style={{ columnGap: '0.25rem' }}>
-                <Text fontSize="1rem">Proprietário:</Text>
-                <Text fontSize="1rem" fontWeight="700">
-                  {data?.property?.local_representatives[0]?.name}
+                <Text fontSize="1rem">
+                  Proprietário:{' '}
+                  <Text as="b" fontSize="1rem" fontWeight="700">
+                    {data?.property?.local_representatives[0]?.name}
+                  </Text>
                 </Text>
               </Flex>
               <Flex style={{ columnGap: '0.25rem' }}>
-                <Text fontSize="1rem">Atendimento:</Text>
-                <Text fontSize="1rem" fontWeight="700">
-                  {data?.organization_unit?.name}
+                <Text fontSize="1rem">
+                  Atendimento:{' '}
+                  <Text as="b" fontSize="1rem" fontWeight="700">
+                    {data?.organization_unit?.name}
+                  </Text>
                 </Text>
               </Flex>
             </Flex>
