@@ -1,16 +1,7 @@
 export const modules = {
   toolbar: [
-    [{ header: '1' }, { header: '2' }, { font: [] }],
-    [{ size: [] }],
-    [
-      'bold',
-      'italic',
-      'underline',
-      'color',
-      'background',
-      'strike',
-      'blockquote',
-    ],
+    [{ size: ['small', false, 'large', 'huge'] }],
+    ['bold', 'italic', 'underline', 'strike', 'blockquote'],
     [
       { list: 'ordered' },
       { list: 'bullet' },
@@ -28,8 +19,6 @@ export const modules = {
 export const formats = [
   'header',
   'font',
-  'color',
-  'background',
   'size',
   'bold',
   'italic',

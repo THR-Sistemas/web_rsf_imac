@@ -58,6 +58,11 @@ import { ViewTaskProcess } from 'pages/TaskCenter/ViewTaskProcess';
 import { ProcessMovement } from 'pages/ProcessMovement';
 import { ProtocolPdf } from 'pages/ProtocolPdf';
 import RegisterDispatch from 'pages/TaskCenter/RegisterDispatch';
+import { ProtocolCategories } from 'pages/Registrations/Pages/Protocols/ProtocolCategoriesList';
+import { RegisterLicense } from 'pages/Registrations/Pages/Protocols/License';
+import { RegisterPublicationTemplate } from 'pages/Registrations/Pages/Protocols/PublicationTemplate';
+import { RegisterCommitmentTerm } from 'pages/Registrations/Pages/Protocols/CommitmentTerm';
+import { RegisterClosureTerm } from 'pages/Registrations/Pages/Protocols/ClosureTerm';
 
 function Routing() {
   return (
@@ -180,6 +185,23 @@ function Routing() {
             <Route
               path={ROUTES.editRecommendation(':id')}
               element={<EditRecommendation />}
+            />
+            <Route
+              path={ROUTES.protocolCategories}
+              element={<ProtocolCategories />}
+            />
+            <Route path={ROUTES.license} element={<RegisterLicense />} />
+            <Route
+              path={ROUTES.publicationTemplate}
+              element={<RegisterPublicationTemplate />}
+            />
+            <Route
+              path={ROUTES.commitmentTerm}
+              element={<RegisterCommitmentTerm />}
+            />
+            <Route
+              path={ROUTES.closureTerm}
+              element={<RegisterClosureTerm />}
             />
           </Route>
 
