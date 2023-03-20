@@ -5,6 +5,7 @@ import Div from 'components/styled/Containers/Div';
 import Flex from 'components/styled/Containers/Flex';
 import Grid from 'components/styled/Containers/Grid';
 import Text from 'components/styled/Texts/Text';
+import Img from 'components/styled/Images/Img';
 
 interface INotification {
   id: number;
@@ -380,36 +381,13 @@ const Notifications = () => {
                   <Flex
                     flexDirection="column"
                     mb="0.5rem"
-                    py="0.8rem"
-                    width="3rem"
+                    // py="0.8rem"
+                    // width="3rem"
                     flexWrap="wrap"
                     cursor="pointer"
                     onClick={() => setSelectedNotification(null)}
                   >
-                    <Div
-                      width="2.2rem"
-                      height="0.3rem"
-                      position="relative"
-                      borderRadius="0.5rem"
-                      bg="dark-primary-400"
-                      cursor="pointer"
-                      style={{
-                        transform: 'rotate(47deg)',
-                      }}
-                    ></Div>
-                    <Div
-                      width="2.2rem"
-                      height="0.3rem"
-                      position="relative"
-                      bottom="10px"
-                      borderRadius="0.5rem"
-                      mt="0.3rem"
-                      bg="dark-primary-400"
-                      cursor="pointer"
-                      style={{
-                        transform: 'rotate(-47deg)',
-                      }}
-                    ></Div>
+                    <Img cursor="pointer" src="/icons/x.svg"></Img>
                   </Flex>
 
                   <Flex
