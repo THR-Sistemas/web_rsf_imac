@@ -94,3 +94,29 @@ export interface IPropertyLicensesPaginate
   extends IPaginate<IPropertyLicenses> {
   results: IPropertyLicenses[];
 }
+
+export type PropertyOrderingType =
+  | 'registrationDate'
+  | '-registrationDate'
+  | 'carCae'
+  | '-carCae'
+  | 'name'
+  | '-name'
+  | 'type'
+  | '-type'
+  | 'city'
+  | '-city';
+
+export type PersonalLicenseOrderingType =
+  | 'issueDate'
+  | '-issueDate'
+  | 'proccessNumber'
+  | '-proccessNumber'
+  | 'licenseTypology'
+  | '-licenseTypology'
+  | 'activity'
+  | '-activity'
+  | 'dueDate'
+  | '-dueDate'
+  | 'status'
+  | '-status';
