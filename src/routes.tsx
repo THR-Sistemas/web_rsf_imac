@@ -55,7 +55,7 @@ import { ViewPropertyForm } from 'pages/Property/ViewProperty';
 import { Dashboard } from 'pages/Dashboards';
 import { ROUTES } from 'utils/routes';
 import { ViewTaskProcess } from 'pages/TaskCenter/ViewTaskProcess';
-import { ProcessMovement } from 'pages/ProcessMovement';
+import { ProcessMovementQRCode } from 'pages/ProcessMovementQRCode';
 import { ProtocolPdf } from 'pages/ProtocolPdf';
 import RegisterDispatch from 'pages/TaskCenter/RegisterDispatch';
 import { ProtocolCategories } from 'pages/Registrations/Pages/Protocols/ProtocolCategoriesList';
@@ -79,7 +79,7 @@ function Routing() {
       <Route element={<PublicNavbar />}>
         <Route
           path={ROUTES.processMovementQRCode(':id')}
-          element={<ProcessMovement />}
+          element={<ProcessMovementQRCode />}
         />
       </Route>
 

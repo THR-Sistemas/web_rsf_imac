@@ -88,23 +88,27 @@ const Requests = () => {
       onSuccess: (res) => {
         const tableData: ITableObject[][] = [];
 
-        const originSector = res?.movements?.map((movement) => {
-          return {
-            date: format(new Date(movement.modified_date!), 'dd/MM/yyyy'),
-            text: movement.organization_unit_in,
-          };
-        });
+        if (res.movements.length >= 1) {
+          const originSector = res?.movements?.map((movement) => {
+            return {
+              date: format(new Date(movement.modified_date!), 'dd/MM/yyyy'),
+              text: movement.organization_unit_in,
+            };
+          });
 
-        const destinySector = res?.movements?.map((movement) => {
-          return {
-            date: format(new Date(movement.creation_date!), 'dd/MM/yyyy'),
-            text: movement.organization_unit_to,
-          };
-        });
+          const destinySector = res?.movements?.map((movement) => {
+            return {
+              date: format(new Date(movement.creation_date!), 'dd/MM/yyyy'),
+              text: movement.organization_unit_to,
+            };
+          });
 
-        tableData.push(originSector, destinySector);
+          tableData.push(originSector, destinySector);
 
-        setTableBodyState(tableData!);
+          setTableBodyState(tableData!);
+        } else {
+          setTableBodyState([]);
+        }
       },
       onError: (error: AxiosError<ResponseErrors, any> | undefined) => {
         toast.error(parseErrors(error));
@@ -391,7 +395,12 @@ const Requests = () => {
             >
               <Text
                 textAlign="center"
-                px="3.75rem"
+                px={{
+                  xxsm: '1rem',
+                  xsm: '1rem',
+                  sm: '2rem',
+                  md: '3.75rem',
+                }}
                 fontWeight="600"
                 fontSize="1.5rem"
                 color="dark-primary-800"
@@ -490,12 +499,33 @@ const Requests = () => {
             </H3>
 
             <Div maxWidth="896px" width="100%" mb="2.75rem">
-              <TableWithGap
-                tableBody={tableBodyState}
-                tableHeaders={tableHeaders}
-                areColumnsEquallySized={areColumnsEquallySized}
-                columnsSizesInPercentage={columnsSizesInPercentage}
-              ></TableWithGap>
+              {tableBodyState.length >= 1 ? (
+                <>
+                  <TableWithGap
+                    tableBody={tableBodyState}
+                    tableHeaders={tableHeaders}
+                    areColumnsEquallySized={areColumnsEquallySized}
+                    columnsSizesInPercentage={columnsSizesInPercentage}
+                  ></TableWithGap>
+                </>
+              ) : (
+                <>
+                  <Flex
+                    width="100%"
+                    justifyContent="center"
+                    alignItems="center"
+                  >
+                    <Text
+                      fontSize="1rem"
+                      fontWeight="400"
+                      color="dark-primary-800"
+                      textAlign="center"
+                    >
+                      Processo sem movimentação...
+                    </Text>
+                  </Flex>
+                </>
+              )}
             </Div>
 
             <Flex
