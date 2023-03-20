@@ -364,7 +364,7 @@ const Requests = () => {
             <Img
               onClick={() => setShowViewProcessModal(false)}
               cursor="pointer"
-              src="/icons/x.png"
+              src="/icons/x.svg"
               position="absolute"
               right="1rem"
               top="1rem"
@@ -683,7 +683,7 @@ const Requests = () => {
                       onClick={openModal}
                       cursor="pointer"
                     >
-                      <img src={'/icons/x.png'} height="10px" alt="close" />
+                      <img src={'/icons/x.svg'} height="10px" alt="close" />
                     </Div>
 
                     <Flex

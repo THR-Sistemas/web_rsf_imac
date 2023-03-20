@@ -348,7 +348,7 @@ const UsuariosCadastrados = () => {
                     onClick={openModal}
                     cursor="pointer"
                   >
-                    <img src={'/icons/x.png'} height="10px" alt="close" />
+                    <img src={'/icons/x.svg'} height="10px" alt="close" />
                   </Div>
                   <Flex
                     width="100%"

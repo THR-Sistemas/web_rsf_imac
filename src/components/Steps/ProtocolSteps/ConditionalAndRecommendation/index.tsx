@@ -186,7 +186,7 @@ const ConditionalAndRecommendationStep = ({
             right="14px"
             onClick={() => setShowRecommendationModal(false)}
           >
-            <Img src="/icons/x.png"></Img>
+            <Img src="/icons/x.svg"></Img>
           </Div>
           <Flex
             width="100%"
@@ -259,7 +259,7 @@ const ConditionalAndRecommendationStep = ({
             right="14px"
             onClick={() => setShowConditionalModal(false)}
           >
-            <Img src="/icons/x.png"></Img>
+            <Img src="/icons/x.svg"></Img>
           </Div>
           <Flex
             width="100%"
