@@ -85,6 +85,7 @@ const StepperWithArrowAtHeader = ({
                 key={Math.random()}
                 display={index === currentPage ? 'flex' : 'none'}
                 width="100%"
+                mt="2rem"
               >
                 {cloneElement(step.content, { isDisabled })}
               </Div>

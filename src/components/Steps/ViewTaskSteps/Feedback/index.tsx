@@ -26,13 +26,14 @@ interface IForm {
 
 interface Props {
   task: ITask;
+  isDisabled: boolean;
 }
 
-const Feedback = ({ task }: Props) => {
+const Feedback = ({ task, isDisabled }: Props) => {
   const { control, handleSubmit } = useForm<IForm>();
   const [file, setFile] = useState<File | null>(null);
-  const isDisabled =
-    task.status !== SolicitationEnum.aguardando_analise_tecnica;
+
+  const isWaiting = task.status !== SolicitationEnum.aguardando_analise_tecnica;
 
   const MySwal = withReactContent(Swal);
 
@@ -85,14 +86,14 @@ const Feedback = ({ task }: Props) => {
           <Div
             width="100%"
             mb="1.5rem"
-            cursor={isDisabled ? 'not-allowed' : ''}
+            cursor={isWaiting || isDisabled ? 'not-allowed' : ''}
           >
             <Controller
               name="text"
               control={control}
               render={({ field: { onChange, value } }) => (
                 <ReactQuill
-                  readOnly={isDisabled}
+                  readOnly={isWaiting || isDisabled}
                   theme="snow"
                   value={value}
                   onChange={onChange}
@@ -116,9 +117,9 @@ const Feedback = ({ task }: Props) => {
             backgroundColor="#F0F0F0"
             borderRadius="0.625rem"
             border="2px dotted #ced4db"
-            cursor={isDisabled ? 'not-allowed' : 'pointer'}
+            cursor={isWaiting || isDisabled ? 'not-allowed' : 'pointer'}
             onClick={async () => {
-              if (isDisabled) return;
+              if (isWaiting || isDisabled) return;
               const tempInput = document.createElement('input');
               tempInput.type = 'file';
               tempInput.onchange = () => {
@@ -178,8 +179,10 @@ const Feedback = ({ task }: Props) => {
             height="2rem"
             backgroundColor="blue-positive"
             mb="1rem"
-            cursor={isDisabled ? 'not-allowed !important' : 'pointer'}
-            disabled={isDisabled}
+            cursor={
+              isWaiting || isDisabled ? 'not-allowed !important' : 'pointer'
+            }
+            disabled={isWaiting || isDisabled}
           >
             Gerar Parecer
           </DefaultButton>

@@ -73,7 +73,7 @@ const EditTaskProcess = () => {
             </DefaultButton>
             <Text
               as="h1"
-              mb="1rem"
+              mb="2rem"
               fontSize="1.6rem"
               color="green-primary-700"
               textAlign="center"
@@ -109,7 +109,7 @@ const EditTaskProcess = () => {
             >
               <Flex style={{ columnGap: '0.25rem' }}>
                 <Text fontSize="1rem">
-                  {data?.property.car_number ? 'CAR:' : 'CAE:'}
+                  {data?.property.car_number ? 'CAR: ' : 'CAE: '}
 
                   <Text as="b" fontSize="1rem" fontWeight="700">
                     {data?.property.car_number

@@ -96,8 +96,8 @@ const Activity = ({ isDisabled, solicitation }: Props) => {
             lg: '25rem',
           }}
           width={{
+            xxsm: '100%',
             xsm: '90%',
-            xxsm: '90%',
             md: '90%',
             lg: '90%',
             xl: '80%',

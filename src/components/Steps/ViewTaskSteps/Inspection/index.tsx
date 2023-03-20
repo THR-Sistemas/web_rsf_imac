@@ -24,6 +24,7 @@ import Grid from 'components/styled/Containers/Grid';
 import Img from 'components/styled/Images/Img';
 import DefaultButton from 'components/Buttons/DefaultButton';
 import { toBase64 } from 'utils/file';
+import { SolicitationEnum } from 'utils/enums/solicitations.enum';
 
 interface IFile {
   file: File | null;
@@ -37,13 +38,16 @@ interface IForm {
 
 interface Props {
   task: ITask;
+  isDisabled: boolean;
 }
 
-const Inspection = ({ task }: Props) => {
+const Inspection = ({ task, isDisabled }: Props) => {
   const { control, handleSubmit } = useForm<IForm>();
   const [files, setFiles] = useState<IFile[]>([
     { wasUploaded: false, name: '', file: null },
   ]);
+
+  const isWaiting = task.status !== SolicitationEnum.aguardando_analise_tecnica;
 
   const MySwal = withReactContent(Swal);
 
@@ -126,14 +130,14 @@ const Inspection = ({ task }: Props) => {
           <Div
             width="100%"
             mb="1.5rem"
-            // cursor={isDisabled ? 'not-allowed' : ''}
+            cursor={isWaiting || isDisabled ? 'not-allowed' : ''}
           >
             <Controller
               name="text"
               control={control}
               render={({ field: { onChange, value } }) => (
                 <ReactQuill
-                  // readOnly={isDisabled}
+                  readOnly={isWaiting || isDisabled}
                   theme="snow"
                   value={value}
                   onChange={onChange}
@@ -233,21 +237,27 @@ const Inspection = ({ task }: Props) => {
                           flexDirection="row"
                           alignItems="center"
                           pl="1.5rem"
+                          cursor={
+                            isWaiting || isDisabled ? 'not-allowed' : 'pointer'
+                          }
                         >
                           <Img
                             src="/icons/file_rounded_blue_icon.svg"
                             mr="1rem"
                           />
 
-                          <Text
+                          <Flex
                             fontSize="1.1rem"
                             fontWeight="700"
                             color="blue-positive"
                             mr="0.2rem"
-                            style={{
-                              cursor: 'pointer',
-                            }}
+                            cursor={
+                              isWaiting || isDisabled
+                                ? 'not-allowed'
+                                : 'pointer'
+                            }
                             onClick={async () => {
+                              if (isWaiting || isDisabled) return;
                               const tempInput = document.createElement('input');
                               tempInput.type = 'file';
                               tempInput.onchange = () => {
@@ -276,7 +286,7 @@ const Inspection = ({ task }: Props) => {
                             }}
                           >
                             Clique aqui
-                          </Text>
+                          </Flex>
                           <Text fontSize="1.1rem" fontWeight="700">
                             para inserir o documento
                           </Text>
@@ -298,6 +308,10 @@ const Inspection = ({ task }: Props) => {
             backgroundColor="blue-positive"
             mb="1rem"
             mt="2rem"
+            cursor={
+              isWaiting || isDisabled ? 'not-allowed !important' : 'pointer'
+            }
+            disabled={isWaiting || isDisabled}
           >
             Gerar Vistoria
           </DefaultButton>

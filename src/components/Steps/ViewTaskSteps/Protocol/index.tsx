@@ -27,6 +27,7 @@ import { SolicitationEnum } from 'utils/enums/solicitations.enum';
 
 interface Props {
   task: ITask;
+  isDisabled: boolean;
 }
 
 interface IForm {
@@ -35,7 +36,7 @@ interface IForm {
   activityAddress: string;
 }
 
-const Protocol = ({ task }: Props) => {
+const Protocol = ({ task, isDisabled }: Props) => {
   const steps: ISteps[] = [
     { content: <LicenseStep task={task} />, header: 'Licença' },
     {
@@ -53,7 +54,7 @@ const Protocol = ({ task }: Props) => {
     },
   ];
 
-  const isDisabled = task.status !== SolicitationEnum.aguardando_minuta;
+  const isWaiting = task.status !== SolicitationEnum.aguardando_minuta;
 
   const rules = yup.object().shape({
     generateFact: yup.string().required('Campo obrigatório'),
@@ -119,7 +120,7 @@ const Protocol = ({ task }: Props) => {
                 register={register}
                 validationName="generateFact"
                 errors={errors?.generateFact}
-                disabled={isDisabled}
+                disabled={isWaiting || isDisabled}
               />
             </Div>
             <Flex
@@ -143,7 +144,7 @@ const Protocol = ({ task }: Props) => {
                   validationName="dueDate"
                   type="number"
                   errors={errors?.dueDate}
-                  disabled={isDisabled}
+                  disabled={isWaiting || isDisabled}
                 />
               </Div>
               <Text
@@ -171,7 +172,7 @@ const Protocol = ({ task }: Props) => {
                   register={register}
                   validationName="activityAddress"
                   errors={errors?.activityAddress}
-                  disabled={isDisabled}
+                  disabled={isWaiting || isDisabled}
                 />
               </Div>
             </Flex>
@@ -180,7 +181,7 @@ const Protocol = ({ task }: Props) => {
           <StepperWithArrowAtHeader
             steps={steps}
             defaultValue={defaultValues}
-            isDisabled={isDisabled}
+            isDisabled={isWaiting || isDisabled}
           />
 
           <DefaultButton
@@ -193,9 +194,11 @@ const Protocol = ({ task }: Props) => {
             backgroundColor="blue-positive"
             mb="1rem"
             type="submit"
-            disabled={isDisabled}
+            disabled={isWaiting || isDisabled}
             cursor={
-              isDisabled ? 'not-allowed !important' : 'pointer !important'
+              isWaiting || isDisabled
+                ? 'not-allowed !important'
+                : 'pointer !important'
             }
             onClick={handleSubmit(onSubmit, onError)}
           >

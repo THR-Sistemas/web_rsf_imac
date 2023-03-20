@@ -247,7 +247,7 @@ const EditTaskProcessForm = ({ propertyId, task }: Props) => {
                     methods={methods}
                     solicitation={task?.solicitation}
                     task={task}
-                    isDisabled={true}
+                    isDisabled={false}
                   ></currentPage.Component>
                 )}
             </Flex>
@@ -256,7 +256,7 @@ const EditTaskProcessForm = ({ propertyId, task }: Props) => {
             currentPage={currentPage}
             pages={steps}
             pageReducer={dispatch}
-            isDisabled={true}
+            isDisabled={false}
             onSubmit={onSubmit}
           />
         </FormProvider>
