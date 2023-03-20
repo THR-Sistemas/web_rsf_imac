@@ -228,7 +228,6 @@ const ListRequirements = () => {
                       md: '12rem',
                       lg: '15rem',
                     }}
-                    name="cadastrarUsuario"
                   >
                     Voltar
                   </DefaultButton>

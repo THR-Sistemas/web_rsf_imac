@@ -1,7 +1,7 @@
 import React, { useContext, useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { getProperties, IPropertyQuery } from 'services/http/properties';
-import DefaultButton from '../../components/styled/Buttons/DefaultButton';
+import DefaultButton from 'components/styled/Buttons/DefaultButton';
 import Div from '../../components/styled/Containers/Div';
 import Flex from '../../components/styled/Containers/Flex';
 import Img from '../../components/styled/Images/Img';

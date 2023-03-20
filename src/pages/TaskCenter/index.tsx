@@ -29,7 +29,7 @@ import {
 } from 'utils/selectOptions';
 import { format } from 'date-fns';
 import { FormReactSelect } from 'components/Selects/FormReactSelect';
-import DefaultButton from '../../components/Buttons/DefaultButton';
+import DefaultButton from 'components/styled/Buttons/DefaultButton';
 import Img from 'components/styled/Images/Img';
 import { ROUTES } from 'utils/routes';
 import { SolicitationEnum } from 'utils/enums/solicitations.enum';

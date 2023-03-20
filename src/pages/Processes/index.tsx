@@ -15,7 +15,7 @@ import { useForm } from 'react-hook-form';
 import FormInput from 'components/Inputs/FormInput';
 import Label from 'components/styled/Containers/Labels';
 import Div from 'components/styled/Containers/Div';
-import DefaultButton from '../../components/Buttons/DefaultButton';
+import DefaultButton from 'components/styled/Buttons/DefaultButton';
 import Img from 'components/styled/Images/Img';
 import { format } from 'date-fns';
 import {

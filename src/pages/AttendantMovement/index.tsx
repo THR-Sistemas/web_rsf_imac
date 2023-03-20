@@ -6,7 +6,7 @@ import Grid from 'components/styled/Containers/Grid';
 import H3 from 'components/styled/Texts/H3';
 import Img from 'components/styled/Images/Img';
 import Div from 'components/styled/Containers/Div';
-import DefaultButton from 'components/Buttons/DefaultButton';
+import DefaultButton from 'components/styled/Buttons/DefaultButton';
 import { useNavigate, useParams } from 'react-router-dom';
 import Label from 'components/styled/Containers/Labels';
 import { useQuery } from '@tanstack/react-query';
@@ -132,7 +132,7 @@ const AttendantMovement = () => {
             border="none"
             borderRadius="100px"
             onClick={() => navigate(ROUTES.processes)}
-            style={{ alignSelf: 'start' }}
+            style={{ alignSelf: 'start', cursor: 'pointer' }}
           >
             <Img src="/icons/arrow_left.svg" size="0.75rem" mr="0.25rem"></Img>
             Voltar

@@ -17,7 +17,7 @@ import Div from 'components/styled/Containers/Div';
 import { TableWithGap } from 'components/Tables/TableWithGap';
 import Modal from 'components/Modal';
 import Grid from 'components/styled/Containers/Grid';
-import DefaultButton from '../../components/Buttons/DefaultButton';
+import DefaultButton from 'components/styled/Buttons/DefaultButton';
 import H3 from 'components/styled/Texts/H3';
 import Img from 'components/styled/Images/Img';
 import { FormReactSelect } from 'components/Selects/FormReactSelect';
