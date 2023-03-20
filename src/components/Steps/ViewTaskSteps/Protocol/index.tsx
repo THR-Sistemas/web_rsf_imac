@@ -38,18 +38,23 @@ interface IForm {
 
 const Protocol = ({ task, isDisabled }: Props) => {
   const steps: ISteps[] = [
-    { content: <LicenseStep task={task} />, header: 'Licença' },
     {
-      content: <PublicationModelStep task={task} />,
+      content: <LicenseStep task={task} isDisabled={isDisabled} />,
+      header: 'Licença',
+    },
+    {
+      content: <PublicationModelStep task={task} isDisabled={isDisabled} />,
       header: 'Modelo de publicação',
     },
     { content: <TermsStep task={task} />, header: 'Termo de compromisso' },
     {
-      content: <ConditionalAndRecommendationStep task={task} />,
+      content: (
+        <ConditionalAndRecommendationStep task={task} isDisabled={isDisabled} />
+      ),
       header: 'Recomendações e Condicionantes',
     },
     {
-      content: <EndingTermsStep task={task} />,
+      content: <EndingTermsStep task={task} isDisabled={isDisabled} />,
       header: 'Termo de encerramento',
     },
   ];
