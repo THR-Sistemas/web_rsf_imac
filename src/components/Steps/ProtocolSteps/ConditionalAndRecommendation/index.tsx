@@ -186,7 +186,7 @@ const ConditionalAndRecommendationStep = ({
             right="14px"
             onClick={() => setShowRecommendationModal(false)}
           >
-            <Img src="/icons/x.svg"></Img>
+            <Img src="/icons/x.svg" cursor="pointer"></Img>
           </Div>
           <Flex
             width="100%"
@@ -259,7 +259,7 @@ const ConditionalAndRecommendationStep = ({
             right="14px"
             onClick={() => setShowConditionalModal(false)}
           >
-            <Img src="/icons/x.svg"></Img>
+            <Img src="/icons/x.svg" cursor="pointer"></Img>
           </Div>
           <Flex
             width="100%"
@@ -334,7 +334,12 @@ const ConditionalAndRecommendationStep = ({
             alignItems="center"
             justifyContent="center"
             py="2.5rem"
-            style={{ columnGap: '1rem' }}
+            style={{ columnGap: '1rem', rowGap: '1rem' }}
+            flexDirection={{
+              xxsm: 'column',
+              xsm: 'column',
+              md: 'row',
+            }}
           >
             <DefaultButton
               type="button"
