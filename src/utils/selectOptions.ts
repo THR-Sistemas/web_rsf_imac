@@ -2,6 +2,7 @@ import {
   ConditionalCategoryOrderingType,
   ConditionalOrderingType,
 } from 'types/Conditional';
+import { NotificationOrderingType } from 'types/Notification';
 import {
   PersonalLicenseOrderingType,
   PropertyOrderingType,
@@ -149,4 +150,16 @@ export const PersonalLicensesOrderingOptions: ISelectOption<PersonalLicenseOrder
     { value: '-dueDate', label: 'Data de vencimento - Decrescente' },
     { value: 'status', label: 'Status - Crescente' },
     { value: '-status', label: 'Status - Decrescente' },
+  ];
+
+export const NotificationsOrderingOptions: ISelectOption<NotificationOrderingType>[] =
+  [
+    { value: 'date', label: 'Data - Crescente' },
+    { value: '-date', label: 'Data - Decrescente' },
+    { value: 'title', label: 'Título - Crescente' },
+    { value: '-title', label: 'Título - Decrescente' },
+    { value: 'author', label: 'Autor - Crescente' },
+    { value: '-author', label: 'Autor - Decrescente' },
+    { value: 'wasRead', label: 'Foi lido - Crescente' },
+    { value: '-wasRead', label: 'Foi lido - Decrescente' },
   ];
