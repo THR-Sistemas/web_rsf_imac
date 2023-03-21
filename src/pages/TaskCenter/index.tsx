@@ -1,10 +1,10 @@
+import React, { useEffect, useRef, useState } from 'react';
 import DivCenter from '../../components/styled/Containers/CenterDiv';
 import Text from '../../components/styled/Texts/Text';
 import Flex from '../../components/styled/Containers/Flex';
 import Button from '../../components/Buttons/DefaultButton';
-import React, { useEffect, useRef, useState } from 'react';
 import { AxiosError } from 'axios';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { IPaginate } from 'types/Pagination';
 import { toast } from 'react-toastify';
@@ -42,7 +42,6 @@ interface ITaskDataTable {
   organizationUnit: string;
   timeProcess: string;
   totalTime: string;
-  actions: JSX.Element;
 }
 
 interface ITasksQueryForm {
@@ -56,8 +55,6 @@ interface ITasksQueryForm {
 }
 
 const TaskCenter = () => {
-  const navigate = useNavigate();
-
   const [tasks, setTasks] = useState<Array<ITaskDataTable>>([]);
 
   const [pages, setPages] = useState<Pagination>({
@@ -93,7 +90,11 @@ const TaskCenter = () => {
     return (
       <Flex
         alignItems="center"
-        justifyContent="center"
+        justifyContent={{
+          xxsm: 'start',
+          xsm: 'start',
+          md: 'center',
+        }}
         width="100%"
         height="2rem"
         border="0px"
@@ -101,101 +102,6 @@ const TaskCenter = () => {
         my="2.5rem"
       >
         <Text fontWeight="400">{process}</Text>
-      </Flex>
-    );
-  };
-
-  const actions = (id: string) => {
-    return (
-      <Flex
-        width="100%"
-        height="100%"
-        alignItems="center"
-        justifyContent="center"
-        flexDirection="column"
-        style={{
-          rowGap: '1rem',
-        }}
-      >
-        <Flex
-          width="100%"
-          alignItems="center"
-          justifyContent="center"
-          backgroundColor="blue-secondary-300"
-          color="white"
-          onClick={() => navigate(ROUTES.viewTaskProcess(id))}
-          cursor="pointer"
-          borderRadius="2rem"
-          p="0.15rem"
-        >
-          <img
-            id="downloadIcon"
-            src="/icons/eye_icon_white.svg"
-            height="28rem"
-            alt="download"
-          />
-          <Text
-            fontSize={{
-              xxsm: '1rem',
-              xsm: '1rem',
-              sm: '0.8rem',
-              md: '0.7rem',
-              lg: '0.6rem',
-              xl: '0.8rem',
-            }}
-            fontWeight="600"
-            display={{
-              xxsm: 'block',
-              xsm: 'block',
-              sm: 'none',
-              md: 'none',
-              lg: 'block',
-            }}
-            ml="0.5rem"
-          >
-            Visualizar
-          </Text>
-        </Flex>
-
-        <Flex
-          width="100%"
-          alignItems="center"
-          justifyContent="center"
-          backgroundColor="green-check"
-          color="white"
-          onClick={() => navigate(ROUTES.dispatch(id))}
-          cursor="pointer"
-          borderRadius="2rem"
-          p="0.15rem"
-        >
-          <img
-            id="downloadIcon"
-            src="/icons/dispatch_icon.svg"
-            height="28rem"
-            alt="download"
-          />
-          <Text
-            fontSize={{
-              xxsm: '1rem',
-              xsm: '1rem',
-              sm: '0.8rem',
-              md: '0.7rem',
-              lg: '0.6rem',
-              xl: '0.8rem',
-            }}
-            fontWeight="600"
-            display={{
-              xxsm: 'block',
-              xsm: 'block',
-              sm: 'none',
-              md: 'none',
-              lg: 'block',
-            }}
-            ml="0.5rem"
-          >
-            Despachar
-          </Text>
-        </Flex>
       </Flex>
     );
   };
@@ -238,8 +144,8 @@ const TaskCenter = () => {
               dateSolic: format(new Date(creation_date!), 'dd/MM/yyyy'),
               timeProcess: time_process,
               totalTime: time_total,
-              actions: actions(String(id)),
             };
+
             dataForTable.push(temp);
           },
         );
