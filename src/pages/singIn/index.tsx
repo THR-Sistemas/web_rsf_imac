@@ -2,17 +2,11 @@ import React, { useState, useContext } from 'react';
 import * as yup from 'yup';
 import './index.css';
 import { AxiosError } from 'axios';
-import Ellipse from 'images/ellipse/Ellipse.png';
-import ImacLogo from 'images/imacLogo.svg';
-// import BackgroundYellow from 'images/background-amarelo.svg';
 import { Link, useNavigate } from 'react-router-dom';
 import Div from 'components/styled/Containers/Div';
-import x from 'images/Icons/x.png';
 import Modal from 'components/styled/Containers/Modal';
 import ButtonLogin from 'components/Buttons/ButtonLogin';
 import Button from 'components/Buttons/DefaultButton';
-// import ConfirmEmail from 'images/Icons/confirmaEmail.png';
-import Email from 'images/Icons/email.svg';
 import { AuthContext } from 'contexts/Auth/AuthContext';
 import Text from 'components/styled/Texts/Text';
 import Flex from 'components/styled/Containers/Flex';
@@ -119,12 +113,10 @@ function SingIn() {
     },
   });
 
-  const enviarCpfRecupercao = (data: any) => {
+  const enviarCpfRecupercao = () => {
     const cpfRecuperacaoTosend = unmaskValue(
       methodsForgotPassword.getValues('cpfCnpjRecuperacao'),
     );
-
-    console.log(data);
 
     const username = {
       username: cpfRecuperacaoTosend,
@@ -194,7 +186,7 @@ function SingIn() {
                       to="/login"
                       onClick={openModal}
                     >
-                      <img src={x} height="10px" alt="close" />
+                      <img src={'/icons/x.png'} height="10px" alt="close" />
                     </Link>
                   </Div>
                   <Div>
@@ -274,7 +266,7 @@ function SingIn() {
                       to="/login"
                       onClick={openModal3}
                     >
-                      <img src={x} height="10px" alt="ok" />
+                      <img src={'/icons/x.png'} height="10px" alt="ok" />
                     </Link>
                   </Div>
 
@@ -290,7 +282,7 @@ function SingIn() {
                       justifyContent="center"
                       alignItems="center"
                     >
-                      <Img width="8rem" src={Email} alt="" />
+                      <Img width="8rem" src={'/icons/email.svg'} alt="" />
                       <Text fontSize="1.5rem" fontWeight="600">
                         E-mail enviado
                       </Text>
@@ -346,7 +338,11 @@ function SingIn() {
                 </Flex>
               </Div>
             ) : null}
-            <img src={Ellipse} className="App-ellipse" alt="Ellipse" />
+            <img
+              src={'/images/Ellipse.png'}
+              className="App-ellipse"
+              alt="Ellipse"
+            />
             <Flex
               justifyContent="space-between"
               alignItems="center"
@@ -372,7 +368,7 @@ function SingIn() {
                   >
                     <Div>
                       <Img
-                        src={ImacLogo}
+                        src={'icons/imacLogo.svg'}
                         alt="Logo Imac"
                         className="logoImac"
                       />
@@ -545,29 +541,15 @@ function SingIn() {
                     </Text>
                   </Link>
                 </Div>
-              </Div>
-              <Div
-                width={{
-                  xxsm: '90%',
-                  xsm: '85%',
-                  sm: '45%',
-                  lg: '30%',
-                }}
-                height={{
-                  xxsm: '20%',
-                  xsm: '35%',
-                  sm: '15%',
-                  lg: '20%',
-                }}
-                className="aviso"
-              >
-                <Text fontSize="0.9rem" fontWeight="500">
-                  O Instituto de Meio Ambiente do Acre – IMAC, Autarquia
-                  Estadual, foi criada através da lei nº 851,de 23 de outubro de
-                  1986 e tem como princípio básico ser o executor da política
-                  ambiental do Estado, dentro dos preceitos estabelecidos pela
-                  Lei nº 1117/94.
-                </Text>
+                <Div className="aviso">
+                  <Text fontSize="0.9rem" fontWeight="500">
+                    O Instituto de Meio Ambiente do Acre – IMAC, Autarquia
+                    Estadual, foi criada através da lei nº 851,de 23 de outubro
+                    de 1986 e tem como princípio básico ser o executor da
+                    política ambiental do Estado, dentro dos preceitos
+                    estabelecidos pela Lei nº 1117/94.
+                  </Text>
+                </Div>
               </Div>
             </Flex>
           </header>

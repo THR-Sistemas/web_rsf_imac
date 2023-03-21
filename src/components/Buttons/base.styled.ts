@@ -19,6 +19,10 @@ import {
   FontWeightProps,
 } from 'styled-system';
 
+interface Props {
+  cursor?: string;
+}
+
 const Buttom = styled.button<
   ColorProps &
     FontSizeProps &
@@ -28,7 +32,8 @@ const Buttom = styled.button<
     JustifyContentProps &
     PositionProps &
     FontWeightProps &
-    AlignItemsProps
+    AlignItemsProps &
+    Props
 >`
 ${layout}
 ${border}
@@ -38,6 +43,7 @@ ${fontSize}
 ${fontWeight}
 ${justifyContent}
 ${position}
+cursor: ${(props: Props) => props.cursor ?? 'default'}
 `;
 
 export default Buttom;

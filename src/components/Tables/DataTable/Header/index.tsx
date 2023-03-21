@@ -17,12 +17,12 @@ const Header = ({ tableHeader, orderBy, setOrderBy }: Props) => {
   const tableColumnWidthPercentage = isMobile ? 100 : 100 / tableHeader.length;
 
   const orderTable = (orderTerm: string | undefined) => {
-    if (orderTerm) {
-      if (orderTerm === orderBy.by) {
-        setOrderBy({ by: '', ascendent: !orderBy.ascendent });
-      } else {
-        setOrderBy({ by: orderTerm, ascendent: true });
-      }
+    if (!orderTerm) return;
+
+    if (orderTerm === orderBy.by) {
+      setOrderBy({ by: '', ascendent: !orderBy.ascendent });
+    } else {
+      setOrderBy({ by: orderTerm, ascendent: true });
     }
   };
 
@@ -38,7 +38,7 @@ const Header = ({ tableHeader, orderBy, setOrderBy }: Props) => {
         >
           {header.canOrder && (
             <Img
-              src="/images/pink_arrow_down.svg"
+              src="/icons/pink_arrow_down.svg"
               className={`${
                 header.propName === orderBy.by ? 'rotate-180' : ''
               }`}
@@ -59,7 +59,7 @@ const Header = ({ tableHeader, orderBy, setOrderBy }: Props) => {
         justifyContent={header.align ?? null}
         key={header.label + header.label}
       >
-        {header.canOrder && <Img src="/images/pink_arrow_down.svg" />}
+        {header.canOrder && <Img src="/icons/pink_arrow_down.svg" />}
         <p>{header.label}</p>
       </Flex>
     );

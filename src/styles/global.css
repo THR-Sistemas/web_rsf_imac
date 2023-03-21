@@ -9,6 +9,8 @@
 :root {
   --navbar-height: 65px;
   --sidebar-width: 70px;
+  --filter-dark-primary-600: brightness(0) saturate(100%) invert(38%) sepia(2%)
+    saturate(5553%) hue-rotate(177deg) brightness(89%) contrast(77%);
 }
 
 body {
@@ -27,6 +29,10 @@ code {
 
 .table_row__hover:hover {
   background-color: #ecedf1;
+}
+
+.table_row__hover_task:hover {
+  background-color: #afb7c2;
 }
 
 .scroll_table::-webkit-scrollbar {
@@ -115,14 +121,32 @@ code {
 
 .home_card__hover_green:hover {
   background-color: #019544;
+  z-index: 998;
 }
 
 .home_card__hover_blue:hover {
   background-color: #2791f3;
+  z-index: 998;
 }
 
 .home_card__hover_yellow:hover {
   background-color: #fdbf0f;
+  z-index: 998;
+}
+
+.home_card__hover_light_green:hover {
+  background-color: #8cbe29;
+  z-index: 998;
+}
+
+.home_card__hover_light_gray:hover {
+  background-color: #444f5e;
+  z-index: 998;
+}
+
+.home_card__hover_light_gray:hover {
+  background-color: #444f5e;
+  z-index: 1000;
 }
 
 .home_card__transition path {
@@ -217,4 +241,58 @@ code {
   to {
     width: 100%;
   }
+}
+
+.ql-container {
+  border-bottom-left-radius: 0.5em;
+  border-bottom-right-radius: 0.5em;
+  background: #fefcfc;
+}
+
+/* Snow Theme */
+.ql-snow.ql-toolbar {
+  display: block;
+  background: #eaecec;
+  border-top-left-radius: 0.5em;
+  border-top-right-radius: 0.5em;
+}
+
+/* Bubble Theme */
+.ql-bubble .ql-editor {
+  border: 1px solid #ccc;
+  border-radius: 0.5em;
+}
+
+.ql-editor {
+  min-height: 18em;
+}
+
+.themeSwitcher {
+  margin-top: 0.5em;
+  font-size: small;
+}
+
+.document {
+  margin: 1rem 0;
+}
+
+.document .react-pdf__Document {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.document .react-pdf__Page {
+  max-width: calc(100% - 2em);
+  box-shadow: 0 0 8px rgba(0, 0, 0, 0.5);
+  margin: 1em;
+}
+
+.document .react-pdf__Page canvas {
+  max-width: 100%;
+  height: auto !important;
+}
+
+.document .react-pdf__message {
+  padding: 20px;
 }

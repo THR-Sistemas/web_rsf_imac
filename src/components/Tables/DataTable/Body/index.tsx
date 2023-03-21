@@ -92,7 +92,7 @@ const Body = ({ columns, tableData }: Props) => {
             className={`transition-transform duration-200 ${
               selectedRow?.id === row.id ? 'rotate-90' : ''
             }`}
-            src="/images/chevron_right.svg"
+            src="/icons/chevron_right.svg"
             ml={{
               xxsm: '2rem',
             }}

@@ -5,6 +5,7 @@ import {
   IPropertyLicenses,
   IPropertiesRegister,
   IPropertyLicensesPaginate,
+  IProperties,
 } from 'types/Properties';
 
 export interface IPropertyQuery {
@@ -35,6 +36,19 @@ export const postProperties = async (body: IPropertiesRegister) => {
   return response.data;
 };
 
+export const postPropertiesPartial = async (
+  body: Partial<IPropertiesRegister>,
+) => {
+  const propertiesApi = getAxios();
+
+  const response = await propertiesApi.post<IPropertiesRegister>(
+    ENDPOINTS.propertiesPartial,
+    body,
+  );
+
+  return response.data;
+};
+
 export const getProperties = async (queryParams?: IPropertyQuery) => {
   const propertiesApi = getAxios();
 
@@ -45,6 +59,16 @@ export const getProperties = async (queryParams?: IPropertyQuery) => {
         ...queryParams,
       },
     },
+  );
+
+  return response.data;
+};
+
+export const getPropertyById = async (id: string) => {
+  const propertiesApi = getAxios();
+
+  const response = await propertiesApi.get<IProperties>(
+    ENDPOINTS.propertyById(id),
   );
 
   return response.data;

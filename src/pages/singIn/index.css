@@ -6,7 +6,7 @@
   z-index: 0;
   width: 100vw;
   height: 100vh;
-  background-image: url(../../images/background-amarelo.svg);
+  background-image: url(/public/images/background-amarelo.svg);
   background-repeat: no-repeat;
   background-position: center;
   background-size: cover;
@@ -38,7 +38,7 @@
   transition: all 3s;
   animation: channgeeeee 10s ease-in-out alternate;
   background-color: #006424;
-  background-image: url(../../images/imacLogo.jpg);
+  background-image: url(/public/icons/imacLogo.svg);
 }
 
 @keyframes channgeeeee {
@@ -46,42 +46,21 @@
     background-size: contain;
     transition-delay: 30s;
     background-position: center;
-    background-image: url(../../images/backgroungGreen.jpg);
+    background-image: url(/public/images/backgroungGreen.jpg);
   }
 
   50% {
     background-size: contain;
     transition-delay: 30s;
-    background-image: url(../../images/backgroundgreenImac.jpg);
+    background-image: url(/public/images/backgroundgreenImac.jpg);
   }
 
   100% {
     background-size: contain;
     transition-delay: 30s;
-    background-image: url(../../images/backgroundgreenImac.jpg);
+    background-image: url(/public/images/backgroundgreenImac.jpg);
   }
 }
-
-/* @keyframes channgeeeee2 {
-  0% {
-    background-size: 150%;
-    transition-delay: 30s;
-    /* background-position: left; 
-    background-image: url(../../images/backgroungGreen.svg);
-  }
-
-  50% {
-    background-size: 150%;
-    transition-delay: 30s;
-    background-image: url(../../images/backgroundgreenImac.svg);
-  }
-
-  100% {
-    background-size: 150%;
-    transition-delay: 30s;
-    background-image: url(../../images/backgroundgreenImac.svg);
-  }
-} */
 
 /* 0e5513 */
 .App-header {
@@ -101,7 +80,7 @@
   background-position: center;
   transition: all 10s;
   animation: slides1 25s ease alternate;
-  background-image: url(../../images/passaros.png);
+  background-image: url(/public/images/passaros.png);
 }
 
 @media (max-width: 1300px) {
@@ -138,14 +117,14 @@
   0% {
     background-size: cover;
     background-position: left;
-    background-image: url(../../images/backgroundLogin.png);
+    background-image: url(/public/images/backgroundLogin.png);
   }
 
   100% {
     background-size: cover;
     animation-delay: 180;
     animation-play-state: running;
-    background-image: url(../../images/passaros.png);
+    background-image: url(/public/images/passaros.png);
   }
 }
 
@@ -153,24 +132,24 @@
   0% {
     background-size: 110%;
     background-position: left;
-    background-image: url(../../images/backgroundLogin.png);
+    background-image: url(/public/images/backgroundLogin.png);
   }
   34% {
     background-size: 110%;
     background-position: left;
-    background-image: url(../../images/backgroundLogin.png);
+    background-image: url(/public/images/backgroundLogin.png);
   }
   34% {
     background-size: 100%;
     background-position: left;
     animation-delay: 160s;
-    background-image: url(../../images/passaros.png);
+    background-image: url(/public/images/passaros.png);
   }
 
   100% {
     animation-delay: 180;
     animation-play-state: running;
-    background-image: url(../../images/passaros.png);
+    background-image: url(/public/images/passaros.png);
   }
 }
 
@@ -208,6 +187,7 @@
 
 .login {
   position: absolute;
+  min-height: 372px;
   height: 68%;
   top: 10%;
   background: rgba(29, 67, 49, 0.5);
@@ -218,9 +198,9 @@
 
 .aviso {
   position: absolute;
-  width: 30%;
-  height: 20%;
-  top: 71%;
+  width: 100%;
+  height: auto;
+  bottom: -140px;
   font-family: 'Montserrat';
   font-style: normal;
   font-weight: 500;
@@ -285,14 +265,37 @@ input[type='checkbox'] {
   background-size: cover;
   background-repeat: no-repeat;
   background-position: center;
-  background-image: url(../../images/checkbox.svg);
+  background-image: url(/public/icons/checkbox.svg);
 }
 
 input[type='checkbox']:checked {
   background-size: cover;
   background-repeat: no-repeat;
   background-position: center;
-  background-image: url(../../images/checkboxFull.svg);
+  background-image: url(/public/icons/checkboxFull.svg);
+}
+
+input[type='radio'] {
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  appearance: none;
+
+  width: 1.5rem;
+  height: 1.5rem;
+  padding: 0.5rem;
+  margin-top: 1rem;
+
+  background-size: cover;
+  background-repeat: no-repeat;
+  background-position: center;
+  background-image: url(/public/icons/checkbox.svg);
+}
+
+input[type='radio']:checked {
+  background-size: cover;
+  background-repeat: no-repeat;
+  background-position: center;
+  background-image: url(/public/icons/checkboxFull.svg);
 }
 
 .logoImac {
@@ -325,10 +328,18 @@ input[type='checkbox']:checked {
   input[type='checkbox'] {
     width: 1.6rem;
   }
+
+  input[type='radio'] {
+    width: 1.6rem;
+  }
 }
 
 @media screen and (min-width: 420px) {
   input[type='checkbox'] {
+    width: 1.5rem;
+  }
+
+  input[type='radio'] {
     width: 1.5rem;
   }
 }

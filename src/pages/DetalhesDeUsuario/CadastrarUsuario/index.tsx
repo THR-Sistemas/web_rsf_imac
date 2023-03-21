@@ -8,7 +8,6 @@ import Label from '../../../components/styled/Containers/Labels/index';
 import { Link } from 'react-router-dom';
 import { AxiosError } from 'axios';
 import DefaultButtonBlack from 'components/Buttons/DefaultButtonBlack';
-// import SearchBar from 'components/SearchBar';
 import * as yup from 'yup';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { useForm, Controller } from 'react-hook-form';
@@ -27,7 +26,6 @@ import { toast } from 'react-toastify';
 import { IRegisterUser } from 'types/User';
 import Swal from 'sweetalert2';
 import withReactContent from 'sweetalert2-react-content';
-import FormSelect, { FormSelectOption } from 'components/Selects/FormSelect';
 import {
   ISupportTableQuery,
   getSupportTable,
@@ -35,7 +33,6 @@ import {
 import { ISupportTable } from 'types/SupportTable';
 import { SupportTableEnum } from 'utils/enums/supportTable.enum';
 import Switch from 'react-switch';
-import DefaultButton from 'components/styled/Buttons/DefaultButton';
 import { IPermissions } from 'types/Permissions';
 import { getAllInstitutions } from 'services/http/institution';
 import { InstitutionProps } from 'types/Institution';
@@ -43,6 +40,9 @@ import { IPaginate } from 'types/Pagination';
 import Select from 'react-select';
 import { IOrganizationUnit } from 'types/OrganizationUnit';
 import { getOrganizationUnits } from 'services/http/organizationUnit';
+import { FormReactSelect } from 'components/Selects/FormReactSelect';
+import { ISelectOption } from 'types/Select';
+import { format, parseISO } from 'date-fns';
 
 interface IUserForm {
   name: string;
@@ -54,13 +54,13 @@ interface IUserForm {
   password: string;
   registration: string;
 
-  position: FormSelectOption | ISupportTable;
-  function: FormSelectOption | ISupportTable;
-  institution: FormSelectOption | InstitutionProps;
+  position: ISupportTable;
+  function: ISupportTable;
+  institution: InstitutionProps;
   organizationUnit: any;
 
-  // firstPeriod: string;
-  // finalPeriod: string;
+  first_period: string;
+  last_period: string;
 
   permissions: IPermissions;
   is_active: boolean;
@@ -69,14 +69,14 @@ interface IUserForm {
 const CadastrarUsuario = () => {
   const navigate = useNavigate();
 
-  const [positions, setPositions] = useState<Array<FormSelectOption>>([]);
+  const [positions, setPositions] = useState<Array<ISelectOption>>([]);
   const [institutions, setInstitutions] = useState<
-    Array<InstitutionProps | FormSelectOption>
+    Array<InstitutionProps | ISelectOption>
   >([]);
   const [organizationUnits, setOrganizationUnits] = useState<
-    Array<IOrganizationUnit | FormSelectOption>
+    Array<IOrganizationUnit | ISelectOption>
   >([]);
-  const [functions, setFunctions] = useState<Array<FormSelectOption>>([]);
+  const [functions, setFunctions] = useState<Array<ISelectOption>>([]);
 
   const MySwal = withReactContent(Swal);
 
@@ -91,7 +91,10 @@ const CadastrarUsuario = () => {
   };
 
   const rules = yup.object().shape({
-    name: yup.string().required('Campo obrigatório.'),
+    name: yup
+      .string()
+      .matches(/^[a-zA-ZÀ-ÖØ-öø-ÿ ]+$/, 'Por favor, insira um nome válido')
+      .required('Campo obrigatório.'),
     rg: yup.string().required('Campo obrigatório.'),
     cpfCnpj: yup
       .string()
@@ -118,11 +121,11 @@ const CadastrarUsuario = () => {
         /[^a-zA-Z\d]/,
         'A senha deve conter pelo menos um caractere especial',
       ),
-    registration: yup.string().when('permissions.superUser', {
+    registration: yup.string().when('permissions.collaborator', {
       is: true,
       then: yup.string().required('Campo obrigatório.'),
     }),
-    position: yup.object().when('permissions.superUser', {
+    position: yup.object().when('permissions.collaborator', {
       is: true,
       then: yup.object().test({
         message: 'Ao menos uma opção precisa ser escolhida',
@@ -130,38 +133,44 @@ const CadastrarUsuario = () => {
       }),
     }),
 
-    institution: yup.object().when('permissions.superUser', {
+    institution: yup.object().when('permissions.collaborator', {
       is: true,
       then: yup.object().test({
         message: 'Ao menos uma opção precisa ser escolhida',
         test: (value) => !!value,
       }),
     }),
-    organizationUnit: yup.array().when('permissions.superUser', {
+    organizationUnit: yup.array().when('permissions.collaborator', {
       is: true,
       then: yup.array().test({
         message: 'Ao menos uma opção precisa ser escolhida',
         test: (value) => !!value,
       }),
     }),
-    function: yup.object().when('permissions.superUser', {
+    function: yup.object().when('permissions.collaborator', {
       is: true,
       then: yup.object().test({
         message: 'Ao menos uma opção precisa ser escolhida',
         test: (value) => !!value,
       }),
     }),
-    // firstPeriod: yup.string().when('permissions.superUser', {
-    //   is: true,
-    //   then: yup.string().required('Campo obrigatório.'),
-    // }),
-    // finalPeriod: yup.string().when('permissions.superUser', {
-    //   is: true,
-    //   then: yup.string().required('Campo obrigatório.'),
-    // }),
+    first_period: yup
+      .string()
+      .nullable()
+      .when('permissions.collaborator', {
+        is: true,
+        then: yup.string().required('Campo obrigatório.'),
+      }),
+    last_period: yup
+      .string()
+      .nullable()
+      .when('permissions.collaborator', {
+        is: true,
+        then: yup.string().required('Campo obrigatório.'),
+      }),
 
     permissions: yup.object().required('Campo obrigatório.'),
-    is_active: yup.boolean().when('permissions.superUser', {
+    is_active: yup.boolean().when('permissions.collaborator', {
       is: true,
       then: yup.boolean().required('Campo obrigatório.'),
     }),
@@ -184,8 +193,8 @@ const CadastrarUsuario = () => {
           data?.results?.map((institution: InstitutionProps) => {
             return {
               ...institution,
-              id: institution.id,
               label: institution.label,
+              value: institution.id,
             };
           }),
         );
@@ -261,23 +270,36 @@ const CadastrarUsuario = () => {
         })
       : undefined;
 
+    const firstPeriodFormatted = data.first_period
+      ? format(parseISO(data.first_period!), 'yyyy-MM-dd')
+      : undefined;
+
+    const lastPeriodFormatted = data.last_period
+      ? format(parseISO(data.last_period!), 'yyyy-MM-dd')
+      : undefined;
+
     const dataCreation = {
       username: cnpjCpfUnmasked,
       password: data.password,
       name: data.name,
       email: data.email,
       identity_document: rgUnmasked,
-      birth_date: data.birthDate,
+      birth_date: format(parseISO(data.birthDate!), 'yyyy-MM-dd'),
       mobile_number: numberUnmasked,
       registration: data.registration,
       position: data?.position?.id,
       institution: data?.institution?.id,
       user_organization_units: organizationFormatted,
       function: data?.function?.id,
-      // firstPeriod: data.firstPeriod,
-      // finalPeriod: data.finalPeriod,
-      is_superuser: data.permissions.superUser,
+
+      is_superuser: false,
+      is_attendant: data.permissions.attendant,
+      is_staff: true,
+      is_collaborator: data.permissions.collaborator,
       is_active: data.is_active,
+
+      first_period: firstPeriodFormatted,
+      last_period: lastPeriodFormatted,
     };
 
     createUserMutation(dataCreation);
@@ -289,8 +311,8 @@ const CadastrarUsuario = () => {
     {
       onSuccess: (data) => {
         setPositions(
-          data?.map((position) => {
-            return { ...position, id: position.id, label: position.name };
+          data?.map((role) => {
+            return { ...role, value: role.id, label: role.name };
           }),
         );
       },
@@ -306,7 +328,7 @@ const CadastrarUsuario = () => {
       onSuccess: (data) => {
         setFunctions(
           data?.map((role) => {
-            return { ...role, id: role.id, label: role.name };
+            return { ...role, value: role.id, label: role.name };
           }),
         );
       },
@@ -358,16 +380,6 @@ const CadastrarUsuario = () => {
         >
           Cadastro de Usuário
         </Text>
-        {/* <Div
-            display={{ lg: 'flex', xsm: 'none', sm: 'none' }}
-            mt={{ xsm: '1rem', md: '0rem' }}
-          >
-            <SearchBar
-              handleSearch={handleSearchTerm}
-              activeOnMobile={setShowSearchBarInMobile}
-              isActiveOnMobile={showSearchBarInMobile}
-            />
-          </Div> */}
       </Flex>
       <form onSubmit={methods.handleSubmit(onSubmit)} className="form">
         <FlexGap
@@ -431,7 +443,6 @@ const CadastrarUsuario = () => {
                   register={methods.register}
                   validationName="rg"
                   errors={methods.formState.errors?.rg}
-                  // mask="**.***.***-*"
                   type="text"
                   width="100%"
                 />
@@ -502,8 +513,79 @@ const CadastrarUsuario = () => {
               </Label>
             </Grid>
 
-            {permissions?.superUser ? (
+            {permissions?.collaborator ? (
               <>
+                <Flex
+                  justifyContent="center"
+                  my="1rem"
+                  ml="1rem"
+                  style={{ columnGap: '5rem' }}
+                  flexDirection={{
+                    xxsm: 'column',
+                    xsm: 'column',
+                    md: 'row',
+                  }}
+                >
+                  <Flex justifyContent="center" alignItems="center">
+                    <Controller
+                      name="is_active"
+                      control={methods.control}
+                      defaultValue={false}
+                      render={({ field: { onChange, value } }) => (
+                        <Switch
+                          onChange={onChange}
+                          checked={value}
+                          className="react-switch"
+                        />
+                      )}
+                    />
+                    <label>
+                      <Text
+                        fontSize="0.9rem"
+                        fontWeight="600"
+                        color="#353D49"
+                        ml="1rem"
+                      >
+                        {checked ? 'Ativado' : 'Desativado'}
+                      </Text>
+                    </label>
+                  </Flex>
+
+                  <Flex
+                    justifyContent="center"
+                    alignItems="center"
+                    mt={{
+                      xxsm: '1rem',
+                      xsm: '1rem',
+                      md: '0rem',
+                    }}
+                  >
+                    <label>
+                      <Text
+                        fontSize="0.9rem"
+                        fontWeight="600"
+                        color="#353D49"
+                        mr="1rem"
+                      >
+                        Colaborador?
+                      </Text>
+                    </label>
+
+                    <Controller
+                      name="permissions.collaborator"
+                      control={methods.control}
+                      defaultValue={false}
+                      render={({ field: { onChange, value } }) => (
+                        <Switch
+                          onChange={onChange}
+                          checked={value}
+                          className="react-switch"
+                        />
+                      )}
+                    />
+                  </Flex>
+                </Flex>
+
                 <Grid gridTemplateColumns={{ lg: '33.3% 33.3% 33.3%' }}>
                   <Label>
                     <Text fontSize="0.9rem" fontWeight="600" color="#353D49">
@@ -522,13 +604,27 @@ const CadastrarUsuario = () => {
                     <Text fontSize="0.9rem" fontWeight="600" color="#353D49">
                       Cargo
                     </Text>
-                    <FormSelect
+                    <FormReactSelect
+                      control={methods.control}
                       label=""
-                      options={positions as FormSelectOption[]}
-                      formContext={methods}
                       validationName="position"
                       errors={methods.formState.errors?.position}
-                    />
+                      options={positions}
+                      selectStyles={{
+                        control: (baseStyles) => ({
+                          ...baseStyles,
+                          minHeight: '3rem',
+                          border: '1px solid #DCDCDC',
+                          borderRadius: '0.6rem',
+                          pl: '1rem',
+                          fontSize: '1rem',
+                        }),
+                        container: (baseStyles) => ({
+                          ...baseStyles,
+                          outline: 'none',
+                        }),
+                      }}
+                    ></FormReactSelect>
                   </Label>
                   <Label>
                     <Text
@@ -539,13 +635,27 @@ const CadastrarUsuario = () => {
                     >
                       Instituição
                     </Text>
-                    <FormSelect
+                    <FormReactSelect
+                      control={methods.control}
                       label=""
-                      options={institutions as FormSelectOption[]}
-                      formContext={methods}
                       validationName="institution"
                       errors={methods.formState.errors?.institution}
-                    />
+                      options={institutions as ISelectOption[]}
+                      selectStyles={{
+                        control: (baseStyles) => ({
+                          ...baseStyles,
+                          minHeight: '3rem',
+                          border: '1px solid #DCDCDC',
+                          borderRadius: '0.6rem',
+                          pl: '1rem',
+                          fontSize: '1rem',
+                        }),
+                        container: (baseStyles) => ({
+                          ...baseStyles,
+                          outline: 'none',
+                        }),
+                      }}
+                    ></FormReactSelect>
                   </Label>
                 </Grid>
                 <Grid gridTemplateColumns={{ lg: '66.6% 33.3%' }}>
@@ -563,6 +673,7 @@ const CadastrarUsuario = () => {
                           onChange={onChange}
                           value={value as any}
                           isMulti
+                          placeholder="Selecione"
                           className="basic-multi-select"
                           classNamePrefix="select"
                           styles={{
@@ -598,17 +709,31 @@ const CadastrarUsuario = () => {
                     <Text fontSize="0.9rem" fontWeight="600" color="#353D49">
                       Função
                     </Text>
-                    <FormSelect
+                    <FormReactSelect
+                      control={methods.control}
                       label=""
-                      options={functions as FormSelectOption[]}
-                      formContext={methods}
                       validationName="function"
                       errors={methods.formState.errors?.function}
-                    />
+                      options={functions}
+                      selectStyles={{
+                        control: (baseStyles) => ({
+                          ...baseStyles,
+                          minHeight: '3rem',
+                          border: '1px solid #DCDCDC',
+                          borderRadius: '0.6rem',
+                          pl: '1rem',
+                          fontSize: '1rem',
+                        }),
+                        container: (baseStyles) => ({
+                          ...baseStyles,
+                          outline: 'none',
+                        }),
+                      }}
+                    ></FormReactSelect>
                   </Label>
                 </Grid>
                 <Grid gridTemplateColumns={{ lg: '33.3% 33.3% 33.3%' }}>
-                  {/* <Label>
+                  <Label>
                     <Text fontSize="0.9rem" fontWeight="600" color="#353D49">
                       Período Inicial
                     </Text>
@@ -616,8 +741,8 @@ const CadastrarUsuario = () => {
                       type="date"
                       label=""
                       register={methods.register}
-                      validationName="firstPeriod"
-                      errors={methods.formState.errors?.firstPeriod}
+                      validationName="first_period"
+                      errors={methods.formState.errors?.first_period}
                       width="100%"
                     />
                   </Label>
@@ -630,13 +755,38 @@ const CadastrarUsuario = () => {
                       width="100%"
                       label={''}
                       register={methods.register}
-                      validationName="finalPeriod"
-                      errors={methods.formState.errors?.finalPeriod}
+                      validationName="last_period"
+                      errors={methods.formState.errors?.last_period}
                     />
-                  </Label> */}
-                  <Flex alignItems="center" mt="1rem" ml="1rem">
+                  </Label>
+
+                  <Flex
+                    justifyContent={{
+                      xxsm: 'center',
+                      xsm: 'center',
+                      md: 'start',
+                    }}
+                    alignItems="center"
+                    mt="1rem"
+                    ml="1rem"
+                  >
+                    <label>
+                      <Text
+                        fontSize="0.9rem"
+                        fontWeight="600"
+                        color="#353D49"
+                        mr={{
+                          xxsm: '1.75rem',
+                          xsm: '1.75rem',
+                          md: '1rem',
+                        }}
+                      >
+                        Atendente?
+                      </Text>
+                    </label>
+
                     <Controller
-                      name="is_active"
+                      name="permissions.attendant"
                       control={methods.control}
                       defaultValue={false}
                       render={({ field: { onChange, value } }) => (
@@ -647,48 +797,84 @@ const CadastrarUsuario = () => {
                         />
                       )}
                     />
-                    <label>
-                      <Text
-                        fontSize="0.9rem"
-                        fontWeight="600"
-                        color="#353D49"
-                        ml="1rem"
-                      >
-                        {checked ? 'Ativado' : 'Desativado'}
-                      </Text>
-                    </label>
                   </Flex>
                 </Grid>
               </>
             ) : (
-              <Flex alignItems="center" mt="1rem" ml="1rem">
-                <Controller
-                  name="is_active"
-                  control={methods.control}
-                  defaultValue={false}
-                  render={({ field: { onChange, value } }) => (
-                    <Switch
-                      onChange={onChange}
-                      checked={value}
-                      className="react-switch"
-                    />
-                  )}
-                />
-                <label>
-                  <Text
-                    fontSize="0.9rem"
-                    fontWeight="600"
-                    color="#353D49"
-                    ml="1rem"
-                  >
-                    {checked ? 'Ativado' : 'Desativado'}
-                  </Text>
-                </label>
+              <Flex
+                justifyContent="center"
+                my="1rem"
+                ml="1rem"
+                style={{ columnGap: '5rem' }}
+                flexDirection={{
+                  xxsm: 'column',
+                  xsm: 'column',
+                  md: 'row',
+                }}
+              >
+                <Flex justifyContent="center" alignItems="center">
+                  <Controller
+                    name="is_active"
+                    control={methods.control}
+                    defaultValue={false}
+                    render={({ field: { onChange, value } }) => (
+                      <Switch
+                        onChange={onChange}
+                        checked={value}
+                        className="react-switch"
+                      />
+                    )}
+                  />
+                  <label>
+                    <Text
+                      fontSize="0.9rem"
+                      fontWeight="600"
+                      color="#353D49"
+                      ml="1rem"
+                    >
+                      {checked ? 'Ativado' : 'Desativado'}
+                    </Text>
+                  </label>
+                </Flex>
+
+                <Flex
+                  justifyContent="center"
+                  alignItems="center"
+                  mt={{
+                    xxsm: '1rem',
+                    xsm: '1rem',
+                    md: '0rem',
+                  }}
+                >
+                  <label>
+                    <Text
+                      fontSize="0.9rem"
+                      fontWeight="600"
+                      color="#353D49"
+                      mr="1rem"
+                    >
+                      Colaborador?
+                    </Text>
+                  </label>
+
+                  <Controller
+                    name="permissions.collaborator"
+                    control={methods.control}
+                    defaultValue={false}
+                    render={({ field: { onChange, value } }) => (
+                      <Switch
+                        onChange={onChange}
+                        checked={value}
+                        className="react-switch"
+                      />
+                    )}
+                  />
+                </Flex>
               </Flex>
             )}
           </Div>
 
-          <Flex
+          {/* <Flex
             width="100%"
             maxWidth="30rem"
             justifyContent="center"
@@ -711,14 +897,14 @@ const CadastrarUsuario = () => {
                   <Label>
                     <DefaultButton
                       className={
-                        permissions?.superUser && !permissions?.clerk
+                        permissions?.superUser
                           ? 'DivdetalhestPerfilSelected'
                           : 'DivSelectPerfil'
                       }
                       type="button"
                       // textAlign="left"
                       name="superUser"
-                      value="Atendente"
+                      value="Administrador"
                       fontSize={{ lg: '16px', xsm: '11px', xxsm: '11px' }}
                       width="76.5%"
                       height="85px"
@@ -728,9 +914,40 @@ const CadastrarUsuario = () => {
                         methods.setValue('permissions', {
                           // ...permissions,
                           superUser: !permissions?.superUser,
-                          clerk: false,
-                          user: false,
-                          technician: false,
+                          attendant: false,
+                          staff: false,
+                          collaborator: false,
+                        })
+                      }
+                    >
+                      Administrador
+                    </DefaultButton>
+                  </Label>
+                </Div>
+                <Div>
+                  <Label>
+                    <DefaultButton
+                      className={
+                        permissions?.attendant
+                          ? 'DivdetalhestPerfilSelected'
+                          : 'DivSelectPerfil'
+                      }
+                      type="button"
+                      // textAlign="left"
+                      name="attendant"
+                      value="Atendente"
+                      fontSize={{ lg: '16px', xsm: '11px', xxsm: '11px' }}
+                      width="76.5%"
+                      height="85px"
+                      border="0"
+                      borderRadius="8px"
+                      onClick={() =>
+                        methods.setValue('permissions', {
+                          // ...permissions,
+                          superUser: false,
+                          attendant: !permissions?.attendant,
+                          staff: false,
+                          collaborator: false,
                         })
                       }
                     >
@@ -742,13 +959,13 @@ const CadastrarUsuario = () => {
                   <Label>
                     <DefaultButton
                       className={
-                        permissions?.clerk && !permissions?.superUser
+                        permissions?.staff
                           ? 'DivdetalhestPerfilSelected'
                           : 'DivSelectPerfil'
                       }
                       type="button"
                       // textAlign="left"
-                      name="clerk"
+                      name="staff"
                       value="Usuário"
                       fontSize={{ lg: '16px', xsm: '11px', xxsm: '11px' }}
                       width="76.5%"
@@ -759,10 +976,10 @@ const CadastrarUsuario = () => {
                       onClick={() =>
                         methods.setValue('permissions', {
                           // ...permissions,
-                          clerk: !permissions?.clerk,
-                          user: false,
                           superUser: false,
-                          technician: false,
+                          attendant: false,
+                          staff: !permissions?.staff,
+                          collaborator: false,
                         })
                       }
                     >
@@ -770,9 +987,41 @@ const CadastrarUsuario = () => {
                     </DefaultButton>
                   </Label>
                 </Div>
+                <Div>
+                  <Label>
+                    <DefaultButton
+                      className={
+                        permissions?.collaborator
+                          ? 'DivdetalhestPerfilSelected'
+                          : 'DivSelectPerfil'
+                      }
+                      type="button"
+                      // textAlign="left"
+                      name="collaborator"
+                      value="Colaborador"
+                      fontSize={{ lg: '16px', xsm: '11px', xxsm: '11px' }}
+                      width="76.5%"
+                      height="85px"
+                      border="0"
+                      borderRadius="8px"
+                      box-sizing="border-box"
+                      onClick={() =>
+                        methods.setValue('permissions', {
+                          // ...permissions,
+                          superUser: false,
+                          attendant: false,
+                          staff: false,
+                          collaborator: !permissions?.collaborator,
+                        })
+                      }
+                    >
+                      Colaborador
+                    </DefaultButton>
+                  </Label>
+                </Div>
               </Grid>
             </Div>
-          </Flex>
+          </Flex> */}
         </FlexGap>
         <Flex
           width="100%"
@@ -821,7 +1070,6 @@ const CadastrarUsuario = () => {
             }}
             name="cadastrarUsuario"
             color="dark-primary-900"
-            // onClick={() => console.log(methods.formState)}
           >
             SALVAR
           </Button>

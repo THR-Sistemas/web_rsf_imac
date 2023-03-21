@@ -1,5 +1,4 @@
 import Text from '../../../components/styled/Texts/Text';
-import profileDataBackgroud from '../../../images/Icons/Frame.svg';
 import Button from '../../../components/Buttons/DefaultButton';
 import Div from '../../../components/styled/Containers/Div';
 import H2 from '../../../components/styled/Texts/H2';
@@ -7,8 +6,6 @@ import { useNavigate, useLocation } from 'react-router-dom';
 import Flex from '../../../components/styled/Containers/Flex';
 import Grid from '../../../components/styled/Containers/Grid';
 import { newUser } from 'services/http/user';
-import background from '../../../images/Icons/Group.png';
-import backgroundLightGreen from '../../../images/Icons/backgroundLightGreen.png';
 import '../index.css';
 import Img from 'components/styled/Images/Img';
 import FormInput from 'components/Inputs/FormInput';
@@ -23,7 +20,7 @@ import { toast } from 'react-toastify';
 import { ResponseErrors, parseErrors } from 'utils/parseErrors';
 import Swal from 'sweetalert2';
 import withReactContent from 'sweetalert2-react-content';
-import { format } from 'date-fns';
+import { format, parseISO } from 'date-fns';
 
 interface IForm {
   password: string;
@@ -97,8 +94,9 @@ function SingUp2() {
       name: step1.name,
       email: step1.email,
       identity_document: step1.rg,
-      birth_date: format(new Date(step1.birthDate), 'yyyy-MM-dd'),
+      birth_date: format(parseISO(step1.birthDate), 'yyyy-MM-dd'),
       mobile_number: step1.phone,
+      is_staff: true,
     };
 
     createUserMutation(formattedDataForApi);
@@ -107,7 +105,7 @@ function SingUp2() {
   return (
     <>
       <Img
-        src={background}
+        src={'/images/stripes.png'}
         zIndex="5"
         position="absolute"
         top="0"
@@ -116,7 +114,7 @@ function SingUp2() {
         className="main-background"
       />
       <Img
-        src={backgroundLightGreen}
+        src={'images/backgroundLightGreen.png'}
         alt=""
         opacity="0.5"
         className="background-green"
@@ -282,7 +280,7 @@ function SingUp2() {
             className="profileDataBackgroud"
           >
             <Img
-              src={profileDataBackgroud}
+              src={'/images/Frame.svg'}
               alt=""
               height="80%"
               width="80%"

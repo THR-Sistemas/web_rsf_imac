@@ -1,0 +1,592 @@
+import Text from '../../components/styled/Texts/Text';
+import Flex from '../../components/styled/Containers/Flex';
+import Button from '../../components/Buttons/DefaultButton';
+import React, { useEffect, useRef, useState } from 'react';
+import { AxiosError } from 'axios';
+import { Link, useNavigate } from 'react-router-dom';
+import { useQuery } from '@tanstack/react-query';
+import { IPaginate } from 'types/Pagination';
+import { toast } from 'react-toastify';
+import { ResponseErrors, parseErrors } from 'utils/parseErrors';
+import { LoadingModal } from 'components/LoadingModal';
+import DataTableSolicitation from 'components/Tables/DataTableSolicitation';
+import { Pagination, TableHeader } from 'components/Tables/DataTable/types';
+import { useForm } from 'react-hook-form';
+import FormInput from 'components/Inputs/FormInput';
+import Label from 'components/styled/Containers/Labels';
+import Div from 'components/styled/Containers/Div';
+import DefaultButton from '../../components/Buttons/DefaultButton';
+import Img from 'components/styled/Images/Img';
+import { format } from 'date-fns';
+import {
+  ITask,
+  SolicitationStatusOrderingType,
+  TaskOrderingType,
+} from 'types/Task';
+import { SolicitationEnum } from 'utils/enums/solicitations.enum';
+import { setColorAcordingToProcessStatus } from 'utils/statusColor';
+import { ISelectOption } from 'types/Select';
+import { FormReactSelect } from 'components/Selects/FormReactSelect';
+import {
+  SolicitationOrderingOptions,
+  TasksStatusOrderingOptions,
+} from 'utils/selectOptions';
+import { ROUTES } from 'utils/routes';
+import { getAllTasks, IGetAllTasks } from 'services/http/task';
+
+interface ITaskDataTable {
+  id: string;
+  dateSolic: string;
+  processNumber: string;
+  process: JSX.Element;
+  status: JSX.Element;
+  actions: JSX.Element;
+}
+
+interface ITasksQueryForm {
+  dateSolic?: string;
+  processNumber?: string;
+  process?: string;
+  status?: ISelectOption<SolicitationStatusOrderingType>;
+  ordering?: ISelectOption<TaskOrderingType>;
+}
+
+const Processes = () => {
+  const navigate = useNavigate();
+
+  const [tasks, setTasks] = useState<Array<ITaskDataTable>>([]);
+  const [pages, setPages] = useState<Pagination>({
+    currentPage: 1,
+    totalPages: 1,
+  });
+  const maxRowNumber = 10;
+  const [query, setQuery] = useState<IGetAllTasks>();
+  const [showModal, setShowModal] = useState<boolean>(false);
+  const modalRef = useRef<HTMLDivElement>(null);
+
+  const {
+    handleSubmit,
+    register,
+    formState: { errors },
+    control,
+    reset,
+  } = useForm<ITasksQueryForm>();
+
+  const tableHeader: Array<TableHeader> = [
+    { label: 'Data da solicitação' },
+    { label: 'N° Processo' },
+    { label: 'Processo' },
+    { label: 'Visualizar Processo' },
+    { label: 'Status' },
+  ];
+
+  const statusFormatted = (statusText: string) => {
+    return (
+      <Flex justifyContent="center">
+        <Flex
+          alignItems="center"
+          justifyContent={{
+            xxsm: 'center',
+            xsm: 'center',
+            sm: 'center',
+            md: 'center',
+            lg: 'flex-start',
+            xl: 'flex-start',
+            '2xl': 'flex-start',
+          }}
+          width={{
+            xxsm: '8rem',
+            xsm: '8rem',
+            sm: '6rem',
+            md: '7rem',
+            lg: '10rem',
+            xl: '12rem',
+            '2xl': '15rem',
+          }}
+          height="2rem"
+          ml="0.75rem"
+          border="0px"
+          borderRadius="1rem"
+          color="#fff"
+          pl={{
+            xxsm: '0rem',
+            xsm: '0rem',
+            sm: '0rem',
+            md: '0rem',
+            lg: '1rem',
+            xl: '1rem',
+            '2xl': '1rem',
+          }}
+          backgroundColor={setColorAcordingToProcessStatus(statusText)}
+        >
+          <Text
+            textAlign="center"
+            fontWeight="600"
+            fontSize={{
+              xxsm: '0.6rem',
+              xsm: '0.6rem',
+              md: '0.6rem',
+              lg: '0.7rem',
+              xl: '0.9rem',
+              '2xl': '0.9rem',
+            }}
+          >
+            {statusText}
+          </Text>
+        </Flex>
+      </Flex>
+    );
+  };
+
+  const textFormatted = (statusText: string) => {
+    return (
+      <Flex alignItems="center" width="100%">
+        <Text
+          fontSize={{
+            xxsm: '1rem',
+            xsm: '1rem',
+            sm: '0.6rem',
+            md: '0.6rem',
+            lg: '0.7rem',
+            xl: '0.8rem',
+            '2xl': '0.9rem',
+          }}
+        >
+          {statusText}
+        </Text>
+      </Flex>
+    );
+  };
+
+  const actions = (id: string) => {
+    return (
+      <Flex
+        justifyContent="center"
+        width={{
+          xxsm: '100%',
+          xsm: '100%',
+          md: '100%',
+          lg: '75%',
+          xl: '65%',
+          '2xl': '55%',
+        }}
+      >
+        <Div
+          onClick={() => navigate(ROUTES.userProcessMovement(id))}
+          cursor="pointer"
+        >
+          <img
+            id="downloadIcon"
+            src="/icons/document_download_icon.svg"
+            height="28rem"
+            alt="download"
+          />
+        </Div>
+      </Flex>
+    );
+  };
+
+  const { isLoading: areTasksLoading, isRefetching } = useQuery<
+    IPaginate<ITask>,
+    AxiosError<ResponseErrors>,
+    IPaginate<ITask>
+  >(
+    ['getAllTasks', pages, query],
+    () =>
+      getAllTasks({
+        limit: maxRowNumber,
+        offset: (pages.currentPage - 1) * maxRowNumber,
+        ...query,
+      }),
+    {
+      onSuccess: (res) => {
+        const dataForTable: Array<ITaskDataTable> = [];
+
+        res?.results.forEach(
+          ({ id, creation_date, process_number, process, status }) => {
+            const temp = {
+              id: String(id),
+              dateSolic: format(new Date(creation_date!), 'dd/MM/yyyy'),
+              processNumber: process_number,
+              process: textFormatted(process),
+              actions: actions(String(id)),
+              status: statusFormatted(
+                SolicitationEnum[status as keyof typeof SolicitationEnum],
+              ),
+            };
+            dataForTable.push(temp);
+          },
+        );
+        setTasks(dataForTable);
+        setPages({
+          currentPage: pages.currentPage,
+          totalPages: Math.ceil(res?.count / maxRowNumber),
+        });
+      },
+      onError: (error) => toast.error(parseErrors(error)),
+      refetchOnMount: 'always',
+    },
+  );
+
+  const openModal = () => {
+    setTimeout(() => {
+      setShowModal((prev) => !prev);
+      reset();
+    }, 100);
+  };
+
+  const handleFilter = (data: ITasksQueryForm) => {
+    setQuery({
+      ...query,
+      year: data?.dateSolic?.split('-')[0],
+      month: data?.dateSolic?.split('-')[1],
+      day: data?.dateSolic?.split('-')[2],
+      process_number: data?.processNumber,
+      process: data?.process,
+      status: data?.status?.value,
+      ordering: data?.ordering?.value,
+    });
+
+    setPages({
+      currentPage: 1,
+      totalPages: 0,
+    });
+
+    openModal();
+  };
+
+  useEffect(() => {
+    function handleClickOutside(event: MouseEvent) {
+      const targetElement = event.target as Element;
+      const divElement = modalRef.current as HTMLDivElement;
+
+      if (
+        divElement &&
+        !divElement.contains(event.target as Node) &&
+        targetElement.tagName !== 'svg' &&
+        targetElement.tagName !== 'path'
+      ) {
+        openModal();
+      }
+    }
+
+    document.addEventListener('mousedown', handleClickOutside);
+
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+    };
+  }, [modalRef]);
+
+  return (
+    <>
+      {(areTasksLoading || isRefetching) && <LoadingModal />}
+      <Flex
+        width="100%"
+        flexDirection="column"
+        alignItems="center"
+        justifyContent="center"
+      >
+        <Flex
+          width="100%"
+          my="2rem"
+          mb="3rem"
+          justifyContent="center"
+          alignContent="center"
+          flexDirection={{
+            xxsm: 'column',
+            xsm: 'column',
+            md: 'row',
+          }}
+          alignItems="center"
+          style={{ rowGap: '1rem' }}
+        >
+          <Link to={ROUTES.dashboard}>
+            <DefaultButton
+              height="2.125rem"
+              minWidth="5.75rem"
+              backgroundColor="#D4D8DE"
+              border="none"
+              borderRadius="100px"
+              ml={{
+                xxsm: '0rem',
+                xsm: '0rem',
+                md: '2rem',
+              }}
+              style={{ alignSelf: 'center', cursor: 'pointer' }}
+            >
+              <Img
+                src="/icons/arrow_left.svg"
+                size="0.75rem"
+                mr="0.25rem"
+              ></Img>
+              Voltar
+            </DefaultButton>
+          </Link>
+          <Flex
+            marginX="auto"
+            alignItems="center"
+            flexDirection={{
+              xxs: 'column',
+              lg: 'row',
+            }}
+            style={{ rowGap: '1rem' }}
+          >
+            <Text
+              as="h1"
+              color="green-primary-700"
+              fontSize={{
+                xxsm: '1.2rem',
+                xsm: '1.5rem',
+                sm: '1.7rem',
+                lg: '2rem',
+              }}
+              textAlign="center"
+              mr={{
+                xxsm: '0rem',
+                xsm: '0rem',
+                md: '2rem',
+              }}
+            >
+              Consultar Processos
+            </Text>
+            <Flex
+              position="relative"
+              alignItems="center"
+              justifyContent="center"
+            >
+              <Flex
+                alignItems="center"
+                justifyContent="center"
+                cursor="pointer"
+                onClick={openModal}
+              >
+                <img
+                  id="filterIcon"
+                  src="/icons/filter.svg"
+                  height="20px"
+                  alt="filter"
+                />
+
+                <Text fontWeight="700" color="dark-primary-600">
+                  Filtro
+                </Text>
+              </Flex>
+
+              {showModal ? (
+                <form
+                  onSubmit={handleSubmit(handleFilter)}
+                  className="formFilter"
+                >
+                  <Flex
+                    ref={modalRef}
+                    justifyContent="center"
+                    alignItems="center"
+                    width={{
+                      xxsm: '16rem',
+                      xsm: '19rem',
+                      md: '22rem',
+                      lg: '25rem',
+                    }}
+                    position="absolute"
+                    top="2rem"
+                    left={{
+                      xxsm: '-8rem',
+                      xsm: '-8rem',
+                      md: '-12rem',
+                      lg: '-10rem',
+                      xl: '0rem',
+                    }}
+                    background="#FFFFFF"
+                    borderRadius="0.5rem"
+                    className="shadow"
+                  >
+                    <Div
+                      py="0.75rem"
+                      position="absolute"
+                      right="3%"
+                      top="0%"
+                      onClick={openModal}
+                      cursor="pointer"
+                    >
+                      <img src={'/icons/x.png'} height="10px" alt="close" />
+                    </Div>
+                    <Flex
+                      width="100%"
+                      height="100%"
+                      py="1rem"
+                      px="1rem"
+                      flexDirection="column"
+                      justifyContent="center"
+                    >
+                      <Label>
+                        <Text
+                          fontSize="0.9rem"
+                          fontWeight="600"
+                          color="#353D49"
+                        >
+                          Data da solicitação:
+                        </Text>
+                        <FormInput
+                          type="date"
+                          width="100%"
+                          height="2.5rem"
+                          label={''}
+                          register={register}
+                          validationName="dateSolic"
+                          errors={errors?.dateSolic}
+                          border="1px solid #9CDBAD"
+                        />
+                      </Label>
+                      <Label>
+                        <Text
+                          fontSize="0.9rem"
+                          fontWeight="600"
+                          color="#353D49"
+                          mt={{ xsm: '1.1rem', sm: '0', md: '0' }}
+                        >
+                          Número do processo:
+                        </Text>
+                        <FormInput
+                          type="text"
+                          width="100%"
+                          height="2.5rem"
+                          label=""
+                          register={register}
+                          validationName="processNumber"
+                          errors={errors?.processNumber}
+                          border="1px solid #9CDBAD"
+                          mask="aa-9999/9999"
+                        />
+                      </Label>
+                      <Label>
+                        <Text
+                          fontSize="0.9rem"
+                          fontWeight="600"
+                          color="#353D49"
+                        >
+                          Processo:
+                        </Text>
+                        <FormInput
+                          type="text"
+                          width="100%"
+                          height="2.5rem"
+                          label=""
+                          register={register}
+                          validationName="process"
+                          errors={errors?.process}
+                          border="1px solid #9CDBAD"
+                        />
+                      </Label>
+
+                      <Label>
+                        <Text
+                          fontSize="0.9rem"
+                          fontWeight="600"
+                          color="#353D49"
+                          mt={{ xsm: '1.1rem', sm: '0', md: '0' }}
+                        >
+                          Status:
+                        </Text>
+                        <FormReactSelect
+                          control={control}
+                          label=""
+                          clearable
+                          options={TasksStatusOrderingOptions}
+                          validationName="status"
+                          selectStyles={{
+                            control: (baseStyles) => ({
+                              ...baseStyles,
+                              borderColor: '#9CDBAD !important',
+                              outline: 'none',
+                              borderRadius: '0.6rem',
+                              height: '2.5rem',
+                            }),
+                            container: (baseStyles) => ({
+                              ...baseStyles,
+                              outline: 'none',
+                            }),
+                          }}
+                        ></FormReactSelect>
+                      </Label>
+
+                      <Label>
+                        <Text
+                          fontSize="0.9rem"
+                          fontWeight="600"
+                          color="#353D49"
+                          mt={{ xsm: '1.1rem', sm: '0', md: '0' }}
+                        >
+                          Ordenar por:
+                        </Text>
+                        <FormReactSelect
+                          control={control}
+                          label=""
+                          clearable
+                          options={SolicitationOrderingOptions}
+                          validationName="ordering"
+                          selectStyles={{
+                            control: (baseStyles) => ({
+                              ...baseStyles,
+                              borderColor: '#9CDBAD !important',
+                              outline: 'none',
+                              borderRadius: '0.6rem',
+                              height: '2.5rem',
+                            }),
+                            container: (baseStyles) => ({
+                              ...baseStyles,
+                              outline: 'none',
+                            }),
+                          }}
+                        ></FormReactSelect>
+                      </Label>
+
+                      <Flex py="1rem" justifyContent="flex-end">
+                        <Button
+                          type="submit"
+                          backgroundColor="blue-positive"
+                          width="6rem"
+                        >
+                          Aceitar
+                        </Button>
+                      </Flex>
+                    </Flex>
+                  </Flex>
+                </form>
+              ) : null}
+            </Flex>
+          </Flex>
+        </Flex>
+        <Flex
+          width="90%"
+          my="1rem"
+          justifyContent="center"
+          alignContent="center"
+          flexDirection={{
+            xxsm: 'column',
+            xsm: 'column',
+            md: 'row',
+          }}
+          alignItems="center"
+          marginBottom="-5px"
+        >
+          <DataTableSolicitation
+            tableHeader={tableHeader}
+            tableData={tasks}
+            columns={[
+              'dateSolic',
+              'processNumber',
+              'process',
+              'actions',
+              'status',
+            ]}
+            hasPagination={true}
+            pagination={pages}
+            setPagination={setPages}
+          ></DataTableSolicitation>
+        </Flex>
+      </Flex>
+    </>
+  );
+};
+
+export default Processes;

@@ -1,21 +1,12 @@
 import Text from '../../components/styled/Texts/Text';
-import profileDataBackgroud from '../../images/Icons/Frame.svg';
-import picProfile from '../../images/Icons/picProfile.svg';
-import background from '../../images/Icons/Group.png';
-import backgroundLightGreen from '../../images/Icons/backgroundLightGreen.png';
 import './index.css';
 import Button from '../../components/Buttons/DefaultButton';
 import Div from '../../components/styled/Containers/Div';
-import InLine from '../../components/styled/Containers/DivInLine';
+// import InLine from '../../components/styled/Containers/DivInLine';
 import Flex from '../../components/styled/Containers/Flex';
-// import Input from '../../components/styled/Inputs/InputText/Input';
 import Grid from '../../components/styled/Containers/Grid';
-// import Label from '../../components/styled/Containers/Labels/index';
 import H2 from '../../components/styled/Texts/H2';
-import { Link } from 'react-router-dom';
-// import H6 from '../../components/styled/Texts/H6';
-// import React, { useState } from 'react';
-// import Picture from '../../components/Picture/';
+// import { Link } from 'react-router-dom';
 import Img from 'components/styled/Images/Img';
 import * as yup from 'yup';
 import { useForm } from 'react-hook-form';
@@ -40,7 +31,10 @@ function SingUp() {
   const navigate = useNavigate();
 
   const rules = yup.object().shape({
-    name: yup.string().required('Campo obrigatório.'),
+    name: yup
+      .string()
+      .matches(/^[a-zA-ZÀ-ÖØ-öø-ÿ ]+$/, 'Por favor, insira um nome válido')
+      .required('Campo obrigatório.'),
     rg: yup.string().required('Campo obrigatório.'),
     cpfCnpj: yup
       .string()
@@ -78,9 +72,9 @@ function SingUp() {
   };
 
   return (
-    <div className="main">
+    <Div className="main" overflow="hidden">
       <Img
-        src={background}
+        src={'/images/stripes.png'}
         zIndex="5"
         position="absolute"
         top="0"
@@ -89,7 +83,7 @@ function SingUp() {
         className="main-background"
       />
       <Img
-        src={backgroundLightGreen}
+        src={'images/backgroundLightGreen.png'}
         alt=""
         opacity="0.5"
         className="background-green"
@@ -136,7 +130,7 @@ function SingUp() {
               md: '3rem',
             }}
           >
-            <Flex
+            {/* <Flex
               alignItems="center"
               justifyContent={{
                 xsm: 'start',
@@ -145,7 +139,11 @@ function SingUp() {
               mt="1.5rem"
             >
               <InLine>
-                <Img src={picProfile} alt="picProfile" className="picProfile" />
+                <Img
+                  src={'/icons/picProfile.svg'}
+                  alt="picProfile"
+                  className="picProfile"
+                />
               </InLine>
               <InLine position="relative" bottom="5%" left="2%">
                 <Link
@@ -171,7 +169,7 @@ function SingUp() {
                   </Text>
                 </Link>
               </InLine>
-            </Flex>
+            </Flex> */}
             <Div className="titleProfileData" marginTop="1rem">
               <H2
                 color="green-primary-700"
@@ -242,13 +240,13 @@ function SingUp() {
                   >
                     RG
                   </Text>
-                  <MaskedInput
+                  <FormInput
                     label=""
-                    width="90%"
                     register={methods.register}
                     validationName="rg"
                     errors={methods.formState.errors?.rg}
-                    mask={'00.000.000-0'}
+                    type="text"
+                    width="100%"
                   />
                 </Div>
                 <Div
@@ -409,7 +407,7 @@ function SingUp() {
           className="profileDataBackgroud"
         >
           <Img
-            src={profileDataBackgroud}
+            src={'/images/Frame.svg'}
             alt=""
             height="80%"
             width="80%"
@@ -420,7 +418,7 @@ function SingUp() {
           />
         </Div>
       </Grid>
-    </div>
+    </Div>
   );
 }
 

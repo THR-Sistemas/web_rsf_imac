@@ -25,26 +25,24 @@ import { AxiosError } from 'axios';
 import { toast } from 'react-toastify';
 import { getUserById, putNewUser } from 'services/http/user';
 import { ResponseErrors, parseErrors } from 'utils/parseErrors';
-import { format } from 'date-fns';
+import { format, parseISO } from 'date-fns';
 import Switch from 'react-switch';
-import FormSelect, { FormSelectOption } from 'components/Selects/FormSelect';
 import {
   ISupportTableQuery,
   getSupportTable,
 } from 'services/http/supportTable';
 import { ISupportTable } from 'types/SupportTable';
 import { SupportTableEnum } from 'utils/enums/supportTable.enum';
-import DefaultButton from 'components/styled/Buttons/DefaultButton';
 import { IPermissions } from 'types/Permissions';
 import { getAllInstitutions } from 'services/http/institution';
 import { InstitutionProps } from 'types/Institution';
 import { IPaginate } from 'types/Pagination';
 import Select from 'react-select';
-
 import { IOrganizationUnit } from 'types/OrganizationUnit';
 import { LoadingModal } from 'components/LoadingModal';
 import { ISelectOption } from 'types/Select';
 import { getOrganizationUnits } from 'services/http/organizationUnit';
+import { FormReactSelect } from 'components/Selects/FormReactSelect';
 
 interface IUserForm {
   name: string;
@@ -53,15 +51,16 @@ interface IUserForm {
   birthDate: string;
   phone: string;
   email: string;
-  registration: string;
+  registration?: string;
 
-  position: FormSelectOption;
-  function: FormSelectOption;
-  institution: FormSelectOption | InstitutionProps;
-  organizationUnit: any;
+  position?: ISelectOption;
+  function?: ISelectOption;
+  institution?: ISelectOption;
+  organizationUnit?: any;
 
-  // firstPeriod: string;
-  // finalPeriod: string;
+  first_period?: string;
+  last_period?: string;
+
   permissions: IPermissions;
   is_active: boolean;
 }
@@ -71,14 +70,14 @@ const UsuariosCadastrados = () => {
 
   const { id } = useParams();
 
-  const [positions, setPositions] = useState<Array<FormSelectOption>>([]);
+  const [positions, setPositions] = useState<Array<ISelectOption>>([]);
   const [institutions, setInstitutions] = useState<
-    Array<InstitutionProps | FormSelectOption>
+    Array<InstitutionProps | ISelectOption>
   >([]);
   const [organizationUnits, setOrganizationUnits] = useState<
     Array<ISelectOption>
   >([]);
-  const [functions, setFunctions] = useState<Array<FormSelectOption>>([]);
+  const [functions, setFunctions] = useState<Array<ISelectOption>>([]);
 
   const MySwal = withReactContent(Swal);
 
@@ -93,7 +92,10 @@ const UsuariosCadastrados = () => {
   };
 
   const rules = yup.object().shape({
-    name: yup.string().required('Campo obrigatório.'),
+    name: yup
+      .string()
+      .matches(/^[a-zA-ZÀ-ÖØ-öø-ÿ ]+$/, 'Por favor, insira um nome válido')
+      .required('Campo obrigatório.'),
     rg: yup.string().required('Campo obrigatório.'),
     cpfCnpj: yup
       .string()
@@ -101,9 +103,9 @@ const UsuariosCadastrados = () => {
       .test(
         'is-cpfCnpj',
         'Digite um CPF ou CNPJ válido',
-        (value) => validateCPF(value || '') || validateCNPJ(value || ''),
+        (value) => validateCPF(value!) || validateCNPJ(value!),
       ),
-    birthDate: yup.string().required('Campo obrigatório.'),
+    birthDate: yup.string().nullable().required('Campo obrigatório.'),
     phone: yup.string().required('Campo obrigatório.'),
     email: yup
       .string()
@@ -112,53 +114,74 @@ const UsuariosCadastrados = () => {
     registration: yup
       .string()
       .nullable()
-      .when('permissions.superUser', {
+      .when('permissions.collaborator', {
         is: true,
-        then: yup.string().required('Campo obrigatório.'),
+        then: yup.string().nullable().required('Campo obrigatório.'),
       }),
-    position: yup.object().when('permissions.superUser', {
-      is: true,
-      then: yup.object().test({
-        message: 'Ao menos uma opção precisa ser escolhida',
-        test: (value) => !!value,
+    position: yup
+      .object()
+      .nullable()
+      .when('permissions.collaborator', {
+        is: true,
+        then: yup
+          .object()
+          .nullable()
+          .test({
+            message: 'Ao menos uma opção precisa ser escolhida',
+            test: (value) => !!value,
+          }),
       }),
-    }),
 
-    institution: yup.object().when('permissions.superUser', {
+    institution: yup.object().when('permissions.collaborator', {
       is: true,
       then: yup.object().test({
         message: 'Ao menos uma opção precisa ser escolhida',
         test: (value) => !!value,
       }),
     }),
-    organizationUnit: yup.array().when('permissions.superUser', {
-      is: true,
-      then: yup.array().test({
-        message: 'Ao menos uma opção precisa ser escolhida',
-        test: (value) => !!value,
+    organizationUnit: yup
+      .array()
+      .nullable()
+      .when('permissions.collaborator', {
+        is: true,
+        then: yup
+          .array()
+          .nullable()
+          .test({
+            message: 'Ao menos uma opção precisa ser escolhida',
+            test: (value) => !!value,
+          }),
       }),
-    }),
-    function: yup.object().when('permissions.superUser', {
-      is: true,
-      then: yup.object().test({
-        message: 'Ao menos uma opção precisa ser escolhida',
-        test: (value) => !!value,
+    function: yup
+      .object()
+      .nullable()
+      .when('permissions.collaborator', {
+        is: true,
+        then: yup
+          .object()
+          .nullable()
+          .test({
+            message: 'Ao menos uma opção precisa ser escolhida',
+            test: (value) => !!value,
+          }),
       }),
-    }),
-    // firstPeriod: yup.string().when('permissions.superUser', {
-    //   is: true,
-    //   then: yup.string().required('Campo obrigatório.'),
-    // }),
-    // finalPeriod: yup.string().when('permissions.superUser', {
-    //   is: true,
-    //   then: yup.string().required('Campo obrigatório.'),
-    // }),
+    first_period: yup
+      .string()
+      .nullable()
+      .when('permissions.collaborator', {
+        is: true,
+        then: yup.string().nullable().required('Campo obrigatório.'),
+      }),
+    last_period: yup
+      .string()
+      .nullable()
+      .when('permissions.collaborator', {
+        is: true,
+        then: yup.string().nullable().required('Campo obrigatório.'),
+      }),
 
     permissions: yup.object().required('Campo obrigatório.'),
-    is_active: yup.boolean().when('permissions.superUser', {
-      is: true,
-      then: yup.boolean().required('Campo obrigatório.'),
-    }),
+    is_active: yup.boolean().required('Campo obrigatório.'),
   });
   const methods = useForm<IUserForm>({
     resolver: yupResolver(rules),
@@ -197,8 +220,8 @@ const UsuariosCadastrados = () => {
           data?.results?.map((institution: InstitutionProps) => {
             return {
               ...institution,
-              id: institution.id,
               label: institution.label,
+              value: institution.id,
             };
           }),
         );
@@ -220,7 +243,7 @@ const UsuariosCadastrados = () => {
       getOrganizationUnits({
         limit: 999,
         offset: 0,
-        institution: institutionId ? institutionId.id : undefined,
+        institution: institutionId ? institutionId.value : undefined,
       }),
     {
       onSuccess: (data) => {
@@ -242,9 +265,9 @@ const UsuariosCadastrados = () => {
   );
 
   const onSubmit = async (data: IUserForm) => {
-    const cnpjCpfUnmasked = unmaskValue(methods.getValues('cpfCnpj')!);
-    const rgUnmasked = unmaskValue(methods.getValues('rg')!);
-    const phoneUnmasked = unmaskValue(methods.getValues('phone')!);
+    const cnpjCpfUnmasked = unmaskValue(data.cpfCnpj);
+    const rgUnmasked = unmaskValue(data.rg);
+    const phoneUnmasked = unmaskValue(data.phone);
 
     const organizationFormatted = data.organizationUnit
       ? data.organizationUnit.map((org: IOrganizationUnit) => {
@@ -254,23 +277,37 @@ const UsuariosCadastrados = () => {
         })
       : undefined;
 
+    const firstPeriodFormatted = data.first_period
+      ? format(parseISO(data.first_period!), 'yyyy-MM-dd')
+      : undefined;
+
+    const lastPeriodFormatted = data.last_period
+      ? format(parseISO(data.last_period!), 'yyyy-MM-dd')
+      : undefined;
+
     const formattedDataForApi = {
       username: cnpjCpfUnmasked,
       name: data.name,
       email: data.email,
       identity_document: rgUnmasked,
-      birth_date: format(new Date(data.birthDate!), 'yyyy-MM-dd'),
+      birth_date: format(parseISO(data.birthDate!), 'yyyy-MM-dd'),
       mobile_number: phoneUnmasked,
 
-      registration: data.registration,
-      position: data?.position?.id,
-      institution: data?.institution?.id,
+      registration: data?.registration,
+      position: data?.position?.value,
+      institution: data?.institution?.value,
       user_organization_units: organizationFormatted,
-      function: data?.function?.id,
-      // firstPeriod: data.firstPeriod,
-      // finalPeriod: data.finalPeriod,
-      is_superuser: data.permissions.superUser,
-      is_active: data?.is_active,
+      function: data?.function?.value,
+
+      first_period: firstPeriodFormatted,
+      last_period: lastPeriodFormatted,
+
+      is_superuser: false,
+      is_attendant: data.permissions.attendant,
+      is_staff: true,
+      is_collaborator: data.permissions.collaborator,
+
+      is_active: data.is_active,
     };
 
     putUserMutation(formattedDataForApi);
@@ -282,8 +319,8 @@ const UsuariosCadastrados = () => {
     {
       onSuccess: (data) => {
         setPositions(
-          data?.map((position) => {
-            return { ...position, id: position.id, label: position.name };
+          data?.map((role) => {
+            return { ...role, value: role.id, label: role.name };
           }),
         );
       },
@@ -299,7 +336,7 @@ const UsuariosCadastrados = () => {
       onSuccess: (data) => {
         setFunctions(
           data?.map((role) => {
-            return { ...role, id: role.id, label: role.name };
+            return { ...role, value: role.id, label: role.name };
           }),
         );
       },
@@ -312,40 +349,38 @@ const UsuariosCadastrados = () => {
   const handleSets = (user: User) => {
     if (!user) return;
 
+    const positionFormatted = user.position
+      ? {
+          value: user.position!.id!,
+          label: user.position!.name!,
+        }
+      : undefined;
+
+    const institutionFormatted = user.institution
+      ? {
+          value: user.institution!.id!,
+          label: user.institution!.label!,
+        }
+      : undefined;
+
+    const functionFormatted = user.function
+      ? {
+          value: user.function!.id!,
+          label: user.function!.name!,
+        }
+      : undefined;
+
     methods.setValue('phone', user.mobile_number!);
     methods.setValue('cpfCnpj', user.username!);
     methods.setValue('birthDate', user.birth_date!);
     methods.setValue('email', user.email!);
     methods.setValue('name', user.name!);
-    methods.setValue(
-      'permissions',
-      user?.is_superuser
-        ? {
-            superUser: true,
-            clerk: false,
-            user: false,
-            technician: false,
-          }
-        : {
-            superUser: false,
-            clerk: true,
-            user: false,
-            technician: false,
-          },
-    );
     methods.setValue('rg', user.identity_document!);
 
     methods.setValue('registration', user.registration!);
-    methods.setValue('position', {
-      ...user?.position,
-      id: user?.position?.id || '',
-      label: user?.position?.name || '',
-    });
-    methods.setValue('institution', {
-      ...user?.institution,
-      id: user?.institution?.id || '',
-      label: user?.institution?.label || '',
-    });
+
+    methods.setValue('position', positionFormatted);
+    methods.setValue('institution', institutionFormatted);
     methods.setValue(
       'organizationUnit',
       user.user_organization_units.map((org: IUserOrganizationUnit) => {
@@ -356,23 +391,25 @@ const UsuariosCadastrados = () => {
         };
       }),
     );
-    methods.setValue('function', {
-      ...user?.function,
-      id: user?.function?.id || '',
-      label: user?.function?.name || '',
-    });
-    // methods.setValue('firstPeriod', user.firstPeriod!);
-    // methods.setValue('finalPeriod', user.finalPeriod!);
+    methods.setValue('function', functionFormatted);
+    methods.setValue('first_period', user.first_period!);
+    methods.setValue('last_period', user.last_period!);
+
+    methods.setValue('permissions.superUser', user.is_superuser!);
+    methods.setValue('permissions.staff', user.is_staff!);
+    methods.setValue('permissions.attendant', user.is_attendant!);
+    methods.setValue('permissions.collaborator', user.is_collaborator!);
+
     methods.setValue('is_active', user.is_active!);
   };
 
-  const { data: userData, isLoading: isUserLoading } = useQuery<
+  const { isLoading: isUserLoading } = useQuery<
     User,
     AxiosError<ResponseErrors>,
     User
   >(['getUserById'], () => getUserById(id!), {
     onSuccess: (res) => {
-      handleSets(res);
+      handleSets(res!);
     },
     onError: (error) => toast.error(parseErrors(error)),
     refetchOnMount: 'always',
@@ -486,7 +523,6 @@ const UsuariosCadastrados = () => {
                   register={methods.register}
                   validationName="rg"
                   errors={methods.formState.errors?.rg}
-                  // mask={'00.000.000-0'}
                   type="text"
                   width="100%"
                 />
@@ -543,8 +579,79 @@ const UsuariosCadastrados = () => {
                 />
               </Label>
             </Grid>
-            {permissions?.superUser ? (
+            {permissions?.collaborator ? (
               <>
+                <Flex
+                  justifyContent="center"
+                  my="1rem"
+                  ml="1rem"
+                  style={{ columnGap: '5rem' }}
+                  flexDirection={{
+                    xxsm: 'column',
+                    xsm: 'column',
+                    md: 'row',
+                  }}
+                >
+                  <Flex justifyContent="center" alignItems="center">
+                    <Controller
+                      name="is_active"
+                      control={methods.control}
+                      defaultValue={false}
+                      render={({ field: { onChange, value } }) => (
+                        <Switch
+                          onChange={onChange}
+                          checked={value}
+                          className="react-switch"
+                        />
+                      )}
+                    />
+                    <label>
+                      <Text
+                        fontSize="0.9rem"
+                        fontWeight="600"
+                        color="#353D49"
+                        ml="1rem"
+                      >
+                        {checked ? 'Ativado' : 'Desativado'}
+                      </Text>
+                    </label>
+                  </Flex>
+
+                  <Flex
+                    justifyContent="center"
+                    alignItems="center"
+                    mt={{
+                      xxsm: '1rem',
+                      xsm: '1rem',
+                      md: '0rem',
+                    }}
+                  >
+                    <label>
+                      <Text
+                        fontSize="0.9rem"
+                        fontWeight="600"
+                        color="#353D49"
+                        mr="1rem"
+                      >
+                        Colaborador?
+                      </Text>
+                    </label>
+
+                    <Controller
+                      name="permissions.collaborator"
+                      control={methods.control}
+                      defaultValue={false}
+                      render={({ field: { onChange, value } }) => (
+                        <Switch
+                          onChange={onChange}
+                          checked={value}
+                          className="react-switch"
+                        />
+                      )}
+                    />
+                  </Flex>
+                </Flex>
+
                 <Grid gridTemplateColumns={{ lg: '33.3% 33.3% 33.3%' }}>
                   <Label>
                     <Text fontSize="0.9rem" fontWeight="600" color="#353D49">
@@ -563,21 +670,28 @@ const UsuariosCadastrados = () => {
                     <Text fontSize="0.9rem" fontWeight="600" color="#353D49">
                       Cargo
                     </Text>
-                    <FormSelect
+                    <FormReactSelect
+                      clearable
+                      control={methods.control}
                       label=""
-                      options={positions as FormSelectOption[]}
-                      defaultValue={
-                        userData
-                          ? {
-                              ...userData.position,
-                              label: userData?.position?.name || '',
-                            }
-                          : undefined
-                      }
-                      formContext={methods}
                       validationName="position"
                       errors={methods.formState.errors?.position}
-                    />
+                      options={positions}
+                      selectStyles={{
+                        control: (baseStyles) => ({
+                          ...baseStyles,
+                          minHeight: '3rem',
+                          border: '1px solid #DCDCDC',
+                          borderRadius: '0.6rem',
+                          pl: '1rem',
+                          fontSize: '1rem',
+                        }),
+                        container: (baseStyles) => ({
+                          ...baseStyles,
+                          outline: 'none',
+                        }),
+                      }}
+                    ></FormReactSelect>
                   </Label>
                   <Label>
                     <Text
@@ -588,21 +702,28 @@ const UsuariosCadastrados = () => {
                     >
                       Instituição
                     </Text>
-                    <FormSelect
+                    <FormReactSelect
+                      clearable
+                      control={methods.control}
                       label=""
-                      options={institutions as FormSelectOption[]}
-                      // defaultValue={
-                      //   userData
-                      //     ? {
-                      //         ...userData.institution,
-                      //         label: userData?.institution?.label || '',
-                      //       }
-                      //     : undefined
-                      // }
-                      formContext={methods}
                       validationName="institution"
                       errors={methods.formState.errors?.institution}
-                    />
+                      options={institutions as ISelectOption[]}
+                      selectStyles={{
+                        control: (baseStyles) => ({
+                          ...baseStyles,
+                          minHeight: '3rem',
+                          border: '1px solid #DCDCDC',
+                          borderRadius: '0.6rem',
+                          pl: '1rem',
+                          fontSize: '1rem',
+                        }),
+                        container: (baseStyles) => ({
+                          ...baseStyles,
+                          outline: 'none',
+                        }),
+                      }}
+                    ></FormReactSelect>
                   </Label>
                 </Grid>
                 <Grid gridTemplateColumns={{ lg: '66.6% 33.3%' }}>
@@ -615,11 +736,13 @@ const UsuariosCadastrados = () => {
                       control={methods.control}
                       render={({ field: { onChange, value } }) => (
                         <Select
+                          isClearable
                           isDisabled={!institutionId}
                           options={organizationUnits}
                           onChange={onChange}
                           value={value}
                           isMulti
+                          placeholder="Selecione"
                           className="basic-multi-select"
                           classNamePrefix="select"
                           styles={{
@@ -655,25 +778,32 @@ const UsuariosCadastrados = () => {
                     <Text fontSize="0.9rem" fontWeight="600" color="#353D49">
                       Função
                     </Text>
-                    <FormSelect
+                    <FormReactSelect
+                      clearable
+                      control={methods.control}
                       label=""
-                      options={functions as FormSelectOption[]}
-                      defaultValue={
-                        userData
-                          ? {
-                              ...userData.function,
-                              label: userData?.function?.name,
-                            }
-                          : undefined
-                      }
-                      formContext={methods}
                       validationName="function"
                       errors={methods.formState.errors?.function}
-                    />
+                      options={functions}
+                      selectStyles={{
+                        control: (baseStyles) => ({
+                          ...baseStyles,
+                          minHeight: '3rem',
+                          border: '1px solid #DCDCDC',
+                          borderRadius: '0.6rem',
+                          pl: '1rem',
+                          fontSize: '1rem',
+                        }),
+                        container: (baseStyles) => ({
+                          ...baseStyles,
+                          outline: 'none',
+                        }),
+                      }}
+                    ></FormReactSelect>
                   </Label>
                 </Grid>
                 <Grid gridTemplateColumns={{ lg: '33.3% 33.3% 33.3%' }}>
-                  {/* <Label>
+                  <Label>
                     <Text fontSize="0.9rem" fontWeight="600" color="#353D49">
                       Período Inicial
                     </Text>
@@ -681,8 +811,8 @@ const UsuariosCadastrados = () => {
                       type="date"
                       label=""
                       register={methods.register}
-                      validationName="firstPeriod"
-                      errors={methods.formState.errors?.firstPeriod}
+                      validationName="first_period"
+                      errors={methods.formState.errors?.first_period}
                       width="100%"
                     />
                   </Label>
@@ -695,13 +825,37 @@ const UsuariosCadastrados = () => {
                       width="100%"
                       label={''}
                       register={methods.register}
-                      validationName="finalPeriod"
-                      errors={methods.formState.errors?.finalPeriod}
+                      validationName="last_period"
+                      errors={methods.formState.errors?.last_period}
                     />
-                  </Label> */}
-                  <Flex alignItems="center" mt="1rem" ml="1rem">
+                  </Label>
+                  <Flex
+                    justifyContent={{
+                      xxsm: 'center',
+                      xsm: 'center',
+                      md: 'start',
+                    }}
+                    alignItems="center"
+                    mt="1rem"
+                    ml="1rem"
+                  >
+                    <label>
+                      <Text
+                        fontSize="0.9rem"
+                        fontWeight="600"
+                        color="#353D49"
+                        mr={{
+                          xxsm: '1.75rem',
+                          xsm: '1.75rem',
+                          md: '1rem',
+                        }}
+                      >
+                        Atendente?
+                      </Text>
+                    </label>
+
                     <Controller
-                      name="is_active"
+                      name="permissions.attendant"
                       control={methods.control}
                       defaultValue={false}
                       render={({ field: { onChange, value } }) => (
@@ -712,48 +866,84 @@ const UsuariosCadastrados = () => {
                         />
                       )}
                     />
-                    <label>
-                      <Text
-                        fontSize="0.9rem"
-                        fontWeight="600"
-                        color="#353D49"
-                        ml="1rem"
-                      >
-                        {checked ? 'Ativado' : 'Desativado'}
-                      </Text>
-                    </label>
                   </Flex>
                 </Grid>
               </>
             ) : (
-              <Flex alignItems="center" mt="1rem" ml="1rem">
-                <Controller
-                  name="is_active"
-                  control={methods.control}
-                  defaultValue={false}
-                  render={({ field: { onChange, value } }) => (
-                    <Switch
-                      onChange={onChange}
-                      checked={value}
-                      className="react-switch"
-                    />
-                  )}
-                />
-                <label>
-                  <Text
-                    fontSize="0.9rem"
-                    fontWeight="600"
-                    color="#353D49"
-                    ml="1rem"
-                  >
-                    {checked ? 'Ativado' : 'Desativado'}
-                  </Text>
-                </label>
+              <Flex
+                justifyContent="center"
+                my="1rem"
+                ml="1rem"
+                style={{ columnGap: '5rem' }}
+                flexDirection={{
+                  xxsm: 'column',
+                  xsm: 'column',
+                  md: 'row',
+                }}
+              >
+                <Flex justifyContent="center" alignItems="center">
+                  <Controller
+                    name="is_active"
+                    control={methods.control}
+                    defaultValue={false}
+                    render={({ field: { onChange, value } }) => (
+                      <Switch
+                        onChange={onChange}
+                        checked={value}
+                        className="react-switch"
+                      />
+                    )}
+                  />
+                  <label>
+                    <Text
+                      fontSize="0.9rem"
+                      fontWeight="600"
+                      color="#353D49"
+                      ml="1rem"
+                    >
+                      {checked ? 'Ativado' : 'Desativado'}
+                    </Text>
+                  </label>
+                </Flex>
+
+                <Flex
+                  justifyContent="center"
+                  alignItems="center"
+                  mt={{
+                    xxsm: '1rem',
+                    xsm: '1rem',
+                    md: '0rem',
+                  }}
+                >
+                  <label>
+                    <Text
+                      fontSize="0.9rem"
+                      fontWeight="600"
+                      color="#353D49"
+                      mr="1rem"
+                    >
+                      Colaborador?
+                    </Text>
+                  </label>
+
+                  <Controller
+                    name="permissions.collaborator"
+                    control={methods.control}
+                    defaultValue={false}
+                    render={({ field: { onChange, value } }) => (
+                      <Switch
+                        onChange={onChange}
+                        checked={value}
+                        className="react-switch"
+                      />
+                    )}
+                  />
+                </Flex>
               </Flex>
             )}
           </Div>
 
-          <Flex
+          {/* <Flex
             width="100%"
             maxWidth="30rem"
             justifyContent="center"
@@ -776,7 +966,7 @@ const UsuariosCadastrados = () => {
                   <Label>
                     <DefaultButton
                       className={
-                        permissions?.superUser && !permissions?.clerk
+                        permissions?.superUser && !permissions?.attendant
                           ? 'DivdetalhestPerfilSelected'
                           : 'DivSelectPerfil'
                       }
@@ -793,9 +983,9 @@ const UsuariosCadastrados = () => {
                         methods.setValue('permissions', {
                           // ...permissions,
                           superUser: !permissions?.superUser,
-                          clerk: false,
-                          user: false,
-                          technician: false,
+                          attendant: false,
+                          staff: false,
+                          collaborator: false,
                         })
                       }
                     >
@@ -807,13 +997,13 @@ const UsuariosCadastrados = () => {
                   <Label>
                     <DefaultButton
                       className={
-                        permissions?.clerk && !permissions?.superUser
+                        permissions?.attendant && !permissions?.superUser
                           ? 'DivdetalhestPerfilSelected'
                           : 'DivSelectPerfil'
                       }
                       type="button"
                       // textAlign="left"
-                      name="clerk"
+                      name="attendant"
                       value="Usuário"
                       fontSize={{ lg: '16px', xsm: '11px', xxsm: '11px' }}
                       width="76.5%"
@@ -824,10 +1014,10 @@ const UsuariosCadastrados = () => {
                       onClick={() =>
                         methods.setValue('permissions', {
                           // ...permissions,
-                          clerk: !permissions?.clerk,
-                          user: false,
                           superUser: false,
-                          technician: false,
+                          attendant: !permissions?.attendant,
+                          staff: false,
+                          collaborator: false,
                         })
                       }
                     >
@@ -837,7 +1027,7 @@ const UsuariosCadastrados = () => {
                 </Div>
               </Grid>
             </Div>
-          </Flex>
+          </Flex> */}
         </FlexGap>
         <Flex
           width="100%"
@@ -889,7 +1079,6 @@ const UsuariosCadastrados = () => {
             }}
             name="cadastrarUsuario"
             color="dark-primary-900"
-            // onClick={() => console.log(methods.formState)}
           >
             SALVAR
           </Button>

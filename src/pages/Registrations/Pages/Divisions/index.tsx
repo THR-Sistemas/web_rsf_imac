@@ -104,7 +104,7 @@ const Divisions = () => {
   );
 
   return (
-    <Div mt="1rem" minHeight="90vh" overflowY="hidden">
+    <Div minHeight="90vh" overflowY="hidden">
       <Modal show={showModal} width="400px" height="400px">
         <Flex
           width="100%"
@@ -205,12 +205,6 @@ const Divisions = () => {
 
       <Text
         as="h1"
-        // mt={{
-        //   xxsm: '0.75rem',
-        //   xsm: '1rem',
-        //   sm: '2rem',
-        //   '2xl': '3rem',
-        // }}
         my="2rem"
         mb="3rem"
         textAlign="center"
@@ -227,29 +221,35 @@ const Divisions = () => {
           <Div
             as="thead"
             display={{
-              // xxsm: 'none',
-              // xsm: 'none',
               md: 'grid',
             }}
             pb="0.5rem"
             borderBottom="1px solid #353D49"
           >
-            <Div as="tr" display="inline-flex" mb="1rem">
+            <Flex
+              as="tr"
+              mb="1rem"
+              flexDirection={{
+                xxsm: 'column',
+                xsm: 'column',
+                md: 'row',
+              }}
+            >
               <Div as="td" mr="0.25rem">
                 <Link
-                  to="/registrations"
+                  to="/registrations/parameterizations"
                   style={{
                     textDecoration: 'none',
                     color: '#909AAA',
                     fontWeight: '700',
                   }}
                 >
-                  Cadastros
+                  Parametrizações
                 </Link>
               </Div>
               <Div as="td">
                 <Img
-                  src="/images/chevron_left.svg"
+                  src="/icons/chevron_left.svg"
                   style={{
                     transform: 'rotate(180deg)',
                   }}
@@ -259,7 +259,7 @@ const Divisions = () => {
               <Div as="td" ml="0.25rem">
                 <Text fontWeight="700">Divisões</Text>
               </Div>
-            </Div>
+            </Flex>
 
             <GridNone as="tr" gridTemplateColumns="repeat(4, 1fr)">
               <Div as="th" justifySelf="start">
@@ -268,7 +268,7 @@ const Divisions = () => {
               <Div as="th" justifySelf="end" mr="2.5rem">
                 Status
               </Div>
-              <Div as="th" justifySelf="end" /*mr="1.5rem"*/>
+              <Div as="th" justifySelf="end" mr="0.75rem">
                 Editar
               </Div>
               <Div as="th" justifySelf="end" mr="1.5rem">
@@ -280,7 +280,7 @@ const Divisions = () => {
           <Div
             as="tbody"
             display="block"
-            maxHeight="calc(100vh - 250px)"
+            maxHeight="50vh"
             overflow="auto"
             mt="0.5rem"
             className="scroll_table"
@@ -376,7 +376,7 @@ const Divisions = () => {
                       setShowModal(true);
                     }}
                   >
-                    <Img src="/images/black_edit_icon.svg" cursor="pointer" />
+                    <Img src="/icons/black_edit_icon.svg" cursor="pointer" />
                   </Div>
                   <Div
                     as="td"
@@ -391,7 +391,7 @@ const Divisions = () => {
                       )
                     }
                   >
-                    <Img src="/images/arrow_icon.svg" cursor="pointer" />
+                    <Img src="/icons/arrow_icon.svg" cursor="pointer" />
                   </Div>
                 </Grid>
               );
@@ -436,7 +436,7 @@ const Divisions = () => {
         right="1.3rem"
         bottom="1.3rem"
       >
-        <Img src="/images/brasil_icon.svg" />
+        <Img src="/icons/brasil_icon.svg" />
       </Div>
     </Div>
   );

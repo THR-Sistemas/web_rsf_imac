@@ -2,13 +2,12 @@ import DivCenter from '../../components/styled/Containers/CenterDiv';
 import Text from '../../components/styled/Texts/Text';
 import Flex from '../../components/styled/Containers/Flex';
 import './meu.css';
-// import SearchBar from '../../components/SearchBar';
 import Button from '../../components/Buttons/DefaultButton';
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { AxiosError } from 'axios';
 import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import User from 'types/User';
+import User, { UserOrderingType } from 'types/User';
 import { IPaginate } from 'types/Pagination';
 import { toast } from 'react-toastify';
 import { getAllUsers, IGetAllUsersQuery } from 'services/http/user';
@@ -17,16 +16,15 @@ import { unmaskValue } from 'utils/mask';
 import { LoadingModal } from 'components/LoadingModal';
 import DataTable from 'components/Tables/DataTable';
 import { Pagination, TableHeader } from 'components/Tables/DataTable/types';
-import EditarIcon from '../../images/Icons/editarIcon.png';
-import x from '../../images/Icons/x.png';
 import { useForm } from 'react-hook-form';
 import FormInput from 'components/Inputs/FormInput';
 import MaskedInput from 'components/Inputs/MaskedInput';
-import FormSelect from 'components/Selects/FormSelect';
 import Label from 'components/styled/Containers/Labels';
 import Input from 'components/styled/Inputs/Input';
 import Div from 'components/styled/Containers/Div';
-// import DefaultButtonBlack from 'components/Buttons/DefaultButtonBlack';
+import { FormReactSelect } from 'components/Selects/FormReactSelect';
+import { UsersOrderingOptions } from 'utils/selectOptions';
+import { ISelectOption } from 'types/Select';
 
 interface IUsersDataTable {
   id: string;
@@ -45,7 +43,7 @@ interface IFilter {
   organizationalUnit: string;
   active: boolean;
   inactive: boolean;
-  ordering: { id: string; label: string };
+  ordering: ISelectOption<UserOrderingType>;
 }
 
 const UsuariosCadastrados = () => {
@@ -57,6 +55,7 @@ const UsuariosCadastrados = () => {
   const maxRowNumber = 10;
   const [query, setQuery] = useState<IGetAllUsersQuery>();
   const [showModal, setShowModal] = useState<boolean>(false);
+  const modalRef = useRef<HTMLDivElement>(null);
 
   const methods = useForm<IFilter>();
 
@@ -122,13 +121,19 @@ const UsuariosCadastrados = () => {
         <Link to={`/DetalhesUsuario/${id}`}>
           <img
             id="downloadIcon"
-            src="./images/document_download_icon.svg"
-            height="20px"
+            src="/icons/search_icon.svg"
+            width="20px"
+            height="17px"
             alt="download"
           />
         </Link>
         <Link to={`/EditarUsuario/${id}`}>
-          <img id="editarIcon" src={EditarIcon} height="17px" alt="Editar" />
+          <img
+            id="editarIcon"
+            src={'/icons/editarIcon.png'}
+            height="17px"
+            alt="Editar"
+          />
         </Link>
       </Flex>
     );
@@ -185,19 +190,6 @@ const UsuariosCadastrados = () => {
     },
   );
 
-  // const [showSearchBarInMobile, setShowSearchBarInMobile] =
-  //   useState<boolean>(false);
-  // const handleSearchTerm = async (searchTerm: string) => {
-  //   try {
-  //     console.log(searchTerm);
-  //     // const response = await axios.get(`approval-panel?term${searchTerm}`)
-
-  //     // approvalItems(response.data)
-  //   } catch (error) {
-  //     // Handle response error
-  //   }
-  // };
-
   const openModal = () => {
     setTimeout(() => {
       setShowModal((prev) => !prev);
@@ -210,7 +202,7 @@ const UsuariosCadastrados = () => {
 
     let orderingFormatted;
     if (data.ordering) {
-      orderingFormatted = data.ordering.id;
+      orderingFormatted = data.ordering.value;
     } else {
       orderingFormatted = undefined;
     }
@@ -244,6 +236,28 @@ const UsuariosCadastrados = () => {
 
     openModal();
   };
+
+  useEffect(() => {
+    function handleClickOutside(event: MouseEvent) {
+      const targetElement = event.target as Element;
+      const divElement = modalRef.current as HTMLDivElement;
+
+      if (
+        divElement &&
+        !divElement.contains(event.target as Node) &&
+        targetElement.tagName !== 'svg' &&
+        targetElement.tagName !== 'path'
+      ) {
+        openModal();
+      }
+    }
+
+    document.addEventListener('mousedown', handleClickOutside);
+
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+    };
+  }, [modalRef]);
 
   return (
     <>
@@ -288,7 +302,7 @@ const UsuariosCadastrados = () => {
             >
               <img
                 id="filterIcon"
-                src="./images/filter.svg"
+                src="/icons/filter.svg"
                 height="20px"
                 alt="filter"
               />
@@ -304,6 +318,7 @@ const UsuariosCadastrados = () => {
                 className="formFilter"
               >
                 <Flex
+                  ref={modalRef}
                   justifyContent="center"
                   alignItems="center"
                   width={{
@@ -333,7 +348,7 @@ const UsuariosCadastrados = () => {
                     onClick={openModal}
                     cursor="pointer"
                   >
-                    <img src={x} height="10px" alt="close" />
+                    <img src={'/icons/x.png'} height="10px" alt="close" />
                   </Div>
                   <Flex
                     width="100%"
@@ -480,51 +495,29 @@ const UsuariosCadastrados = () => {
                       >
                         Ordenar por:
                       </Text>
-                      <FormSelect
+                      <FormReactSelect
+                        control={methods.control}
                         label=""
-                        options={[
-                          { id: '', label: '' },
-                          { id: '-date_joined', label: 'Mais recente' },
-                          { id: 'name', label: 'Nome' },
-                          { id: 'username', label: 'CPF' },
-                          {
-                            id: 'institution__corporate_name',
-                            label: 'Instituição',
-                          },
-                          {
-                            id: 'user_organization_units__organization_unit__institution__corporate_name',
-                            label: 'Unid. Organizacional',
-                          },
-                        ]}
-                        defaultValue={
-                          showModal
-                            ? {
-                                id: '-date_joined',
-                                label: 'Mais recente',
-                              }
-                            : undefined
-                        }
-                        formContext={methods}
+                        clearable
+                        options={UsersOrderingOptions}
                         validationName="ordering"
-                        errors={methods.formState.errors?.ordering}
-                        inputStyles={{
-                          border: '1px solid #9CDBAD',
-                          height: '2.5rem',
+                        selectStyles={{
+                          control: (baseStyles) => ({
+                            ...baseStyles,
+                            borderColor: '#9CDBAD !important',
+                            outline: 'none',
+                            borderRadius: '0.6rem',
+                            height: '2.5rem',
+                          }),
+                          container: (baseStyles) => ({
+                            ...baseStyles,
+                            outline: 'none',
+                          }),
                         }}
-                        optionStyles={{
-                          border: '1px solid #9CDBAD',
-                        }}
-                      />
+                      ></FormReactSelect>
                     </Label>
 
                     <Flex py="1rem" justifyContent="flex-end">
-                      {/* <DefaultButtonBlack
-                        type="button"
-                        width="6rem"
-                        onClick={() => methods.reset()}
-                      >
-                        Limpar
-                      </DefaultButtonBlack> */}
                       <Button
                         type="submit"
                         backgroundColor="blue-positive"
@@ -538,16 +531,6 @@ const UsuariosCadastrados = () => {
               </form>
             ) : null}
           </Flex>
-          {/* <Div
-            mt={{ xsm: '1rem', md: '0rem' }}
-            display={{ lg: 'flex', xsm: 'none', sm: 'none' }}
-          >
-            <SearchBar
-              handleSearch={handleSearchTerm}
-              activeOnMobile={setShowSearchBarInMobile}
-              isActiveOnMobile={showSearchBarInMobile}
-            />
-          </Div> */}
         </Flex>
         <Flex
           width="90%"

@@ -14,8 +14,6 @@ const Navbar = () => {
   return (
     <>
       <Flex
-        // position="fixed"
-        // zIndex="100"
         as="nav"
         width="100vw"
         height="var(--navbar-height)"
@@ -25,7 +23,7 @@ const Navbar = () => {
           xxsm: '0',
           xsm: '0',
         }}
-        backgroundImage="url('/images/navbar_icon.svg')"
+        backgroundImage="url('/icons/navbar_icon.svg')"
         backgroundSize="cover"
         backgroundRepeat="no-repeat"
         backgroundPosition="100% 0%"
@@ -42,7 +40,7 @@ const Navbar = () => {
             cursor="pointer"
           > */}
           <Img
-            src="/images/perfil.svg"
+            src="/icons/perfil.svg"
             height="2.2rem"
             width="2.2rem"
             cursor="pointer"
@@ -83,7 +81,7 @@ const Navbar = () => {
               xsm: 'none',
               md: 'inline-block',
             }}
-            src="/images/edit_icon.svg"
+            src="/icons/edit_icon.svg"
             height="1.5rem"
             width="1.5rem"
             ml="1rem"
@@ -108,4 +106,4 @@ const Navbar = () => {
   );
 };
 
-export default Navbar;
+export { Navbar };

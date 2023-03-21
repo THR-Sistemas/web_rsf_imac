@@ -26,8 +26,9 @@ import { LoadingModal } from 'components/LoadingModal';
 
 interface PropertiesDataTable {
   id: string;
+  is_partial: boolean;
   registerDate: string;
-  car: string;
+  carCae: string;
   name: string;
   type: string;
   city: string;
@@ -50,10 +51,11 @@ const Properties = () => {
 
   const tableHeader: Array<TableHeader> = [
     { label: 'Data de registro' },
-    { label: 'CAR' },
+    { label: 'CAR/CAE' },
     { label: 'Nome' },
     { label: 'Tipo' },
     { label: 'Cidade' },
+    { label: 'Cadastro' },
     { label: 'Solicitar Licença' },
   ];
 
@@ -68,10 +70,18 @@ const Properties = () => {
 
   const register = (row: PropertiesDataTable) => {
     if (!isMobile) {
+      if (row.is_partial) {
+        return (
+          <Link style={{ marginLeft: '2px' }} to={`/edit/property/${row.id}`}>
+            <img src="/icons/editarIcon.png" alt="Editar"></img>
+          </Link>
+        );
+      }
+
       return (
-        <Link to={`/${row.id}`}>
+        <Link to={`/view/property/${row.id}`}>
           <img
-            src="/images/document_download_icon.svg"
+            src="/icons/document_download_icon.svg"
             alt="Download Icon"
           ></img>
         </Link>
@@ -81,7 +91,7 @@ const Properties = () => {
     return (
       <DefaultButton
         className="w-full py-1 rounded-lg bg-blue-positive text-white"
-        onClick={() => navigate(`/`)}
+        onClick={() => navigate(`/view/property/${row.id}`)}
       >
         Detalhes
       </DefaultButton>
@@ -89,6 +99,31 @@ const Properties = () => {
   };
 
   const requestLicense = (row: PropertiesDataTable) => {
+    if (row.is_partial) {
+      return (
+        <DefaultButton
+          width="100%"
+          height="2rem"
+          py="0.25rem"
+          borderRadius="1rem"
+          bg="dark-primary-200"
+          color="white"
+          fontSize={{
+            xxsm: '0.75rem',
+            xsm: '0.75rem',
+            sm: '0.75rem',
+            md: '0.75rem',
+            lg: '0.9rem',
+          }}
+          border="none"
+          cursor="not-allowed"
+          disabled
+        >
+          Finalize o cadastro...
+        </DefaultButton>
+      );
+    }
+
     if (!isMobile) {
       return (
         <DefaultButton
@@ -150,16 +185,26 @@ const Properties = () => {
       onSuccess: (res) => {
         const dataForTable: Array<PropertiesDataTable> = [];
         res?.results.forEach(
-          ({ id, creation_date, car_number, name, type, city }) => {
+          ({
+            id,
+            creation_date,
+            car_number,
+            cae_number,
+            name,
+            type,
+            city,
+            is_partial,
+          }) => {
             const temp = {
               id,
               registerDate: format(new Date(creation_date), 'dd/MM/yyyy'),
-              car: car_number,
+              carCae: car_number || cae_number || '',
               name,
               type: type === 'U' ? 'Urbana' : 'Rural',
               city,
               register,
               requestLicense,
+              is_partial,
             };
 
             dataForTable.push(temp);
@@ -229,10 +274,11 @@ const Properties = () => {
           tableData={properties}
           columns={[
             'registerDate',
-            'car',
+            'carCae',
             'name',
             'type',
             'city',
+            'register',
             'requestLicense',
           ]}
           hasPagination={true}
@@ -278,7 +324,7 @@ const Properties = () => {
           CADASTRAR PROPRIEDADE
         </DefaultButton>
         <Img
-          src="/images/brasil_icon.svg"
+          src="/icons/brasil_icon.svg"
           position="absolute"
           right="2rem"
           bottom="1rem"

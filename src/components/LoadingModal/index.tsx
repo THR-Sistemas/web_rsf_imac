@@ -18,7 +18,7 @@ const LoadingModal = ({ width }: Props) => {
 
   return (
     <>
-      <Modal show={true} styleBody={modalBodyStyles}>
+      <Modal show={true} styleBody={modalBodyStyles} zIndex="1001">
         <Spinner width={width} height={width} />
       </Modal>
     </>

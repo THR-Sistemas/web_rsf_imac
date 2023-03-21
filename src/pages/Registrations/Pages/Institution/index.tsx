@@ -293,7 +293,7 @@ const Institution = () => {
     <>
       {(creationLoading || putLoading) && <LoadingModal />}
 
-      <Div mt="1rem" minHeight="90vh" overflowY="hidden">
+      <Div minHeight="90vh" overflowY="hidden">
         <Modal show={showModal.show} width="900px" height="600px">
           <Flex
             width="100%"
@@ -671,7 +671,7 @@ const Institution = () => {
               <Div as="tr" display="inline-flex" mb="1rem">
                 <Div as="td" mr="0.25rem">
                   <Link
-                    to="/registrations"
+                    to="/registrations/register"
                     style={{
                       textDecoration: 'none',
                       color: '#909AAA',
@@ -683,7 +683,7 @@ const Institution = () => {
                 </Div>
                 <Div as="td">
                   <Img
-                    src="/images/chevron_left.svg"
+                    src="/icons/chevron_left.svg"
                     style={{
                       transform: 'rotate(180deg)',
                     }}
@@ -710,7 +710,7 @@ const Institution = () => {
             <Div
               as="tbody"
               display="block"
-              maxHeight="calc(100vh - 250px)"
+              maxHeight="50vh"
               overflow="auto"
               mt="0.5rem"
               className="scroll_table"
@@ -806,7 +806,7 @@ const Institution = () => {
                         setShowModal({ show: true, shouldEdit: true });
                       }}
                     >
-                      <Img src="/images/black_edit_icon.svg" cursor="pointer" />
+                      <Img src="/icons/black_edit_icon.svg" cursor="pointer" />
                     </Div>
                   </Grid>
                 );
@@ -853,7 +853,7 @@ const Institution = () => {
           right="1.3rem"
           bottom="1.3rem"
         >
-          <Img src="/images/brasil_icon.svg" />
+          <Img src="/icons/brasil_icon.svg" />
         </Div>
       </Div>
     </>
