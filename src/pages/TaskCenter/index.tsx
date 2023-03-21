@@ -1,5 +1,5 @@
+/* eslint-disable @typescript-eslint/no-unused-vars */
 import React, { useEffect, useRef, useState } from 'react';
-import DivCenter from '../../components/styled/Containers/CenterDiv';
 import Text from '../../components/styled/Texts/Text';
 import Flex from '../../components/styled/Containers/Flex';
 import Button from '../../components/Buttons/DefaultButton';
@@ -33,11 +33,14 @@ import DefaultButton from 'components/styled/Buttons/DefaultButton';
 import Img from 'components/styled/Images/Img';
 import { ROUTES } from 'utils/routes';
 import { SolicitationEnum } from 'utils/enums/solicitations.enum';
+import Select from 'react-select';
+import { IOrganizationUnit } from 'types/OrganizationUnit';
+import { getOrganizationUnits } from 'services/http/organizationUnit';
 
 interface ITaskDataTable {
   id: string;
   processNumber: string;
-  process: JSX.Element;
+  process: string;
   status: SolicitationEnum;
   organizationUnit: string;
   timeProcess: string;
@@ -66,6 +69,40 @@ const TaskCenter = () => {
   const [showModal, setShowModal] = useState<boolean>(false);
   const modalRef = useRef<HTMLDivElement>(null);
 
+  const [organizationUnits, setOrganizationUnits] = useState<
+    Array<IOrganizationUnit | ISelectOption>
+  >([]);
+  const [activeOrganization, setActiveOrganization] = useState<any>();
+
+  useQuery<
+    IPaginate<IOrganizationUnit> | IOrganizationUnit[],
+    AxiosError<ResponseErrors>,
+    IPaginate<IOrganizationUnit> | IOrganizationUnit[]
+  >(
+    ['getOrganizationUnits'],
+    () =>
+      getOrganizationUnits({
+        limit: 999,
+        offset: 0,
+      }),
+    {
+      onSuccess: (data) => {
+        setOrganizationUnits(
+          (data as IPaginate<IOrganizationUnit>)?.results?.map(
+            (organizationUnit) => {
+              return {
+                value: organizationUnit.id,
+                label: organizationUnit.name,
+              };
+            },
+          ),
+        );
+      },
+      onError: (error) => toast.error(parseErrors(error)),
+      refetchOnMount: 'always',
+    },
+  );
+
   const {
     handleSubmit,
     register,
@@ -85,26 +122,6 @@ const TaskCenter = () => {
     { label: 'Tempo Total' },
     { label: 'Ações' },
   ];
-
-  const processFormatted = (process: string) => {
-    return (
-      <Flex
-        alignItems="center"
-        justifyContent={{
-          xxsm: 'start',
-          xsm: 'start',
-          md: 'center',
-        }}
-        width="100%"
-        height="2rem"
-        border="0px"
-        borderRadius="1rem"
-        my="2.5rem"
-      >
-        <Text fontWeight="400">{process}</Text>
-      </Flex>
-    );
-  };
 
   const { isLoading: areTasksLoading, isRefetching } = useQuery<
     IPaginate<ITask>,
@@ -137,7 +154,7 @@ const TaskCenter = () => {
             const temp = {
               id: String(id),
               processNumber: process_number,
-              process: processFormatted(process),
+              process,
               status: SolicitationEnum[status as keyof typeof SolicitationEnum],
               organizationUnit: organization_unit.name,
               dispatch,
@@ -214,11 +231,16 @@ const TaskCenter = () => {
   return (
     <>
       {(areTasksLoading || isRefetching) && <LoadingModal />}
-      <DivCenter width="100%">
+      <Flex
+        width="100%"
+        alignItems="center"
+        justifyContent="center"
+        flexDirection="column"
+      >
         <Flex
           width="100%"
           my="2rem"
-          mb="3rem"
+          mb="2rem"
           justifyContent="center"
           alignContent="center"
           flexDirection={{
@@ -521,9 +543,43 @@ const TaskCenter = () => {
             </Flex>
           </Flex>
         </Flex>
+
+        <Flex
+          width="100%"
+          justifyContent="center"
+          alignItems="center"
+          mb="1.5rem"
+          px="1rem"
+        >
+          <Select
+            isClearable={true}
+            isSearchable={true}
+            placeholder="Selecione uma Unidade Organizacional"
+            name="organizationUnit"
+            options={organizationUnits}
+            onChange={(e) => {
+              setActiveOrganization(e);
+            }}
+            styles={{
+              control: (baseStyles) => ({
+                ...baseStyles,
+                minHeight: '2.5rem',
+                border: '1px solid #DCDCDC',
+                borderRadius: '0.4rem',
+                pl: '1rem',
+                fontSize: '1rem',
+              }),
+              container: (css) => ({
+                ...css,
+                width: '30rem',
+              }),
+            }}
+          />
+        </Flex>
+
         <Flex
           width="90%"
-          my="1rem"
+          my="0.5rem"
           justifyContent="center"
           alignContent="center"
           flexDirection={{
@@ -532,7 +588,6 @@ const TaskCenter = () => {
             md: 'row',
           }}
           alignItems="center"
-          marginBottom="-5px"
         >
           <DataTableTaskCenter
             tableHeader={tableHeader}
@@ -553,7 +608,7 @@ const TaskCenter = () => {
             setPagination={setPages}
           ></DataTableTaskCenter>
         </Flex>
-      </DivCenter>
+      </Flex>
     </>
   );
 };
