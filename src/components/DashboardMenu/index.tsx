@@ -27,11 +27,6 @@ const DashboardMenu = ({ userPermissions }: Props) => {
       navigateTo: ROUTES.processes,
     },
     {
-      label: 'Caixa de Entrada',
-      icon: '/icons/notifications_icon.svg',
-      navigateTo: ROUTES.notifications,
-    },
-    {
       label: 'Cadastro de Propriedade',
       icon: '/icons/property_icon.svg',
       navigateTo: ROUTES.properties,
