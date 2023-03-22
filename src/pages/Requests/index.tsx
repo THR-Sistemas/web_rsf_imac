@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import Text from '../../components/styled/Texts/Text';
 import Flex from '../../components/styled/Containers/Flex';
 import Button from '../../components/Buttons/DefaultButton';
@@ -45,7 +45,7 @@ interface ITableObject {
 interface ITaskDataTable {
   id: string;
   dateSolic: string;
-  processNumber: number;
+  processNumber: string;
   process: JSX.Element;
   status: JSX.Element;
   actions: JSX.Element;
@@ -71,6 +71,8 @@ const Requests = () => {
 
   const [query, setQuery] = useState<IGetAllTasks>();
   const [showModal, setShowModal] = useState<boolean>(false);
+  const modalRef = useRef<HTMLDivElement>(null);
+  const modalMovementRef = useRef<HTMLDivElement>(null);
   const [showViewProcessModal, setShowViewProcessModal] =
     useState<boolean>(false);
 
@@ -124,7 +126,7 @@ const Requests = () => {
 
   const tableHeader: Array<TableHeader> = [
     { label: 'Data da solicitação' },
-    { label: 'Número do Processo' },
+    { label: 'N° Processo' },
     { label: 'Processo' },
     { label: 'Visualizar Processo' },
     { label: 'Status' },
@@ -255,20 +257,22 @@ const Requests = () => {
       onSuccess: (res) => {
         const dataForTable: Array<ITaskDataTable> = [];
 
-        res?.results.forEach(({ id, creation_date, code, process, status }) => {
-          const temp = {
-            id: String(id),
-            dateSolic: format(new Date(creation_date!), 'dd/MM/yyyy'),
-            processNumber: code,
-            process: textFormatted(process),
-            actions: actions(String(id)),
-            status: statusFormatted(
-              SolicitationEnum[status as keyof typeof SolicitationEnum],
-            ),
-          };
+        res?.results.forEach(
+          ({ id, creation_date, process_number, process, status }) => {
+            const temp = {
+              id: String(id),
+              dateSolic: format(new Date(creation_date!), 'dd/MM/yyyy'),
+              processNumber: process_number,
+              process: textFormatted(process),
+              actions: actions(String(id)),
+              status: statusFormatted(
+                SolicitationEnum[status as keyof typeof SolicitationEnum],
+              ),
+            };
 
-          dataForTable.push(temp);
-        });
+            dataForTable.push(temp);
+          },
+        );
 
         setTasks(dataForTable);
         setPages({
@@ -294,7 +298,7 @@ const Requests = () => {
       year: data?.dateSolic?.split('-')[0],
       month: data?.dateSolic?.split('-')[1],
       day: data?.dateSolic?.split('-')[2],
-      code: data?.processNumber,
+      process_number: data?.processNumber,
       process: data?.process,
       status: data?.status?.value,
       ordering: data?.ordering?.value,
@@ -308,6 +312,36 @@ const Requests = () => {
     openModal();
   };
 
+  useEffect(() => {
+    function handleClickOutside(event: MouseEvent) {
+      const targetElement = event.target as Element;
+      const divElement = modalRef.current as HTMLDivElement;
+      const divMovementElement = modalMovementRef.current as HTMLDivElement;
+
+      if (
+        divElement &&
+        !divElement.contains(event.target as Node) &&
+        targetElement.tagName !== 'svg' &&
+        targetElement.tagName !== 'path'
+      ) {
+        openModal();
+      }
+
+      if (
+        divMovementElement &&
+        !divMovementElement.contains(event.target as Node)
+      ) {
+        setShowViewProcessModal(false);
+      }
+    }
+
+    document.addEventListener('mousedown', handleClickOutside);
+
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+    };
+  }, [modalRef, modalMovementRef]);
+
   return (
     <>
       {(areTasksLoading || isRefetching || isTaskLoading) && <LoadingModal />}
@@ -316,9 +350,11 @@ const Requests = () => {
         flexDirection="column"
         alignItems="center"
         justifyContent="center"
+        // onClick={() => openModal()}
       >
         <Modal width="75%" show={showViewProcessModal}>
           <Flex
+            ref={modalMovementRef}
             padding="2rem"
             alignItems="center"
             justifyContent="center"
@@ -360,7 +396,7 @@ const Requests = () => {
                 fontSize="1.5rem"
                 color="dark-primary-800"
               >
-                {taskData?.code}
+                {taskData?.process_number}
               </Text>
             </Flex>
 
@@ -617,6 +653,7 @@ const Requests = () => {
                   className="formFilter"
                 >
                   <Flex
+                    ref={modalRef}
                     justifyContent="center"
                     alignItems="center"
                     width={{
@@ -697,6 +734,7 @@ const Requests = () => {
                           validationName="processNumber"
                           errors={errors?.processNumber}
                           border="1px solid #9CDBAD"
+                          mask="aa-9999/9999"
                         />
                       </Label>
 

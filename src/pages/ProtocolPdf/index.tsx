@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-unused-vars */
 import React, { useEffect, useState } from 'react';
 import Div from 'components/styled/Containers/Div';
 import Grid from 'components/styled/Containers/Grid';
@@ -11,20 +10,31 @@ import { AxiosError } from 'axios';
 import { toast } from 'react-toastify';
 import { ResponseErrors, parseErrors } from 'utils/parseErrors';
 import DefaultButton from 'components/Buttons/DefaultButton';
-
+import useViewport from 'hooks/useViewPort';
 import { Document, Page, pdfjs } from 'react-pdf/dist/esm/entry.webpack5';
 import 'react-pdf/dist/esm/Page/AnnotationLayer.css';
 import 'react-pdf/dist/esm/Page/TextLayer.css';
-import { pdf } from 'utils/pdf';
+import { IProtocolPdf, getProtocolPdfById } from 'services/http/task';
+import { ROUTES } from 'utils/routes';
 pdfjs.GlobalWorkerOptions.workerSrc = '/pdf.worker.min.js';
 
 const ProtocolPdf = () => {
   const navigate = useNavigate();
-  // const { id } = useParams();
+  const { id, propertyId } = useParams();
+  const { isMobile, isTablet, isDesktop } = useViewport();
 
   const [numPages, setNumPages] = useState(null);
 
-  const base64File = pdf;
+  const { data: protocolPdfData } = useQuery<
+    IProtocolPdf,
+    AxiosError<ResponseErrors>,
+    IProtocolPdf
+  >(['getProtocolPdfById', id], () => getProtocolPdfById(id!), {
+    onError: (error) => toast.error(parseErrors(error)),
+    refetchOnMount: 'always',
+  });
+
+  const base64File = `data:application/pdf;base64,${protocolPdfData?.file}`;
 
   function onDocumentLoadSuccess({ numPages: nextNumPages }: any) {
     setNumPages(nextNumPages);
@@ -35,7 +45,7 @@ const ProtocolPdf = () => {
   });
 
   return (
-    <Div mt="1rem" minHeight="90vh" overflow="hidden">
+    <Div mt="1rem" minHeight="90vh" overflowY="hidden">
       <Text
         as="h1"
         my="2rem"
@@ -89,8 +99,6 @@ const ProtocolPdf = () => {
               as="tbody"
               display="block"
               maxHeight="calc(100vh - 250px)"
-              // overflow="auto"
-              // className="scroll_table"
               alignSelf={{
                 xxsm: 'center',
                 xsm: 'center',
@@ -108,7 +116,7 @@ const ProtocolPdf = () => {
                   borderRadius="100px"
                   style={{ alignSelf: 'start' }}
                   mt="1rem"
-                  onClick={() => navigate('/')}
+                  onClick={() => navigate(ROUTES.propertyLicenses(propertyId!))}
                 >
                   <Img
                     src="/icons/arrow_left.svg"
@@ -120,14 +128,34 @@ const ProtocolPdf = () => {
               </Div>
             </Flex>
 
-            <Flex
-              as="tr"
-              className="Example__container__document"
-              alignSelf="center"
-            >
+            <Flex as="tr" className="document" alignSelf="center">
               <Document file={base64File} onLoadSuccess={onDocumentLoadSuccess}>
                 {Array.from(new Array(numPages), (el, index) => (
-                  <Page key={`page_${index + 1}`} pageNumber={index + 1} />
+                  <>
+                    {isMobile ? (
+                      <Page
+                        width={200}
+                        key={`page_${index + 1}`}
+                        pageNumber={index + 1}
+                      />
+                    ) : null}
+
+                    {isTablet ? (
+                      <Page
+                        width={500}
+                        key={`page_${index + 1}`}
+                        pageNumber={index + 1}
+                      />
+                    ) : null}
+
+                    {isDesktop ? (
+                      <Page
+                        width={1000}
+                        key={`page_${index + 1}`}
+                        pageNumber={index + 1}
+                      />
+                    ) : null}
+                  </>
                 ))}
               </Document>
             </Flex>

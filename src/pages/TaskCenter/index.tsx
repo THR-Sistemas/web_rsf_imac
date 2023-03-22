@@ -2,7 +2,7 @@ import DivCenter from '../../components/styled/Containers/CenterDiv';
 import Text from '../../components/styled/Texts/Text';
 import Flex from '../../components/styled/Containers/Flex';
 import Button from '../../components/Buttons/DefaultButton';
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { AxiosError } from 'axios';
 import { Link, useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
@@ -36,7 +36,7 @@ import { SolicitationEnum } from 'utils/enums/solicitations.enum';
 
 interface ITaskDataTable {
   id: string;
-  processNumber: number;
+  processNumber: string;
   process: JSX.Element;
   status: SolicitationEnum;
   organizationUnit: string;
@@ -52,8 +52,6 @@ interface ITasksQueryForm {
   organizationUnit: string;
   dispatch: string;
   dateSolic: string;
-  timeProcess: string;
-  totalTime: string;
   ordering: ISelectOption<TaskOrderingType>;
 }
 
@@ -69,6 +67,7 @@ const TaskCenter = () => {
   const maxRowNumber = 10;
   const [query, setQuery] = useState<IGetAllTasks>();
   const [showModal, setShowModal] = useState<boolean>(false);
+  const modalRef = useRef<HTMLDivElement>(null);
 
   const {
     handleSubmit,
@@ -220,7 +219,7 @@ const TaskCenter = () => {
         res?.results.forEach(
           ({
             id,
-            code,
+            process_number,
             status,
             process,
             dispatch,
@@ -231,7 +230,7 @@ const TaskCenter = () => {
           }) => {
             const temp = {
               id: String(id),
-              processNumber: code,
+              processNumber: process_number,
               process: processFormatted(process),
               status: SolicitationEnum[status as keyof typeof SolicitationEnum],
               organizationUnit: organization_unit.name,
@@ -262,10 +261,32 @@ const TaskCenter = () => {
     }, 100);
   };
 
+  useEffect(() => {
+    function handleClickOutside(event: MouseEvent) {
+      const targetElement = event.target as Element;
+      const divElement = modalRef.current as HTMLDivElement;
+
+      if (
+        divElement &&
+        !divElement.contains(event.target as Node) &&
+        targetElement.tagName !== 'svg' &&
+        targetElement.tagName !== 'path'
+      ) {
+        openModal();
+      }
+    }
+
+    document.addEventListener('mousedown', handleClickOutside);
+
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+    };
+  }, [modalRef]);
+
   const handleFilter = (data: ITasksQueryForm) => {
     setQuery({
       ...query,
-      code: data?.processNumber,
+      process_number: data?.processNumber,
       process: data?.process,
       status: data?.status?.value,
       organization_unit: data?.organizationUnit,
@@ -273,8 +294,6 @@ const TaskCenter = () => {
       year: data?.dateSolic?.split('-')[0],
       month: data?.dateSolic?.split('-')[1],
       day: data?.dateSolic?.split('-')[2],
-      time_process: data?.timeProcess,
-      time_total: data?.totalTime,
       ordering: data?.ordering?.value,
     });
 
@@ -382,6 +401,7 @@ const TaskCenter = () => {
                   className="formFilter"
                 >
                   <Flex
+                    ref={modalRef}
                     justifyContent="center"
                     alignItems="center"
                     width={{
@@ -470,6 +490,7 @@ const TaskCenter = () => {
                           validationName="processNumber"
                           errors={errors?.processNumber}
                           border="1px solid #9CDBAD"
+                          mask="aa-9999/9999"
                         />
                       </Label>
                       <Label>
@@ -574,45 +595,6 @@ const TaskCenter = () => {
                           register={register}
                           validationName="dateSolic"
                           errors={errors?.dateSolic}
-                          border="1px solid #9CDBAD"
-                        />
-                      </Label>
-
-                      <Label>
-                        <Text
-                          fontSize="0.9rem"
-                          fontWeight="600"
-                          color="#353D49"
-                        >
-                          Tempo Processo:
-                        </Text>
-                        <FormInput
-                          type="text"
-                          width="100%"
-                          height="2.5rem"
-                          label=""
-                          register={register}
-                          validationName="timeProcess"
-                          errors={errors?.timeProcess}
-                          border="1px solid #9CDBAD"
-                        />
-                      </Label>
-                      <Label>
-                        <Text
-                          fontSize="0.9rem"
-                          fontWeight="600"
-                          color="#353D49"
-                        >
-                          Tempo Total:
-                        </Text>
-                        <FormInput
-                          type="text"
-                          width="100%"
-                          height="2.5rem"
-                          label=""
-                          register={register}
-                          validationName="totalTime"
-                          errors={errors?.totalTime}
                           border="1px solid #9CDBAD"
                         />
                       </Label>

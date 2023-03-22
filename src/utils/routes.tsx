@@ -6,6 +6,7 @@ export const ROUTES = {
   redefinePassword: (uuid: string, token: string) =>
     `/redefinir-senha/${uuid}/${token}`,
   visao: '/visao',
+  processMovementQRCode: (id: string) => `/process-movement-QRCode/${id}`,
 
   //AUTH ROUTES
   home: '/',
@@ -66,7 +67,6 @@ export const ROUTES = {
   requests: '/requests',
   processes: '/processes',
   userProcessMovement: (id: string) => `/processes/process-movement/${id}`,
-  processMovementQRCode: (id: string) => `/process-movement-QRCode/${id}`,
-  protocol: '/protocol',
-  protocolPdf: '/protocol-pdf',
+  protocolPdf: (id: string, propertyId: string) =>
+    `/protocol-pdf/${id}/property/${propertyId}`,
 };

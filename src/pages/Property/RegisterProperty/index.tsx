@@ -85,7 +85,7 @@ const RegisterProperty = () => {
           flexDirection={{ xxs: 'column', md: 'row' }}
           my="2.125rem"
           style={{ rowGap: '1rem' }}
-          maxWidth="40rem"
+          maxWidth={{ xxs: '40rem', '2xl': '45rem' }}
           width="90%"
           alignSelf="center"
           position="relative"

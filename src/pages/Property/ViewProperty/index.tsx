@@ -1,4 +1,4 @@
-import { useEffect, useReducer } from 'react';
+import { useEffect, useReducer, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { FormProvider, useForm } from 'react-hook-form';
 import { IpageCustom, reducer } from 'reducers/page';
@@ -29,10 +29,13 @@ import {
 } from 'services/http/legalRepresentative';
 import DefaultButton from 'components/styled/Buttons/DefaultButton';
 import Img from 'components/styled/Images/Img';
+import { format } from 'date-fns';
 
 const ViewPropertyForm = () => {
   const { id } = useParams();
   const navigate = useNavigate();
+
+  const [isFunctionaLoading, setIsFunctionaLoading] = useState(false);
 
   const initialState = (pages: Array<IpageCustom>) => {
     return pages[0];
@@ -47,6 +50,7 @@ const ViewPropertyForm = () => {
   const {
     mutateAsync: getDocumentByIdMutation,
     isLoading: isGetDocumentLoading,
+    isIdle: isGetDocumentIdle,
   } = useMutation<IDocument, AxiosError<ResponseErrors>, string>(
     (documentId) => getOwnerDocumentByID(documentId),
     {
@@ -59,6 +63,7 @@ const ViewPropertyForm = () => {
   const {
     mutateAsync: getLegalRepresentativeDocumentByIdMutation,
     isLoading: isGetLegalRepresentativeDocumentLoading,
+    isIdle: isGetLegalRepresentativeDocumentIdle,
   } = useMutation<
     ILegalRepresentativeDocumentRes,
     AxiosError<ResponseErrors>,
@@ -73,6 +78,7 @@ const ViewPropertyForm = () => {
     ownerData: IOwners,
     objectName: 'ownerData' | 'holderData',
   ) => {
+    setIsFunctionaLoading(true);
     let tempFiles;
     if (ownerData.owner_documents) {
       tempFiles = await Promise.all(
@@ -81,7 +87,7 @@ const ViewPropertyForm = () => {
           const fileConvertedBack = await dataUrlToFile(
             fileFromApi.file,
             fileFromApi.name,
-            fileFromApi.type,
+            fileFromApi.application_type,
           );
           return {
             name: fileConvertedBack.name,
@@ -101,22 +107,25 @@ const ViewPropertyForm = () => {
       tempOwners.push({
         ...ownerData,
         cpfCnpj: ownerData?.document_number,
+        birth_date: format(new Date(ownerData.birth_date), 'dd/MM/yyyy'),
         files: tempFiles,
       });
     } else {
       tempOwners = {
         ...ownerData,
         cpfCnpj: ownerData.document_number,
+        birth_date: format(new Date(ownerData.birth_date), 'dd/MM/yyyy'),
         files: tempFiles,
       };
     }
-
     methods.setValue(objectName, tempOwners);
+    setIsFunctionaLoading(false);
   };
 
   const setLegalRepresentativeData = async (
     legalRepresentative: ILegalRepresentative,
   ) => {
+    setIsFunctionaLoading(true);
     let tempFiles;
     if (legalRepresentative.local_representative_documents) {
       tempFiles = await Promise.all(
@@ -148,6 +157,7 @@ const ViewPropertyForm = () => {
     };
 
     methods.setValue('legalRepresentative', tempLegalRepresentative);
+    setIsFunctionaLoading(false);
   };
 
   const { mutateAsync: getOwnerByIdMutation, isLoading: isGetOwnerLoading } =
@@ -186,16 +196,21 @@ const ViewPropertyForm = () => {
               setOwnerData(ownerRes, 'ownerData');
               return;
             },
-            onError: () => console.log('erro'),
+            onError: () => {
+              console.log('erro');
+            },
           });
           return;
         }),
       );
-      await getOwnerByIdMutation(res.holder, {
-        onSuccess: (holderRes) => {
-          setOwnerData(holderRes, 'holderData');
-        },
-      });
+
+      if (res.holder) {
+        await getOwnerByIdMutation(res.holder, {
+          onSuccess: (holderRes) => {
+            setOwnerData(holderRes, 'holderData');
+          },
+        });
+      }
 
       await getLegalRepresentativeByIdMutation(
         res.local_representatives[0].id!,
@@ -221,7 +236,10 @@ const ViewPropertyForm = () => {
         isGetOwnerLoading ||
         isGetDocumentLoading ||
         isGetLegalRepresentativeLoading ||
-        isGetLegalRepresentativeDocumentLoading) && <LoadingModal />}
+        isGetLegalRepresentativeDocumentLoading ||
+        isFunctionaLoading ||
+        isGetDocumentIdle ||
+        isGetLegalRepresentativeDocumentIdle) && <LoadingModal />}
       <Div
         width={{
           xxsm: '70vw',
@@ -302,7 +320,10 @@ const ViewPropertyForm = () => {
                 !isGetOwnerLoading &&
                 !isGetDocumentLoading &&
                 !isGetLegalRepresentativeLoading &&
-                !isGetLegalRepresentativeDocumentLoading && (
+                !isGetLegalRepresentativeDocumentLoading &&
+                !isFunctionaLoading &&
+                !isGetDocumentIdle &&
+                !isGetLegalRepresentativeDocumentIdle && (
                   <currentPage.Component
                     methods={methods}
                     isDisabled={true}

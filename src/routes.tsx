@@ -3,7 +3,8 @@ import SingUp from './pages/singUp';
 import SingIn from './pages/singIn';
 import SingUP2 from './pages/singUp/step2/singUpStep2';
 import Home from './pages/Home';
-import Navbar from './components/Navbar';
+import { Navbar } from './components/Navbar';
+import { PublicNavbar } from 'components/PublicNavbar';
 import Properties from './pages/Properties';
 import RegisterProperty from './pages/Property/RegisterProperty';
 import RegisterPropertyForm from './pages/RegisterPropertyForm';
@@ -55,7 +56,6 @@ import { Dashboard } from 'pages/Dashboards';
 import { ROUTES } from 'utils/routes';
 import { ViewTaskProcess } from 'pages/TaskCenter/ViewTaskProcess';
 import { ProcessMovement } from 'pages/ProcessMovement';
-import { Protocol } from 'pages/Protocol';
 import { ProtocolPdf } from 'pages/ProtocolPdf';
 import RegisterDispatch from 'pages/TaskCenter/RegisterDispatch';
 import { EditPropertyForm } from 'pages/Property/EditProperty';
@@ -70,7 +70,16 @@ function Routing() {
         path={ROUTES.redefinePassword(':uuid', ':token')}
         element={<RedefinePassword />}
       />
+
+      <Route element={<PublicNavbar />}>
+        <Route
+          path={ROUTES.processMovementQRCode(':id')}
+          element={<ProcessMovement />}
+        />
+      </Route>
+
       <Route path={ROUTES.visao} element={<Visao />} />
+
       <Route element={<ProtectedRoute />}>
         <Route element={<Navbar />}>
           <Route path={ROUTES.home} element={<Home />} />
@@ -215,11 +224,9 @@ function Routing() {
           />
 
           <Route
-            path={ROUTES.processMovementQRCode(':id')}
-            element={<ProcessMovement />}
+            path={ROUTES.protocolPdf(':id', ':propertyId')}
+            element={<ProtocolPdf />}
           />
-          <Route path={ROUTES.protocol} element={<Protocol />} />
-          <Route path={ROUTES.protocolPdf} element={<ProtocolPdf />} />
         </Route>
       </Route>
     </Routes>

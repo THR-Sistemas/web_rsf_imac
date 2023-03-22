@@ -10,8 +10,6 @@ import DefaultButtonBlack from 'components/Buttons/DefaultButtonBlack';
 import FlexGap from '../../components/styled/Containers/FlexGap';
 import FormInput from 'components/Inputs/FormInput';
 import MaskedInput from 'components/Inputs/MaskedInput';
-import * as yup from 'yup';
-import { yupResolver } from '@hookform/resolvers/yup';
 import { useForm, Controller } from 'react-hook-form';
 import { useQuery } from '@tanstack/react-query';
 import { AxiosError } from 'axios';
@@ -20,15 +18,12 @@ import { getUserById } from 'services/http/user';
 import User, { IUserOrganizationUnit } from 'types/User';
 import { ResponseErrors, parseErrors } from 'utils/parseErrors';
 import { IPermissions } from 'types/Permissions';
-// import DefaultButton from 'components/styled/Buttons/DefaultButton';
 import Switch from 'react-switch';
-import { FormSelectOption } from 'components/Selects/FormSelect';
 import {
   getSupportTable,
   ISupportTableQuery,
 } from 'services/http/supportTable';
 import { SupportTableEnum } from 'utils/enums/supportTable.enum';
-import { validateCPF, validateCNPJ } from 'validations-br';
 import { ISupportTable } from 'types/SupportTable';
 import { getAllInstitutions } from 'services/http/institution';
 import { InstitutionProps } from 'types/Institution';
@@ -48,9 +43,9 @@ interface IUserForm {
   phone: string;
   email: string;
   registration: string;
-  position: FormSelectOption;
-  function: FormSelectOption;
-  institution: FormSelectOption | InstitutionProps;
+  position?: ISelectOption;
+  function?: ISelectOption;
+  institution?: ISelectOption;
   organizationUnit: any;
   first_period: string;
   last_period: string;
@@ -130,84 +125,31 @@ const UsuariosCadastrados = () => {
     },
   );
 
-  const rules = yup.object().shape({
-    name: yup.string().required('Campo obrigatório.'),
-    rg: yup.string().required('Campo obrigatório.'),
-    cpfCnpj: yup
-      .string()
-      .required('Campo obrigatório.')
-      .test(
-        'is-cpfCnpj',
-        'Digite um CPF ou CNPJ válido',
-        (value) => validateCPF(value || '') || validateCNPJ(value || ''),
-      ),
-    birthDate: yup.string().required('Campo obrigatório.'),
-    phone: yup.string().required('Campo obrigatório.'),
-    email: yup
-      .string()
-      .email('Digite um Email válido')
-      .required('Campo obrigatório.'),
-    registration: yup.string().when('permissions.collaborator', {
-      is: true,
-      then: yup.string().required('Campo obrigatório.'),
-    }),
-    position: yup.object().when('permissions.collaborator', {
-      is: true,
-      then: yup.object().test({
-        message: 'Ao menos uma opção precisa ser escolhida',
-        test: (value) => !!value,
-      }),
-    }),
-
-    institution: yup.object().when('permissions.collaborator', {
-      is: true,
-      then: yup.object().test({
-        message: 'Ao menos uma opção precisa ser escolhida',
-        test: (value) => !!value,
-      }),
-    }),
-    organizationUnit: yup.array().when('permissions.collaborator', {
-      is: true,
-      then: yup.array().test({
-        message: 'Ao menos uma opção precisa ser escolhida',
-        test: (value) => !!value,
-      }),
-    }),
-    function: yup.object().when('permissions.collaborator', {
-      is: true,
-      then: yup.object().test({
-        message: 'Ao menos uma opção precisa ser escolhida',
-        test: (value) => !!value,
-      }),
-    }),
-    first_period: yup
-      .string()
-      .nullable()
-      .when('permissions.collaborator', {
-        is: true,
-        then: yup.string().required('Campo obrigatório.'),
-      }),
-    last_period: yup
-      .string()
-      .nullable()
-      .when('permissions.collaborator', {
-        is: true,
-        then: yup.string().required('Campo obrigatório.'),
-      }),
-
-    permissions: yup.object().required('Campo obrigatório.'),
-    is_active: yup.boolean().when('permissions.collaborator', {
-      is: true,
-      then: yup.boolean().required('Campo obrigatório.'),
-    }),
-  });
-
-  const methods = useForm<IUserForm>({
-    resolver: yupResolver(rules),
-  });
+  const methods = useForm<IUserForm>({});
 
   const handleSets = (user: User) => {
     if (!user) return;
+
+    const positionFormatted = user.position
+      ? {
+          value: user.position!.id!,
+          label: user.position!.name!,
+        }
+      : undefined;
+
+    const institutionFormatted = user.institution
+      ? {
+          value: user.institution!.id!,
+          label: user.institution!.label!,
+        }
+      : undefined;
+
+    const functionFormatted = user.function
+      ? {
+          value: user.function!.id!,
+          label: user.function!.name!,
+        }
+      : undefined;
 
     methods.setValue('phone', user.mobile_number!);
     methods.setValue('cpfCnpj', user.username!);
@@ -217,16 +159,8 @@ const UsuariosCadastrados = () => {
     methods.setValue('rg', user.identity_document!);
 
     methods.setValue('registration', user.registration!);
-    methods.setValue('position', {
-      ...user?.position,
-      id: user?.position?.id || '',
-      label: user?.position?.name || '',
-    });
-    methods.setValue('institution', {
-      ...user?.institution,
-      id: user?.institution?.id || '',
-      label: user?.institution?.label || '',
-    });
+    methods.setValue('position', positionFormatted);
+    methods.setValue('institution', institutionFormatted);
     methods.setValue(
       'organizationUnit',
       user.user_organization_units.map((org: IUserOrganizationUnit) => {
@@ -236,11 +170,7 @@ const UsuariosCadastrados = () => {
         };
       }),
     );
-    methods.setValue('function', {
-      ...user?.function,
-      id: user?.function?.id || '',
-      label: user?.function?.name || '',
-    });
+    methods.setValue('function', functionFormatted);
     methods.setValue('first_period', user.first_period!);
     methods.setValue('last_period', user.last_period!);
 
@@ -813,7 +743,6 @@ const UsuariosCadastrados = () => {
                     }}
                     alignItems="center"
                     flexDirection="row"
-                    // ml="0.75rem"
                     mb={{
                       xxsm: '1rem',
                       xsm: '1rem',

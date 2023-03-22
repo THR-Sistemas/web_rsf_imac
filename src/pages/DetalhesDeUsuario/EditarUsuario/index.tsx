@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-unused-vars */
 import React, { useState } from 'react';
 import Div from '../../../components/styled/Containers/Div';
 import Text from '../../../components/styled/Texts/Text';
@@ -26,9 +25,8 @@ import { AxiosError } from 'axios';
 import { toast } from 'react-toastify';
 import { getUserById, putNewUser } from 'services/http/user';
 import { ResponseErrors, parseErrors } from 'utils/parseErrors';
-import { format } from 'date-fns';
+import { format, parseISO } from 'date-fns';
 import Switch from 'react-switch';
-import FormSelect, { FormSelectOption } from 'components/Selects/FormSelect';
 import {
   ISupportTableQuery,
   getSupportTable,
@@ -40,7 +38,6 @@ import { getAllInstitutions } from 'services/http/institution';
 import { InstitutionProps } from 'types/Institution';
 import { IPaginate } from 'types/Pagination';
 import Select from 'react-select';
-
 import { IOrganizationUnit } from 'types/OrganizationUnit';
 import { LoadingModal } from 'components/LoadingModal';
 import { ISelectOption } from 'types/Select';
@@ -54,15 +51,15 @@ interface IUserForm {
   birthDate: string;
   phone: string;
   email: string;
-  registration: string;
+  registration?: string;
 
-  position: FormSelectOption;
-  function: FormSelectOption;
-  institution: FormSelectOption | InstitutionProps;
-  organizationUnit: any;
+  position?: ISelectOption;
+  function?: ISelectOption;
+  institution?: ISelectOption;
+  organizationUnit?: any;
 
-  first_period: string;
-  last_period: string;
+  first_period?: string;
+  last_period?: string;
 
   permissions: IPermissions;
   is_active: boolean;
@@ -95,7 +92,10 @@ const UsuariosCadastrados = () => {
   };
 
   const rules = yup.object().shape({
-    name: yup.string().required('Campo obrigatório.'),
+    name: yup
+      .string()
+      .matches(/^[a-zA-ZÀ-ÖØ-öø-ÿ ]+$/, 'Por favor, insira um nome válido')
+      .required('Campo obrigatório.'),
     rg: yup.string().required('Campo obrigatório.'),
     cpfCnpj: yup
       .string()
@@ -103,9 +103,9 @@ const UsuariosCadastrados = () => {
       .test(
         'is-cpfCnpj',
         'Digite um CPF ou CNPJ válido',
-        (value) => validateCPF(value || '') || validateCNPJ(value || ''),
+        (value) => validateCPF(value!) || validateCNPJ(value!),
       ),
-    birthDate: yup.string().required('Campo obrigatório.'),
+    birthDate: yup.string().nullable().required('Campo obrigatório.'),
     phone: yup.string().required('Campo obrigatório.'),
     email: yup
       .string()
@@ -116,15 +116,21 @@ const UsuariosCadastrados = () => {
       .nullable()
       .when('permissions.collaborator', {
         is: true,
-        then: yup.string().required('Campo obrigatório.'),
+        then: yup.string().nullable().required('Campo obrigatório.'),
       }),
-    position: yup.object().when('permissions.collaborator', {
-      is: true,
-      then: yup.object().test({
-        message: 'Ao menos uma opção precisa ser escolhida',
-        test: (value) => !!value,
+    position: yup
+      .object()
+      .nullable()
+      .when('permissions.collaborator', {
+        is: true,
+        then: yup
+          .object()
+          .nullable()
+          .test({
+            message: 'Ao menos uma opção precisa ser escolhida',
+            test: (value) => !!value,
+          }),
       }),
-    }),
 
     institution: yup.object().when('permissions.collaborator', {
       is: true,
@@ -133,40 +139,49 @@ const UsuariosCadastrados = () => {
         test: (value) => !!value,
       }),
     }),
-    organizationUnit: yup.array().when('permissions.collaborator', {
-      is: true,
-      then: yup.array().test({
-        message: 'Ao menos uma opção precisa ser escolhida',
-        test: (value) => !!value,
+    organizationUnit: yup
+      .array()
+      .nullable()
+      .when('permissions.collaborator', {
+        is: true,
+        then: yup
+          .array()
+          .nullable()
+          .test({
+            message: 'Ao menos uma opção precisa ser escolhida',
+            test: (value) => !!value,
+          }),
       }),
-    }),
-    function: yup.object().when('permissions.collaborator', {
-      is: true,
-      then: yup.object().test({
-        message: 'Ao menos uma opção precisa ser escolhida',
-        test: (value) => !!value,
+    function: yup
+      .object()
+      .nullable()
+      .when('permissions.collaborator', {
+        is: true,
+        then: yup
+          .object()
+          .nullable()
+          .test({
+            message: 'Ao menos uma opção precisa ser escolhida',
+            test: (value) => !!value,
+          }),
       }),
-    }),
     first_period: yup
       .string()
       .nullable()
       .when('permissions.collaborator', {
         is: true,
-        then: yup.string().required('Campo obrigatório.'),
+        then: yup.string().nullable().required('Campo obrigatório.'),
       }),
     last_period: yup
       .string()
       .nullable()
       .when('permissions.collaborator', {
         is: true,
-        then: yup.string().required('Campo obrigatório.'),
+        then: yup.string().nullable().required('Campo obrigatório.'),
       }),
 
     permissions: yup.object().required('Campo obrigatório.'),
-    is_active: yup.boolean().when('permissions.collaborator', {
-      is: true,
-      then: yup.boolean().required('Campo obrigatório.'),
-    }),
+    is_active: yup.boolean().required('Campo obrigatório.'),
   });
   const methods = useForm<IUserForm>({
     resolver: yupResolver(rules),
@@ -228,7 +243,7 @@ const UsuariosCadastrados = () => {
       getOrganizationUnits({
         limit: 999,
         offset: 0,
-        institution: institutionId ? institutionId.id : undefined,
+        institution: institutionId ? institutionId.value : undefined,
       }),
     {
       onSuccess: (data) => {
@@ -250,9 +265,9 @@ const UsuariosCadastrados = () => {
   );
 
   const onSubmit = async (data: IUserForm) => {
-    const cnpjCpfUnmasked = unmaskValue(methods.getValues('cpfCnpj')!);
-    const rgUnmasked = unmaskValue(methods.getValues('rg')!);
-    const phoneUnmasked = unmaskValue(methods.getValues('phone')!);
+    const cnpjCpfUnmasked = unmaskValue(data.cpfCnpj);
+    const rgUnmasked = unmaskValue(data.rg);
+    const phoneUnmasked = unmaskValue(data.phone);
 
     const organizationFormatted = data.organizationUnit
       ? data.organizationUnit.map((org: IOrganizationUnit) => {
@@ -262,28 +277,37 @@ const UsuariosCadastrados = () => {
         })
       : undefined;
 
+    const firstPeriodFormatted = data.first_period
+      ? format(parseISO(data.first_period!), 'yyyy-MM-dd')
+      : undefined;
+
+    const lastPeriodFormatted = data.last_period
+      ? format(parseISO(data.last_period!), 'yyyy-MM-dd')
+      : undefined;
+
     const formattedDataForApi = {
       username: cnpjCpfUnmasked,
       name: data.name,
       email: data.email,
       identity_document: rgUnmasked,
-      birth_date: format(new Date(data.birthDate!), 'yyyy-MM-dd'),
+      birth_date: format(parseISO(data.birthDate!), 'yyyy-MM-dd'),
       mobile_number: phoneUnmasked,
 
-      registration: data.registration,
-      position: data?.position?.id,
-      institution: data?.institution?.id,
+      registration: data?.registration,
+      position: data?.position?.value,
+      institution: data?.institution?.value,
       user_organization_units: organizationFormatted,
-      function: data?.function?.id,
-      first_period: data.first_period,
-      last_period: data.last_period,
+      function: data?.function?.value,
+
+      first_period: firstPeriodFormatted,
+      last_period: lastPeriodFormatted,
 
       is_superuser: false,
       is_attendant: data.permissions.attendant,
       is_staff: true,
       is_collaborator: data.permissions.collaborator,
 
-      is_active: data?.is_active,
+      is_active: data.is_active,
     };
 
     putUserMutation(formattedDataForApi);
@@ -325,6 +349,27 @@ const UsuariosCadastrados = () => {
   const handleSets = (user: User) => {
     if (!user) return;
 
+    const positionFormatted = user.position
+      ? {
+          value: user.position!.id!,
+          label: user.position!.name!,
+        }
+      : undefined;
+
+    const institutionFormatted = user.institution
+      ? {
+          value: user.institution!.id!,
+          label: user.institution!.label!,
+        }
+      : undefined;
+
+    const functionFormatted = user.function
+      ? {
+          value: user.function!.id!,
+          label: user.function!.name!,
+        }
+      : undefined;
+
     methods.setValue('phone', user.mobile_number!);
     methods.setValue('cpfCnpj', user.username!);
     methods.setValue('birthDate', user.birth_date!);
@@ -333,16 +378,9 @@ const UsuariosCadastrados = () => {
     methods.setValue('rg', user.identity_document!);
 
     methods.setValue('registration', user.registration!);
-    methods.setValue('position', {
-      ...user?.position,
-      id: user?.position?.id || '',
-      label: user?.position?.name || '',
-    });
-    methods.setValue('institution', {
-      ...user?.institution,
-      id: user?.institution?.id || '',
-      label: user?.institution?.label || '',
-    });
+
+    methods.setValue('position', positionFormatted);
+    methods.setValue('institution', institutionFormatted);
     methods.setValue(
       'organizationUnit',
       user.user_organization_units.map((org: IUserOrganizationUnit) => {
@@ -353,11 +391,7 @@ const UsuariosCadastrados = () => {
         };
       }),
     );
-    methods.setValue('function', {
-      ...user?.function,
-      id: user?.function?.id || '',
-      label: user?.function?.name || '',
-    });
+    methods.setValue('function', functionFormatted);
     methods.setValue('first_period', user.first_period!);
     methods.setValue('last_period', user.last_period!);
 
@@ -369,22 +403,19 @@ const UsuariosCadastrados = () => {
     methods.setValue('is_active', user.is_active!);
   };
 
-  const { data: userData, isLoading: isUserLoading } = useQuery<
+  const { isLoading: isUserLoading } = useQuery<
     User,
     AxiosError<ResponseErrors>,
     User
   >(['getUserById'], () => getUserById(id!), {
     onSuccess: (res) => {
-      handleSets(res);
+      handleSets(res!);
     },
     onError: (error) => toast.error(parseErrors(error)),
     refetchOnMount: 'always',
   });
 
   const permissions = methods.watch('permissions');
-  methods.watch('permissions.collaborator');
-  methods.watch('permissions.attendant');
-
   const checked = methods.watch('is_active');
 
   return isUserLoading ? (
@@ -492,7 +523,6 @@ const UsuariosCadastrados = () => {
                   register={methods.register}
                   validationName="rg"
                   errors={methods.formState.errors?.rg}
-                  // mask={'00.000.000-0'}
                   type="text"
                   width="100%"
                 />
@@ -641,6 +671,7 @@ const UsuariosCadastrados = () => {
                       Cargo
                     </Text>
                     <FormReactSelect
+                      clearable
                       control={methods.control}
                       label=""
                       validationName="position"
@@ -672,6 +703,7 @@ const UsuariosCadastrados = () => {
                       Instituição
                     </Text>
                     <FormReactSelect
+                      clearable
                       control={methods.control}
                       label=""
                       validationName="institution"
@@ -704,6 +736,7 @@ const UsuariosCadastrados = () => {
                       control={methods.control}
                       render={({ field: { onChange, value } }) => (
                         <Select
+                          isClearable
                           isDisabled={!institutionId}
                           options={organizationUnits}
                           onChange={onChange}
@@ -746,6 +779,7 @@ const UsuariosCadastrados = () => {
                       Função
                     </Text>
                     <FormReactSelect
+                      clearable
                       control={methods.control}
                       label=""
                       validationName="function"
@@ -1045,7 +1079,6 @@ const UsuariosCadastrados = () => {
             }}
             name="cadastrarUsuario"
             color="dark-primary-900"
-            onClick={() => console.log(methods.formState)}
           >
             SALVAR
           </Button>

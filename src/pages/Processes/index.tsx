@@ -1,7 +1,7 @@
 import Text from '../../components/styled/Texts/Text';
 import Flex from '../../components/styled/Containers/Flex';
 import Button from '../../components/Buttons/DefaultButton';
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { AxiosError } from 'axios';
 import { Link, useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
@@ -37,7 +37,7 @@ import { getAllTasks, IGetAllTasks } from 'services/http/task';
 interface ITaskDataTable {
   id: string;
   dateSolic: string;
-  processNumber: number;
+  processNumber: string;
   process: JSX.Element;
   status: JSX.Element;
   actions: JSX.Element;
@@ -62,6 +62,7 @@ const Processes = () => {
   const maxRowNumber = 10;
   const [query, setQuery] = useState<IGetAllTasks>();
   const [showModal, setShowModal] = useState<boolean>(false);
+  const modalRef = useRef<HTMLDivElement>(null);
 
   const {
     handleSubmit,
@@ -73,7 +74,7 @@ const Processes = () => {
 
   const tableHeader: Array<TableHeader> = [
     { label: 'Data da solicitação' },
-    { label: 'Número do Processo' },
+    { label: 'N° Processo' },
     { label: 'Processo' },
     { label: 'Visualizar Processo' },
     { label: 'Status' },
@@ -201,19 +202,21 @@ const Processes = () => {
       onSuccess: (res) => {
         const dataForTable: Array<ITaskDataTable> = [];
 
-        res?.results.forEach(({ id, creation_date, code, process, status }) => {
-          const temp = {
-            id: String(id),
-            dateSolic: format(new Date(creation_date!), 'dd/MM/yyyy'),
-            processNumber: code,
-            process: textFormatted(process),
-            actions: actions(String(id)),
-            status: statusFormatted(
-              SolicitationEnum[status as keyof typeof SolicitationEnum],
-            ),
-          };
-          dataForTable.push(temp);
-        });
+        res?.results.forEach(
+          ({ id, creation_date, process_number, process, status }) => {
+            const temp = {
+              id: String(id),
+              dateSolic: format(new Date(creation_date!), 'dd/MM/yyyy'),
+              processNumber: process_number,
+              process: textFormatted(process),
+              actions: actions(String(id)),
+              status: statusFormatted(
+                SolicitationEnum[status as keyof typeof SolicitationEnum],
+              ),
+            };
+            dataForTable.push(temp);
+          },
+        );
         setTasks(dataForTable);
         setPages({
           currentPage: pages.currentPage,
@@ -238,7 +241,7 @@ const Processes = () => {
       year: data?.dateSolic?.split('-')[0],
       month: data?.dateSolic?.split('-')[1],
       day: data?.dateSolic?.split('-')[2],
-      code: data?.processNumber,
+      process_number: data?.processNumber,
       process: data?.process,
       status: data?.status?.value,
       ordering: data?.ordering?.value,
@@ -251,6 +254,28 @@ const Processes = () => {
 
     openModal();
   };
+
+  useEffect(() => {
+    function handleClickOutside(event: MouseEvent) {
+      const targetElement = event.target as Element;
+      const divElement = modalRef.current as HTMLDivElement;
+
+      if (
+        divElement &&
+        !divElement.contains(event.target as Node) &&
+        targetElement.tagName !== 'svg' &&
+        targetElement.tagName !== 'path'
+      ) {
+        openModal();
+      }
+    }
+
+    document.addEventListener('mousedown', handleClickOutside);
+
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+    };
+  }, [modalRef]);
 
   return (
     <>
@@ -353,6 +378,7 @@ const Processes = () => {
                   className="formFilter"
                 >
                   <Flex
+                    ref={modalRef}
                     justifyContent="center"
                     alignItems="center"
                     width={{
@@ -429,6 +455,7 @@ const Processes = () => {
                           validationName="processNumber"
                           errors={errors?.processNumber}
                           border="1px solid #9CDBAD"
+                          mask="aa-9999/9999"
                         />
                       </Label>
                       <Label>

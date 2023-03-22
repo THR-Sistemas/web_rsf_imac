@@ -15,15 +15,23 @@ export interface IGetAllTasks {
   day?: string;
   code?: string;
   process?: string;
+  process_number?: string;
   property?: string;
   status?: SolicitationStatusOrderingType;
   organization_unit?: string;
   dispatch?: string;
-
-  time_process?: string;
-  time_total?: string;
-
   ordering?: TaskOrderingType;
+}
+
+export interface IDispatch {
+  text: string;
+  file: string;
+  task: string;
+  organization_unit: string;
+}
+
+export interface IProtocolPdf {
+  file: string;
 }
 
 export const getAllTasks = async (query: IGetAllTasks) => {
@@ -40,6 +48,14 @@ export const getTaskById = async (id: string) => {
   const taskApi = getAxios();
 
   const response = await taskApi.get<ITask>(ENDPOINTS.taskById(id));
+
+  return response.data;
+};
+
+export const getTaskByQRCodeId = async (id: string) => {
+  const taskApi = getAxios();
+
+  const response = await taskApi.get<ITask>(ENDPOINTS.taskByQRCodeId(id));
 
   return response.data;
 };
@@ -75,6 +91,27 @@ export const deleteTask = async (id: string) => {
   const taskApi = getAxios();
 
   const response = await taskApi.delete<{}>(ENDPOINTS.taskById(id));
+
+  return response.data;
+};
+
+export const newDispatch = async (dispatchBody: IDispatch) => {
+  const dispatchApi = getAxios();
+
+  const response = await dispatchApi.post<IDispatch>(
+    ENDPOINTS.dispatch,
+    dispatchBody,
+  );
+
+  return response.data;
+};
+
+export const getProtocolPdfById = async (id: string) => {
+  const protocolPdfApi = getAxios();
+
+  const response = await protocolPdfApi.get<IProtocolPdf>(
+    ENDPOINTS.protocolPdfById(id),
+  );
 
   return response.data;
 };

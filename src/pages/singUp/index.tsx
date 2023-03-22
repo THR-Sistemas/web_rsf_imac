@@ -31,7 +31,10 @@ function SingUp() {
   const navigate = useNavigate();
 
   const rules = yup.object().shape({
-    name: yup.string().required('Campo obrigatório.'),
+    name: yup
+      .string()
+      .matches(/^[a-zA-ZÀ-ÖØ-öø-ÿ ]+$/, 'Por favor, insira um nome válido')
+      .required('Campo obrigatório.'),
     rg: yup.string().required('Campo obrigatório.'),
     cpfCnpj: yup
       .string()
@@ -237,13 +240,13 @@ function SingUp() {
                   >
                     RG
                   </Text>
-                  <MaskedInput
+                  <FormInput
                     label=""
-                    width="90%"
                     register={methods.register}
                     validationName="rg"
                     errors={methods.formState.errors?.rg}
-                    mask={'00.000.000-0'}
+                    type="text"
+                    width="100%"
                   />
                 </Div>
                 <Div
