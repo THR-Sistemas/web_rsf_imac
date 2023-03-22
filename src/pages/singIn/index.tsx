@@ -27,6 +27,7 @@ import {
   redefineUserPassword,
 } from 'services/http/user';
 import { ResponseErrors, parseErrors } from 'utils/parseErrors';
+import { socket } from 'socket';
 
 interface ILogin {
   cpfCnpj: string;
@@ -142,6 +143,7 @@ function SingIn() {
       const isLoggedIn = await login(cnpj, password, rememberMe);
 
       if (isLoggedIn) {
+        socket.connect();
         navigate('/');
         return;
       }
