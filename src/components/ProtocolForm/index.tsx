@@ -8,9 +8,9 @@ import DefaultButtonBlack from 'components/Buttons/DefaultButtonBlack';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { Controller, useForm } from 'react-hook-form';
 import ReactQuill from 'react-quill';
+import QuillToolbar, { modules, formats } from 'utils/toolBar';
 import 'react-quill/dist/quill.snow.css';
 import { ErrorMessage } from '@hookform/error-message';
-import { formats, modules } from 'utils/editor';
 import { ROUTES } from 'utils/routes';
 import { LoadingModal } from 'components/LoadingModal';
 
@@ -88,14 +88,17 @@ const ProtocolForm: React.FC<FormProps> = ({
                 name="html"
                 control={methods.control}
                 render={({ field: { onChange, value } }) => (
-                  <ReactQuill
-                    theme="snow"
-                    value={value}
-                    onChange={onChange}
-                    modules={modules}
-                    formats={formats}
-                    placeholder={'Digite aqui...'}
-                  />
+                  <>
+                    <QuillToolbar />
+                    <ReactQuill
+                      theme="snow"
+                      value={value}
+                      onChange={onChange}
+                      modules={modules}
+                      formats={formats}
+                      placeholder={'Digite aqui...'}
+                    />
+                  </>
                 )}
               />
 
