@@ -64,6 +64,7 @@ import { RegisterPublicationTemplate } from 'pages/Registrations/Pages/Protocols
 import { RegisterCommitmentTerm } from 'pages/Registrations/Pages/Protocols/CommitmentTerm';
 import { RegisterClosureTerm } from 'pages/Registrations/Pages/Protocols/ClosureTerm';
 import { EditTaskProcess } from 'pages/TaskCenter/EditTaskProcess';
+import ReturnProcess from 'pages/TaskCenter/ReturnProcess';
 
 function Routing() {
   return (
@@ -108,6 +109,11 @@ function Routing() {
             <Route
               path={ROUTES.dispatch(':id')}
               element={<RegisterDispatch />}
+            />
+
+            <Route
+              path={ROUTES.returnProcess(':id')}
+              element={<ReturnProcess />}
             />
           </Route>
           <Route path={ROUTES.notifications} element={<Notifications />} />
@@ -195,17 +201,17 @@ function Routing() {
               path={ROUTES.protocolCategories}
               element={<ProtocolCategories />}
             />
-            <Route path={ROUTES.license} element={<RegisterLicense />} />
+            <Route path={ROUTES.license(':id')} element={<RegisterLicense />} />
             <Route
-              path={ROUTES.publicationTemplate}
+              path={ROUTES.publicationTemplate(':id')}
               element={<RegisterPublicationTemplate />}
             />
             <Route
-              path={ROUTES.commitmentTerm}
+              path={ROUTES.commitmentTerm(':id')}
               element={<RegisterCommitmentTerm />}
             />
             <Route
-              path={ROUTES.closureTerm}
+              path={ROUTES.closureTerm(':id')}
               element={<RegisterClosureTerm />}
             />
           </Route>

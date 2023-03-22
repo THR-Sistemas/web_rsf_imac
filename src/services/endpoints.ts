@@ -49,6 +49,8 @@ export const ENDPOINTS = {
   recommendationById: (id: string) => `support/recommendation/${id}/`,
   requirement: 'support/requirement/',
   requirementById: (id: string) => `support/requirement/${id}/`,
+  template: 'support/template/',
+  templateById: (id: string) => `support/template/${id}/`,
   task: 'task_center/task/',
   taskById: (id: string) => `task_center/task/${id}/`,
   taskByQRCodeId: (id: string) => `task_center/task_qrcode/${id}/`,

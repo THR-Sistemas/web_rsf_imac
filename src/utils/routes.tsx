@@ -16,6 +16,7 @@ export const ROUTES = {
   licenses: '/licenses',
   taskCenter: '/task/task-center',
   dispatch: (id: string) => `/task/task-center/dispatch/${id}`,
+  returnProcess: (id: string) => `/task/task-center/return-process/${id}`,
   viewTaskProcess: (id: string) => `/task/view-process/${id}`,
   editTaskProcess: (id: string) => `/task/edit-process/${id}`,
   notifications: '/notifications',
@@ -56,10 +57,12 @@ export const ROUTES = {
   editRecommendation: (id: string) =>
     `/registrations/recommendation/edit/${id}`,
   protocolCategories: '/registrations/protocol',
-  license: '/registrations/protocol/lincense',
-  publicationTemplate: '/registrations/protocol/publicationTemplate',
-  commitmentTerm: '/registrations/protocol/commitmentTerm',
-  closureTerm: '/registrations/protocol/closureTerm',
+  license: (id: string) => `/registrations/protocol/lincense/${id}`,
+  publicationTemplate: (id: string) =>
+    `/registrations/protocol/publicationTemplate/${id}`,
+  commitmentTerm: (id: string) =>
+    `/registrations/protocol/commitmentTerm/${id}`,
+  closureTerm: (id: string) => `/registrations/protocol/closureTerm/${id}`,
   requirements: '/requirements/',
   requirementDocument: (id: string) => `/requirements/document/${id}`,
   propertyLicenses: (id: string) => `/properties/${id}/licenses`,

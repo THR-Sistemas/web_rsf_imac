@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-unused-vars */
 import React, { useEffect } from 'react';
 import Div from 'components/styled/Containers/Div';
 import Text from 'components/styled/Texts/Text';
@@ -13,124 +12,148 @@ import 'react-quill/dist/quill.snow.css';
 import { ErrorMessage } from '@hookform/error-message';
 import { formats, modules } from 'utils/editor';
 import { ROUTES } from 'utils/routes';
+import { LoadingModal } from 'components/LoadingModal';
 
 export interface IProtocolForm {
-  file: string;
+  html: string;
 }
 
 interface FormProps {
   validationSchema: any;
   onSubmit: (data: IProtocolForm) => void;
-  //protocolData?: IRecommendationForm;
+  protocolData?: IProtocolForm;
+  isLoading: boolean;
   pageTitle: string;
 }
 
 const ProtocolForm: React.FC<FormProps> = ({
   validationSchema,
   onSubmit,
-  // protocolData,
+  protocolData,
+  isLoading,
   pageTitle,
 }) => {
   const methods = useForm<IProtocolForm>({
     resolver: yupResolver(validationSchema),
   });
 
-  // useEffect(() => {
-  //   if (!protocolData) return;
+  useEffect(() => {
+    if (!protocolData) return;
 
-  //   methods.setValue('file', protocolData!.file!);
-  // }, [methods, protocolData]);
+    methods.setValue('html', protocolData!.html!);
+  }, [methods, protocolData]);
 
   return (
-    <Flex width="100%" flexDirection="column" justifyContent="center">
-      <Flex
-        width="100%"
-        my="4rem"
-        mb="4rem"
-        justifyContent="center"
-        alignContent="center"
-        alignSelf="center"
-        alignItems="center"
-      >
-        <Text
-          as="h1"
-          color="green-primary-700"
-          fontSize={{
-            xxsm: '1rem',
-            xsm: '1.2rem',
-            sm: '1.7rem',
-            lg: '2rem',
-          }}
-          textAlign="center"
-        >
-          {pageTitle}
-        </Text>
-      </Flex>
-
-      <form onSubmit={methods.handleSubmit(onSubmit)}>
-        <Div
-          px={{
-            xxsm: '1rem',
-            xsm: '2rem',
-            sm: '5rem',
-            md: '8rem',
-            lg: '10rem',
-            xl: '15rem',
-            '2xl': '20rem',
-          }}
-        >
-          <Div width="100%" pb="1rem">
-            <Controller
-              name="file"
-              control={methods.control}
-              render={({ field: { onChange, value } }) => (
-                <ReactQuill
-                  theme="snow"
-                  value={value}
-                  onChange={onChange}
-                  modules={modules}
-                  formats={formats}
-                  placeholder={'Digite aqui...'}
-                />
-              )}
-            />
-
-            <ErrorMessage
-              errors={methods.formState.errors}
-              name="file"
-              render={({ message }) => (
-                <Text
-                  fontSize="1rem"
-                  fontWeight="500"
-                  textAlign="left"
-                  color="red-negative"
-                >
-                  {message}
-                </Text>
-              )}
-            />
-          </Div>
-        </Div>
-
+    <>
+      {isLoading && <LoadingModal />}
+      <Flex width="100%" flexDirection="column" justifyContent="center">
         <Flex
           width="100%"
-          alignItems="center"
+          my="4rem"
+          mb="4rem"
           justifyContent="center"
-          flexWrap={{
-            xxsm: 'wrap',
-            xsm: 'wrap',
-            sm: 'wrap',
-            md: 'wrap',
-            lg: 'nowrap',
-          }}
-          marginTop="1%"
-          mb="1rem"
+          alignContent="center"
+          alignSelf="center"
+          alignItems="center"
         >
-          <Link to={ROUTES.protocolCategories}>
-            <DefaultButtonBlack
+          <Text
+            as="h1"
+            color="green-primary-700"
+            fontSize={{
+              xxsm: '1rem',
+              xsm: '1.2rem',
+              sm: '1.7rem',
+              lg: '2rem',
+            }}
+            textAlign="center"
+          >
+            {pageTitle}
+          </Text>
+        </Flex>
+
+        <form onSubmit={methods.handleSubmit(onSubmit)}>
+          <Div
+            px={{
+              xxsm: '1rem',
+              xsm: '2rem',
+              sm: '5rem',
+              md: '8rem',
+              lg: '10rem',
+              xl: '15rem',
+              '2xl': '20rem',
+            }}
+          >
+            <Div width="100%" pb="1rem">
+              <Controller
+                name="html"
+                control={methods.control}
+                render={({ field: { onChange, value } }) => (
+                  <ReactQuill
+                    theme="snow"
+                    value={value}
+                    onChange={onChange}
+                    modules={modules}
+                    formats={formats}
+                    placeholder={'Digite aqui...'}
+                  />
+                )}
+              />
+
+              <ErrorMessage
+                errors={methods.formState.errors}
+                name="html"
+                render={({ message }) => (
+                  <Text
+                    fontSize="1rem"
+                    fontWeight="500"
+                    textAlign="left"
+                    color="red-negative"
+                  >
+                    {message}
+                  </Text>
+                )}
+              />
+            </Div>
+          </Div>
+
+          <Flex
+            width="100%"
+            alignItems="center"
+            justifyContent="center"
+            flexWrap={{
+              xxsm: 'wrap',
+              xsm: 'wrap',
+              sm: 'wrap',
+              md: 'wrap',
+              lg: 'nowrap',
+            }}
+            marginTop="1%"
+            mb="1rem"
+          >
+            <Link to={ROUTES.protocolCategories}>
+              <DefaultButtonBlack
+                mt="2rem"
+                mb="1.5rem"
+                type="button"
+                width={{
+                  xxsm: '10rem',
+                  xsm: '10rem',
+                  sm: '10rem',
+                  md: '12rem',
+                  lg: '15rem',
+                }}
+                name="cadastrarUsuario"
+                color="dark-primary-900"
+              >
+                DESCARTAR
+              </DefaultButtonBlack>
+            </Link>
+            <Button
+              type="submit"
+              ml={{ lg: '15px', xsm: '0px' }}
               mt="2rem"
               mb="1.5rem"
-              type="button"
+              backgroundColor="blue-positive"
               width={{
                 xxsm: '10rem',
                 xsm: '10rem',
@@ -138,32 +161,14 @@ const ProtocolForm: React.FC<FormProps> = ({
                 md: '12rem',
                 lg: '15rem',
               }}
-              name="cadastrarUsuario"
               color="dark-primary-900"
             >
-              DESCARTAR
-            </DefaultButtonBlack>
-          </Link>
-          <Button
-            type="submit"
-            ml={{ lg: '15px', xsm: '0px' }}
-            mt="2rem"
-            mb="1.5rem"
-            backgroundColor="blue-positive"
-            width={{
-              xxsm: '10rem',
-              xsm: '10rem',
-              sm: '10rem',
-              md: '12rem',
-              lg: '15rem',
-            }}
-            color="dark-primary-900"
-          >
-            SALVAR
-          </Button>
-        </Flex>
-      </form>
-    </Flex>
+              SALVAR
+            </Button>
+          </Flex>
+        </form>
+      </Flex>
+    </>
   );
 };
 

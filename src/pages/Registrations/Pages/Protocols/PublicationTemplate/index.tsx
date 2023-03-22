@@ -1,56 +1,71 @@
-/* eslint-disable @typescript-eslint/no-unused-vars */
 import * as yup from 'yup';
-import { useMutation } from '@tanstack/react-query';
+import { useMutation, useQuery } from '@tanstack/react-query';
 import { AxiosError } from 'axios';
 import { toast } from 'react-toastify';
 import { ResponseErrors, parseErrors } from 'utils/parseErrors';
 import Swal from 'sweetalert2';
 import withReactContent from 'sweetalert2-react-content';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 import ProtocolForm, { IProtocolForm } from 'components/ProtocolForm';
+import { ROUTES } from 'utils/routes';
+import { IProtocol } from 'types/Protocol';
+import { getProtocolById, putProtocol } from 'services/http/protocol';
+import { ProtocolEnum } from 'utils/enums/protocols.enum';
 
 const rules = yup.object().shape({
-  file: yup.string().required('Campo obrigatório.'),
+  html: yup.string().required('Campo obrigatório.'),
 });
 
 const RegisterPublicationTemplate: React.FC = () => {
+  const { id } = useParams();
   const navigate = useNavigate();
   const MySwal = withReactContent(Swal);
 
-  // const { mutateAsync: createPublicationTemplate } = useMutation<
-  //   IRecommendation,
-  //   AxiosError<ResponseErrors>,
-  //   Pick<IRecommendation, 'file'>
-  // >((recommendation) => postRecommendation(recommendation), {
-  //   onSuccess: () => {
-  //     MySwal.fire({
-  //       title: <p>Cadastro realizado com sucesso!</p>,
-  //       icon: 'success',
-  //       showConfirmButton: true,
-  //       didClose: () => {
-  //         navigate('/registrations/recommendation/');
-  //       },
-  //     });
-  //   },
-  //   onError: (error) => {
-  //     toast.error(parseErrors(error));
-  //   },
-  // });
+  const { data: publicationTemplateData, isLoading } = useQuery<
+    IProtocol,
+    AxiosError<ResponseErrors>,
+    IProtocol
+  >(['getProtocolById', id], () => getProtocolById(id!), {
+    onError: (error) => toast.error(parseErrors(error)),
+    refetchOnMount: 'always',
+  });
+
+  const { mutateAsync: editPublicationTemplate } = useMutation<
+    IProtocol,
+    AxiosError<ResponseErrors>,
+    IProtocol
+  >((protocol) => putProtocol(id!, protocol), {
+    onSuccess: () => {
+      MySwal.fire({
+        title: <p>Edição de Modelo de Publicação realizada com sucesso!</p>,
+        icon: 'success',
+        showConfirmButton: true,
+        didClose: () => {
+          navigate(ROUTES.protocolCategories);
+        },
+      });
+    },
+    onError: (error) => {
+      toast.error(parseErrors(error));
+    },
+  });
 
   const onSubmit = async (data: IProtocolForm) => {
     const dataCreation = {
-      file: data.file,
+      title: 'Modelo de Publicação',
+      html: data.html,
+      template_type: ProtocolEnum.ModeloDePublicacao,
     };
 
-    console.log(data);
-
-    // createPublicationTemplate(dataCreation);
+    editPublicationTemplate(dataCreation);
   };
 
   return (
     <ProtocolForm
       validationSchema={rules}
       onSubmit={onSubmit}
+      protocolData={publicationTemplateData}
+      isLoading={isLoading}
       pageTitle="Minuta - Modelo de Publicação"
     />
   );
