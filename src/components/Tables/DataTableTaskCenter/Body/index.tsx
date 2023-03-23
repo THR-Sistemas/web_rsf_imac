@@ -8,6 +8,7 @@ import Div from '../../../styled/Containers/Div';
 import { ROUTES } from 'utils/routes';
 import { AuthContext } from 'contexts/Auth/AuthContext';
 import { useNavigate } from 'react-router-dom';
+import { SolicitationEnum } from 'utils/enums/solicitations.enum';
 
 interface Props {
   columns: Array<string>;
@@ -130,6 +131,12 @@ const Body = ({ columns, tableData }: Props) => {
               onClick={() => {
                 setTimeout(() => {
                   setShowActions({ show: true, showId: idRow });
+
+                  if (selectedRow && selectedRow.id === row.id) {
+                    setSelectedRow(null);
+                  } else {
+                    setSelectedRow(row);
+                  }
                 }, 100);
               }}
             />
@@ -211,8 +218,8 @@ const Body = ({ columns, tableData }: Props) => {
                   justifyContent="center"
                   backgroundColor="blue-secondary-800"
                   color="white"
-                  onClick={() => navigate(ROUTES.dispatch(idRow))}
                   cursor="pointer"
+                  onClick={() => navigate(ROUTES.dispatch(idRow))}
                   borderRadius="4px"
                   p="0.5rem"
                 >
@@ -253,8 +260,23 @@ const Body = ({ columns, tableData }: Props) => {
                       justifyContent="center"
                       backgroundColor="dark-primary-300"
                       color="white"
-                      // onClick={() => navigate(ROUTES.return(idRow))}
-                      cursor="pointer"
+                      cursor={
+                        selectedRow?.status !==
+                          SolicitationEnum.aguardando_analise_tecnica &&
+                        selectedRow?.status !== SolicitationEnum.licenca_emitida
+                          ? 'pointer'
+                          : 'not-allowed'
+                      }
+                      onClick={() => {
+                        if (
+                          selectedRow?.status !==
+                            SolicitationEnum.aguardando_analise_tecnica &&
+                          selectedRow?.status !==
+                            SolicitationEnum.licenca_emitida
+                        ) {
+                          navigate(ROUTES.returnProcess(idRow));
+                        }
+                      }}
                       borderRadius="4px"
                       p="0.5rem"
                     >
@@ -481,8 +503,22 @@ const Body = ({ columns, tableData }: Props) => {
                     justifyContent="center"
                     backgroundColor="dark-primary-300"
                     color="white"
-                    // onClick={() => navigate(ROUTES.return(idRow))}
-                    cursor="pointer"
+                    cursor={
+                      selectedRow?.status !==
+                        SolicitationEnum.aguardando_analise_tecnica &&
+                      selectedRow?.status !== SolicitationEnum.licenca_emitida
+                        ? 'pointer'
+                        : 'not-allowed'
+                    }
+                    onClick={() => {
+                      if (
+                        selectedRow?.status !==
+                          SolicitationEnum.aguardando_analise_tecnica &&
+                        selectedRow?.status !== SolicitationEnum.licenca_emitida
+                      ) {
+                        navigate(ROUTES.returnProcess(idRow));
+                      }
+                    }}
                     borderRadius="4px"
                     p="0.15rem"
                   >
