@@ -10,7 +10,6 @@ import axios, { AxiosError } from 'axios';
 import { getSupportTable } from 'services/http/supportTable';
 import { SupportTableEnum } from 'utils/enums/supportTable.enum';
 import { useDebounce } from 'hooks/useDebounce';
-import DefaultButton from 'components/Buttons/DefaultButton';
 import { setDefaultSelectValues } from 'utils/select';
 import { FormReactSelect } from 'components/Selects/FormReactSelect';
 import { ISelectOption } from 'types/Select';
@@ -18,6 +17,7 @@ import { useQuery } from '@tanstack/react-query';
 import { toast } from 'react-toastify';
 import { ISupportTable } from 'types/SupportTable';
 import { ResponseErrors, parseErrors } from 'utils/parseErrors';
+import DefaultButtonCursor from 'components/Buttons/DefaultButtonCursor';
 
 interface Props {
   methods: any;
@@ -280,7 +280,7 @@ const OwnerData = ({ methods, isDisabled }: Props) => {
           </Flex>
           <Flex flexDirection="column">
             <Div key={Math.random()}>
-              <DefaultButton
+              <DefaultButtonCursor
                 minWidth={{
                   xxsm: '10rem',
                   xsm: '12rem',
@@ -293,7 +293,10 @@ const OwnerData = ({ methods, isDisabled }: Props) => {
                 backgroundColor="#9CDBAD"
                 paddingTop="0 !important"
                 paddingLeft="0.5rem"
+                cursor={isDisabled ? 'not-allowed' : 'pointer'}
                 onClick={() => {
+                  if (isDisabled) return;
+
                   openModal(ownersList?.length || 0);
                   setCurrentOwnerIndex(ownersList?.length || 0);
                 }}
@@ -318,7 +321,7 @@ const OwnerData = ({ methods, isDisabled }: Props) => {
                 >
                   Adicionar Proprietário
                 </Text>
-              </DefaultButton>
+              </DefaultButtonCursor>
             </Div>
           </Flex>
         </Flex>
@@ -1025,7 +1028,7 @@ const OwnerData = ({ methods, isDisabled }: Props) => {
           </Div>
           <Flex>
             <Div key={Math.random()}>
-              <DefaultButton
+              <DefaultButtonCursor
                 minWidth={{
                   xxsm: '8rem',
                   xsm: '12rem',
@@ -1038,7 +1041,10 @@ const OwnerData = ({ methods, isDisabled }: Props) => {
                 backgroundColor="#9CDBAD"
                 paddingTop="0 !important"
                 paddingLeft="0.5rem"
+                cursor={isDisabled ? 'not-allowed' : 'pointer'}
                 onClick={async () => {
+                  if (isDisabled) return;
+
                   await trigger(`ownerData.${currentOwnerIndex}`);
                   if (formState?.errors?.ownerData) return;
                   const tempOwners = getValues('ownerData');
@@ -1067,7 +1073,7 @@ const OwnerData = ({ methods, isDisabled }: Props) => {
                 >
                   Salvar Proprietário
                 </Text>
-              </DefaultButton>
+              </DefaultButtonCursor>
             </Div>
           </Flex>
         </Grid>

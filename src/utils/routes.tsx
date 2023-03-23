@@ -18,7 +18,7 @@ export const ROUTES = {
   dispatch: (id: string) => `/task/task-center/dispatch/${id}`,
   returnProcess: (id: string) => `/task/task-center/return-process/${id}`,
   viewTaskProcess: (id: string) => `/task/view-process/${id}`,
-  editTaskProcess: (id: string) => `/task/edit-process/${id}`,
+  analyzeTaskProcess: (id: string) => `/task/analyze-process/${id}`,
   notifications: '/notifications',
   cadastros: '/cadastros',
   usuariosCadastrados: '/UsuariosCadastrados',

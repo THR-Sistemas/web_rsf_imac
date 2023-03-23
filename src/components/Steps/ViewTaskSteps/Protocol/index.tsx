@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-unused-vars */
 import React, { BaseSyntheticEvent, useMemo } from 'react';
 import Flex from 'components/styled/Containers/Flex';
 import { StepperWithArrowAtHeader } from 'components/Steppers/StepperWithArrowAtHeader';
@@ -46,7 +47,10 @@ const Protocol = ({ task, isDisabled }: Props) => {
       content: <PublicationModelStep task={task} isDisabled={isDisabled} />,
       header: 'Modelo de publicação',
     },
-    { content: <TermsStep task={task} />, header: 'Termo de compromisso' },
+    {
+      content: <TermsStep task={task} isDisabled={isDisabled} />,
+      header: 'Termo de compromisso',
+    },
     {
       content: (
         <ConditionalAndRecommendationStep task={task} isDisabled={isDisabled} />
@@ -98,13 +102,13 @@ const Protocol = ({ task, isDisabled }: Props) => {
     toast.error('Preencha todos os campos');
   };
 
-  const defaultValues = useMemo(() => {
-    return {
-      license: {
-        text: 'TESTEEEEEEEEEE',
-      },
-    };
-  }, []);
+  // const defaultValues = useMemo(() => {
+  //   return {
+  //     license: {
+  //       text: 'TESTEEEEEEEEEE',
+  //     },
+  //   };
+  // }, []);
 
   // setInterval(() => {
   //   console.log(getValues());
@@ -185,7 +189,7 @@ const Protocol = ({ task, isDisabled }: Props) => {
 
           <StepperWithArrowAtHeader
             steps={steps}
-            defaultValue={defaultValues}
+            // defaultValue={defaultValues}
             isDisabled={isWaiting || isDisabled}
           />
 

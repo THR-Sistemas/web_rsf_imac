@@ -63,7 +63,7 @@ import { RegisterLicense } from 'pages/Registrations/Pages/Protocols/License';
 import { RegisterPublicationTemplate } from 'pages/Registrations/Pages/Protocols/PublicationTemplate';
 import { RegisterCommitmentTerm } from 'pages/Registrations/Pages/Protocols/CommitmentTerm';
 import { RegisterClosureTerm } from 'pages/Registrations/Pages/Protocols/ClosureTerm';
-import { EditTaskProcess } from 'pages/TaskCenter/EditTaskProcess';
+import { AnalyzeTaskProcess } from 'pages/TaskCenter/AnalyzeTaskProcess';
 import ReturnProcess from 'pages/TaskCenter/ReturnProcess';
 
 function Routing() {
@@ -103,8 +103,8 @@ function Routing() {
               element={<ViewTaskProcess />}
             />
             <Route
-              path={ROUTES.editTaskProcess(':id')}
-              element={<EditTaskProcess />}
+              path={ROUTES.analyzeTaskProcess(':id')}
+              element={<AnalyzeTaskProcess />}
             />
             <Route
               path={ROUTES.dispatch(':id')}
