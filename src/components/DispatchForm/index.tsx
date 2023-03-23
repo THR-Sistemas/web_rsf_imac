@@ -153,7 +153,7 @@ const DispatchForm: React.FC<FormProps> = ({
     if (!taskData || !processReturn) return;
 
     methods.setValue('organizationUnit', {
-      value: taskData?.movements[0]?.organization_unit_in,
+      value: taskData?.movements[0]?.organization_unit_in_id,
       label: taskData?.movements[0]?.organization_unit_in,
     });
   }, [methods, taskData, processReturn]);
