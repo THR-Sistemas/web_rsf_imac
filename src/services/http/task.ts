@@ -44,6 +44,16 @@ export const getAllTasks = async (query: IGetAllTasks) => {
   return response.data;
 };
 
+export const getMyTasks = async (query: IGetAllTasks) => {
+  const taskApi = getAxios();
+
+  const response = await taskApi.get<IPaginate<ITask>>(ENDPOINTS.myTasks, {
+    params: { ...query },
+  });
+
+  return response.data;
+};
+
 export const getTaskById = async (id: string) => {
   const taskApi = getAxios();
 

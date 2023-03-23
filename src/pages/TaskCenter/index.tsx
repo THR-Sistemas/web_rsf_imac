@@ -1,5 +1,5 @@
 /* eslint-disable @typescript-eslint/no-unused-vars */
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useContext, useEffect, useRef, useState } from 'react';
 import Text from '../../components/styled/Texts/Text';
 import Flex from '../../components/styled/Containers/Flex';
 import Button from '../../components/Buttons/DefaultButton';
@@ -21,7 +21,7 @@ import {
   SolicitationStatusOrderingType,
   TaskOrderingType,
 } from 'types/Task';
-import { getAllTasks, IGetAllTasks } from 'services/http/task';
+import { getAllTasks, getMyTasks, IGetAllTasks } from 'services/http/task';
 import { ISelectOption } from 'types/Select';
 import {
   TasksOrderingOptions,
@@ -36,6 +36,7 @@ import { SolicitationEnum } from 'utils/enums/solicitations.enum';
 import Select from 'react-select';
 import { IOrganizationUnit } from 'types/OrganizationUnit';
 import { getOrganizationUnits } from 'services/http/organizationUnit';
+import { AuthContext } from 'contexts/Auth/AuthContext';
 
 interface ITaskDataTable {
   id: string;
@@ -52,12 +53,14 @@ interface ITasksQueryForm {
   process: string;
   status?: ISelectOption<SolicitationStatusOrderingType>;
   organizationUnit: string;
+  selectOrganizationUnit: ISelectOption | IOrganizationUnit;
   dispatch: string;
   dateSolic: string;
   ordering: ISelectOption<TaskOrderingType>;
 }
 
 const TaskCenter = () => {
+  const { getUser } = useContext(AuthContext);
   const [tasks, setTasks] = useState<Array<ITaskDataTable>>([]);
 
   const [pages, setPages] = useState<Pagination>({
@@ -73,35 +76,6 @@ const TaskCenter = () => {
     Array<IOrganizationUnit | ISelectOption>
   >([]);
   const [activeOrganization, setActiveOrganization] = useState<any>();
-
-  useQuery<
-    IPaginate<IOrganizationUnit> | IOrganizationUnit[],
-    AxiosError<ResponseErrors>,
-    IPaginate<IOrganizationUnit> | IOrganizationUnit[]
-  >(
-    ['getOrganizationUnits'],
-    () =>
-      getOrganizationUnits({
-        limit: 999,
-        offset: 0,
-      }),
-    {
-      onSuccess: (data) => {
-        setOrganizationUnits(
-          (data as IPaginate<IOrganizationUnit>)?.results?.map(
-            (organizationUnit) => {
-              return {
-                value: organizationUnit.id,
-                label: organizationUnit.name,
-              };
-            },
-          ),
-        );
-      },
-      onError: (error) => toast.error(parseErrors(error)),
-      refetchOnMount: 'always',
-    },
-  );
 
   const {
     handleSubmit,
@@ -128,11 +102,12 @@ const TaskCenter = () => {
     AxiosError<ResponseErrors>,
     IPaginate<ITask>
   >(
-    ['getAllTasks', pages, query],
+    ['getMyTasks', pages, query, activeOrganization],
     () =>
-      getAllTasks({
+      getMyTasks({
         limit: maxRowNumber,
         offset: (pages.currentPage - 1) * maxRowNumber,
+        dispatch: activeOrganization?.label,
         ...query,
       }),
     {
@@ -166,7 +141,9 @@ const TaskCenter = () => {
             dataForTable.push(temp);
           },
         );
+
         setTasks(dataForTable);
+
         setPages({
           currentPage: pages.currentPage,
           totalPages: Math.ceil(res?.count / maxRowNumber),
@@ -227,6 +204,17 @@ const TaskCenter = () => {
 
     openModal();
   };
+
+  useEffect(() => {
+    setOrganizationUnits(
+      getUser().user_organization_units?.map((organizationUnit) => {
+        return {
+          value: organizationUnit.organization_unit.id,
+          label: organizationUnit.organization_unit.name,
+        };
+      }),
+    );
+  }, [getUser]);
 
   return (
     <>
@@ -555,7 +543,7 @@ const TaskCenter = () => {
             isClearable={true}
             isSearchable={true}
             placeholder="Selecione uma Unidade Organizacional"
-            name="organizationUnit"
+            name="selectOrganizationUnit"
             options={organizationUnits}
             onChange={(e) => {
               setActiveOrganization(e);
@@ -579,7 +567,6 @@ const TaskCenter = () => {
 
         <Flex
           width="90%"
-          my="0.5rem"
           justifyContent="center"
           alignContent="center"
           flexDirection={{

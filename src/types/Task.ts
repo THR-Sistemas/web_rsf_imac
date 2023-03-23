@@ -8,7 +8,9 @@ export interface IMovements {
   modified_date: string;
   days: number;
   organization_unit_in: string;
+  organization_unit_in_id: string;
   organization_unit_to: string;
+  organization_unit_to_id: string;
   task: string;
 }
 
