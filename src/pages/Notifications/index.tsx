@@ -12,7 +12,7 @@ import Label from 'components/styled/Containers/Labels';
 import FormInput from 'components/Inputs/FormInput';
 import { useForm } from 'react-hook-form';
 import DefaultButton from 'components/styled/Buttons/DefaultButton';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import Input from 'components/styled/Inputs/Input';
 import { ISelectOption } from 'types/Select';
 import { INotification, NotificationOrderingType } from 'types/Notification';
@@ -29,6 +29,7 @@ interface ITasksQueryForm {
 //TODO: INSERT TOKEN IN COOKIES TO PASS TO WEBSOCKET CONNECTION
 
 const Notifications = () => {
+  const navigate = useNavigate();
   const [query, setQuery] = useState<any>();
   // const [query, setQuery] = useState<IGetAllTasks>();
   const [showModal, setShowModal] = useState<boolean>(false);
@@ -236,28 +237,24 @@ const Notifications = () => {
           alignItems="center"
           style={{ rowGap: '1rem' }}
         >
-          <Link to="/">
-            <DefaultButton
-              height="2.125rem"
-              minWidth="5.75rem"
-              backgroundColor="#D4D8DE"
-              border="none"
-              borderRadius="100px"
-              ml={{
-                xxsm: '0rem',
-                xsm: '0rem',
-                md: '2rem',
-              }}
-              style={{ alignSelf: 'center', cursor: 'pointer' }}
-            >
-              <Img
-                src="/icons/arrow_left.svg"
-                size="0.75rem"
-                mr="0.25rem"
-              ></Img>
-              Voltar
-            </DefaultButton>
-          </Link>
+          <DefaultButton
+            height="2.125rem"
+            minWidth="5.75rem"
+            backgroundColor="#D4D8DE"
+            border="none"
+            borderRadius="100px"
+            ml={{
+              xxsm: '0rem',
+              xsm: '0rem',
+              md: '2rem',
+            }}
+            style={{ alignSelf: 'center', cursor: 'pointer' }}
+            onClick={() => navigate(-1)}
+          >
+            <Img src="/icons/arrow_left.svg" size="0.75rem" mr="0.25rem"></Img>
+            Voltar
+          </DefaultButton>
+
           <Flex
             marginX="auto"
             alignItems="center"
