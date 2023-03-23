@@ -2,7 +2,7 @@ import React from 'react';
 import Flex from 'components/styled/Containers/Flex';
 import Text from 'components/styled/Texts/Text';
 import Grid from 'components/styled/Containers/Grid';
-import { EditTaskProcessForm } from './EditTaskProcessForm';
+import { AnalyzeTaskProcessForm } from './AnalyzeTaskProcessForm';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { AxiosError } from 'axios';
@@ -14,7 +14,7 @@ import { LoadingModal } from 'components/LoadingModal';
 import DefaultButton from 'components/styled/Buttons/DefaultButton';
 import Img from 'components/styled/Images/Img';
 
-const EditTaskProcess = () => {
+const AnalyzeTaskProcess = () => {
   const { id } = useParams();
   const navigate = useNavigate();
 
@@ -204,7 +204,7 @@ const EditTaskProcess = () => {
           </Grid>
 
           {data && (
-            <EditTaskProcessForm propertyId={data.property.id} task={data} />
+            <AnalyzeTaskProcessForm propertyId={data.property.id} task={data} />
           )}
         </Flex>
       </Flex>
@@ -212,4 +212,4 @@ const EditTaskProcess = () => {
   );
 };
 
-export { EditTaskProcess };
+export { AnalyzeTaskProcess };

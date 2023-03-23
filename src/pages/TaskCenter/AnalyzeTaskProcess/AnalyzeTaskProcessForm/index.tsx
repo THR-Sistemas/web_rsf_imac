@@ -32,7 +32,7 @@ interface Props {
   task?: ITask;
 }
 
-const EditTaskProcessForm = ({ propertyId, task }: Props) => {
+const AnalyzeTaskProcessForm = ({ propertyId, task }: Props) => {
   const initialState = (pages: Array<IpageCustom>) => {
     return pages[0];
   };
@@ -46,6 +46,7 @@ const EditTaskProcessForm = ({ propertyId, task }: Props) => {
   const {
     mutateAsync: getDocumentByIdMutation,
     isLoading: isGetDocumentLoading,
+    isIdle: isGetDocumentIdle,
   } = useMutation<IDocument, AxiosError<ResponseErrors>, string>(
     (documentId) => getOwnerDocumentByID(documentId),
     {
@@ -58,6 +59,7 @@ const EditTaskProcessForm = ({ propertyId, task }: Props) => {
   const {
     mutateAsync: getLegalRepresentativeDocumentByIdMutation,
     isLoading: isGetLegalRepresentativeDocumentLoading,
+    isIdle: isGetLegalRepresentativeDocumentIdle,
   } = useMutation<
     ILegalRepresentativeDocumentRes,
     AxiosError<ResponseErrors>,
@@ -192,11 +194,13 @@ const EditTaskProcessForm = ({ propertyId, task }: Props) => {
           return;
         }),
       );
-      await getOwnerByIdMutation(res.holder, {
-        onSuccess: (holderRes) => {
-          setOwnerData(holderRes, 'holderData');
-        },
-      });
+      if (res.holder) {
+        await getOwnerByIdMutation(res.holder, {
+          onSuccess: (holderRes) => {
+            setOwnerData(holderRes, 'holderData');
+          },
+        });
+      }
 
       await getLegalRepresentativeByIdMutation(
         res.local_representatives[0].id!,
@@ -222,7 +226,9 @@ const EditTaskProcessForm = ({ propertyId, task }: Props) => {
         isGetOwnerLoading ||
         isGetDocumentLoading ||
         isGetLegalRepresentativeLoading ||
-        isGetLegalRepresentativeDocumentLoading) && <LoadingModal />}
+        isGetLegalRepresentativeDocumentLoading ||
+        isGetDocumentIdle ||
+        isGetLegalRepresentativeDocumentIdle) && <LoadingModal />}
       <Div width="100%" height="calc(100vh - 70px)">
         <FormProvider {...methods}>
           <Div
@@ -242,12 +248,14 @@ const EditTaskProcessForm = ({ propertyId, task }: Props) => {
                 !isGetOwnerLoading &&
                 !isGetDocumentLoading &&
                 !isGetLegalRepresentativeLoading &&
-                !isGetLegalRepresentativeDocumentLoading && (
+                !isGetLegalRepresentativeDocumentLoading &&
+                !isGetDocumentIdle &&
+                !isGetLegalRepresentativeDocumentIdle && (
                   <currentPage.Component
                     methods={methods}
                     solicitation={task?.solicitation}
                     task={task}
-                    isDisabled={false}
+                    isDisabled={true}
                   ></currentPage.Component>
                 )}
             </Flex>
@@ -256,7 +264,7 @@ const EditTaskProcessForm = ({ propertyId, task }: Props) => {
             currentPage={currentPage}
             pages={steps}
             pageReducer={dispatch}
-            isDisabled={false}
+            isDisabled={true}
             onSubmit={onSubmit}
           />
         </FormProvider>
@@ -265,4 +273,4 @@ const EditTaskProcessForm = ({ propertyId, task }: Props) => {
   );
 };
 
-export { EditTaskProcessForm };
+export { AnalyzeTaskProcessForm };

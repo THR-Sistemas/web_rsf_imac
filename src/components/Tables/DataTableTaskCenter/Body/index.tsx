@@ -316,7 +316,7 @@ const Body = ({ columns, tableData }: Props) => {
                       justifyContent="center"
                       backgroundColor="green-complementary-700"
                       color="white"
-                      onClick={() => navigate(ROUTES.editTaskProcess(idRow))}
+                      onClick={() => navigate(ROUTES.analyzeTaskProcess(idRow))}
                       cursor="pointer"
                       borderRadius="4px"
                       p="0.5rem"
@@ -552,7 +552,7 @@ const Body = ({ columns, tableData }: Props) => {
                     justifyContent="center"
                     backgroundColor="green-complementary-700"
                     color="white"
-                    onClick={() => navigate(ROUTES.editTaskProcess(idRow))}
+                    onClick={() => navigate(ROUTES.analyzeTaskProcess(idRow))}
                     cursor="pointer"
                     borderRadius="4px"
                     p="0.15rem"
