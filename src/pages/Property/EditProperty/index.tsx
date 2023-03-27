@@ -28,6 +28,9 @@ import {
   IOwnerDocument,
   postOwner,
   postOwnerDocument,
+  patchOwner,
+  patchOwnerDocument,
+  deleteOwner,
 } from 'services/http/owner';
 import { IDocument } from 'services/http/document';
 import { dataUrlToFile, toBase64 } from 'utils/file';
@@ -47,11 +50,22 @@ import Img from 'components/styled/Images/Img';
 import { removeEmptyValuesFromObject } from 'utils/object';
 import Swal from 'sweetalert2';
 import withReactContent from 'sweetalert2-react-content';
+import { format } from 'date-fns';
 
 const EditPropertyForm = () => {
   const { id } = useParams();
   const navigate = useNavigate();
   const MySwal = withReactContent(Swal);
+
+  const mySwalSuccess = () =>
+    MySwal.fire({
+      title: <p>Edição salva com sucesso!</p>,
+      icon: 'success',
+      showConfirmButton: true,
+      didClose: () => {
+        navigate('/properties');
+      },
+    });
 
   const initialState = (pages: Array<IpageCustom>) => {
     return pages[0];
@@ -97,15 +111,19 @@ const EditPropertyForm = () => {
       tempFiles = await Promise.all(
         ownerData.owner_documents.map(async (document) => {
           const fileFromApi = await getDocumentByIdMutation(document);
+
           const fileConvertedBack = await dataUrlToFile(
             fileFromApi.file,
             fileFromApi.name,
             fileFromApi.application_type,
           );
+
           return {
+            id: fileFromApi.id,
             name: fileConvertedBack.name,
             file: fileConvertedBack,
             wasUploaded: true,
+            application_type: fileFromApi.application_type,
           };
         }),
       );
@@ -120,16 +138,17 @@ const EditPropertyForm = () => {
       tempOwners.push({
         ...ownerData,
         cpfCnpj: ownerData?.document_number,
+        birth_date: format(new Date(ownerData.birth_date), 'dd/MM/yyyy'),
         files: tempFiles,
       });
     } else {
       tempOwners = {
         ...ownerData,
         cpfCnpj: ownerData.document_number,
+        birth_date: format(new Date(ownerData.birth_date), 'dd/MM/yyyy'),
         files: tempFiles,
       };
     }
-
     methods.setValue(objectName, tempOwners);
   };
 
@@ -198,46 +217,39 @@ const EditPropertyForm = () => {
     IProperties
   >(['getProperty'], () => getPropertyById(id!), {
     onSuccess: async (res) => {
-      await Promise.all(
-        res.owners.map(async (owner) => {
-          await getOwnerByIdMutation(owner.id!, {
-            onSuccess: (ownerRes) => {
-              setOwnerData(ownerRes, 'ownerData');
-              return;
-            },
-            onError: () => console.log('erro'),
-          });
-          return;
-        }),
-      );
-      await getOwnerByIdMutation(res.holder, {
-        onSuccess: (holderRes) => {
-          setOwnerData(holderRes, 'holderData');
-        },
-      });
-
-      await getLegalRepresentativeByIdMutation(
-        res.local_representatives[0].id!,
-        {
-          onSuccess: (legalRepresentativeRes) => {
-            setLegalRepresentativeData(legalRepresentativeRes);
+      for (const owner of res.owners) {
+        await getOwnerByIdMutation(owner.id!, {
+          onSuccess: (ownerRes) => {
+            setOwnerData(ownerRes, 'ownerData');
+            return;
           },
-        },
-      );
+          onError: () => {
+            console.log('erro');
+          },
+        });
+      }
+
+      if (res.holder) {
+        await getOwnerByIdMutation(res.holder, {
+          onSuccess: (holderRes) => {
+            setOwnerData(holderRes, 'holderData');
+          },
+        });
+      }
+      if (res.local_representatives.length > 0) {
+        await getLegalRepresentativeByIdMutation(
+          res.local_representatives[0].id!,
+          {
+            onSuccess: (legalRepresentativeRes) => {
+              setLegalRepresentativeData(legalRepresentativeRes);
+            },
+          },
+        );
+      }
     },
     onError: (error) => toast.error(parseErrors(error)),
     refetchOnMount: 'always',
   });
-
-  const mySwalSuccess = () =>
-    MySwal.fire({
-      title: <p>Edição salva com sucesso!</p>,
-      icon: 'success',
-      showConfirmButton: true,
-      didClose: () => {
-        navigate('/properties');
-      },
-    });
 
   const {
     mutateAsync: putPropertyMutationAsync,
@@ -291,6 +303,31 @@ const EditPropertyForm = () => {
   );
 
   const {
+    mutateAsync: patchOwnerDocumentMutationAsync,
+    isLoading: patchOwnerDocumentLoading,
+  } = useMutation<
+    IOwnerDocument,
+    AxiosError<ResponseErrors>,
+    { id: string; body: Partial<IOwnerDocument> }
+  >((document) => patchOwnerDocument(document.id, document.body), {
+    onError: (error) => {
+      toast.error(parseErrors(error));
+    },
+  });
+
+  const {
+    mutateAsync: deleteOwnerMutationAsync,
+    isLoading: deleteOwnerLoading,
+  } = useMutation<{}, AxiosError<ResponseErrors>, string>(
+    (ownerId) => deleteOwner(ownerId),
+    {
+      onError: (error) => {
+        toast.error(parseErrors(error));
+      },
+    },
+  );
+
+  const {
     mutateAsync: createOwnerMutationAsync,
     isLoading: createOwnerLoading,
   } = useMutation<
@@ -306,7 +343,7 @@ const EditPropertyForm = () => {
             file: fileBase64 as string,
             name: file.file.name,
             owner: res.id!,
-            type: file.file.type,
+            application_type: file.file.application_type,
           };
           await createOwnerDocumentMutationAsync(formattedFileForApi);
           return fileBase64;
@@ -317,6 +354,46 @@ const EditPropertyForm = () => {
       toast.error(parseErrors(error));
     },
   });
+
+  const { mutateAsync: putOwnerMutationAsync, isLoading: putOwnerLoading } =
+    useMutation<
+      IOwners,
+      AxiosError<ResponseErrors>,
+      { body: Partial<IOwners>; files: any[] }
+    >((owner) => patchOwner(owner.body.id!, owner.body), {
+      onSuccess: async (res, { body, files }) => {
+        await Promise.all(
+          files?.map(async (file: any, index) => {
+            const fileId = file?.id;
+            const fileBase64 = await toBase64(file.file);
+            const formattedFileForApi: IOwnerDocument = {
+              file: fileBase64 as string,
+              name: file.file.name,
+              owner: res.id!,
+              application_type: file.file.type,
+            };
+            if (!fileId) {
+              const foundOwner = data?.owners.find(
+                (found) => found.id === body.id,
+              );
+              if (foundOwner && foundOwner?.owner_documents?.[index]) {
+                await patchOwnerDocumentMutationAsync({
+                  id: foundOwner?.owner_documents?.[index],
+                  body: formattedFileForApi,
+                });
+              } else {
+                await createOwnerDocumentMutationAsync(formattedFileForApi);
+              }
+            }
+
+            return fileBase64;
+          }),
+        );
+      },
+      onError: (error) => {
+        toast.error(parseErrors(error));
+      },
+    });
 
   const {
     mutateAsync: createLegalRepresentativeMutationAsync,
@@ -467,10 +544,36 @@ const EditPropertyForm = () => {
                   complement: owner.complement || 'Sem complemento',
                   property: res.id!,
                 };
-                await createOwnerMutationAsync({
-                  body: ownerFormattedForApi,
-                  files: ownerFiles,
-                });
+                const ownerFound = res?.owners?.find(
+                  (found) =>
+                    ownerFormattedForApi.document_number ===
+                    found.document_number,
+                );
+
+                if (res?.owners && res?.owners?.length > 0) {
+                  for (const ownerBeforeChanges of res?.owners) {
+                    if (
+                      !ownerData.some(
+                        (ownerFiltered: IOwners) =>
+                          ownerFiltered.id === ownerBeforeChanges.id,
+                      )
+                    ) {
+                      await deleteOwnerMutationAsync(ownerBeforeChanges.id!);
+                    }
+                  }
+                }
+
+                if (ownerFound) {
+                  await putOwnerMutationAsync({
+                    body: ownerFormattedForApi,
+                    files: ownerFiles,
+                  });
+                } else {
+                  await createOwnerMutationAsync({
+                    body: ownerFormattedForApi,
+                    files: ownerFiles,
+                  });
+                }
 
                 return ownerFormattedForApi;
               }),
@@ -508,7 +611,7 @@ const EditPropertyForm = () => {
     }
 
     await putPropertyMutationAsync(
-      { id: id!, body: property },
+      { id: id!, body: { ...property, is_partial: false } },
       {
         onSuccess: async (res) => {
           await Promise.all(
@@ -534,10 +637,36 @@ const EditPropertyForm = () => {
                 complement: owner.complement || 'Sem complemento',
                 property: res.id!,
               };
-              await createOwnerMutationAsync({
-                body: ownerFormattedForApi,
-                files: ownerFiles,
-              });
+              const ownerFound = res?.owners?.find(
+                (found) =>
+                  ownerFormattedForApi.document_number ===
+                  found.document_number,
+              );
+
+              if (res?.owners && res?.owners?.length > 0) {
+                for (const ownerBeforeChanges of res?.owners) {
+                  if (
+                    !ownerData.some(
+                      (ownerFiltered: IOwners) =>
+                        ownerFiltered.id === ownerBeforeChanges.id,
+                    )
+                  ) {
+                    await deleteOwnerMutationAsync(ownerBeforeChanges.id!);
+                  }
+                }
+              }
+
+              if (ownerFound) {
+                await putOwnerMutationAsync({
+                  body: ownerFormattedForApi,
+                  files: ownerFiles,
+                });
+              } else {
+                await createOwnerMutationAsync({
+                  body: ownerFormattedForApi,
+                  files: ownerFiles,
+                });
+              }
 
               return ownerFormattedForApi;
             }),
@@ -580,7 +709,10 @@ const EditPropertyForm = () => {
         createLegalRepresentativeDocumentsLoading ||
         createOwnerDocumentLoading ||
         createOwnerLoading ||
-        createLegalRepresentativeLoading) && <LoadingModal />}
+        createLegalRepresentativeLoading ||
+        putOwnerLoading ||
+        patchOwnerDocumentLoading ||
+        deleteOwnerLoading) && <LoadingModal />}
       <Div
         width={{
           xxsm: '70vw',
@@ -639,7 +771,7 @@ const EditPropertyForm = () => {
               lineHeight="34px"
               color="green-primary-700"
             >
-              Visualizar Propriedade
+              Editar Propriedade
             </Text>
           </Flex>
         </Flex>

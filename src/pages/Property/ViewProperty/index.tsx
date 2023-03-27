@@ -189,20 +189,17 @@ const ViewPropertyForm = () => {
     IProperties
   >(['getProperty'], () => getPropertyById(id!), {
     onSuccess: async (res) => {
-      await Promise.all(
-        res.owners.map(async (owner) => {
-          await getOwnerByIdMutation(owner.id!, {
-            onSuccess: (ownerRes) => {
-              setOwnerData(ownerRes, 'ownerData');
-              return;
-            },
-            onError: () => {
-              console.log('erro');
-            },
-          });
-          return;
-        }),
-      );
+      for (const owner of res.owners) {
+        await getOwnerByIdMutation(owner.id!, {
+          onSuccess: (ownerRes) => {
+            setOwnerData(ownerRes, 'ownerData');
+            return;
+          },
+          onError: () => {
+            console.log('erro');
+          },
+        });
+      }
 
       if (res.holder) {
         await getOwnerByIdMutation(res.holder, {
