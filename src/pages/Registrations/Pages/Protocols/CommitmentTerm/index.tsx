@@ -5,7 +5,7 @@ import { toast } from 'react-toastify';
 import { ResponseErrors, parseErrors } from 'utils/parseErrors';
 import Swal from 'sweetalert2';
 import withReactContent from 'sweetalert2-react-content';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import ProtocolForm, { IProtocolForm } from 'components/ProtocolForm';
 import { ROUTES } from 'utils/routes';
 import { IProtocol } from 'types/Protocol';
@@ -18,7 +18,6 @@ const rules = yup.object().shape({
 });
 
 const RegisterCommitmentTerm: React.FC = () => {
-  const { id } = useParams();
   const navigate = useNavigate();
   const MySwal = withReactContent(Swal);
 
@@ -48,7 +47,7 @@ const RegisterCommitmentTerm: React.FC = () => {
     IProtocol,
     AxiosError<ResponseErrors>,
     IProtocol
-  >((protocol) => putProtocol(id!, protocol), {
+  >((protocol) => putProtocol(commitmentTermData?.results[0]?.id!, protocol), {
     onSuccess: () => {
       MySwal.fire({
         title: <p>Edição de Termo de Compromisso realizada com sucesso!</p>,

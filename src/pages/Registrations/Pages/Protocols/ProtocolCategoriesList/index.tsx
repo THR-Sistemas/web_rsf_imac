@@ -19,19 +19,19 @@ const ProtocolCategories = () => {
   const categoryList: ICategories[] = [
     {
       name: 'Licença',
-      route: ROUTES.license('cb80f6f5-c120-4886-852b-801316996dad'),
+      route: ROUTES.license,
     },
     {
       name: 'Modelo de Publicação',
-      route: ROUTES.publicationTemplate('f34d3731-3ee8-497a-85c0-a806986eccf7'),
+      route: ROUTES.publicationTemplate,
     },
     {
       name: 'Termo de Compromisso',
-      route: ROUTES.commitmentTerm('036fc887-78e0-44e9-8d9f-67bfa3f6db67'),
+      route: ROUTES.commitmentTerm,
     },
     {
       name: 'Termo de Encerramento',
-      route: ROUTES.closureTerm('339ea854-866d-4903-a5db-aa0476d72aeb'),
+      route: ROUTES.closureTerm,
     },
   ];
 

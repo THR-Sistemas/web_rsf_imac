@@ -5,7 +5,7 @@ import { toast } from 'react-toastify';
 import { ResponseErrors, parseErrors } from 'utils/parseErrors';
 import Swal from 'sweetalert2';
 import withReactContent from 'sweetalert2-react-content';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import ProtocolForm, { IProtocolForm } from 'components/ProtocolForm';
 import { ROUTES } from 'utils/routes';
 import { IProtocol } from 'types/Protocol';
@@ -18,7 +18,6 @@ const rules = yup.object().shape({
 });
 
 const RegisterPublicationTemplate: React.FC = () => {
-  const { id } = useParams();
   const navigate = useNavigate();
   const MySwal = withReactContent(Swal);
 
@@ -48,21 +47,25 @@ const RegisterPublicationTemplate: React.FC = () => {
     IProtocol,
     AxiosError<ResponseErrors>,
     IProtocol
-  >((protocol) => putProtocol(id!, protocol), {
-    onSuccess: () => {
-      MySwal.fire({
-        title: <p>Edição de Modelo de Publicação realizada com sucesso!</p>,
-        icon: 'success',
-        showConfirmButton: true,
-        didClose: () => {
-          navigate(ROUTES.protocolCategories);
-        },
-      });
+  >(
+    (protocol) =>
+      putProtocol(publicationTemplateData?.results[0]?.id!, protocol),
+    {
+      onSuccess: () => {
+        MySwal.fire({
+          title: <p>Edição de Modelo de Publicação realizada com sucesso!</p>,
+          icon: 'success',
+          showConfirmButton: true,
+          didClose: () => {
+            navigate(ROUTES.protocolCategories);
+          },
+        });
+      },
+      onError: (error) => {
+        toast.error(parseErrors(error));
+      },
     },
-    onError: (error) => {
-      toast.error(parseErrors(error));
-    },
-  });
+  );
 
   const onSubmit = async (data: IProtocolForm) => {
     const dataCreation = {

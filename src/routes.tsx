@@ -201,17 +201,17 @@ function Routing() {
               path={ROUTES.protocolCategories}
               element={<ProtocolCategories />}
             />
-            <Route path={ROUTES.license(':id')} element={<RegisterLicense />} />
+            <Route path={ROUTES.license} element={<RegisterLicense />} />
             <Route
-              path={ROUTES.publicationTemplate(':id')}
+              path={ROUTES.publicationTemplate}
               element={<RegisterPublicationTemplate />}
             />
             <Route
-              path={ROUTES.commitmentTerm(':id')}
+              path={ROUTES.commitmentTerm}
               element={<RegisterCommitmentTerm />}
             />
             <Route
-              path={ROUTES.closureTerm(':id')}
+              path={ROUTES.closureTerm}
               element={<RegisterClosureTerm />}
             />
           </Route>

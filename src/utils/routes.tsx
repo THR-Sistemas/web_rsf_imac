@@ -57,12 +57,10 @@ export const ROUTES = {
   editRecommendation: (id: string) =>
     `/registrations/recommendation/edit/${id}`,
   protocolCategories: '/registrations/protocol',
-  license: (id: string) => `/registrations/protocol/lincense/${id}`,
-  publicationTemplate: (id: string) =>
-    `/registrations/protocol/publicationTemplate/${id}`,
-  commitmentTerm: (id: string) =>
-    `/registrations/protocol/commitmentTerm/${id}`,
-  closureTerm: (id: string) => `/registrations/protocol/closureTerm/${id}`,
+  license: '/registrations/protocol/lincense/',
+  publicationTemplate: '/registrations/protocol/publicationTemplate/',
+  commitmentTerm: '/registrations/protocol/commitmentTerm/',
+  closureTerm: '/registrations/protocol/closureTerm/',
   requirements: '/requirements/',
   requirementDocument: (id: string) => `/requirements/document/${id}`,
   propertyLicenses: (id: string) => `/properties/${id}/licenses`,
