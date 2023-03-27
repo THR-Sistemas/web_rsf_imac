@@ -9,8 +9,9 @@ import { useNavigate, useParams } from 'react-router-dom';
 import ProtocolForm, { IProtocolForm } from 'components/ProtocolForm';
 import { ROUTES } from 'utils/routes';
 import { IProtocol } from 'types/Protocol';
-import { getProtocolById, putProtocol } from 'services/http/protocol';
+import { getAllProtocols, putProtocol } from 'services/http/protocol';
 import { ProtocolEnum } from 'utils/enums/protocols.enum';
+import { IPaginate } from 'types/Pagination';
 
 const rules = yup.object().shape({
   html: yup.string().required('Campo obrigatório.'),
@@ -21,14 +22,27 @@ const RegisterClosureTerm: React.FC = () => {
   const navigate = useNavigate();
   const MySwal = withReactContent(Swal);
 
-  const { data: closureTermData, isLoading } = useQuery<
-    IProtocol,
+  const {
+    data: closureTermData,
+    isLoading,
+    isRefetching,
+  } = useQuery<
+    IPaginate<IProtocol>,
     AxiosError<ResponseErrors>,
-    IProtocol
-  >(['getProtocolById', id], () => getProtocolById(id!), {
-    onError: (error) => toast.error(parseErrors(error)),
-    refetchOnMount: 'always',
-  });
+    IPaginate<IProtocol>
+  >(
+    ['getAllProtocols'],
+    () =>
+      getAllProtocols({
+        limit: 999,
+        offset: 0,
+        template_type: ProtocolEnum.TermosDeEncerramento,
+      }),
+    {
+      onError: (error) => toast.error(parseErrors(error)),
+      refetchOnMount: 'always',
+    },
+  );
 
   const { mutateAsync: editClosureTerm } = useMutation<
     IProtocol,
@@ -64,8 +78,9 @@ const RegisterClosureTerm: React.FC = () => {
     <ProtocolForm
       validationSchema={rules}
       onSubmit={onSubmit}
-      protocolData={closureTermData}
+      protocolData={closureTermData?.results[0]}
       isLoading={isLoading}
+      isRefetching={isRefetching}
       pageTitle="Minuta - Termo de Encerramento"
     />
   );

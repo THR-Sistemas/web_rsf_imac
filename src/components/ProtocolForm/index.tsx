@@ -23,6 +23,7 @@ interface FormProps {
   onSubmit: (data: IProtocolForm) => void;
   protocolData?: IProtocolForm;
   isLoading: boolean;
+  isRefetching: boolean;
   pageTitle: string;
 }
 
@@ -31,6 +32,7 @@ const ProtocolForm: React.FC<FormProps> = ({
   onSubmit,
   protocolData,
   isLoading,
+  isRefetching,
   pageTitle,
 }) => {
   const methods = useForm<IProtocolForm>({
@@ -45,7 +47,7 @@ const ProtocolForm: React.FC<FormProps> = ({
 
   return (
     <>
-      {isLoading && <LoadingModal />}
+      {(isLoading || isRefetching) && <LoadingModal />}
       <Flex width="100%" flexDirection="column" justifyContent="center">
         <Flex
           width="100%"

@@ -1,6 +1,27 @@
 import { getAxios } from 'hooks/useAxios';
 import { ENDPOINTS } from 'services/endpoints';
-import { IProtocol } from 'types/Protocol';
+import { IPaginate } from 'types/Pagination';
+import { IAnalyzeProtocol, IProtocol } from 'types/Protocol';
+import { ProtocolEnum } from 'utils/enums/protocols.enum';
+
+interface IGetAllProtocolsQuery {
+  limit?: number;
+  offset?: number;
+  template_type?: ProtocolEnum;
+}
+
+export const getAllProtocols = async (query: IGetAllProtocolsQuery) => {
+  const protocolApi = getAxios();
+
+  const response = await protocolApi.get<IPaginate<IProtocol>>(
+    ENDPOINTS.template,
+    {
+      params: { ...query },
+    },
+  );
+
+  return response.data;
+};
 
 export const getProtocolById = async (id: string) => {
   const protocolApi = getAxios();
@@ -43,6 +64,17 @@ export const patchActivity = async (
 
   const response = await protocolApi.patch<IProtocol>(
     ENDPOINTS.templateById(protocolId),
+    protocol,
+  );
+
+  return response.data;
+};
+
+export const postAnalyzeProtocol = async (protocol?: IAnalyzeProtocol) => {
+  const protocolApi = getAxios();
+
+  const response = await protocolApi.post<IAnalyzeProtocol>(
+    ENDPOINTS.taskProtocol,
     protocol,
   );
 
