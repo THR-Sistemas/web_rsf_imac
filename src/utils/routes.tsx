@@ -61,6 +61,7 @@ export const ROUTES = {
     `/properties/${id}/licenses/register`,
   registerProperty: '/register/property',
   viewPropertyForm: (id: string) => `/view/property/${id}`,
+  editPropertyForm: (id: string) => `/edit/property/${id}`,
   registerPropertyForm: '/register/property/form',
   profile: '/profile',
   requests: '/requests',

@@ -134,7 +134,7 @@ const RegisterPropertyForm = () => {
             file: fileBase64 as string,
             name: file.file.name,
             owner: res.id!,
-            type: file.file.type,
+            application_type: file.file.type,
           };
           await createOwnerDocumentMutationAsync(formattedFileForApi);
           return fileBase64;

@@ -1,9 +1,9 @@
 import { useContext } from 'react';
-import Div from '../../components/styled/Containers/Div';
-import Flex from '../../components/styled/Containers/Flex';
-import Grid from '../../components/styled/Containers/Grid';
-import Text from '../../components/styled/Texts/Text';
-import Picture from '../../components/Picture/index';
+import Div from 'components/styled/Containers/Div';
+import Flex from 'components/styled/Containers/Flex';
+import Grid from 'components/styled/Containers/Grid';
+import Text from 'components/styled/Texts/Text';
+import Picture from 'components/Picture/index';
 import UserForm from './Form';
 import { IUserPut, putUser } from 'services/http/user';
 import { AuthContext } from 'contexts/Auth/AuthContext';
