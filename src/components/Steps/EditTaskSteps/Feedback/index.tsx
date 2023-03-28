@@ -8,16 +8,25 @@ import { toast } from 'react-toastify';
 import Img from 'components/styled/Images/Img';
 import Text from 'components/styled/Texts/Text';
 import DefaultButton from 'components/Buttons/DefaultButton';
-import { useMutation } from '@tanstack/react-query';
+import { useMutation, useQuery } from '@tanstack/react-query';
 import { AxiosError } from 'axios';
-import { IPostOpinion, postOpinion } from 'services/http/opinion';
+import {
+  getAllOpinions,
+  IGetAllOpinions,
+  IPostOpinion,
+  postOpinion,
+} from 'services/http/opinion';
 import { IOpinion } from 'types/Opinion';
 import { ResponseErrors, parseErrors } from 'utils/parseErrors';
-import { toBase64 } from 'utils/file';
+import { dataUrlToFile, toBase64 } from 'utils/file';
 import { LoadingModal } from 'components/LoadingModal';
 import { ITask } from 'types/Task';
 import Swal from 'sweetalert2';
 import withReactContent from 'sweetalert2-react-content';
+import { IPaginate } from 'types/Pagination';
+import { ErrorMessage } from '@hookform/error-message';
+import * as yup from 'yup';
+import { yupResolver } from '@hookform/resolvers/yup';
 
 interface IForm {
   text: string;
@@ -28,16 +37,51 @@ interface Props {
 }
 
 const Feedback = ({ task }: Props) => {
-  const { control, handleSubmit } = useForm<IForm>();
+  const rules = yup.object().shape({
+    text: yup.string().nullable().required('Campo obrigatório.'),
+  });
+
+  const methods = useForm<IForm>({
+    resolver: yupResolver(rules),
+  });
+
   const [file, setFile] = useState<File | null>(null);
 
   const isWaiting = task.status !== 'aguardando_analise_tecnica';
   const isFinished = task.status === 'licenca_emitida';
 
-  console.log(isWaiting, 'isWaiting');
-  console.log(isFinished, 'isFinished');
-
   const MySwal = withReactContent(Swal);
+
+  const handleSets = async (data: IPaginate<IGetAllOpinions>) => {
+    if (data?.results[0]?.id!) {
+      methods.setValue('text', data?.results[0]?.text!);
+
+      const base64ToFile = await dataUrlToFile(
+        data?.results[0]?.file!,
+        data?.results[0]?.name! +
+          '.' +
+          data?.results[0]?.application_type!.split('/')[1],
+      );
+
+      setFile(base64ToFile);
+    }
+  };
+
+  const { isLoading: areOpinionsLoading, isRefetching } = useQuery<
+    IPaginate<IGetAllOpinions>,
+    AxiosError<ResponseErrors>,
+    IPaginate<IGetAllOpinions>
+  >(
+    ['getAllOpinions'],
+    () => getAllOpinions({ limit: 999, offset: 0, task: task!.id! }),
+    {
+      onSuccess: (res) => {
+        handleSets(res!);
+      },
+      onError: (error) => toast.error(error.message),
+      refetchOnMount: 'always',
+    },
+  );
 
   const {
     mutateAsync: postFeedbackMutation,
@@ -59,12 +103,15 @@ const Feedback = ({ task }: Props) => {
   );
 
   const onSubmit = async ({ text }: IForm) => {
-    const fileToBase64 = await toBase64(file);
+    let fileBase64 = file ? await toBase64(file) : null;
+
+    if (!fileBase64) return toast.error('O arquivo deve ser um pdf');
 
     const formattedDataForAPI: IPostOpinion = {
-      file: fileToBase64 as string,
+      file: fileBase64 as string,
       text,
       task: task.id,
+      name: file!.name!,
       application_type: file!.type!,
     };
 
@@ -73,10 +120,12 @@ const Feedback = ({ task }: Props) => {
 
   return (
     <>
-      {isPostFeedbackLoading && <LoadingModal />}
+      {(isPostFeedbackLoading || areOpinionsLoading || isRefetching) && (
+        <LoadingModal />
+      )}
       <form
         action="post"
-        onSubmit={handleSubmit(onSubmit)}
+        onSubmit={methods.handleSubmit(onSubmit)}
         style={{ height: '100%', width: '100%' }}
       >
         <Flex
@@ -92,7 +141,7 @@ const Feedback = ({ task }: Props) => {
           >
             <Controller
               name="text"
-              control={control}
+              control={methods.control}
               render={({ field: { onChange, value } }) => (
                 <ReactQuill
                   readOnly={isWaiting || isFinished}
@@ -103,6 +152,21 @@ const Feedback = ({ task }: Props) => {
                   formats={formats}
                   placeholder=""
                 />
+              )}
+            />
+
+            <ErrorMessage
+              errors={methods.formState.errors}
+              name="text"
+              render={({ message }) => (
+                <Text
+                  fontSize="1rem"
+                  fontWeight="500"
+                  textAlign="left"
+                  color="red-negative"
+                >
+                  {message}
+                </Text>
               )}
             />
           </Div>
@@ -122,12 +186,11 @@ const Feedback = ({ task }: Props) => {
             cursor={isWaiting || isFinished ? 'not-allowed' : 'pointer'}
             onClick={async () => {
               if (isWaiting || isFinished) return;
+
               const tempInput = document.createElement('input');
               tempInput.type = 'file';
               tempInput.onchange = () => {
-                if (!tempInput.files) {
-                  return;
-                }
+                if (!tempInput.files) return;
 
                 const newFile = tempInput.files[0];
                 setFile(newFile);

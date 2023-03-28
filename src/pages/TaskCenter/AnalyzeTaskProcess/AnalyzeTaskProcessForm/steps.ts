@@ -1,11 +1,11 @@
 import { IpageCustom } from 'reducers/page';
-import { Activity } from '../../../../components/Steps/EditTaskSteps/Activity';
+import { Activity } from '../../../../components/Steps/ViewTaskSteps/Activity';
 import HolderData from 'components/Steps/PropertySteps/HolderData';
 import LegalRepresentative from 'components/Steps/PropertySteps/LegalRepresentative';
 import OwnerData from 'components/Steps/PropertySteps/OwnerData';
 import PropertyData from 'components/Steps/PropertySteps/PropertyData';
 import SpatialData from 'components/Steps/PropertySteps/SpatialData';
-import { Bonds } from 'components/Steps/EditTaskSteps/Bonds';
+import { Bonds } from 'components/Steps/ViewTaskSteps/Bonds';
 import { Protocol } from 'components/Steps/EditTaskSteps/Protocol';
 import { Feedback } from 'components/Steps/EditTaskSteps/Feedback';
 import { Inspection } from 'components/Steps/EditTaskSteps/Inspection';

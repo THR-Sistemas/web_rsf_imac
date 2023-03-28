@@ -5,13 +5,16 @@ import { useForm, Controller } from 'react-hook-form';
 import ReactQuill from 'react-quill';
 import { modules, formats } from 'utils/editor';
 import {
+  getAllInspections,
+  getAllInspectionsDocument,
+  IGetAllInspections,
   IInspectionDocument,
   IPostInspection,
   postInspection,
   postInspectionDocument,
 } from 'services/http/inspection';
 import { IInspection } from 'types/Inspection';
-import { useMutation } from '@tanstack/react-query';
+import { useMutation, useQuery } from '@tanstack/react-query';
 import { AxiosError } from 'axios';
 import { LoadingModal } from 'components/LoadingModal';
 import { toast } from 'react-toastify';
@@ -23,7 +26,8 @@ import Text from 'components/styled/Texts/Text';
 import Grid from 'components/styled/Containers/Grid';
 import Img from 'components/styled/Images/Img';
 import DefaultButton from 'components/Buttons/DefaultButton';
-import { toBase64 } from 'utils/file';
+import { dataUrlToFile, toBase64 } from 'utils/file';
+import { IPaginate } from 'types/Pagination';
 
 interface IFile {
   file: File | null;
@@ -32,7 +36,8 @@ interface IFile {
 }
 
 interface IForm {
-  text: string;
+  text?: string;
+  files?: IFile[];
 }
 
 interface Props {
@@ -40,7 +45,8 @@ interface Props {
 }
 
 const Inspection = ({ task }: Props) => {
-  const { control, handleSubmit } = useForm<IForm>();
+  const { setValue, control, handleSubmit } = useForm<IForm>();
+
   const [files, setFiles] = useState<IFile[]>([
     { wasUploaded: false, name: '', file: null },
   ]);
@@ -49,6 +55,70 @@ const Inspection = ({ task }: Props) => {
   const isFinished = task.status === 'licenca_emitida';
 
   const MySwal = withReactContent(Swal);
+
+  const { mutate: getDocuments, isLoading: areInspectionsDocuments } =
+    useMutation<
+      IPaginate<Partial<IInspectionDocument>>,
+      AxiosError<ResponseErrors>,
+      string
+    >(
+      (id) =>
+        getAllInspectionsDocument({
+          inspection: id!,
+          limit: 999,
+          offset: 0,
+        }),
+      {
+        onSuccess: async (res) => {
+          if (!res.results) return;
+
+          let tempFiles;
+
+          tempFiles = await Promise.all(
+            res!.results!.map(async (document) => {
+              const fileFromApi = document;
+
+              const fileConvertedBack = await dataUrlToFile(
+                fileFromApi.file!,
+                fileFromApi.name!,
+                fileFromApi.application_type!,
+              );
+
+              return {
+                name: fileConvertedBack.name,
+                file: fileConvertedBack,
+                wasUploaded: true,
+              };
+            }),
+          );
+
+          setFiles(tempFiles);
+        },
+        onError: (error) => toast.error(error.message),
+      },
+    );
+
+  const {
+    isLoading: areInspectionsLoading,
+    isRefetching: isRefetchingInspectionData,
+  } = useQuery<
+    IPaginate<IGetAllInspections>,
+    AxiosError<ResponseErrors>,
+    IPaginate<IGetAllInspections>
+  >(
+    ['getAllInspections'],
+    () => getAllInspections({ limit: 999, offset: 0, task: task!.id! }),
+    {
+      onSuccess: (res) => {
+        if (res?.results[0]?.id) {
+          getDocuments(res?.results[0]?.id!);
+          setValue('text', res?.results[0]?.text!);
+        }
+      },
+      onError: (error) => toast.error(error.message),
+      refetchOnMount: 'always',
+    },
+  );
 
   const {
     mutateAsync: createInspectionDocumentMutationAsync,
@@ -73,14 +143,18 @@ const Inspection = ({ task }: Props) => {
         await Promise.all(
           files?.map(async (file: any) => {
             if (!file.file) return;
+
             const fileBase64 = await toBase64(file.file);
+
             const formattedFileForApi: IInspectionDocument = {
               file: fileBase64 as string,
-              name: file.file.name,
+              name: file.file.name!,
               inspection: res.id!,
-              application_type: file.file.type,
+              application_type: file.file.type!,
             };
+
             await createInspectionDocumentMutationAsync(formattedFileForApi);
+
             return fileBase64;
           }),
         );
@@ -93,7 +167,7 @@ const Inspection = ({ task }: Props) => {
           return toast.error(parseErrors(err));
         }
         MySwal.fire({
-          title: <p>Parecer gerado com sucesso!</p>,
+          title: <p>Vistoria gerada com sucesso!</p>,
           icon: 'success',
           showConfirmButton: true,
         });
@@ -112,9 +186,11 @@ const Inspection = ({ task }: Props) => {
 
   return (
     <>
-      {(isPostInspectionLoading || createInspectionDocumentLoading) && (
-        <LoadingModal />
-      )}
+      {(isPostInspectionLoading ||
+        createInspectionDocumentLoading ||
+        areInspectionsLoading ||
+        areInspectionsDocuments ||
+        isRefetchingInspectionData) && <LoadingModal />}
       <form
         action="post"
         onSubmit={handleSubmit(onSubmit)}
@@ -149,7 +225,7 @@ const Inspection = ({ task }: Props) => {
           </Div>
 
           <Flex flexDirection="column" width="100%" maxWidth="58rem">
-            {files?.length > 0 &&
+            {files?.length >= 0 &&
               files?.map((file, index) => {
                 if (file.wasUploaded) {
                   return (
@@ -199,9 +275,22 @@ const Inspection = ({ task }: Props) => {
                         src="/icons/trash_icon.svg"
                         ml="1rem"
                         cursor="pointer"
-                        onClick={() => {
-                          const tempFiles = structuredClone(files);
-                          tempFiles.splice(index, 1);
+                        onClick={async () => {
+                          // const tempFiles = structuredClone(files);
+                          // tempFiles.splice(index, 1);
+                          // return setFiles(tempFiles);
+
+                          let tempFiles;
+
+                          tempFiles = await Promise.all(
+                            files!.map(async () => {
+                              return {
+                                name: '',
+                                file: null,
+                                wasUploaded: false,
+                              };
+                            }),
+                          );
 
                           return setFiles(tempFiles);
                         }}
@@ -281,6 +370,7 @@ const Inspection = ({ task }: Props) => {
 
                                 setFiles(changedFiles);
                               };
+
                               tempInput.click();
                             }}
                           >

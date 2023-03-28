@@ -303,8 +303,6 @@ const Activity = ({ isDisabled, solicitation }: Props) => {
                           ml="1rem"
                           cursor="pointer"
                           onClick={() => {
-                            console.log(requiredFile);
-
                             window.open(
                               URL.createObjectURL(requiredFile.fileUploaded!),
                               '_blank',
