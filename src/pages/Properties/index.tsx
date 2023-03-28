@@ -150,9 +150,10 @@ const Properties = () => {
           fontSize={{
             xxsm: '0.75rem',
             xsm: '0.75rem',
-            sm: '0.75rem',
-            md: '0.75rem',
-            lg: '0.9rem',
+            sm: '0.55rem',
+            md: '0.55rem',
+            lg: '0.75rem',
+            xl: '0.9rem',
           }}
           border="none"
           cursor="not-allowed"
@@ -175,8 +176,10 @@ const Properties = () => {
           fontSize={{
             xxsm: '0.75rem',
             xsm: '0.75rem',
-            sm: '0.75rem',
-            md: '0.9rem',
+            sm: '0.55rem',
+            md: '0.55rem',
+            lg: '0.75rem',
+            xl: '0.9rem',
           }}
           border="none"
           cursor="pointer"
@@ -198,8 +201,10 @@ const Properties = () => {
         fontSize={{
           xxsm: '0.75rem',
           xsm: '0.75rem',
-          sm: '0.75rem',
-          md: '0.9rem',
+          sm: '0.55rem',
+          md: '0.55rem',
+          lg: '0.75rem',
+          xl: '0.9rem',
         }}
         onClick={() => navigate(`/properties/${row.id}/licenses`)}
       >
