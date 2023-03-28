@@ -28,6 +28,7 @@ import FormInput from 'components/Inputs/FormInput';
 import Button from '../../components/Buttons/DefaultButton';
 import { PropertiesOrderingOptions } from 'utils/selectOptions';
 import { ISelectOption } from 'types/Select';
+import { ROUTES } from 'utils/routes';
 
 interface PropertiesDataTable {
   id: string;
@@ -126,7 +127,7 @@ const Properties = () => {
           '2xl': '35%',
         }}
       >
-        <Link to={`/view/property/${row.id}`}>
+        <Link to={ROUTES.viewPropertyForm(row.id)}>
           <img
             src="/icons/document_download_icon.svg"
             alt="Download Icon"

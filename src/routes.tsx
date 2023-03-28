@@ -65,6 +65,7 @@ import { RegisterCommitmentTerm } from 'pages/Registrations/Pages/Protocols/Comm
 import { RegisterClosureTerm } from 'pages/Registrations/Pages/Protocols/ClosureTerm';
 import { AnalyzeTaskProcess } from 'pages/TaskCenter/AnalyzeTaskProcess';
 import ReturnProcess from 'pages/TaskCenter/ReturnProcess';
+import { EditPropertyForm } from 'pages/Property/EditProperty';
 
 function Routing() {
   return (
@@ -236,6 +237,10 @@ function Routing() {
           <Route
             path={ROUTES.viewPropertyForm(':id')}
             element={<ViewPropertyForm />}
+          />
+          <Route
+            path={ROUTES.editPropertyForm(':id')}
+            element={<EditPropertyForm />}
           />
           <Route
             path={ROUTES.registerPropertyForm}

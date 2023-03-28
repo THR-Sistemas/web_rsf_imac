@@ -16,6 +16,7 @@ export interface IFrameworkSolicitationDocumentQuery {
 }
 
 export interface IDocument {
+  id?: string;
   name: string;
   file: string;
   application_type: string;

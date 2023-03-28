@@ -81,13 +81,17 @@ const LegalRepresentative = ({ methods, isDisabled }: Props) => {
       onSuccess: (res) => {
         register('legalRepresentative.files');
         const temp: Array<IFile> = [];
-        res?.forEach((item: any) =>
-          temp.push({ wasUploaded: false, name: item.name, file: null }),
-        );
-        setFiles(temp);
         const values = getValues('legalRepresentative');
+        res?.forEach((item: any, index) => {
+          if (values.files[index]) {
+            temp.push({ ...values.files[index], name: item.name });
+          } else {
+            temp.push({ wasUploaded: false, name: item.name, file: null });
+          }
+        });
+        setFiles(temp);
 
-        if (values.files) {
+        if (values.files && isDisabled) {
           setFiles(values.files);
         }
       },
