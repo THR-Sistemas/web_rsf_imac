@@ -261,7 +261,7 @@ const Body = ({ columns, tableData }: Props) => {
                       backgroundColor="dark-primary-300"
                       color="white"
                       cursor={
-                        selectedRow?.status !==
+                        selectedRow?.status ===
                           SolicitationEnum.aguardando_analise_tecnica &&
                         selectedRow?.status !== SolicitationEnum.licenca_emitida
                           ? 'pointer'
@@ -269,7 +269,7 @@ const Body = ({ columns, tableData }: Props) => {
                       }
                       onClick={() => {
                         if (
-                          selectedRow?.status !==
+                          selectedRow?.status ===
                             SolicitationEnum.aguardando_analise_tecnica &&
                           selectedRow?.status !==
                             SolicitationEnum.licenca_emitida
@@ -504,7 +504,7 @@ const Body = ({ columns, tableData }: Props) => {
                     backgroundColor="dark-primary-300"
                     color="white"
                     cursor={
-                      selectedRow?.status !==
+                      selectedRow?.status ===
                         SolicitationEnum.aguardando_analise_tecnica &&
                       selectedRow?.status !== SolicitationEnum.licenca_emitida
                         ? 'pointer'
@@ -512,7 +512,7 @@ const Body = ({ columns, tableData }: Props) => {
                     }
                     onClick={() => {
                       if (
-                        selectedRow?.status !==
+                        selectedRow?.status ===
                           SolicitationEnum.aguardando_analise_tecnica &&
                         selectedRow?.status !== SolicitationEnum.licenca_emitida
                       ) {

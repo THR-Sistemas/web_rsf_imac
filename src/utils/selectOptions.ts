@@ -75,10 +75,10 @@ export const TasksStatusOrderingOptions: ISelectOption<SolicitationStatusOrderin
   [
     { value: 'processo_aberto', label: 'Processo Aberto' },
     {
-      value: 'aguardando_analise_técnica',
+      value: 'aguardando_analise_tecnica',
       label: 'Aguardando Análise Técnica',
     },
-    { value: 'aguardando_ajjustes', label: 'Aguardando Ajustes' },
+    { value: 'aguardando_ajustes', label: 'Aguardando Ajustes' },
     { value: 'aguardado_aprovacao', label: 'Aguardando Aprovação' },
     { value: 'em_revisao', label: 'Em Revisão' },
     { value: 'aguardando_minuta', label: 'Aguardando Minuta' },

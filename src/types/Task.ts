@@ -48,8 +48,8 @@ export type TaskOrderingType =
 
 export type SolicitationStatusOrderingType =
   | 'processo_aberto'
-  | 'aguardando_analise_técnica'
-  | 'aguardando_ajjustes'
+  | 'aguardando_analise_tecnica'
+  | 'aguardando_ajustes'
   | 'aguardado_aprovacao'
   | 'em_revisao'
   | 'aguardando_minuta'

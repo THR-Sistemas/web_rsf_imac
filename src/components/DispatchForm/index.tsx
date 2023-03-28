@@ -29,12 +29,20 @@ import { toBase64 } from 'utils/file';
 import { useMutation } from '@tanstack/react-query';
 import Swal from 'sweetalert2';
 import withReactContent from 'sweetalert2-react-content';
-import { getTaskById, IDispatch, newDispatch } from 'services/http/task';
+import {
+  getTaskById,
+  IDispatch,
+  newDispatch,
+  patchTask,
+} from 'services/http/task';
 import { ITask } from 'types/Task';
+import { setNextStatusAcordingToProcessStatus } from 'utils/nextStatus';
+import { SolicitationEnum } from 'utils/enums/solicitations.enum';
 
 export interface IDispatchForm {
   text: string;
   organizationUnit: ISelectOption;
+  status: ISelectOption;
 }
 
 interface FormProps {
@@ -90,7 +98,7 @@ const DispatchForm: React.FC<FormProps> = ({
     },
   );
 
-  const { mutate: createDispatch, isLoading } = useMutation<
+  const { mutateAsync: createDispatch, isLoading } = useMutation<
     IDispatch,
     AxiosError<ResponseErrors>,
     IDispatch
@@ -110,18 +118,39 @@ const DispatchForm: React.FC<FormProps> = ({
     },
   });
 
-  const { data: taskData, isLoading: isTaskLoading } = useQuery<
-    ITask,
-    AxiosError<ResponseErrors>,
-    ITask
-  >(['getTaskById'], () => getTaskById(id!), {
-    onError: (error) => toast.error(parseErrors(error)),
-    refetchOnMount: 'always',
-  });
+  const { mutateAsync: updateStatus, isLoading: isUpdateStatusLoading } =
+    useMutation<Partial<ITask>, AxiosError<ResponseErrors>, Partial<ITask>>(
+      (task) => patchTask(id!, task),
+      {
+        onError: (error) => {
+          toast.error(parseErrors(error));
+        },
+      },
+    );
+
+  const {
+    data: taskData,
+    isLoading: isTaskLoading,
+    isRefetching,
+  } = useQuery<ITask, AxiosError<ResponseErrors>, ITask>(
+    ['getTaskById'],
+    () => getTaskById(id!),
+    {
+      onError: (error) => toast.error(parseErrors(error)),
+      refetchOnMount: 'always',
+    },
+  );
 
   const rules = yup.object().shape({
     text: yup.string().required('Campo obrigatório.'),
     organizationUnit: yup
+      .object()
+      .nullable()
+      .test({
+        message: 'Ao menos uma opção precisa ser escolhida',
+        test: (value) => !!value,
+      }),
+    status: yup
       .object()
       .nullable()
       .test({
@@ -146,7 +175,12 @@ const DispatchForm: React.FC<FormProps> = ({
       organization_unit: data.organizationUnit.value,
     };
 
+    const dataToUpdateStatus = {
+      status: data.status.value,
+    };
+
     createDispatch(dataCreation);
+    updateStatus(dataToUpdateStatus);
   };
 
   useEffect(() => {
@@ -156,11 +190,20 @@ const DispatchForm: React.FC<FormProps> = ({
       value: taskData?.movements[0]?.organization_unit_in_id,
       label: taskData?.movements[0]?.organization_unit_in,
     });
+
+    methods.setValue('status', {
+      value: taskData?.status,
+      label:
+        SolicitationEnum[taskData?.status as keyof typeof SolicitationEnum],
+    });
   }, [methods, taskData, processReturn]);
 
   return (
     <>
-      {(isLoading || isTaskLoading) && <LoadingModal />}
+      {(isLoading ||
+        isTaskLoading ||
+        isUpdateStatusLoading ||
+        isRefetching) && <LoadingModal />}
       <Flex
         width="100%"
         flexDirection="column"
@@ -209,52 +252,126 @@ const DispatchForm: React.FC<FormProps> = ({
               '2xl': '12rem',
             }}
           >
-            <Label>
-              <Text
-                fontSize="0.9rem"
-                fontWeight="600"
-                color="#353D49"
-                pb="0.5rem"
-              >
-                Unidade Organizacional
-              </Text>
-
-              <FormReactSelect
-                disabled={isDisabled}
-                control={methods.control}
-                label=""
-                clearable
-                options={organizationUnits as ISelectOption[]}
-                validationName="organizationUnit"
-                selectStyles={{
-                  control: (baseStyles) => ({
-                    ...baseStyles,
-                    minHeight: '3rem',
-                    borderRadius: '0.5rem',
-                    fontSize: '1rem',
-                  }),
-                  container: (baseStyles) => ({
-                    ...baseStyles,
-                    outline: 'none',
-                  }),
+            <Flex
+              width="100%"
+              flexDirection={{
+                xxsm: 'column',
+                xsm: 'column',
+                md: 'row',
+              }}
+              justifyContent="center"
+              alignItems="center"
+            >
+              <Label
+                width={{
+                  xxsm: '100%',
+                  xsm: '100%',
+                  md: '50%',
                 }}
-              ></FormReactSelect>
+              >
+                <Text
+                  fontSize="0.9rem"
+                  fontWeight="600"
+                  color="#353D49"
+                  pb="0.5rem"
+                >
+                  Unidade Organizacional
+                </Text>
 
-              <ErrorMessage
-                errors={methods.formState.errors}
-                name="organizationUnit"
-                render={({ message }) => (
-                  <Text
-                    fontSize="1rem"
-                    fontWeight="500"
-                    textAlign="left"
-                    color="red-negative"
-                  >
-                    {message}
-                  </Text>
-                )}
-              />
-            </Label>
+                <FormReactSelect
+                  disabled={isDisabled}
+                  control={methods.control}
+                  label=""
+                  clearable
+                  options={organizationUnits as ISelectOption[]}
+                  validationName="organizationUnit"
+                  selectStyles={{
+                    control: (baseStyles) => ({
+                      ...baseStyles,
+                      minHeight: '3rem',
+                      borderRadius: '0.5rem',
+                      fontSize: '1rem',
+                    }),
+                    container: (baseStyles) => ({
+                      ...baseStyles,
+                      outline: 'none',
+                    }),
+                  }}
+                ></FormReactSelect>
+
+                <ErrorMessage
+                  errors={methods.formState.errors}
+                  name="organizationUnit"
+                  render={({ message }) => (
+                    <Text
+                      fontSize="1rem"
+                      fontWeight="500"
+                      textAlign="left"
+                      color="red-negative"
+                    >
+                      {message}
+                    </Text>
+                  )}
+                />
+              </Label>
+
+              <Label
+                width={{
+                  xxsm: '100%',
+                  xsm: '100%',
+                  md: '50%',
+                }}
+              >
+                <Text
+                  fontSize="0.9rem"
+                  fontWeight="600"
+                  color="#353D49"
+                  pb="0.5rem"
+                >
+                  Status
+                </Text>
+
+                <FormReactSelect
+                  disabled={isDisabled}
+                  control={methods.control}
+                  label=""
+                  clearable
+                  options={
+                    setNextStatusAcordingToProcessStatus(
+                      taskData?.status,
+                    ) as ISelectOption[]
+                  }
+                  validationName="status"
+                  selectStyles={{
+                    control: (baseStyles) => ({
+                      ...baseStyles,
+                      minHeight: '3rem',
+                      borderRadius: '0.5rem',
+                      fontSize: '1rem',
+                    }),
+                    container: (baseStyles) => ({
+                      ...baseStyles,
+                      outline: 'none',
+                    }),
+                  }}
+                ></FormReactSelect>
+
+                <ErrorMessage
+                  errors={methods.formState.errors}
+                  name="status"
+                  render={({ message }) => (
+                    <Text
+                      fontSize="1rem"
+                      fontWeight="500"
+                      textAlign="left"
+                      color="red-negative"
+                    >
+                      {message}
+                    </Text>
+                  )}
+                />
+              </Label>
+            </Flex>
 
             <Label py="2rem">
               <Controller
@@ -293,7 +410,6 @@ const DispatchForm: React.FC<FormProps> = ({
 
             <Label>
               <Flex
-                // mt="2rem"
                 width="100%"
                 height="80%"
                 p="1rem"
