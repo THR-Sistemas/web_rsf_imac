@@ -10,13 +10,15 @@ import { ITask } from 'types/Task';
 import { IStepsProps } from 'types/Stepper';
 import { ErrorMessage } from '@hookform/error-message';
 import { ErrorText } from 'components/styled/Texts/ErrorText';
-import { useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery } from '@tanstack/react-query';
 import { AxiosError } from 'axios';
 import { toast } from 'react-toastify';
-import { getProtocolById } from 'services/http/protocol';
+import { getAllProtocols, getProtocolById } from 'services/http/protocol';
 import { IProtocol } from 'types/Protocol';
 import { ResponseErrors, parseErrors } from 'utils/parseErrors';
 import { LoadingModal } from 'components/LoadingModal';
+import { ProtocolEnum } from 'utils/enums/protocols.enum';
+import { IPaginate } from 'types/Pagination';
 
 interface Props extends IStepsProps {
   task: ITask;
@@ -24,32 +26,58 @@ interface Props extends IStepsProps {
 
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
 const PublicationModelStep = ({ task, isDisabled }: Props) => {
-  const id = 'f34d3731-3ee8-497a-85c0-a806986eccf7';
-
   const {
     control,
     setValue,
     formState: { errors },
   } = useFormContext();
 
-  const { data: publicationModelData, isLoading } = useQuery<
-    IProtocol,
+  const {
+    mutate: getPublicationModelDataById,
+    data: publicationModelDataById,
+    isLoading: publicationModelDataByIdLoading,
+  } = useMutation<IProtocol, AxiosError<ResponseErrors>, string>(
+    (id) => getProtocolById(id!),
+    {
+      onError: (error) => toast.error(parseErrors(error)),
+    },
+  );
+
+  const {
+    isLoading: publicationModelDataLoading,
+    isRefetching: isPublicationModelDataRefetching,
+  } = useQuery<
+    IPaginate<IProtocol>,
     AxiosError<ResponseErrors>,
-    IProtocol
-  >(['getProtocolById', id], () => getProtocolById(id!), {
-    onError: (error) => toast.error(parseErrors(error)),
-    refetchOnMount: 'always',
-  });
+    IPaginate<IProtocol>
+  >(
+    ['getAllPublicationModelsProtocols'],
+    () =>
+      getAllProtocols({
+        limit: 999,
+        offset: 0,
+        template_type: ProtocolEnum.ModeloDePublicacao,
+      }),
+    {
+      onSuccess: (res) => {
+        getPublicationModelDataById(res?.results[0]?.id!);
+      },
+      onError: (error) => toast.error(parseErrors(error)),
+      refetchOnMount: 'always',
+    },
+  );
 
   useEffect(() => {
-    if (!publicationModelData) return;
+    if (!publicationModelDataById) return;
 
-    setValue('publicationModel.text', publicationModelData!.html!);
-  }, [publicationModelData]);
+    setValue('publicationModel.text', publicationModelDataById!.html!);
+  }, [publicationModelDataById]);
 
   return (
     <>
-      {isLoading && <LoadingModal />}
+      {(publicationModelDataLoading ||
+        publicationModelDataByIdLoading ||
+        isPublicationModelDataRefetching) && <LoadingModal />}
       <Flex
         width="100%"
         height="100%"
