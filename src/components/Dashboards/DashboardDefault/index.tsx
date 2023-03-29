@@ -1,0 +1,166 @@
+import { GradientCard, IGradientCardData } from 'components/GradientCard';
+import { IProgressCardData, ProgressBarCard } from 'components/ProgressBarCard';
+import Div from 'components/styled/Containers/Div';
+import Flex from 'components/styled/Containers/Flex';
+import Img from 'components/styled/Images/Img';
+import Text from 'components/styled/Texts/Text';
+import React, { useState } from 'react';
+
+interface Props {
+  userPermissions?: any;
+  progressCardContent: IProgressCardData[];
+  gradientCardContent: IGradientCardData[];
+}
+
+const DashboardDefault = ({
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  userPermissions,
+  progressCardContent,
+  gradientCardContent,
+}: Props) => {
+  const [currentIndex, setCurrentIndex] = useState(0);
+
+  const nextPage = () => {
+    // if (!hasMorePages(line)) return;
+    // const tempOffset = pageOffset;
+    // const tempIndex = index;
+    // tempIndex[line] = (index[line] || 1) + 1;
+    // tempOffset[line] =
+    //   (cardGapInRem + cardWidthInRem) * cardsQuant * -1 * (tempIndex[line] - 1);
+    // setPageOffset([...tempOffset]);
+    // setIndex([...tempIndex]);
+    setCurrentIndex(currentIndex + 1);
+  };
+
+  const prevPage = () => {
+    // if (index[line] <= 1) return;
+    // const tempOffset = pageOffset;
+    // const tempIndex = index;
+    // tempIndex[line] = (index[line] || 1) - 1;
+    // tempOffset[line] =
+    //   (cardGapInRem + cardWidthInRem) * cardsQuant * -1 * (tempIndex[line] - 1);
+    // setPageOffset([...tempOffset]);
+    // setIndex([...tempIndex]);
+    setCurrentIndex(currentIndex - 1);
+  };
+
+  return (
+    <>
+      <Text
+        as="h1"
+        mt={{
+          xxsm: '1rem',
+          xsm: '1rem',
+          sm: '2rem',
+        }}
+        textAlign="center"
+        fontSize="28px"
+        fontWeight="700"
+        lineHeight="34px"
+        color="green-primary-700"
+      >
+        Divisão
+      </Text>
+
+      <Flex
+        minHeight="33.5rem"
+        maxWidth="1210px"
+        margin="auto"
+        my="2rem"
+        position="relative"
+        alignItems="center"
+        justifyContent="center"
+        flexDirection={{ xxsm: 'column', xl: 'row' }}
+      >
+        <Div width={{ xxsm: '100%', xl: '50%' }}>
+          <ProgressBarCard
+            content={progressCardContent}
+            title="Acumulativo"
+          ></ProgressBarCard>
+        </Div>
+
+        {/* Gray Background */}
+        <Div
+          position="absolute"
+          zIndex="-1"
+          height="115%"
+          top="0"
+          width="60%"
+          backgroundColor="dark-primary-100"
+          right="0"
+          opacity="50%"
+          borderTopLeftRadius="70px"
+          borderBottomRightRadius="70px"
+        ></Div>
+
+        <Flex
+          width={{ xxsm: '100%', xl: '50%' }}
+          flexDirection="column"
+          alignItems="end"
+          paddingRight={{ xxsm: '0', xl: '1.875rem' }}
+          mt={{ xxsm: '1rem', xl: '0' }}
+        >
+          <Div maxWidth={{ xxsm: '100%', xl: '30rem' }} mb="1rem" width="100%">
+            <GradientCard
+              content={gradientCardContent}
+              bgColor="green"
+              title="Média de dias em análise de um processo por técnico"
+            ></GradientCard>
+          </Div>
+          <Div maxWidth={{ xxsm: '100%', xl: '30rem' }} width="100%">
+            <GradientCard
+              content={gradientCardContent}
+              bgColor="blue"
+              title="Média de dias em análise de um processo por técnico"
+            ></GradientCard>
+          </Div>
+        </Flex>
+
+        <Flex
+          position="absolute"
+          bottom="-3rem"
+          left="50%"
+          transform="translateX(-50%)"
+          alignItems="center"
+          justifyContent="center"
+          style={{ columnGap: '14px' }}
+        >
+          <Img
+            src="/icons/chevron_left.svg"
+            width="1.5rem"
+            height="20px"
+            cursor="pointer"
+            onClick={() => prevPage()}
+          />
+          {gradientCardContent.map((dashboard, index) => {
+            return (
+              <>
+                <Div
+                  key={'index' + index}
+                  height={index === currentIndex ? '12px' : '10px'}
+                  width={index === currentIndex ? '12px' : '10px'}
+                  borderRadius="50%"
+                  backgroundColor={
+                    index === currentIndex
+                      ? 'dark-primary-600'
+                      : 'dark-primary-100'
+                  }
+                  style={{ transition: 'all 0.7s ease' }}
+                ></Div>
+              </>
+            );
+          })}
+          <Img
+            src="/icons/chevron_right.svg"
+            width="1.5rem"
+            height="20px"
+            cursor="pointer"
+            onClick={() => nextPage()}
+          />
+        </Flex>
+      </Flex>
+    </>
+  );
+};
+
+export { DashboardDefault };
