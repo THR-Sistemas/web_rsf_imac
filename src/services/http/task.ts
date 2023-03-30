@@ -34,6 +34,18 @@ export interface IProtocolPdf {
   file: string;
 }
 
+interface IDivisionProcesses {
+  divisao: string;
+  qtda: number;
+}
+
+export interface IDashboard {
+  processos_abertos: number;
+  processos_andamento: number;
+  processos_divisao: IDivisionProcesses[];
+  processos_media: IDivisionProcesses[];
+}
+
 export const getAllTasks = async (query: IGetAllTasks) => {
   const taskApi = getAxios();
 
@@ -121,6 +133,16 @@ export const getProtocolPdfById = async (id: string) => {
 
   const response = await protocolPdfApi.get<IProtocolPdf>(
     ENDPOINTS.protocolPdfById(id),
+  );
+
+  return response.data;
+};
+
+export const getDashboardByOrganizationId = async (id: string) => {
+  const dashboardApi = getAxios();
+
+  const response = await dashboardApi.get<IDashboard>(
+    ENDPOINTS.dashboardByOrganizationId(id),
   );
 
   return response.data;

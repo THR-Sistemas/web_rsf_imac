@@ -1,47 +1,47 @@
+import React, { useState } from 'react';
+import { IUserOrganizationUnit } from 'types/User';
 import { GradientCard, IGradientCardData } from 'components/GradientCard';
 import { IProgressCardData, ProgressBarCard } from 'components/ProgressBarCard';
 import Div from 'components/styled/Containers/Div';
 import Flex from 'components/styled/Containers/Flex';
 import Img from 'components/styled/Images/Img';
 import Text from 'components/styled/Texts/Text';
-import React, { useState } from 'react';
 
 interface Props {
-  userPermissions?: any;
   progressCardContent: IProgressCardData[];
-  gradientCardContent: IGradientCardData[];
+  gradientGreenCardContent: IGradientCardData[];
+  gradientBlueCardContent: IGradientCardData[];
+  onNextPage: (id: number) => void;
+  onPreviousPage: (id: number) => void;
+  userOrganizationUnits: IUserOrganizationUnit[];
+  isLoading: boolean;
+  isRefetching: boolean;
 }
 
 const DashboardDefault = ({
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  userPermissions,
   progressCardContent,
-  gradientCardContent,
+  gradientGreenCardContent,
+  gradientBlueCardContent,
+  onNextPage,
+  onPreviousPage,
+  userOrganizationUnits,
+  isLoading,
+  isRefetching,
 }: Props) => {
   const [currentIndex, setCurrentIndex] = useState(0);
 
   const nextPage = () => {
-    // if (!hasMorePages(line)) return;
-    // const tempOffset = pageOffset;
-    // const tempIndex = index;
-    // tempIndex[line] = (index[line] || 1) + 1;
-    // tempOffset[line] =
-    //   (cardGapInRem + cardWidthInRem) * cardsQuant * -1 * (tempIndex[line] - 1);
-    // setPageOffset([...tempOffset]);
-    // setIndex([...tempIndex]);
+    if (currentIndex >= userOrganizationUnits.length - 1) return;
+
     setCurrentIndex(currentIndex + 1);
+    onNextPage?.(currentIndex + 1);
   };
 
   const prevPage = () => {
-    // if (index[line] <= 1) return;
-    // const tempOffset = pageOffset;
-    // const tempIndex = index;
-    // tempIndex[line] = (index[line] || 1) - 1;
-    // tempOffset[line] =
-    //   (cardGapInRem + cardWidthInRem) * cardsQuant * -1 * (tempIndex[line] - 1);
-    // setPageOffset([...tempOffset]);
-    // setIndex([...tempIndex]);
+    if (currentIndex <= 0) return;
+
     setCurrentIndex(currentIndex - 1);
+    onPreviousPage?.(currentIndex - 1);
   };
 
   return (
@@ -54,12 +54,16 @@ const DashboardDefault = ({
           sm: '2rem',
         }}
         textAlign="center"
-        fontSize="28px"
+        fontSize={{
+          xxsm: '1.25rem',
+          xsm: '1.5rem',
+          md: '1.75rem',
+        }}
         fontWeight="700"
         lineHeight="34px"
         color="green-primary-700"
       >
-        Divisão
+        {userOrganizationUnits[currentIndex].organization_unit.name}
       </Text>
 
       <Flex
@@ -76,6 +80,8 @@ const DashboardDefault = ({
           <ProgressBarCard
             content={progressCardContent}
             title="Acumulativo"
+            isLoading={isLoading}
+            isRefetching={isRefetching}
           ></ProgressBarCard>
         </Div>
 
@@ -100,18 +106,36 @@ const DashboardDefault = ({
           paddingRight={{ xxsm: '0', xl: '1.875rem' }}
           mt={{ xxsm: '1rem', xl: '0' }}
         >
-          <Div maxWidth={{ xxsm: '100%', xl: '30rem' }} mb="1rem" width="100%">
+          <Div
+            minHeight="15.313rem"
+            maxHeight="15.313rem"
+            height="15.313rem"
+            overflow="auto"
+            className="scroll_table"
+            maxWidth={{ xxsm: '100%', xl: '30rem' }}
+            mb="1rem"
+            width="100%"
+          >
             <GradientCard
-              content={gradientCardContent}
+              content={gradientGreenCardContent}
               bgColor="green"
               title="Média de dias em análise de um processo por técnico"
             ></GradientCard>
           </Div>
-          <Div maxWidth={{ xxsm: '100%', xl: '30rem' }} width="100%">
+
+          <Div
+            minHeight="15.313rem"
+            maxHeight="15.313rem"
+            height="15.313rem"
+            overflow="auto"
+            className="scroll_table"
+            maxWidth={{ xxsm: '100%', xl: '30rem' }}
+            width="100%"
+          >
             <GradientCard
-              content={gradientCardContent}
+              content={gradientBlueCardContent}
               bgColor="blue"
-              title="Média de dias em análise de um processo por técnico"
+              title="Processos por Técnico"
             ></GradientCard>
           </Div>
         </Flex>
@@ -132,7 +156,7 @@ const DashboardDefault = ({
             cursor="pointer"
             onClick={() => prevPage()}
           />
-          {gradientCardContent.map((dashboard, index) => {
+          {userOrganizationUnits.map((dashboard, index) => {
             return (
               <>
                 <Div

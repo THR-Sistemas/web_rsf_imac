@@ -1,50 +1,142 @@
+import React, { useContext, useState } from 'react';
 import { AuthContext } from 'contexts/Auth/AuthContext';
-import React, { useContext } from 'react';
+import Flex from 'components/styled/Containers/Flex';
 import Div from 'components/styled/Containers/Div';
+import { LoadingModal } from 'components/LoadingModal';
 import { IGradientCardData } from 'components/GradientCard';
 import { IProgressCardData } from 'components/ProgressBarCard';
 import { DashboardMenu } from 'components/DashboardMenu';
 import { DashboardDefault } from 'components/Dashboards/DashboardDefault';
+import { useQuery } from '@tanstack/react-query';
+import { AxiosError } from 'axios';
+import { toast } from 'react-toastify';
+import { getDashboardByOrganizationId, IDashboard } from 'services/http/task';
+import { ResponseErrors, parseErrors } from 'utils/parseErrors';
 
 const Dashboard = () => {
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const { getUser } = useContext(AuthContext);
 
-  const gradientCardContent: IGradientCardData[] = [
-    { startContent: 'Teste', endContent: '1000' },
-    { startContent: 'Teste', endContent: '1000' },
-    { startContent: 'Teste', endContent: '1000' },
-    { startContent: 'Teste', endContent: '1000' },
-  ];
+  const [organizationId, setOrganizationId] = useState<string>(
+    getUser().user_organization_units[0].organization_unit.id,
+  );
+
+  const [tableBodyDaysAnalyzing, setTableBodyDaysAnalyzing] = useState<
+    IGradientCardData[]
+  >([]);
+
+  const [tableBodyProcessByTechnician, setTableBodyProcessByTechnician] =
+    useState<IGradientCardData[]>([]);
+
+  const onPreviousPage = (index: number) => {
+    setOrganizationId(
+      getUser().user_organization_units[index].organization_unit.id,
+    );
+  };
+
+  const onNextPage = (index: number) => {
+    setOrganizationId(
+      getUser().user_organization_units[index].organization_unit.id,
+    );
+  };
+
+  const {
+    data: dashboardData,
+    isLoading,
+    isRefetching,
+  } = useQuery<IDashboard, AxiosError<ResponseErrors>, IDashboard>(
+    ['getDashboardByOrganizationId', organizationId],
+    () => getDashboardByOrganizationId(organizationId!),
+    {
+      onSuccess: (res) => {
+        if (!res.processos_divisao) return;
+
+        const tableDataDaysAnalyzing: IGradientCardData[] = [];
+        const tableDataProcessByTechnician: IGradientCardData[] = [];
+
+        const daysAnalyzing: IGradientCardData[] = res.processos_media.map(
+          (process) => {
+            const endContentFormatted =
+              process.qtda > 1 || process.qtda === 0 ? ' dias' : ' dia';
+
+            return {
+              startContent: process.divisao,
+              endContent: process.qtda.toFixed(0) + endContentFormatted,
+            };
+          },
+        );
+
+        const processByTechnician: IGradientCardData[] =
+          res.processos_divisao.map((process) => {
+            return {
+              startContent: process.divisao,
+              endContent: String(process.qtda),
+            };
+          });
+
+        tableDataDaysAnalyzing.push(...daysAnalyzing);
+        tableDataProcessByTechnician.push(...processByTechnician);
+
+        setTableBodyDaysAnalyzing(tableDataDaysAnalyzing!);
+        setTableBodyProcessByTechnician(tableDataProcessByTechnician!);
+      },
+      onError: (error) => toast.error(parseErrors(error)),
+      refetchOnMount: 'always',
+    },
+  );
+
+  const quantityProgressFormatted: number =
+    (dashboardData?.processos_abertos! * dashboardData?.processos_andamento!) /
+    100;
 
   const progressCardContent: IProgressCardData[] = [
-    { label: 'Teste', quantity: 1000, max: 5000 },
-    { label: 'Teste', quantity: 1000, max: 5000 },
+    {
+      label: 'Processos Abertos',
+      quantity: dashboardData?.processos_abertos,
+      max: dashboardData?.processos_abertos,
+    },
+    {
+      label: 'Processos em Análise',
+      quantity: !quantityProgressFormatted ? 0 : quantityProgressFormatted,
+      max: dashboardData?.processos_andamento,
+    },
   ];
 
   return (
-    <Div px="1rem">
-      <Div
-        mt={{
-          xxsm: '1rem',
-          xsm: '1rem',
-          sm: '2rem',
-          md: '3rem',
-          lg: '3rem',
-          xl: '3rem',
-          '2xl': '3rem',
-        }}
-        maxWidth="1210px"
-        margin="auto"
-      >
-        <DashboardMenu></DashboardMenu>
-      </Div>
+    <>
+      {(isLoading || isRefetching) && <LoadingModal />}
+      <Div px="1rem">
+        <Flex
+          width="100%"
+          flexDirection="column"
+          justifyContent="center"
+          alignItems="center"
+          mt={{
+            xxsm: '1rem',
+            xsm: '1rem',
+            sm: '2rem',
+            md: '3rem',
+            lg: '3rem',
+            xl: '3rem',
+            '2xl': '3rem',
+          }}
+          maxWidth="1210px"
+          margin="auto"
+        >
+          <DashboardMenu></DashboardMenu>
+        </Flex>
 
-      <DashboardDefault
-        gradientCardContent={gradientCardContent}
-        progressCardContent={progressCardContent}
-      />
-    </Div>
+        <DashboardDefault
+          gradientGreenCardContent={tableBodyDaysAnalyzing}
+          gradientBlueCardContent={tableBodyProcessByTechnician}
+          progressCardContent={progressCardContent}
+          onNextPage={onNextPage}
+          onPreviousPage={onPreviousPage}
+          userOrganizationUnits={getUser().user_organization_units}
+          isLoading={isLoading}
+          isRefetching={isRefetching}
+        />
+      </Div>
+    </>
   );
 };
 
