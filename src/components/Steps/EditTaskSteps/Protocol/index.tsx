@@ -1,5 +1,4 @@
-/* eslint-disable @typescript-eslint/no-unused-vars */
-import React, { BaseSyntheticEvent, useMemo } from 'react';
+import React, { BaseSyntheticEvent } from 'react';
 import Flex from 'components/styled/Containers/Flex';
 import { StepperWithArrowAtHeader } from 'components/Steppers/StepperWithArrowAtHeader';
 import { ISteps } from 'types/Stepper';
@@ -24,7 +23,6 @@ import {
 import { toast } from 'react-toastify';
 import DefaultButton from 'components/Buttons/DefaultButton';
 import Div from 'components/styled/Containers/Div';
-import { SolicitationEnum } from 'utils/enums/solicitations.enum';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { AxiosError } from 'axios';
 import { getAllTasks } from 'services/http/task';
@@ -47,7 +45,11 @@ interface IForm {
   generateFact: string;
   dueDate: number;
   activityAddress: string;
-  text: string;
+  license: string;
+  publicationModel: string;
+  terms: string;
+  endingTerms: string;
+  conditionalAndRecommendation: string;
 }
 
 const Protocol = ({ task }: Props) => {
@@ -96,6 +98,7 @@ const Protocol = ({ task }: Props) => {
   });
 
   const {
+    getValues,
     setValue,
     register,
     handleSubmit,
@@ -137,7 +140,7 @@ const Protocol = ({ task }: Props) => {
         icon: 'success',
         showConfirmButton: true,
         didClose: () => {
-          navigate(ROUTES.protocolCategories);
+          navigate(ROUTES.taskCenter);
         },
       });
     },
@@ -153,38 +156,25 @@ const Protocol = ({ task }: Props) => {
       generating_factor: formData.generateFact,
       activity_address: formData.activityAddress,
       validity: formData.dueDate,
-      validity_type: 'dia',
-      text: formData.text,
+      validity_type: 'ano',
+      licenca: getValues('license'),
+      termo_de_compromisso: getValues('terms'),
+      modelo_de_publicacao: getValues('publicationModel'),
+      condicionante_recomendacao: getValues('conditionalAndRecommendation'),
+      termo_de_encerramento: getValues('endingTerms'),
       task: task.id,
     };
 
-    console.log(formData);
-    console.log(dataFormatted);
-
     createProtocol(dataFormatted);
-
-    // toast.success('submittado');
   };
 
   const onError = (erro?: FieldErrors<IForm>, e?: BaseSyntheticEvent) => {
     e?.preventDefault();
-    console.log('a', methods.getValues());
 
     console.log(erro);
+
     toast.error('Preencha todos os campos');
   };
-
-  const defaultValues = useMemo(() => {
-    return {
-      license: {
-        text: 'TESTEEEEEEEEEE',
-      },
-    };
-  }, []);
-
-  // setInterval(() => {
-  //   console.log(getValues());
-  // }, 2000);
 
   return (
     <>
@@ -273,7 +263,6 @@ const Protocol = ({ task }: Props) => {
 
             <StepperWithArrowAtHeader
               steps={steps}
-              defaultValue={defaultValues}
               isDisabled={isWaiting || isFinished}
             />
 
@@ -293,7 +282,6 @@ const Protocol = ({ task }: Props) => {
                   ? 'not-allowed !important'
                   : 'pointer !important'
               }
-              // onClick={handleSubmit(onSubmit, onError)}
             >
               Gerar Minuta
             </DefaultButton>

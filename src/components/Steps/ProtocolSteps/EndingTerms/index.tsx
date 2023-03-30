@@ -22,8 +22,7 @@ interface Props extends IStepsProps {
   task: ITask;
 }
 
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
-const EndingTermsStep = ({ task, isDisabled }: Props) => {
+const EndingTermsStep = ({ isDisabled }: Props) => {
   const {
     control,
     setValue,
@@ -43,6 +42,7 @@ const EndingTermsStep = ({ task, isDisabled }: Props) => {
   );
 
   const {
+    data,
     isLoading: isEndingTermsDataLoading,
     isRefetching: isEndingTermsDataRefetching,
   } = useQuery<
@@ -58,9 +58,6 @@ const EndingTermsStep = ({ task, isDisabled }: Props) => {
         template_type: ProtocolEnum.TermosDeEncerramento,
       }),
     {
-      onSuccess: (res) => {
-        getEndingTermsDataById(res?.results[0]?.id!);
-      },
       onError: (error) => toast.error(parseErrors(error)),
       refetchOnMount: 'always',
     },
@@ -69,8 +66,10 @@ const EndingTermsStep = ({ task, isDisabled }: Props) => {
   useEffect(() => {
     if (!EndingTermsDataById) return;
 
-    setValue('endingTerms.text', EndingTermsDataById!.html!);
-  }, [EndingTermsDataById]);
+    getEndingTermsDataById(data?.results[0]?.id!);
+
+    setValue('endingTerms', EndingTermsDataById!.html!);
+  }, []);
 
   return (
     <>
@@ -85,7 +84,7 @@ const EndingTermsStep = ({ task, isDisabled }: Props) => {
       >
         <Div width="100%" mb="1.5rem">
           <Controller
-            name="endingTerms.text"
+            name="endingTerms"
             control={control}
             render={({ field: { onChange, value } }) => (
               <ReactQuill
@@ -102,7 +101,7 @@ const EndingTermsStep = ({ task, isDisabled }: Props) => {
           />
           <ErrorMessage
             errors={errors}
-            name="endingTerms.text"
+            name="endingTerms"
             render={({ message }) => (
               <ErrorText color="red-negative">{message}</ErrorText>
             )}

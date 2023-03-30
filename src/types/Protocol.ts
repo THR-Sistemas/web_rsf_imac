@@ -12,6 +12,10 @@ export interface IAnalyzeProtocol {
   activity_address: string;
   validity: number;
   validity_type: string;
-  text: string;
+  licenca: string;
+  termo_de_compromisso: string;
+  modelo_de_publicacao: string;
+  termo_de_encerramento: string;
+  condicionante_recomendacao: string;
   task: string;
 }

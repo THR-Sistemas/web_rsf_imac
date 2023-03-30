@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-unused-vars */
 import React, { useEffect } from 'react';
 import Flex from 'components/styled/Containers/Flex';
 import { Controller, useFormContext } from 'react-hook-form';
@@ -24,8 +23,7 @@ interface Props extends IStepsProps {
   task: ITask;
 }
 
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
-const PublicationModelStep = ({ task, isDisabled }: Props) => {
+const PublicationModelStep = ({ isDisabled }: Props) => {
   const {
     control,
     setValue,
@@ -44,6 +42,7 @@ const PublicationModelStep = ({ task, isDisabled }: Props) => {
   );
 
   const {
+    data,
     isLoading: publicationModelDataLoading,
     isRefetching: isPublicationModelDataRefetching,
   } = useQuery<
@@ -59,9 +58,6 @@ const PublicationModelStep = ({ task, isDisabled }: Props) => {
         template_type: ProtocolEnum.ModeloDePublicacao,
       }),
     {
-      onSuccess: (res) => {
-        getPublicationModelDataById(res?.results[0]?.id!);
-      },
       onError: (error) => toast.error(parseErrors(error)),
       refetchOnMount: 'always',
     },
@@ -70,8 +66,10 @@ const PublicationModelStep = ({ task, isDisabled }: Props) => {
   useEffect(() => {
     if (!publicationModelDataById) return;
 
-    setValue('publicationModel.text', publicationModelDataById!.html!);
-  }, [publicationModelDataById]);
+    getPublicationModelDataById(data?.results[0]?.id!);
+
+    setValue('publicationModel', publicationModelDataById!.html!);
+  }, []);
 
   return (
     <>
@@ -86,7 +84,7 @@ const PublicationModelStep = ({ task, isDisabled }: Props) => {
       >
         <Div width="100%" mb="1.5rem">
           <Controller
-            name="publicationModel.text"
+            name="publicationModel"
             control={control}
             render={({ field: { onChange, value } }) => (
               <ReactQuill
@@ -103,7 +101,7 @@ const PublicationModelStep = ({ task, isDisabled }: Props) => {
           />
           <ErrorMessage
             errors={errors}
-            name="publicationModel.text"
+            name="publicationModel"
             render={({ message }) => (
               <ErrorText color="red-negative">{message}</ErrorText>
             )}

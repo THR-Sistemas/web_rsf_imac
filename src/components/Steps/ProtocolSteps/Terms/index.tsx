@@ -22,8 +22,7 @@ interface Props extends IStepsProps {
   task: ITask;
 }
 
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
-const TermsStep = ({ task, isDisabled }: Props) => {
+const TermsStep = ({ isDisabled }: Props) => {
   const {
     control,
     setValue,
@@ -42,33 +41,35 @@ const TermsStep = ({ task, isDisabled }: Props) => {
     },
   );
 
-  const { isLoading: isTermsDataLoading, isRefetching: isTermsDataRefetching } =
-    useQuery<
-      IPaginate<IProtocol>,
-      AxiosError<ResponseErrors>,
-      IPaginate<IProtocol>
-    >(
-      ['getAllTermsProtocols'],
-      () =>
-        getAllProtocols({
-          limit: 999,
-          offset: 0,
-          template_type: ProtocolEnum.TermoDeCompromisso,
-        }),
-      {
-        onSuccess: (res) => {
-          getTermsDataById(res?.results[0]?.id!);
-        },
-        onError: (error) => toast.error(parseErrors(error)),
-        refetchOnMount: 'always',
-      },
-    );
+  const {
+    data,
+    isLoading: isTermsDataLoading,
+    isRefetching: isTermsDataRefetching,
+  } = useQuery<
+    IPaginate<IProtocol>,
+    AxiosError<ResponseErrors>,
+    IPaginate<IProtocol>
+  >(
+    ['getAllTermsProtocols'],
+    () =>
+      getAllProtocols({
+        limit: 999,
+        offset: 0,
+        template_type: ProtocolEnum.TermoDeCompromisso,
+      }),
+    {
+      onError: (error) => toast.error(parseErrors(error)),
+      refetchOnMount: 'always',
+    },
+  );
 
   useEffect(() => {
     if (!termsDataById) return;
 
-    setValue('terms.text', termsDataById!.html!);
-  }, [termsDataById]);
+    getTermsDataById(data?.results[0]?.id!);
+
+    setValue('terms', termsDataById!.html!);
+  }, []);
 
   return (
     <>
@@ -83,7 +84,7 @@ const TermsStep = ({ task, isDisabled }: Props) => {
       >
         <Div width="100%" mb="1.5rem">
           <Controller
-            name="terms.text"
+            name="terms"
             control={control}
             render={({ field: { onChange, value } }) => (
               <ReactQuill
@@ -100,7 +101,7 @@ const TermsStep = ({ task, isDisabled }: Props) => {
           />
           <ErrorMessage
             errors={errors}
-            name="terms.text"
+            name="terms"
             render={({ message }) => (
               <ErrorText color="red-negative">{message}</ErrorText>
             )}

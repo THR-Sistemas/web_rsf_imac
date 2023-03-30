@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-unused-vars */
 import React, { useEffect } from 'react';
 import Flex from 'components/styled/Containers/Flex';
 import { Controller, useFormContext } from 'react-hook-form';
@@ -24,7 +23,7 @@ interface Props extends IStepsProps {
   task: ITask;
 }
 
-const LicenseStep = ({ task, defaultValue, isDisabled }: Props) => {
+const LicenseStep = ({ isDisabled }: Props) => {
   const {
     control,
     setValue,
@@ -44,6 +43,7 @@ const LicenseStep = ({ task, defaultValue, isDisabled }: Props) => {
   );
 
   const {
+    data,
     isLoading: isLicenseDataLoading,
     isRefetching: isLicenseDataRefetching,
   } = useQuery<
@@ -59,9 +59,6 @@ const LicenseStep = ({ task, defaultValue, isDisabled }: Props) => {
         template_type: ProtocolEnum.Licenca,
       }),
     {
-      onSuccess: (res) => {
-        getLicenseDataById(res?.results[0]?.id!);
-      },
       onError: (error) => toast.error(parseErrors(error)),
       refetchOnMount: 'always',
     },
@@ -70,8 +67,10 @@ const LicenseStep = ({ task, defaultValue, isDisabled }: Props) => {
   useEffect(() => {
     if (!licenseDataById) return;
 
-    setValue('license.text', licenseDataById!.html!);
-  }, [licenseDataById]);
+    getLicenseDataById(data?.results[0]?.id!);
+
+    setValue('license', licenseDataById!.html!);
+  }, []);
 
   return (
     <>
@@ -86,7 +85,7 @@ const LicenseStep = ({ task, defaultValue, isDisabled }: Props) => {
       >
         <Div width="100%" mb="1.5rem">
           <Controller
-            name="license.text"
+            name="license"
             control={control}
             render={({ field: { onChange, value } }) => (
               <ReactQuill
@@ -103,7 +102,7 @@ const LicenseStep = ({ task, defaultValue, isDisabled }: Props) => {
           />
           <ErrorMessage
             errors={errors}
-            name="license.text"
+            name="license"
             render={({ message }) => (
               <ErrorText color="red-negative">{message}</ErrorText>
             )}

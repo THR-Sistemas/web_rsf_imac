@@ -11,12 +11,7 @@ interface Props extends IStepsProps {
   isDisabled?: boolean;
 }
 
-const StepperWithArrowAtHeader = ({
-  steps,
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  defaultValue,
-  isDisabled,
-}: Props) => {
+const StepperWithArrowAtHeader = ({ steps, isDisabled }: Props) => {
   const [currentPage, setCurrentPage] = useState(0);
 
   return (
