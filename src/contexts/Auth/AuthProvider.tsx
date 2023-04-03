@@ -4,6 +4,7 @@ import User from 'types/User';
 import { AuthContext } from './AuthContext';
 import { useNavigate } from 'react-router-dom';
 import { unmaskValue } from 'utils/mask';
+import { socket } from 'socket';
 
 export const AuthProvider = ({ children }: { children: JSX.Element }) => {
   const navigate = useNavigate();
@@ -95,6 +96,7 @@ export const AuthProvider = ({ children }: { children: JSX.Element }) => {
   };
 
   const logout = (): void => {
+    socket.disconnect();
     localStorage.clear();
     sessionStorage.clear();
     navigate('/login', { replace: true });

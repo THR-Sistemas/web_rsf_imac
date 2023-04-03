@@ -8,6 +8,6 @@ const URL =
 
 export const socket = io(URL, {
   autoConnect: false,
-  path: '/',
+  path: '/ws/',
   transports: ['websocket'],
 });
