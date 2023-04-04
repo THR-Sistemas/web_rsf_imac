@@ -76,4 +76,5 @@ export const ROUTES = {
   userProcessMovement: (id: string) => `/processes/process-movement/${id}`,
   protocolPdf: (id: string, propertyId: string) =>
     `/protocol-pdf/${id}/property/${propertyId}`,
+  licensePdf: (id: string) => `/license-pdf/${id}/`,
 };

@@ -21,7 +21,7 @@ pdfjs.GlobalWorkerOptions.workerSrc = '/pdf.worker.min.js';
 const ProtocolPdf = () => {
   const navigate = useNavigate();
   const { id, propertyId } = useParams();
-  const { isMobile, isTablet, isDesktop } = useViewport();
+  const { isMobile, isTablet, isDesktop, isDesktopXl } = useViewport();
 
   const [numPages, setNumPages] = useState(null);
 
@@ -148,7 +148,7 @@ const ProtocolPdf = () => {
                       />
                     ) : null}
 
-                    {isDesktop ? (
+                    {isDesktop || isDesktopXl ? (
                       <Page
                         width={1000}
                         key={`page_${index + 1}`}

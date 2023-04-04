@@ -17,7 +17,7 @@ import Profile from './pages/Profile';
 import Visao from './pages/Vision';
 import PropertyLicenses from './pages/PropertyLicenses';
 import PropertyRegisterLicense from './pages/PropertyRegisterLicense';
-import PersonalLicenses from 'pages/PersonalLicenses';
+import { PersonalLicenses } from 'pages/PersonalLicenses';
 import Notifications from 'pages/Notifications';
 import ProtectedRoute from 'Routes/ProtectedRoute';
 import RegistrationsScreen from 'pages/Registrations';
@@ -66,6 +66,7 @@ import { RegisterClosureTerm } from 'pages/Registrations/Pages/Protocols/Closure
 import { AnalyzeTaskProcess } from 'pages/TaskCenter/AnalyzeTaskProcess';
 import ReturnProcess from 'pages/TaskCenter/ReturnProcess';
 import { EditPropertyForm } from 'pages/Property/EditProperty';
+import { LicensePdf } from 'pages/LicensePdf';
 
 function Routing() {
   return (
@@ -83,6 +84,8 @@ function Routing() {
           path={ROUTES.processMovementQRCode(':id')}
           element={<ProcessMovementQRCode />}
         />
+
+        <Route path={ROUTES.licensePdf(':id')} element={<LicensePdf />} />
       </Route>
 
       <Route path={ROUTES.visao} element={<Visao />} />
