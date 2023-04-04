@@ -56,6 +56,7 @@ export const ENDPOINTS = {
   taskById: (id: string) => `task_center/task/${id}/`,
   taskByQRCodeId: (id: string) => `task_center/task_qrcode/${id}/`,
   protocolPdfById: (id: string) => `task_center/pdf/${id}/`,
+  licensePdfById: (id: string) => `task_center/pdf/license/${id}/`,
   taskOpinion: 'task_center/opinion/',
   taskOpinionById: (id: string) => `task_center/opinion/${id}/`,
   taskInspection: 'task_center/inspection/',

@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-unused-vars */
 import React, { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import Div from 'components/styled/Containers/Div';
@@ -7,7 +6,6 @@ import Img from 'components/styled/Images/Img';
 import Text from 'components/styled/Texts/Text';
 import DataTable from 'components/Tables/DataTable';
 import { Pagination, TableHeader } from 'components/Tables/DataTable/types';
-import useViewport from '../../hooks/useViewPort';
 import DefaultButton from 'components/styled/Buttons/DefaultButton';
 import Button from '../../components/Buttons/DefaultButton';
 import { ISelectOption } from 'types/Select';
@@ -15,31 +13,33 @@ import FormInput from 'components/Inputs/FormInput';
 import Label from 'components/styled/Containers/Labels';
 import { FormReactSelect } from 'components/Selects/FormReactSelect';
 import { useForm } from 'react-hook-form';
-import {
-  getProperties,
-  IPersonalLicensesQuery,
-} from 'services/http/properties';
-import { IProperties, PersonalLicenseOrderingType } from 'types/Properties';
+import { PersonalLicenseOrderingType } from 'types/Properties';
 import { PersonalLicensesOrderingOptions } from 'utils/selectOptions';
 import { toast } from 'react-toastify';
 import { useQuery } from '@tanstack/react-query';
 import { AxiosError } from 'axios';
 import { IPaginate } from 'types/Pagination';
 import { ResponseErrors, parseErrors } from 'utils/parseErrors';
+import { format } from 'date-fns';
+import { getMyTasks } from 'services/http/task';
+import { ITask } from 'types/Task';
+import { LoadingModal } from 'components/LoadingModal';
 
 interface PersonalLicensesDataTable {
-  id: number;
+  id: string;
   issueDate: string;
-  proccessNumber: string;
+  licenseNumber: string;
+  licenseTypology: string;
+  activity: string;
   dueDate: string;
-  license: (row: PersonalLicensesDataTable) => JSX.Element;
+  license: JSX.Element;
   status: JSX.Element;
-  requestRenewal: (row: PersonalLicensesDataTable) => JSX.Element;
+  requestRenewal: JSX.Element;
 }
 
 interface IPersonalLicensesQueryForm {
   issueDate: string;
-  proccessNumber: string;
+  licenseNumber: string;
   licenseTypology: string;
   activity: string;
   dueDate: string;
@@ -49,8 +49,6 @@ interface IPersonalLicensesQueryForm {
 
 const PersonalLicenses = () => {
   const navigate = useNavigate();
-
-  const { isMobile } = useViewport();
   const [personalLicenses, setPersonalLicenses] = useState<
     Array<PersonalLicensesDataTable>
   >([]);
@@ -66,7 +64,7 @@ const PersonalLicenses = () => {
 
   const tableHeader: Array<TableHeader> = [
     { label: 'Data da emissão' },
-    { label: 'N° Processo' },
+    { label: 'N° Licença' },
     { label: 'Tipologia da Licença' },
     { label: 'Atividade' },
     { label: 'Data de vencimento' },
@@ -83,7 +81,7 @@ const PersonalLicenses = () => {
     reset,
   } = useForm<IPersonalLicensesQueryForm>();
 
-  const displayLinkColumn = (row: PersonalLicensesDataTable) => {
+  const displayLinkColumn = (id: string) => {
     return (
       <Flex
         justifyContent={{
@@ -102,7 +100,7 @@ const PersonalLicenses = () => {
           '2xl': '35%',
         }}
       >
-        <Link to={`/${row.id}`}>
+        <Link to={`/${id}`}>
           <img
             src="/icons/document_download_icon.svg"
             alt="Download Icon"
@@ -112,7 +110,7 @@ const PersonalLicenses = () => {
     );
   };
 
-  const displayRequestRenewalColumn = () => {
+  const displayRequestRenewalColumn = (id: string) => {
     return (
       <Flex
         width="100%"
@@ -130,6 +128,7 @@ const PersonalLicenses = () => {
           borderRadius="1rem"
           cursor="pointer"
           p="1rem"
+          onClick={() => navigate(`/${id}`)}
         >
           <Img src="/icons/update_icon.svg" cursor="pointer" />
         </Flex>
@@ -148,36 +147,49 @@ const PersonalLicenses = () => {
     );
   };
 
-  const { isLoading: getPropertiesLoading, isRefetching } = useQuery<
-    IPaginate<IProperties>,
+  const { isLoading: areTasksLoading, isRefetching } = useQuery<
+    IPaginate<ITask>,
     AxiosError<ResponseErrors>,
-    IPaginate<IProperties>
+    IPaginate<ITask>
   >(
-    ['propertiesList', pages, query],
+    ['getMyTasks', pages, query],
     () =>
-      getProperties({
+      getMyTasks({
         limit: maxRowNumber,
         offset: (pages.currentPage - 1) * maxRowNumber,
+        status: 'licenca_emitida',
         ...query,
       }),
     {
       onSuccess: (res) => {
         const dataForTable: Array<PersonalLicensesDataTable> = [];
-        res?.results.forEach(() => {
-          const temp = {
-            id: Math.round(Math.random() * 10000),
-            issueDate: '10/10/2022',
-            proccessNumber: '000000000000',
-            licenseTypology: '000000000000',
-            activity: '000000000000',
-            dueDate: '10/10/2022',
-            license: displayLinkColumn,
-            status: textFormatted('Vencida'),
-            requestRenewal: displayRequestRenewalColumn,
-          };
 
-          dataForTable.push(temp);
-        }, setPersonalLicenses(dataForTable));
+        res?.results.forEach(
+          ({
+            id,
+            creation_date,
+            license_number,
+            modified_date,
+            solicitation,
+          }) => {
+            const temp = {
+              id: String(id),
+              issueDate: format(new Date(creation_date!), 'dd/MM/yyyy'),
+              licenseNumber: license_number,
+              licenseTypology: solicitation.typology.name,
+              activity: solicitation.activity.name,
+              dueDate: format(new Date(modified_date!), 'dd/MM/yyyy')!,
+              license: displayLinkColumn(String(id)),
+              status: textFormatted('Vencida'),
+              requestRenewal: displayRequestRenewalColumn(String(id)),
+            };
+
+            dataForTable.push(temp);
+          },
+        );
+
+        setPersonalLicenses(dataForTable);
+
         setPages({
           currentPage: pages.currentPage,
           totalPages: Math.ceil(res?.count / maxRowNumber),
@@ -199,7 +211,7 @@ const PersonalLicenses = () => {
     setQuery({
       ...query,
       issueDate: data?.issueDate,
-      proccessNumber: data?.proccessNumber,
+      licenseNumber: data?.licenseNumber,
       dueDate: data?.dueDate,
       status: data?.status,
       // ordering: data?.ordering?.value,
@@ -237,6 +249,7 @@ const PersonalLicenses = () => {
 
   return (
     <>
+      {(areTasksLoading || isRefetching) && <LoadingModal />}
       <Flex
         width="100%"
         px="1.25rem"
@@ -366,6 +379,37 @@ const PersonalLicenses = () => {
                     justifyContent="center"
                   >
                     <Label>
+                      <Text
+                        fontSize="0.9rem"
+                        fontWeight="600"
+                        color="#353D49"
+                        mt={{ xsm: '1.1rem', sm: '0', md: '0' }}
+                      >
+                        Ordenar por:
+                      </Text>
+                      <FormReactSelect
+                        control={control}
+                        label=""
+                        clearable
+                        options={PersonalLicensesOrderingOptions}
+                        validationName="ordering"
+                        selectStyles={{
+                          control: (baseStyles) => ({
+                            ...baseStyles,
+                            borderColor: '#9CDBAD !important',
+                            outline: 'none',
+                            borderRadius: '0.6rem',
+                            height: '2.5rem',
+                          }),
+                          container: (baseStyles) => ({
+                            ...baseStyles,
+                            outline: 'none',
+                          }),
+                        }}
+                      ></FormReactSelect>
+                    </Label>
+
+                    <Label>
                       <Text fontSize="0.9rem" fontWeight="600" color="#353D49">
                         Data da emissão:
                       </Text>
@@ -395,8 +439,8 @@ const PersonalLicenses = () => {
                         height="2.5rem"
                         label=""
                         register={register}
-                        validationName="proccessNumber"
-                        errors={errors?.proccessNumber}
+                        validationName="licenseNumber"
+                        errors={errors?.licenseNumber}
                         border="1px solid #9CDBAD"
                         mask="aa-9999/9999"
                       />
@@ -458,6 +502,7 @@ const PersonalLicenses = () => {
                         border="1px solid #9CDBAD"
                       />
                     </Label>
+
                     <Label>
                       <Text fontSize="0.9rem" fontWeight="600" color="#353D49">
                         Status:
@@ -473,36 +518,7 @@ const PersonalLicenses = () => {
                         border="1px solid #9CDBAD"
                       />
                     </Label>
-                    <Label>
-                      <Text
-                        fontSize="0.9rem"
-                        fontWeight="600"
-                        color="#353D49"
-                        mt={{ xsm: '1.1rem', sm: '0', md: '0' }}
-                      >
-                        Ordenar por:
-                      </Text>
-                      <FormReactSelect
-                        control={control}
-                        label=""
-                        clearable
-                        options={PersonalLicensesOrderingOptions}
-                        validationName="ordering"
-                        selectStyles={{
-                          control: (baseStyles) => ({
-                            ...baseStyles,
-                            borderColor: '#9CDBAD !important',
-                            outline: 'none',
-                            borderRadius: '0.6rem',
-                            height: '2.5rem',
-                          }),
-                          container: (baseStyles) => ({
-                            ...baseStyles,
-                            outline: 'none',
-                          }),
-                        }}
-                      ></FormReactSelect>
-                    </Label>
+
                     <Flex py="1rem" justifyContent="flex-end">
                       <Button
                         type="submit"
@@ -533,7 +549,7 @@ const PersonalLicenses = () => {
           tableData={personalLicenses}
           columns={[
             'issueDate',
-            'proccessNumber',
+            'licenseNumber',
             'licenseTypology',
             'activity',
             'dueDate',
@@ -572,4 +588,4 @@ const PersonalLicenses = () => {
   );
 };
 
-export default PersonalLicenses;
+export { PersonalLicenses };
