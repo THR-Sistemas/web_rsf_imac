@@ -24,7 +24,6 @@ export interface ITask {
   property: IPropertiesProcess;
   organization_unit: IOrganizationUnit;
   solicitation: ISolicitation;
-
   time_process: string;
   time_total: string;
   movements: IMovements[];
