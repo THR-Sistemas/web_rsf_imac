@@ -37,6 +37,7 @@ export interface IProperties {
   name: string;
   car_number: string;
   cae_number?: string;
+  register_number: string;
   size: string;
   institution: string;
   mobile_number: string;
@@ -62,6 +63,7 @@ export interface IPropertiesProcess {
   name: string;
   car_number: string;
   cae_number?: string;
+  register_number?: string;
   size: string;
   institution: string;
   mobile_number: string;
@@ -96,10 +98,12 @@ export interface IPropertyLicensesPaginate
 }
 
 export type PropertyOrderingType =
-  | 'registrationDate'
-  | '-registrationDate'
-  | 'carCae'
-  | '-carCae'
+  | 'creation_date'
+  | '-creation_date'
+  | 'register_number'
+  | 'register_number'
+  | '-register_number'
+  | '-register_number'
   | 'name'
   | '-name'
   | 'type'

@@ -124,10 +124,10 @@ export const UsersOrderingOptions: ISelectOption<UserOrderingType>[] = [
 
 export const PropertiesOrderingOptions: ISelectOption<PropertyOrderingType>[] =
   [
-    { value: 'registrationDate', label: 'Data de registro - Crescente' },
-    { value: '-registrationDate', label: 'Data de registro - Decrescente' },
-    { value: 'carCae', label: 'CAR/CAE - Crescente' },
-    { value: '-carCae', label: 'CAR/CAE - Decrescente' },
+    { value: 'creation_date', label: 'Data de registro - Crescente' },
+    { value: '-creation_date', label: 'Data de registro - Decrescente' },
+    { value: 'register_number', label: 'CAR/CAE - Crescente' },
+    { value: '-register_number', label: 'CAR/CAE - Decrescente' },
     { value: 'name', label: 'Nome - Crescente' },
     { value: '-name', label: 'Nome - Decrescente' },
     { value: 'type', label: 'Tipo - Crescente' },

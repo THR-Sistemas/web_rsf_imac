@@ -11,8 +11,10 @@ import {
 } from 'types/Properties';
 
 export interface IPropertyQuery {
-  registrationDate?: string;
-  carCae?: string;
+  year?: string;
+  month?: string;
+  day?: string;
+  register_number?: string;
   name?: string;
   type?: string;
   city?: string;

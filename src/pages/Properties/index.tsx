@@ -46,14 +46,14 @@ interface ITasksQueryForm {
   registrationDate: string;
   carCae: string;
   name: string;
-  type: string;
+  type: ISelectOption;
   city: string;
   ordering: ISelectOption<PropertyOrderingType>;
 }
 
 const Properties = () => {
+  const { getUser } = useContext(AuthContext);
   const navigate = useNavigate();
-
   const { isMobile } = useViewport();
   const [properties, setProperties] = useState<Array<PropertiesDataTable>>([]);
   const [query, setQuery] = useState<IPropertyQuery>();
@@ -64,7 +64,6 @@ const Properties = () => {
     totalPages: 1,
   });
   const maxRowNumber = 10;
-  const { getUser } = useContext(AuthContext);
 
   const tableHeader: Array<TableHeader> = [
     { label: 'Data de registro' },
@@ -232,17 +231,16 @@ const Properties = () => {
           ({
             id,
             creation_date,
-            car_number,
-            cae_number,
             name,
             type,
             city,
             is_partial,
+            register_number,
           }) => {
             const temp = {
               id,
               registerDate: format(new Date(creation_date), 'dd/MM/yyyy'),
-              carCae: car_number || cae_number || '',
+              carCae: register_number,
               name,
               type: type === 'U' ? 'Urbana' : 'Rural',
               city,
@@ -275,10 +273,12 @@ const Properties = () => {
   const handleFilter = (data: ITasksQueryForm) => {
     setQuery({
       ...query,
-      registrationDate: data?.registrationDate,
-      carCae: data?.carCae,
+      year: data?.registrationDate?.split('-')[0],
+      month: data?.registrationDate?.split('-')[1],
+      day: data?.registrationDate?.split('-')[2],
+      register_number: data?.carCae,
       name: data?.name,
-      type: data?.type,
+      type: data?.type?.value,
       city: data?.city,
       ordering: data?.ordering?.value,
     });
@@ -444,11 +444,42 @@ const Properties = () => {
                     justifyContent="center"
                   >
                     <Label>
+                      <Text
+                        fontSize="0.9rem"
+                        fontWeight="600"
+                        color="#353D49"
+                        mt={{ xsm: '1.1rem', sm: '0', md: '0' }}
+                      >
+                        Ordenar por:
+                      </Text>
+                      <FormReactSelect
+                        control={control}
+                        label=""
+                        clearable
+                        options={PropertiesOrderingOptions}
+                        validationName="ordering"
+                        selectStyles={{
+                          control: (baseStyles) => ({
+                            ...baseStyles,
+                            borderColor: '#9CDBAD !important',
+                            outline: 'none',
+                            borderRadius: '0.6rem',
+                            height: '2.5rem',
+                          }),
+                          container: (baseStyles) => ({
+                            ...baseStyles,
+                            outline: 'none',
+                          }),
+                        }}
+                      ></FormReactSelect>
+                    </Label>
+
+                    <Label>
                       <Text fontSize="0.9rem" fontWeight="600" color="#353D49">
                         Data de registro:
                       </Text>
                       <FormInput
-                        type="text"
+                        type="date"
                         width="100%"
                         height="2.5rem"
                         label=""
@@ -500,16 +531,29 @@ const Properties = () => {
                       <Text fontSize="0.9rem" fontWeight="600" color="#353D49">
                         Tipo:
                       </Text>
-                      <FormInput
-                        type="text"
-                        width="100%"
-                        height="2.5rem"
+                      <FormReactSelect
+                        control={control}
                         label=""
-                        register={register}
+                        clearable
+                        options={[
+                          { value: 'R', label: 'Rural' },
+                          { value: 'U', label: 'Urbana' },
+                        ]}
                         validationName="type"
-                        errors={errors?.type}
-                        border="1px solid #9CDBAD"
-                      />
+                        selectStyles={{
+                          control: (baseStyles) => ({
+                            ...baseStyles,
+                            borderColor: '#9CDBAD !important',
+                            outline: 'none',
+                            borderRadius: '0.6rem',
+                            height: '2.5rem',
+                          }),
+                          container: (baseStyles) => ({
+                            ...baseStyles,
+                            outline: 'none',
+                          }),
+                        }}
+                      ></FormReactSelect>
                     </Label>
 
                     <Label>
@@ -526,37 +570,6 @@ const Properties = () => {
                         errors={errors?.city}
                         border="1px solid #9CDBAD"
                       />
-                    </Label>
-
-                    <Label>
-                      <Text
-                        fontSize="0.9rem"
-                        fontWeight="600"
-                        color="#353D49"
-                        mt={{ xsm: '1.1rem', sm: '0', md: '0' }}
-                      >
-                        Ordenar por:
-                      </Text>
-                      <FormReactSelect
-                        control={control}
-                        label=""
-                        clearable
-                        options={PropertiesOrderingOptions}
-                        validationName="ordering"
-                        selectStyles={{
-                          control: (baseStyles) => ({
-                            ...baseStyles,
-                            borderColor: '#9CDBAD !important',
-                            outline: 'none',
-                            borderRadius: '0.6rem',
-                            height: '2.5rem',
-                          }),
-                          container: (baseStyles) => ({
-                            ...baseStyles,
-                            outline: 'none',
-                          }),
-                        }}
-                      ></FormReactSelect>
                     </Label>
 
                     <Flex py="1rem" justifyContent="flex-end">
