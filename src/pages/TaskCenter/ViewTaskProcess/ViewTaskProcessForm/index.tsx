@@ -15,7 +15,7 @@ import { IProperties } from 'types/Properties';
 import { ResponseErrors, parseErrors } from 'utils/parseErrors';
 import { LoadingModal } from 'components/LoadingModal';
 import { IOwners } from 'types/Owner';
-import { getOwnerById, getOwnerDocumentByID } from 'services/http/owner';
+import { getOwnerDocumentByID } from 'services/http/owner';
 import { IDocument } from 'services/http/document';
 import { dataUrlToFile } from 'utils/file';
 import { ILegalRepresentative } from 'types/LegalRepresentative';
@@ -46,7 +46,6 @@ const ViewTaskProcessForm = ({ propertyId, task }: Props) => {
   const {
     mutateAsync: getDocumentByIdMutation,
     isLoading: isGetDocumentLoading,
-    isIdle: isGetDocumentIdle,
   } = useMutation<IDocument, AxiosError<ResponseErrors>, string>(
     (documentId) => getOwnerDocumentByID(documentId),
     {
@@ -59,7 +58,6 @@ const ViewTaskProcessForm = ({ propertyId, task }: Props) => {
   const {
     mutateAsync: getLegalRepresentativeDocumentByIdMutation,
     isLoading: isGetLegalRepresentativeDocumentLoading,
-    isIdle: isGetLegalRepresentativeDocumentIdle,
   } = useMutation<
     ILegalRepresentativeDocumentRes,
     AxiosError<ResponseErrors>,
@@ -151,16 +149,6 @@ const ViewTaskProcessForm = ({ propertyId, task }: Props) => {
     methods.setValue('legalRepresentative', tempLegalRepresentative);
   };
 
-  const { mutateAsync: getOwnerByIdMutation, isLoading: isGetOwnerLoading } =
-    useMutation<IOwners, AxiosError<ResponseErrors>, string>(
-      (ownerId) => getOwnerById(ownerId),
-      {
-        onError: (error) => {
-          toast.error(parseErrors(error));
-        },
-      },
-    );
-
   const {
     mutateAsync: getLegalRepresentativeByIdMutation,
     isLoading: isGetLegalRepresentativeLoading,
@@ -182,24 +170,11 @@ const ViewTaskProcessForm = ({ propertyId, task }: Props) => {
     onSuccess: async (res) => {
       await Promise.all(
         res.owners.map(async (owner) => {
-          await getOwnerByIdMutation(owner.id!, {
-            onSuccess: (ownerRes) => {
-              setOwnerData(ownerRes, 'ownerData');
-              return;
-            },
-            onError: () => {
-              console.log('erro');
-            },
-          });
-          return;
+          setOwnerData(owner, 'ownerData');
         }),
       );
       if (res.holder) {
-        await getOwnerByIdMutation(res.holder, {
-          onSuccess: (holderRes) => {
-            setOwnerData(holderRes, 'holderData');
-          },
-        });
+        setOwnerData(res.holder, 'holderData');
       }
 
       await getLegalRepresentativeByIdMutation(
@@ -217,18 +192,19 @@ const ViewTaskProcessForm = ({ propertyId, task }: Props) => {
 
   const onSubmit = async () => {};
   useEffect(() => {
-    methods.setValue('propertyData', data);
+    methods.setValue('propertyData', {
+      ...data,
+      car_number: data?.type === 'R' && data.register_number,
+      cae_number: data?.type === 'U' && data.register_number,
+    });
   }, [data, methods]);
 
   return (
     <>
       {(isLoading ||
-        isGetOwnerLoading ||
         isGetDocumentLoading ||
         isGetLegalRepresentativeLoading ||
-        isGetLegalRepresentativeDocumentLoading ||
-        isGetDocumentIdle ||
-        isGetLegalRepresentativeDocumentIdle) && <LoadingModal />}
+        isGetLegalRepresentativeDocumentLoading) && <LoadingModal />}
       <Div width="100%" height="calc(100vh - 70px)">
         <FormProvider {...methods}>
           <Div
@@ -245,12 +221,9 @@ const ViewTaskProcessForm = ({ propertyId, task }: Props) => {
             <Header pages={steps} currentPage={currentPage} />
             <Flex width="100%" maxHeight="3000px" justifyContent="center" p="2">
               {!isLoading &&
-                !isGetOwnerLoading &&
                 !isGetDocumentLoading &&
                 !isGetLegalRepresentativeLoading &&
-                !isGetLegalRepresentativeDocumentLoading &&
-                !isGetDocumentIdle &&
-                !isGetLegalRepresentativeDocumentIdle && (
+                !isGetLegalRepresentativeDocumentLoading && (
                   <currentPage.Component
                     methods={methods}
                     solicitation={task?.solicitation}
