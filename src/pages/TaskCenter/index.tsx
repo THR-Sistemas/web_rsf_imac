@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-unused-vars */
 import React, { useContext, useEffect, useRef, useState } from 'react';
 import Text from '../../components/styled/Texts/Text';
 import Flex from '../../components/styled/Containers/Flex';
@@ -21,7 +20,7 @@ import {
   SolicitationStatusOrderingType,
   TaskOrderingType,
 } from 'types/Task';
-import { getAllTasks, getMyTasks, IGetAllTasks } from 'services/http/task';
+import { getMyTasks, IGetAllTasks } from 'services/http/task';
 import { ISelectOption } from 'types/Select';
 import {
   TasksOrderingOptions,
@@ -35,7 +34,6 @@ import { ROUTES } from 'utils/routes';
 import { SolicitationEnum } from 'utils/enums/solicitations.enum';
 import Select from 'react-select';
 import { IOrganizationUnit } from 'types/OrganizationUnit';
-import { getOrganizationUnits } from 'services/http/organizationUnit';
 import { AuthContext } from 'contexts/Auth/AuthContext';
 
 interface ITaskDataTable {
@@ -75,7 +73,7 @@ const TaskCenter = () => {
   const [organizationUnits, setOrganizationUnits] = useState<
     Array<IOrganizationUnit | ISelectOption>
   >([]);
-  const [activeOrganization, setActiveOrganization] = useState<any>();
+  const [activeOrganization, setActiveOrganization] = useState<ISelectOption>();
 
   const {
     handleSubmit,
@@ -107,7 +105,7 @@ const TaskCenter = () => {
       getMyTasks({
         limit: maxRowNumber,
         offset: (pages.currentPage - 1) * maxRowNumber,
-        dispatch: activeOrganization?.label,
+        organization_unit: activeOrganization?.label,
         ...query,
       }),
     {
@@ -120,9 +118,9 @@ const TaskCenter = () => {
             process_number,
             status,
             process,
-            dispatch,
             creation_date,
             organization_unit,
+            organization_unit_in,
             time_total,
             time_process,
           }) => {
@@ -131,8 +129,8 @@ const TaskCenter = () => {
               processNumber: process_number,
               process,
               status: SolicitationEnum[status as keyof typeof SolicitationEnum],
-              organizationUnit: organization_unit.name,
-              dispatch,
+              organizationUnit: organization_unit_in?.name,
+              dispatch: organization_unit.name,
               dateSolic: format(new Date(creation_date!), 'dd/MM/yyyy'),
               timeProcess: time_process,
               totalTime: time_total,
@@ -189,8 +187,8 @@ const TaskCenter = () => {
       process_number: data?.processNumber,
       process: data?.process,
       status: data?.status?.value,
-      organization_unit: data?.organizationUnit,
-      dispatch: data?.dispatch,
+      organization_unit_in: data?.organizationUnit,
+      organization_unit: data?.dispatch,
       year: data?.dateSolic?.split('-')[0],
       month: data?.dateSolic?.split('-')[1],
       day: data?.dateSolic?.split('-')[2],
@@ -546,7 +544,7 @@ const TaskCenter = () => {
             name="selectOrganizationUnit"
             options={organizationUnits}
             onChange={(e) => {
-              setActiveOrganization(e);
+              setActiveOrganization(e as ISelectOption);
             }}
             styles={{
               control: (baseStyles) => ({

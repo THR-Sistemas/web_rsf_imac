@@ -20,11 +20,13 @@ export interface ITask {
   modified_date?: string;
   code: number;
   process_number: string;
+  license_number: string;
   status: string;
   process: string;
   dispatch: string;
   property: IPropertiesProcess;
   organization_unit: IOrganizationUnit;
+  organization_unit_in: IOrganizationUnit;
   solicitation: ISolicitation;
 
   time_process: string;

@@ -19,6 +19,7 @@ export interface IGetAllTasks {
   property?: string;
   status?: SolicitationStatusOrderingType;
   organization_unit?: string;
+  organization_unit_in?: string;
   dispatch?: string;
   ordering?: TaskOrderingType;
 }
@@ -31,6 +32,10 @@ export interface IDispatch {
 }
 
 export interface IProtocolPdf {
+  file: string;
+}
+
+export interface ILicensePdf {
   file: string;
 }
 
@@ -133,6 +138,16 @@ export const getProtocolPdfById = async (id: string) => {
 
   const response = await protocolPdfApi.get<IProtocolPdf>(
     ENDPOINTS.protocolPdfById(id),
+  );
+
+  return response.data;
+};
+
+export const getLicensePdfById = async (id: string) => {
+  const licensePdfApi = getAxios();
+
+  const response = await licensePdfApi.get<ILicensePdf>(
+    ENDPOINTS.licensePdfById(id),
   );
 
   return response.data;
