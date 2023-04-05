@@ -35,7 +35,6 @@ export interface IProperties {
   modified_date: string;
   type: string;
   name: string;
-  register_number: string;
   car_number?: string;
   cae_number?: string;
   register_number: string;
@@ -62,7 +61,6 @@ export interface IPropertiesProcess {
   modified_date: string;
   type: string;
   name: string;
-  register_number: string;
   car_number?: string;
   cae_number?: string;
   register_number?: string;

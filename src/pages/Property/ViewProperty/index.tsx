@@ -18,7 +18,7 @@ import { ResponseErrors, parseErrors } from 'utils/parseErrors';
 import { LoadingModal } from 'components/LoadingModal';
 import steps from 'pages/RegisterPropertyForm/steps';
 import { IOwners } from 'types/Owner';
-import { getOwnerById, getOwnerDocumentByID } from 'services/http/owner';
+import { getOwnerDocumentByID } from 'services/http/owner';
 import { IDocument } from 'services/http/document';
 import { dataUrlToFile } from 'utils/file';
 import { ILegalRepresentative } from 'types/LegalRepresentative';
@@ -158,16 +158,6 @@ const ViewPropertyForm = () => {
     setIsFunctionaLoading(false);
   };
 
-  const { mutateAsync: getOwnerByIdMutation, isLoading: isGetOwnerLoading } =
-    useMutation<IOwners, AxiosError<ResponseErrors>, string>(
-      (ownerId) => getOwnerById(ownerId),
-      {
-        onError: (error) => {
-          toast.error(parseErrors(error));
-        },
-      },
-    );
-
   const {
     mutateAsync: getLegalRepresentativeByIdMutation,
     isLoading: isGetLegalRepresentativeLoading,
@@ -188,15 +178,7 @@ const ViewPropertyForm = () => {
   >(['getProperty'], () => getPropertyById(id!), {
     onSuccess: async (res) => {
       for (const owner of res.owners) {
-        await getOwnerByIdMutation(owner.id!, {
-          onSuccess: (ownerRes) => {
-            setOwnerData(ownerRes, 'ownerData');
-            return;
-          },
-          onError: () => {
-            console.log('erro');
-          },
-        });
+        setOwnerData(owner, 'ownerData');
       }
 
       if (res.holder) {
@@ -229,7 +211,6 @@ const ViewPropertyForm = () => {
   return (
     <>
       {(isLoading ||
-        isGetOwnerLoading ||
         isGetDocumentLoading ||
         isGetLegalRepresentativeLoading ||
         isGetLegalRepresentativeDocumentLoading ||
@@ -311,7 +292,6 @@ const ViewPropertyForm = () => {
             <Header pages={steps} currentPage={currentPage} />
             <Flex width="100%" maxHeight="3000px" justifyContent="center" p="2">
               {!isLoading &&
-                !isGetOwnerLoading &&
                 !isGetDocumentLoading &&
                 !isGetLegalRepresentativeLoading &&
                 !isGetLegalRepresentativeDocumentLoading &&
