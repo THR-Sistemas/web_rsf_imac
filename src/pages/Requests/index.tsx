@@ -35,7 +35,7 @@ import {
   TasksStatusOrderingOptions,
 } from 'utils/selectOptions';
 import { setColorAcordingToProcessStatus } from 'utils/statusColor';
-import { getAllTasks, getTaskById, IGetAllTasks } from 'services/http/task';
+import { getMyTasks, getTaskById, IGetAllTasks } from 'services/http/task';
 
 interface ITableObject {
   date: string;
@@ -250,9 +250,9 @@ const Requests = () => {
     AxiosError<ResponseErrors>,
     IPaginate<ITask>
   >(
-    ['getAllTasks', pages, query],
+    ['getMyTasks', pages, query],
     () =>
-      getAllTasks({
+      getMyTasks({
         limit: maxRowNumber,
         offset: (pages.currentPage - 1) * maxRowNumber,
         ...query,
