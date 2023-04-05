@@ -6,7 +6,7 @@ import Div from 'components/styled/Containers/Div';
 import { useParams } from 'react-router-dom';
 import Flex from 'components/styled/Containers/Flex';
 import Text from 'components/styled/Texts/Text';
-import { useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery } from '@tanstack/react-query';
 import { AxiosError } from 'axios';
 import { format } from 'date-fns';
 import { toast } from 'react-toastify';
@@ -14,7 +14,11 @@ import { ITask } from 'types/Task';
 import { ResponseErrors, parseErrors } from 'utils/parseErrors';
 import { LoadingModal } from 'components/LoadingModal';
 import { SolicitationEnum } from 'utils/enums/solicitations.enum';
-import { getTaskByQRCodeId } from 'services/http/task';
+import {
+  ILicensePdf,
+  getLicensePdfById,
+  getTaskByQRCodeId,
+} from 'services/http/task';
 
 interface ITableObject {
   date?: string;
@@ -25,6 +29,18 @@ const ProcessMovementQRCode = () => {
   const { id } = useParams();
 
   const [tableBodyState, setTableBodyState] = useState<ITableObject[][]>([]);
+  const [base64File, setBase64File] = useState('');
+
+  const { mutate: getLicensePdf, isLoading: isPdfLoading } = useMutation<
+    ILicensePdf,
+    AxiosError<ResponseErrors>,
+    string
+  >((taskId) => getLicensePdfById(taskId), {
+    onSuccess: (res) => {
+      setBase64File(res.file);
+    },
+    onError: (error) => toast.error(parseErrors(error)),
+  });
 
   const {
     data: taskData,
@@ -35,6 +51,10 @@ const ProcessMovementQRCode = () => {
     () => getTaskByQRCodeId(id!),
     {
       onSuccess: (res) => {
+        if (res.status === 'licenca_emitida') {
+          getLicensePdf(res.id);
+        }
+
         const tableData: ITableObject[][] = [];
 
         if (res.movements.length >= 1) {
@@ -70,7 +90,7 @@ const ProcessMovementQRCode = () => {
 
   return (
     <>
-      {(isTaskLoading || isRefetching) && <LoadingModal />}
+      {(isTaskLoading || isRefetching || isPdfLoading) && <LoadingModal />}
       <Flex
         width="100%"
         flexDirection="column"
@@ -341,6 +361,7 @@ const ProcessMovementQRCode = () => {
               }
             </Flex>
           </Flex>
+
           <Text
             mb="2.5rem"
             width="80%"
@@ -351,10 +372,44 @@ const ProcessMovementQRCode = () => {
             Ficará disponível para visualização e impressão somente após
             aprovação do processo
           </Text>
-          <Flex>
-            <Img mr="0.5rem" src="/icons/printer_icon.svg"></Img>
-            <Text color="dark-primary-100">Imprimir</Text>
-          </Flex>
+
+          {taskData?.status !== 'licenca_emitida' ? (
+            <>
+              <Flex cursor="not-allowed">
+                <Img
+                  mr="0.5rem"
+                  color="dark-primary-800"
+                  cursor="not-allowed"
+                  src="/icons/printer_icon.svg"
+                ></Img>
+
+                <Text fontWeight="500" color="dark-primary-100">
+                  Visualizar
+                </Text>
+              </Flex>
+            </>
+          ) : (
+            <>
+              <Flex
+                as="a"
+                href={`data:application/pdf;base64,${base64File}`}
+                download
+                style={{ textDecoration: 'none' }}
+                cursor="pointer"
+              >
+                <Img
+                  mr="0.5rem"
+                  color="dark-primary-800"
+                  cursor="pointer"
+                  src="/icons/printer_icon_black.svg"
+                ></Img>
+
+                <Text fontWeight="500" color="dark-primary-800">
+                  Visualizar
+                </Text>
+              </Flex>
+            </>
+          )}
         </Flex>
       </Flex>
     </>

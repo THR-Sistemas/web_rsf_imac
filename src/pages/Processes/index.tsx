@@ -111,8 +111,8 @@ const Processes = () => {
           pl={{
             xxsm: '0rem',
             xsm: '0rem',
-            sm: '0rem',
-            md: '0rem',
+            sm: '1rem',
+            md: '1rem',
             lg: '1rem',
             xl: '1rem',
             '2xl': '1rem',
@@ -120,7 +120,7 @@ const Processes = () => {
           backgroundColor={setColorAcordingToProcessStatus(statusText)}
         >
           <Text
-            textAlign="center"
+            textAlign="left"
             fontWeight="600"
             fontSize={{
               xxsm: '0.6rem',

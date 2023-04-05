@@ -9,10 +9,14 @@ import Div from 'components/styled/Containers/Div';
 import DefaultButton from 'components/styled/Buttons/DefaultButton';
 import { useNavigate, useParams } from 'react-router-dom';
 import Label from 'components/styled/Containers/Labels';
-import { useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery } from '@tanstack/react-query';
 import { AxiosError } from 'axios';
 import { toast } from 'react-toastify';
-import { getTaskById } from 'services/http/task';
+import {
+  ILicensePdf,
+  getLicensePdfById,
+  getTaskById,
+} from 'services/http/task';
 import { ITask } from 'types/Task';
 import { ResponseErrors, parseErrors } from 'utils/parseErrors';
 import { LoadingModal } from 'components/LoadingModal';
@@ -42,6 +46,7 @@ const AttendantMovement = () => {
   const { id } = useParams();
 
   const [tableBodyState, setTableBodyState] = useState<ITableObject[][]>([]);
+  const [base64File, setBase64File] = useState('');
 
   const { register, setValue } = useForm<IProcessForm>();
 
@@ -56,6 +61,17 @@ const AttendantMovement = () => {
     setValue('responsible', data?.property.name);
   };
 
+  const { mutate: getLicensePdf, isLoading: isPdfLoading } = useMutation<
+    ILicensePdf,
+    AxiosError<ResponseErrors>,
+    string
+  >((taskId) => getLicensePdfById(taskId), {
+    onSuccess: (res) => {
+      setBase64File(res.file);
+    },
+    onError: (error) => toast.error(parseErrors(error)),
+  });
+
   const {
     data: taskData,
     isLoading: isTaskLoading,
@@ -65,6 +81,10 @@ const AttendantMovement = () => {
     () => getTaskById(id!),
     {
       onSuccess: (res) => {
+        if (res.status === 'licenca_emitida') {
+          getLicensePdf(res.id);
+        }
+
         const tableData: ITableObject[][] = [];
 
         if (res.movements.length >= 1) {
@@ -101,13 +121,12 @@ const AttendantMovement = () => {
     'Setor de Destino',
     'Qtd. dias / Detalhes',
   ];
-
   const columnsSizesInPercentage = [35, 65];
   const areColumnsEquallySized = true;
 
   return (
     <>
-      {(isTaskLoading || isRefetching) && <LoadingModal />}
+      {(isTaskLoading || isRefetching || isPdfLoading) && <LoadingModal />}
       <Flex
         width="100%"
         flexDirection="column"
@@ -433,6 +452,7 @@ const AttendantMovement = () => {
               }
             </Flex>
           </Flex>
+
           <Text
             mb="2.5rem"
             width="80%"
@@ -443,10 +463,44 @@ const AttendantMovement = () => {
             Ficará disponível para visualização e impressão somente após
             aprovação do processo
           </Text>
-          <Flex>
-            <Img mr="0.5rem" src="/icons/printer_icon.svg"></Img>
-            <Text color="dark-primary-100">Imprimir</Text>
-          </Flex>
+
+          {taskData?.status !== 'licenca_emitida' ? (
+            <>
+              <Flex cursor="not-allowed">
+                <Img
+                  mr="0.5rem"
+                  color="dark-primary-800"
+                  cursor="not-allowed"
+                  src="/icons/printer_icon.svg"
+                ></Img>
+
+                <Text fontWeight="500" color="dark-primary-100">
+                  Visualizar
+                </Text>
+              </Flex>
+            </>
+          ) : (
+            <>
+              <Flex
+                as="a"
+                href={`data:application/pdf;base64,${base64File}`}
+                download
+                style={{ textDecoration: 'none' }}
+                cursor="pointer"
+              >
+                <Img
+                  mr="0.5rem"
+                  color="dark-primary-800"
+                  cursor="pointer"
+                  src="/icons/printer_icon_black.svg"
+                ></Img>
+
+                <Text fontWeight="500" color="dark-primary-800">
+                  Visualizar
+                </Text>
+              </Flex>
+            </>
+          )}
         </Flex>
       </Flex>
     </>
