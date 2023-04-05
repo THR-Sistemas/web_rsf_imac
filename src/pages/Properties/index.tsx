@@ -231,11 +231,11 @@ const Properties = () => {
           ({
             id,
             creation_date,
+            register_number,
             name,
             type,
             city,
             is_partial,
-            register_number,
           }) => {
             const temp = {
               id,

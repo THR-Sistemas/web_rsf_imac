@@ -146,7 +146,7 @@ const OwnerData = ({ methods, isDisabled }: Props) => {
           const temp: Array<IFile> = [];
 
           ownerDocuments.forEach((item: any, index) => {
-            if (values[i].files[index]) {
+            if (values?.[i]?.files && isDisabled) {
               temp.push({ ...values[i].files[index], name: item.name });
             } else {
               temp.push({ wasUploaded: false, name: item.name, file: null });
@@ -157,7 +157,7 @@ const OwnerData = ({ methods, isDisabled }: Props) => {
         } catch (error) {}
       };
 
-      if (values[i].files && isDisabled) {
+      if (values?.[i]?.files && isDisabled) {
         setFiles(values[i].files);
       } else {
         getFiles();
