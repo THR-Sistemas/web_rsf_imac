@@ -10,7 +10,6 @@ import axios, { AxiosError } from 'axios';
 import { getSupportTable } from 'services/http/supportTable';
 import { SupportTableEnum } from 'utils/enums/supportTable.enum';
 import { useDebounce } from 'hooks/useDebounce';
-import DefaultButton from 'components/Buttons/DefaultButton';
 import { setDefaultSelectValues } from 'utils/select';
 import { FormReactSelect } from 'components/Selects/FormReactSelect';
 import { ISelectOption } from 'types/Select';
@@ -18,6 +17,7 @@ import { useQuery } from '@tanstack/react-query';
 import { toast } from 'react-toastify';
 import { ISupportTable } from 'types/SupportTable';
 import { ResponseErrors, parseErrors } from 'utils/parseErrors';
+import DefaultButtonCursor from 'components/Buttons/DefaultButtonCursor';
 
 interface Props {
   methods: any;
@@ -288,7 +288,7 @@ const OwnerData = ({ methods, isDisabled }: Props) => {
           </Flex>
           <Flex flexDirection="column">
             <Div key={Math.random()}>
-              <DefaultButton
+              <DefaultButtonCursor
                 minWidth={{
                   xxsm: '10rem',
                   xsm: '12rem',
@@ -301,7 +301,10 @@ const OwnerData = ({ methods, isDisabled }: Props) => {
                 backgroundColor="#9CDBAD"
                 paddingTop="0 !important"
                 paddingLeft="0.5rem"
+                cursor={isDisabled ? 'not-allowed' : 'pointer'}
                 onClick={() => {
+                  if (isDisabled) return;
+
                   openModal(ownersList?.length || 0);
                   setCurrentOwnerIndex(ownersList?.length || 0);
                 }}
@@ -315,8 +318,18 @@ const OwnerData = ({ methods, isDisabled }: Props) => {
                   borderRadius="50%"
                   mr="0.5rem"
                 />
-                <span>Adicionar Proprietário</span>
-              </DefaultButton>
+                <Text
+                  width="1.875rem"
+                  as="span"
+                  fontSize={{
+                    xxsm: '0.7rem',
+                    xsm: '0.9rem',
+                    md: '0.9rem',
+                  }}
+                >
+                  Adicionar Proprietário
+                </Text>
+              </DefaultButtonCursor>
             </Div>
           </Flex>
         </Flex>
@@ -356,6 +369,19 @@ const OwnerData = ({ methods, isDisabled }: Props) => {
               }
               options={applicantTypesOptions}
               disabled={isDisabled}
+              selectStyles={{
+                control: (baseStyles) => ({
+                  ...baseStyles,
+                  borderColor: '#DCDCDC !important',
+                  outline: 'none',
+                  borderRadius: '0.6rem',
+                  height: '3rem',
+                }),
+                container: (baseStyles) => ({
+                  ...baseStyles,
+                  outline: 'none',
+                }),
+              }}
             ></FormReactSelect>
           </Div>
           <Div
@@ -543,6 +569,19 @@ const OwnerData = ({ methods, isDisabled }: Props) => {
               }
               options={maritalStatusOptions}
               disabled={isDisabled}
+              selectStyles={{
+                control: (baseStyles) => ({
+                  ...baseStyles,
+                  borderColor: '#DCDCDC !important',
+                  outline: 'none',
+                  borderRadius: '0.6rem',
+                  height: '3rem',
+                }),
+                container: (baseStyles) => ({
+                  ...baseStyles,
+                  outline: 'none',
+                }),
+              }}
             ></FormReactSelect>
           </Div>
           <Div
@@ -626,6 +665,19 @@ const OwnerData = ({ methods, isDisabled }: Props) => {
               }
               options={addressTypeOption}
               disabled={isDisabled}
+              selectStyles={{
+                control: (baseStyles) => ({
+                  ...baseStyles,
+                  borderColor: '#DCDCDC !important',
+                  outline: 'none',
+                  borderRadius: '0.6rem',
+                  height: '3rem',
+                }),
+                container: (baseStyles) => ({
+                  ...baseStyles,
+                  outline: 'none',
+                }),
+              }}
             ></FormReactSelect>
           </Div>
           <Div
@@ -857,9 +909,7 @@ const OwnerData = ({ methods, isDisabled }: Props) => {
                           </Text>
                           <Text fontSize="1.1rem" fontWeight="700">
                             {''}
-                            Especificação do Documento:
-                            {''}
-                            {file.file!.name}
+                            Especificação do Documento: {file.file!.name}
                           </Text>
                         </Flex>
                         <Img
@@ -987,9 +1037,9 @@ const OwnerData = ({ methods, isDisabled }: Props) => {
           </Div>
           <Flex>
             <Div key={Math.random()}>
-              <DefaultButton
+              <DefaultButtonCursor
                 minWidth={{
-                  xxsm: '10rem',
+                  xxsm: '8rem',
                   xsm: '12rem',
                   md: '18rem',
                 }}
@@ -1000,13 +1050,17 @@ const OwnerData = ({ methods, isDisabled }: Props) => {
                 backgroundColor="#9CDBAD"
                 paddingTop="0 !important"
                 paddingLeft="0.5rem"
+                cursor={isDisabled ? 'not-allowed' : 'pointer'}
                 onClick={async () => {
+                  if (isDisabled) return;
+
                   await trigger(`ownerData.${currentOwnerIndex}`);
                   if (formState?.errors?.ownerData) return;
                   const tempOwners = getValues('ownerData');
                   setOwnersList(tempOwners);
                   openModal();
                 }}
+                overflow="auto"
               >
                 <Img
                   src="/icons/user_icon_inverted.svg"
@@ -1017,8 +1071,18 @@ const OwnerData = ({ methods, isDisabled }: Props) => {
                   borderRadius="50%"
                   mr="0.5rem"
                 />
-                <span>Salvar Proprietário</span>
-              </DefaultButton>
+                <Text
+                  width="1.875rem"
+                  as="span"
+                  fontSize={{
+                    xxsm: '0.7rem',
+                    xsm: '0.9rem',
+                    md: '0.9rem',
+                  }}
+                >
+                  Salvar Proprietário
+                </Text>
+              </DefaultButtonCursor>
             </Div>
           </Flex>
         </Grid>

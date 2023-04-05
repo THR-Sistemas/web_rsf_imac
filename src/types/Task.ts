@@ -8,7 +8,9 @@ export interface IMovements {
   modified_date: string;
   days: number;
   organization_unit_in: string;
+  organization_unit_in_id: string;
   organization_unit_to: string;
+  organization_unit_to_id: string;
   task: string;
 }
 
@@ -18,11 +20,13 @@ export interface ITask {
   modified_date?: string;
   code: number;
   process_number: string;
+  license_number: string;
   status: string;
   process: string;
   dispatch: string;
   property: IPropertiesProcess;
   organization_unit: IOrganizationUnit;
+  organization_unit_in: IOrganizationUnit;
   solicitation: ISolicitation;
   time_process: string;
   time_total: string;
@@ -45,8 +49,8 @@ export type TaskOrderingType =
 
 export type SolicitationStatusOrderingType =
   | 'processo_aberto'
-  | 'aguardando_analise_técnica'
-  | 'aguardando_ajjustes'
+  | 'aguardando_analise_tecnica'
+  | 'aguardando_ajustes'
   | 'aguardado_aprovacao'
   | 'em_revisao'
   | 'aguardando_minuta'

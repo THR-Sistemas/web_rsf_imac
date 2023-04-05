@@ -21,7 +21,7 @@ interface ITableObject {
   text?: string;
 }
 
-const ProcessMovement = () => {
+const ProcessMovementQRCode = () => {
   const { id } = useParams();
 
   const [tableBodyState, setTableBodyState] = useState<ITableObject[][]>([]);
@@ -37,23 +37,27 @@ const ProcessMovement = () => {
       onSuccess: (res) => {
         const tableData: ITableObject[][] = [];
 
-        const originSector = res?.movements?.map((movement) => {
-          return {
-            date: format(new Date(movement.modified_date!), 'dd/MM/yyyy'),
-            text: movement.organization_unit_in,
-          };
-        });
+        if (res.movements.length >= 1) {
+          const originSector = res?.movements?.map((movement) => {
+            return {
+              date: format(new Date(movement.modified_date!), 'dd/MM/yyyy'),
+              text: movement.organization_unit_in,
+            };
+          });
 
-        const destinySector = res?.movements?.map((movement) => {
-          return {
-            date: format(new Date(movement.creation_date!), 'dd/MM/yyyy'),
-            text: movement.organization_unit_to,
-          };
-        });
+          const destinySector = res?.movements?.map((movement) => {
+            return {
+              date: format(new Date(movement.creation_date!), 'dd/MM/yyyy'),
+              text: movement.organization_unit_to,
+            };
+          });
 
-        tableData.push(originSector, destinySector);
+          tableData.push(originSector, destinySector);
 
-        setTableBodyState(tableData!);
+          setTableBodyState(tableData!);
+        } else {
+          setTableBodyState([]);
+        }
       },
       onError: (error) => toast.error(parseErrors(error)),
       refetchOnMount: 'always',
@@ -104,6 +108,7 @@ const ProcessMovement = () => {
               px={{
                 xxsm: '1rem',
                 xsm: '1rem',
+                sm: '2rem',
                 md: '3.75rem',
               }}
               fontSize="1.8rem"
@@ -266,12 +271,29 @@ const ProcessMovement = () => {
             Movimentação do Processo
           </H3>
           <Div width="100%" mb="4rem">
-            <TableProcessMovement
-              tableBody={tableBodyState}
-              tableHeaders={tableHeaders}
-              areColumnsEquallySized={areColumnsEquallySized}
-              columnsSizesInPercentage={columnsSizesInPercentage}
-            ></TableProcessMovement>
+            {tableBodyState.length >= 1 ? (
+              <>
+                <TableProcessMovement
+                  tableBody={tableBodyState}
+                  tableHeaders={tableHeaders}
+                  areColumnsEquallySized={areColumnsEquallySized}
+                  columnsSizesInPercentage={columnsSizesInPercentage}
+                ></TableProcessMovement>
+              </>
+            ) : (
+              <>
+                <Flex width="100%" justifyContent="center" alignItems="center">
+                  <Text
+                    fontSize="1rem"
+                    fontWeight="400"
+                    color="dark-primary-800"
+                    textAlign="center"
+                  >
+                    Processo sem movimentação...
+                  </Text>
+                </Flex>
+              </>
+            )}
           </Div>
 
           <Flex
@@ -339,4 +361,4 @@ const ProcessMovement = () => {
   );
 };
 
-export { ProcessMovement };
+export { ProcessMovementQRCode };

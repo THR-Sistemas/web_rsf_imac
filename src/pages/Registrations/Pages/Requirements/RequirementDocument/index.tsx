@@ -9,7 +9,7 @@ import { useQuery } from '@tanstack/react-query';
 import { AxiosError } from 'axios';
 import { toast } from 'react-toastify';
 import { ResponseErrors, parseErrors } from 'utils/parseErrors';
-import DefaultButton from 'components/Buttons/DefaultButton';
+import DefaultButton from 'components/styled/Buttons/DefaultButton';
 import { getRequirementById } from 'services/http/requirement';
 import { IRequirement } from 'types/Requirement';
 
@@ -111,7 +111,7 @@ const RequirementDocument = () => {
                   backgroundColor="#D4D8DE"
                   border="none"
                   borderRadius="100px"
-                  style={{ alignSelf: 'start' }}
+                  style={{ alignSelf: 'start', cursor: 'pointer' }}
                   mt="1rem"
                   onClick={() => navigate('/requirements/')}
                 >

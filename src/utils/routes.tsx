@@ -16,7 +16,9 @@ export const ROUTES = {
   licenses: '/licenses',
   taskCenter: '/task/task-center',
   dispatch: (id: string) => `/task/task-center/dispatch/${id}`,
+  returnProcess: (id: string) => `/task/task-center/return-process/${id}`,
   viewTaskProcess: (id: string) => `/task/view-process/${id}`,
+  analyzeTaskProcess: (id: string) => `/task/analyze-process/${id}`,
   notifications: '/notifications',
   cadastros: '/cadastros',
   usuariosCadastrados: '/UsuariosCadastrados',
@@ -54,6 +56,11 @@ export const ROUTES = {
   registerRecommendation: '/registrations/recommendation/register',
   editRecommendation: (id: string) =>
     `/registrations/recommendation/edit/${id}`,
+  protocolCategories: '/registrations/protocol',
+  license: '/registrations/protocol/lincense/',
+  publicationTemplate: '/registrations/protocol/publicationTemplate/',
+  commitmentTerm: '/registrations/protocol/commitmentTerm/',
+  closureTerm: '/registrations/protocol/closureTerm/',
   requirements: '/requirements/',
   requirementDocument: (id: string) => `/requirements/document/${id}`,
   propertyLicenses: (id: string) => `/properties/${id}/licenses`,
@@ -69,4 +76,5 @@ export const ROUTES = {
   userProcessMovement: (id: string) => `/processes/process-movement/${id}`,
   protocolPdf: (id: string, propertyId: string) =>
     `/protocol-pdf/${id}/property/${propertyId}`,
+  licensePdf: (id: string) => `/license-pdf/${id}/`,
 };

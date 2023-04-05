@@ -8,17 +8,15 @@ import { toast } from 'react-toastify';
 import Img from 'components/styled/Images/Img';
 import Text from 'components/styled/Texts/Text';
 import DefaultButton from 'components/Buttons/DefaultButton';
-import { useMutation } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 import { AxiosError } from 'axios';
-import { IPostOpinion, postOpinion } from 'services/http/opinion';
-import { IOpinion } from 'types/Opinion';
-import { ResponseErrors, parseErrors } from 'utils/parseErrors';
-import { toBase64 } from 'utils/file';
+import { getAllOpinions, IGetAllOpinions } from 'services/http/opinion';
+import { ResponseErrors } from 'utils/parseErrors';
+import { dataUrlToFile } from 'utils/file';
 import { LoadingModal } from 'components/LoadingModal';
 import { ITask } from 'types/Task';
-import Swal from 'sweetalert2';
-import withReactContent from 'sweetalert2-react-content';
 import { SolicitationEnum } from 'utils/enums/solicitations.enum';
+import { IPaginate } from 'types/Pagination';
 
 interface IForm {
   text: string;
@@ -26,56 +24,50 @@ interface IForm {
 
 interface Props {
   task: ITask;
+  isDisabled: boolean;
 }
 
-const Feedback = ({ task }: Props) => {
-  const { control, handleSubmit } = useForm<IForm>();
+const Feedback = ({ task, isDisabled }: Props) => {
+  const { control, setValue } = useForm<IForm>();
   const [file, setFile] = useState<File | null>(null);
-  const isDisabled =
-    task.status !== SolicitationEnum.aguardando_analise_tecnica;
 
-  const MySwal = withReactContent(Swal);
+  const isWaiting = task.status !== SolicitationEnum.aguardando_analise_tecnica;
 
-  const {
-    mutateAsync: postFeedbackMutation,
-    isLoading: isPostFeedbackLoading,
-  } = useMutation<IOpinion, AxiosError<ResponseErrors>, IPostOpinion>(
-    (body) => postOpinion(body),
+  const handleSets = async (data: IPaginate<IGetAllOpinions>) => {
+    if (!data) return;
+
+    setValue('text', data?.results[0]?.text!);
+
+    const base64ToFile = await dataUrlToFile(
+      data?.results[0].file!,
+      data?.results[0].name! +
+        '.' +
+        data?.results[0].application_type!.split('/')[1],
+    );
+
+    setFile(base64ToFile);
+  };
+
+  const { isLoading: areOpinionsLoading, isRefetching } = useQuery<
+    IPaginate<IGetAllOpinions>,
+    AxiosError<ResponseErrors>,
+    IPaginate<IGetAllOpinions>
+  >(
+    ['getAllOpinions'],
+    () => getAllOpinions({ limit: 999, offset: 0, task: task!.id! }),
     {
-      onSuccess: () => {
-        MySwal.fire({
-          title: <p>Parecer gerado com sucesso!</p>,
-          icon: 'success',
-          showConfirmButton: true,
-        });
+      onSuccess: (res) => {
+        handleSets(res!);
       },
-      onError: (error) => {
-        toast.error(parseErrors(error));
-      },
+      onError: (error) => toast.error(error.message),
+      refetchOnMount: 'always',
     },
   );
 
-  const onSubmit = async ({ text }: IForm) => {
-    const fileToBase64 = await toBase64(file);
-
-    const formattedDataForAPI: IPostOpinion = {
-      file: fileToBase64 as string,
-      text,
-      task: task.id,
-      application_type: file!.type!,
-    };
-
-    postFeedbackMutation(formattedDataForAPI);
-  };
-
   return (
     <>
-      {isPostFeedbackLoading && <LoadingModal />}
-      <form
-        action="post"
-        onSubmit={handleSubmit(onSubmit)}
-        style={{ height: '100%', width: '100%' }}
-      >
+      {(isRefetching || areOpinionsLoading) && <LoadingModal />}
+      <form style={{ height: '100%', width: '100%' }}>
         <Flex
           width="100%"
           height="100%"
@@ -85,14 +77,14 @@ const Feedback = ({ task }: Props) => {
           <Div
             width="100%"
             mb="1.5rem"
-            cursor={isDisabled ? 'not-allowed' : ''}
+            cursor={isWaiting || isDisabled ? 'not-allowed' : ''}
           >
             <Controller
               name="text"
               control={control}
               render={({ field: { onChange, value } }) => (
                 <ReactQuill
-                  readOnly={isDisabled}
+                  readOnly={isWaiting || isDisabled}
                   theme="snow"
                   value={value}
                   onChange={onChange}
@@ -116,15 +108,13 @@ const Feedback = ({ task }: Props) => {
             backgroundColor="#F0F0F0"
             borderRadius="0.625rem"
             border="2px dotted #ced4db"
-            cursor={isDisabled ? 'not-allowed' : 'pointer'}
+            cursor={isWaiting || isDisabled ? 'not-allowed' : 'pointer'}
             onClick={async () => {
-              if (isDisabled) return;
+              if (isWaiting || isDisabled) return;
               const tempInput = document.createElement('input');
               tempInput.type = 'file';
               tempInput.onchange = () => {
-                if (!tempInput.files) {
-                  return;
-                }
+                if (!tempInput.files) return;
 
                 const newFile = tempInput.files[0];
                 setFile(newFile);
@@ -170,12 +160,18 @@ const Feedback = ({ task }: Props) => {
           </Flex>
 
           <DefaultButton
-            width="280px"
+            width={{
+              xxsm: '12rem',
+              xsm: '15rem',
+              md: '17.5rem',
+            }}
             height="2rem"
             backgroundColor="blue-positive"
             mb="1rem"
-            cursor={isDisabled ? 'not-allowed !important' : 'pointer'}
-            disabled={isDisabled}
+            cursor={
+              isWaiting || isDisabled ? 'not-allowed !important' : 'pointer'
+            }
+            disabled={isWaiting || isDisabled}
           >
             Gerar Parecer
           </DefaultButton>

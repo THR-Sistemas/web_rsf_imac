@@ -19,6 +19,7 @@ export interface IGetAllTasks {
   property?: string;
   status?: SolicitationStatusOrderingType;
   organization_unit?: string;
+  organization_unit_in?: string;
   dispatch?: string;
   ordering?: TaskOrderingType;
 }
@@ -34,10 +35,36 @@ export interface IProtocolPdf {
   file: string;
 }
 
+export interface ILicensePdf {
+  file: string;
+}
+
+interface IDivisionProcesses {
+  divisao: string;
+  qtda: number;
+}
+
+export interface IDashboard {
+  processos_abertos: number;
+  processos_andamento: number;
+  processos_divisao: IDivisionProcesses[];
+  processos_media: IDivisionProcesses[];
+}
+
 export const getAllTasks = async (query: IGetAllTasks) => {
   const taskApi = getAxios();
 
   const response = await taskApi.get<IPaginate<ITask>>(ENDPOINTS.task, {
+    params: { ...query },
+  });
+
+  return response.data;
+};
+
+export const getMyTasks = async (query: IGetAllTasks) => {
+  const taskApi = getAxios();
+
+  const response = await taskApi.get<IPaginate<ITask>>(ENDPOINTS.myTasks, {
     params: { ...query },
   });
 
@@ -111,6 +138,26 @@ export const getProtocolPdfById = async (id: string) => {
 
   const response = await protocolPdfApi.get<IProtocolPdf>(
     ENDPOINTS.protocolPdfById(id),
+  );
+
+  return response.data;
+};
+
+export const getLicensePdfById = async (id: string) => {
+  const licensePdfApi = getAxios();
+
+  const response = await licensePdfApi.get<ILicensePdf>(
+    ENDPOINTS.licensePdfById(id),
+  );
+
+  return response.data;
+};
+
+export const getDashboardByOrganizationId = async (id: string) => {
+  const dashboardApi = getAxios();
+
+  const response = await dashboardApi.get<IDashboard>(
+    ENDPOINTS.dashboardByOrganizationId(id),
   );
 
   return response.data;

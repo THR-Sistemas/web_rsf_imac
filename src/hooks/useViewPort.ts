@@ -16,9 +16,10 @@ const useViewport = () => {
 
   const isMobile = width <= 640;
   const isTablet = width <= 1024 && width > 640;
-  const isDesktop = width > 1024;
+  const isDesktop = width > 1024 && width < 1500;
+  const isDesktopXl = width > 1500;
 
-  return { width, height, isMobile, isTablet, isDesktop };
+  return { width, height, isMobile, isTablet, isDesktop, isDesktopXl };
 };
 
 export default useViewport;

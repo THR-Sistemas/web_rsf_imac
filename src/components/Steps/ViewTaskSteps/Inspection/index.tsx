@@ -5,25 +5,24 @@ import { useForm, Controller } from 'react-hook-form';
 import ReactQuill from 'react-quill';
 import { modules, formats } from 'utils/editor';
 import {
+  getAllInspections,
+  getAllInspectionsDocument,
+  IGetAllInspections,
   IInspectionDocument,
-  IPostInspection,
-  postInspection,
-  postInspectionDocument,
 } from 'services/http/inspection';
-import { IInspection } from 'types/Inspection';
-import { useMutation } from '@tanstack/react-query';
+import { useMutation, useQuery } from '@tanstack/react-query';
 import { AxiosError } from 'axios';
 import { LoadingModal } from 'components/LoadingModal';
 import { toast } from 'react-toastify';
-import Swal from 'sweetalert2';
-import withReactContent from 'sweetalert2-react-content';
-import { ResponseErrors, parseErrors } from 'utils/parseErrors';
+import { ResponseErrors } from 'utils/parseErrors';
 import { ITask } from 'types/Task';
 import Text from 'components/styled/Texts/Text';
 import Grid from 'components/styled/Containers/Grid';
 import Img from 'components/styled/Images/Img';
 import DefaultButton from 'components/Buttons/DefaultButton';
-import { toBase64 } from 'utils/file';
+import { dataUrlToFile } from 'utils/file';
+import { SolicitationEnum } from 'utils/enums/solicitations.enum';
+import { IPaginate } from 'types/Pagination';
 
 interface IFile {
   file: File | null;
@@ -37,98 +36,104 @@ interface IForm {
 
 interface Props {
   task: ITask;
+  isDisabled: boolean;
 }
 
-const Inspection = ({ task }: Props) => {
-  const { control, handleSubmit } = useForm<IForm>();
+const Inspection = ({ task, isDisabled }: Props) => {
+  const { control, setValue } = useForm<IForm>();
   const [files, setFiles] = useState<IFile[]>([
     { wasUploaded: false, name: '', file: null },
   ]);
 
-  const MySwal = withReactContent(Swal);
+  const isWaiting = task.status !== SolicitationEnum.aguardando_analise_tecnica;
+
+  const { mutate: getDocuments, isLoading: areInspectionsDocuments } =
+    useMutation<
+      IPaginate<Partial<IInspectionDocument>>,
+      AxiosError<ResponseErrors>,
+      string
+    >(
+      (id) =>
+        getAllInspectionsDocument({
+          inspection: id!,
+          limit: 999,
+          offset: 0,
+        }),
+      {
+        onSuccess: async (res) => {
+          if (!res.results) return;
+
+          let tempFiles;
+
+          tempFiles = await Promise.all(
+            res!.results!.map(async (document) => {
+              const fileFromApi = document;
+
+              const fileConvertedBack = await dataUrlToFile(
+                fileFromApi.file!,
+                fileFromApi.name!,
+                fileFromApi.application_type!,
+              );
+
+              return {
+                name: fileConvertedBack.name,
+                file: fileConvertedBack,
+                wasUploaded: true,
+              };
+            }),
+          );
+
+          setFiles(tempFiles);
+        },
+        onError: (error) => toast.error(error.message),
+      },
+    );
 
   const {
-    mutateAsync: createInspectionDocumentMutationAsync,
-    isLoading: createInspectionDocumentLoading,
-  } = useMutation<
-    IInspectionDocument,
+    isLoading: areInspectionsLoading,
+    isRefetching: isRefetchingInspectionData,
+  } = useQuery<
+    IPaginate<IGetAllInspections>,
     AxiosError<ResponseErrors>,
-    IInspectionDocument
-  >((document) => postInspectionDocument(document), {
-    onError: (error) => {
-      toast.error(parseErrors(error));
-    },
-  });
-
-  const {
-    mutateAsync: postInspectionMutation,
-    isLoading: isPostInspectionLoading,
-  } = useMutation<IInspection, AxiosError<ResponseErrors>, IPostInspection>(
-    (body) => postInspection(body),
+    IPaginate<IGetAllInspections>
+  >(
+    ['getAllInspections'],
+    () => getAllInspections({ limit: 999, offset: 0, task: task!.id! }),
     {
-      onSuccess: async (res) => {
-        await Promise.all(
-          files?.map(async (file: any) => {
-            if (!file.file) return;
-            const fileBase64 = await toBase64(file.file);
-            const formattedFileForApi: IInspectionDocument = {
-              file: fileBase64 as string,
-              name: file.file.name,
-              inspection: res.id!,
-              application_type: file.file.type,
-            };
-            await createInspectionDocumentMutationAsync(formattedFileForApi);
-            return fileBase64;
-          }),
-        );
-      },
-      onError: (error) => {
-        toast.error(parseErrors(error));
-      },
-      onSettled: (res, err) => {
-        if (err) {
-          return toast.error(parseErrors(err));
+      onSuccess: (res) => {
+        if (res?.results[0]?.id) {
+          getDocuments(res?.results[0]?.id!);
+          setValue('text', res?.results[0]?.text!);
         }
-        MySwal.fire({
-          title: <p>Parecer gerado com sucesso!</p>,
-          icon: 'success',
-          showConfirmButton: true,
-        });
       },
+      onError: (error) => toast.error(error.message),
+      refetchOnMount: 'always',
     },
   );
 
-  const onSubmit = async ({ text }: IForm) => {
-    const formattedDataForAPI: IPostInspection = {
-      text,
-      task: task.id,
-    };
-
-    postInspectionMutation(formattedDataForAPI);
-  };
-
   return (
     <>
-      {(isPostInspectionLoading || createInspectionDocumentLoading) && (
-        <LoadingModal />
-      )}
-      <form
-        action="post"
-        onSubmit={handleSubmit(onSubmit)}
-        style={{ height: '100%', width: '100%' }}
-      >
+      {(areInspectionsLoading ||
+        areInspectionsDocuments ||
+        isRefetchingInspectionData) && <LoadingModal />}
+      <form style={{ height: '100%', width: '100%' }}>
         <Flex
           width="100%"
           height="100%"
           flexDirection="column"
           alignItems="center"
         >
-          <Div width="100%" mb="1.5rem">
+          <Div
+            width="100%"
+            mb="1.5rem"
+            cursor={isWaiting || isDisabled ? 'not-allowed' : ''}
+          >
             <Controller
               name="text"
               control={control}
               render={({ field: { onChange, value } }) => (
                 <ReactQuill
+                  readOnly={isWaiting || isDisabled}
                   theme="snow"
                   value={value}
                   onChange={onChange}
@@ -187,23 +192,17 @@ const Inspection = ({ task }: Props) => {
                           );
                         }}
                       />
-                      <Img
-                        src="/icons/trash_icon.svg"
-                        ml="1rem"
-                        cursor="pointer"
-                        onClick={() => {
-                          const tempFiles = structuredClone(files);
-                          tempFiles.splice(index, 1);
-
-                          return setFiles(tempFiles);
-                        }}
-                      />
                     </Flex>
                   );
                 }
 
                 return (
-                  <Flex key={index + file.name} width="100%" mt="1rem">
+                  <Flex
+                    key={index + file.name}
+                    width="100%"
+                    mt="1rem"
+                    overflow="auto"
+                  >
                     <Flex
                       alignItems="center"
                       width={{
@@ -220,23 +219,30 @@ const Inspection = ({ task }: Props) => {
                     >
                       <Grid width="100%" gridTemplateColumns={'1fr'}>
                         <Flex
-                          flexDirection={{ xxs: 'column', md: 'row' }}
+                          flexDirection="row"
                           alignItems="center"
                           pl="1.5rem"
+                          cursor={
+                            isWaiting || isDisabled ? 'not-allowed' : 'pointer'
+                          }
                         >
                           <Img
                             src="/icons/file_rounded_blue_icon.svg"
                             mr="1rem"
                           />
-                          <Text
+
+                          <Flex
                             fontSize="1.1rem"
                             fontWeight="700"
                             color="blue-positive"
                             mr="0.2rem"
-                            style={{
-                              cursor: 'pointer',
-                            }}
+                            cursor={
+                              isWaiting || isDisabled
+                                ? 'not-allowed'
+                                : 'pointer'
+                            }
                             onClick={async () => {
+                              if (isWaiting || isDisabled) return;
                               const tempInput = document.createElement('input');
                               tempInput.type = 'file';
                               tempInput.onchange = () => {
@@ -265,7 +271,7 @@ const Inspection = ({ task }: Props) => {
                             }}
                           >
                             Clique aqui
-                          </Text>
+                          </Flex>
                           <Text fontSize="1.1rem" fontWeight="700">
                             para inserir o documento
                           </Text>
@@ -278,11 +284,19 @@ const Inspection = ({ task }: Props) => {
           </Flex>
 
           <DefaultButton
-            width="280px"
+            width={{
+              xxsm: '12rem',
+              xsm: '15rem',
+              md: '17.5rem',
+            }}
             height="2rem"
             backgroundColor="blue-positive"
             mb="1rem"
             mt="2rem"
+            cursor={
+              isWaiting || isDisabled ? 'not-allowed !important' : 'pointer'
+            }
+            disabled={isWaiting || isDisabled}
           >
             Gerar Vistoria
           </DefaultButton>

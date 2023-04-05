@@ -11,9 +11,9 @@ interface Props {
 }
 
 export default function Header({ pages, currentPage }: Props) {
-  const { isTablet, isMobile } = useViewport();
+  const { isTablet, isMobile, isDesktop } = useViewport();
 
-  if (isTablet || isMobile) {
+  if (isTablet || isMobile || isDesktop) {
     return (
       <Flex height="70px" flexDirection="column" justifyContent="center">
         <Flex

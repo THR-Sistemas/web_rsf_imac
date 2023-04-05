@@ -253,6 +253,19 @@ const PropertyData = ({ methods, isDisabled }: Props) => {
             errors={methods.formState.errors?.propertyData?.size}
             options={sizeOptions}
             disabled={isDisabled}
+            selectStyles={{
+              control: (baseStyles) => ({
+                ...baseStyles,
+                borderColor: '#DCDCDC !important',
+                outline: 'none',
+                borderRadius: '0.6rem',
+                height: '3rem',
+              }),
+              container: (baseStyles) => ({
+                ...baseStyles,
+                outline: 'none',
+              }),
+            }}
           ></FormReactSelect>
         </Div>
         <Div
@@ -276,6 +289,19 @@ const PropertyData = ({ methods, isDisabled }: Props) => {
             options={typeOptions}
             defaultValue={isUrban ? typeOptions[1] : typeOptions[0]}
             disabled={true}
+            selectStyles={{
+              control: (baseStyles) => ({
+                ...baseStyles,
+                borderColor: '#DCDCDC !important',
+                outline: 'none',
+                borderRadius: '0.6rem',
+                height: '3rem',
+              }),
+              container: (baseStyles) => ({
+                ...baseStyles,
+                outline: 'none',
+              }),
+            }}
           ></FormReactSelect>
         </Div>
         <Div
@@ -341,6 +367,19 @@ const PropertyData = ({ methods, isDisabled }: Props) => {
             errors={methods.formState.errors?.propertyData?.institution}
             options={institutions as ISelectOption[]}
             disabled={isDisabled}
+            selectStyles={{
+              control: (baseStyles) => ({
+                ...baseStyles,
+                borderColor: '#DCDCDC !important',
+                outline: 'none',
+                borderRadius: '0.6rem',
+                height: '3rem',
+              }),
+              container: (baseStyles) => ({
+                ...baseStyles,
+                outline: 'none',
+              }),
+            }}
           ></FormReactSelect>
         </Div>
 

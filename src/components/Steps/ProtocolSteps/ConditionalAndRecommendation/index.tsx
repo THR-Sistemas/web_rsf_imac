@@ -39,11 +39,7 @@ interface Props extends IStepsProps {
   task: ITask;
 }
 
-const ConditionalAndRecommendationStep = ({
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  defaultValue,
-  isDisabled,
-}: Props) => {
+const ConditionalAndRecommendationStep = ({ isDisabled }: Props) => {
   const {
     control,
     formState: { errors },
@@ -69,8 +65,8 @@ const ConditionalAndRecommendationStep = ({
       recommendations,
       selectsGetValues('conditionals'),
     );
-    setValue('conditionalAndRecommendation.text', '');
-    setValue('conditionalAndRecommendation.text', fullText);
+    setValue('conditionalAndRecommendation', '');
+    setValue('conditionalAndRecommendation', fullText);
     setShowRecommendationModal(false);
   };
 
@@ -82,8 +78,8 @@ const ConditionalAndRecommendationStep = ({
       selectsGetValues('recommendation'),
       conditionals,
     );
-    setValue('conditionalAndRecommendation.text', '');
-    setValue('conditionalAndRecommendation.text', fullText);
+    setValue('conditionalAndRecommendation', '');
+    setValue('conditionalAndRecommendation', fullText);
     setShowConditionalModal(false);
   };
 
@@ -186,7 +182,7 @@ const ConditionalAndRecommendationStep = ({
             right="14px"
             onClick={() => setShowRecommendationModal(false)}
           >
-            <Img src="/icons/x.png"></Img>
+            <Img src="/icons/x.svg" cursor="pointer"></Img>
           </Div>
           <Flex
             width="100%"
@@ -259,7 +255,7 @@ const ConditionalAndRecommendationStep = ({
             right="14px"
             onClick={() => setShowConditionalModal(false)}
           >
-            <Img src="/icons/x.png"></Img>
+            <Img src="/icons/x.svg" cursor="pointer"></Img>
           </Div>
           <Flex
             width="100%"
@@ -334,7 +330,12 @@ const ConditionalAndRecommendationStep = ({
             alignItems="center"
             justifyContent="center"
             py="2.5rem"
-            style={{ columnGap: '1rem' }}
+            style={{ columnGap: '1rem', rowGap: '1rem' }}
+            flexDirection={{
+              xxsm: 'column',
+              xsm: 'column',
+              md: 'row',
+            }}
           >
             <DefaultButton
               type="button"
@@ -370,7 +371,7 @@ const ConditionalAndRecommendationStep = ({
             </DefaultButton>
           </Flex>
           <Controller
-            name="conditionalAndRecommendation.text"
+            name="conditionalAndRecommendation"
             control={control}
             render={({ field: { onChange, value } }) => (
               <ReactQuill
@@ -387,7 +388,7 @@ const ConditionalAndRecommendationStep = ({
           />
           <ErrorMessage
             errors={errors}
-            name="conditionalAndRecommendation.text"
+            name="conditionalAndRecommendation"
             render={({ message }) => (
               <ErrorText color="red-negative">{message}</ErrorText>
             )}

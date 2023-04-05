@@ -9,7 +9,7 @@ import { useQuery } from '@tanstack/react-query';
 import { AxiosError } from 'axios';
 import { toast } from 'react-toastify';
 import { ResponseErrors, parseErrors } from 'utils/parseErrors';
-import DefaultButton from 'components/Buttons/DefaultButton';
+import DefaultButton from 'components/styled/Buttons/DefaultButton';
 import useViewport from 'hooks/useViewPort';
 import { Document, Page, pdfjs } from 'react-pdf/dist/esm/entry.webpack5';
 import 'react-pdf/dist/esm/Page/AnnotationLayer.css';
@@ -21,7 +21,7 @@ pdfjs.GlobalWorkerOptions.workerSrc = '/pdf.worker.min.js';
 const ProtocolPdf = () => {
   const navigate = useNavigate();
   const { id, propertyId } = useParams();
-  const { isMobile, isTablet, isDesktop } = useViewport();
+  const { isMobile, isTablet, isDesktop, isDesktopXl } = useViewport();
 
   const [numPages, setNumPages] = useState(null);
 
@@ -114,7 +114,7 @@ const ProtocolPdf = () => {
                   backgroundColor="#D4D8DE"
                   border="none"
                   borderRadius="100px"
-                  style={{ alignSelf: 'start' }}
+                  style={{ alignSelf: 'start', cursor: 'pointer' }}
                   mt="1rem"
                   onClick={() => navigate(ROUTES.propertyLicenses(propertyId!))}
                 >
@@ -148,7 +148,7 @@ const ProtocolPdf = () => {
                       />
                     ) : null}
 
-                    {isDesktop ? (
+                    {isDesktop || isDesktopXl ? (
                       <Page
                         width={1000}
                         key={`page_${index + 1}`}
