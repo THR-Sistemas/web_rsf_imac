@@ -231,7 +231,8 @@ const Properties = () => {
           ({
             id,
             creation_date,
-            register_number,
+            car_number,
+            cae_number,
             name,
             type,
             city,
@@ -240,7 +241,7 @@ const Properties = () => {
             const temp = {
               id,
               registerDate: format(new Date(creation_date), 'dd/MM/yyyy'),
-              carCae: register_number,
+              carCae: car_number || cae_number || '',
               name,
               type: type === 'U' ? 'Urbana' : 'Rural',
               city,

@@ -50,6 +50,7 @@ const ViewPropertyForm = () => {
   const {
     mutateAsync: getDocumentByIdMutation,
     isLoading: isGetDocumentLoading,
+    isIdle: isGetDocumentIdle,
   } = useMutation<IDocument, AxiosError<ResponseErrors>, string>(
     (documentId) => getOwnerDocumentByID(documentId),
     {
@@ -62,6 +63,7 @@ const ViewPropertyForm = () => {
   const {
     mutateAsync: getLegalRepresentativeDocumentByIdMutation,
     isLoading: isGetLegalRepresentativeDocumentLoading,
+    isIdle: isGetLegalRepresentativeDocumentIdle,
   } = useMutation<
     ILegalRepresentativeDocumentRes,
     AxiosError<ResponseErrors>,
@@ -200,18 +202,21 @@ const ViewPropertyForm = () => {
       }
 
       if (res.holder) {
-        setOwnerData(res.holder, 'holderData');
-      }
-      if (res.local_representatives.length > 0) {
-        await getLegalRepresentativeByIdMutation(
-          res.local_representatives[0].id!,
-          {
-            onSuccess: (legalRepresentativeRes) => {
-              setLegalRepresentativeData(legalRepresentativeRes);
-            },
+        await getOwnerByIdMutation(res.holder, {
+          onSuccess: (holderRes) => {
+            setOwnerData(holderRes, 'holderData');
           },
-        );
+        });
       }
+
+      await getLegalRepresentativeByIdMutation(
+        res.local_representatives[0].id!,
+        {
+          onSuccess: (legalRepresentativeRes) => {
+            setLegalRepresentativeData(legalRepresentativeRes);
+          },
+        },
+      );
     },
     onError: (error) => toast.error(parseErrors(error)),
     refetchOnMount: 'always',
@@ -219,11 +224,7 @@ const ViewPropertyForm = () => {
 
   const onSubmit = async () => {};
   useEffect(() => {
-    methods.setValue('propertyData', {
-      ...data,
-      car_number: data?.type === 'R' && data.register_number,
-      cae_number: data?.type === 'U' && data.register_number,
-    });
+    methods.setValue('propertyData', data);
   }, [data, methods]);
 
   return (
@@ -233,7 +234,9 @@ const ViewPropertyForm = () => {
         isGetDocumentLoading ||
         isGetLegalRepresentativeLoading ||
         isGetLegalRepresentativeDocumentLoading ||
-        isFunctionaLoading) && <LoadingModal />}
+        isFunctionaLoading ||
+        isGetDocumentIdle ||
+        isGetLegalRepresentativeDocumentIdle) && <LoadingModal />}
       <Div
         width={{
           xxsm: '70vw',
@@ -315,7 +318,9 @@ const ViewPropertyForm = () => {
                 !isGetDocumentLoading &&
                 !isGetLegalRepresentativeLoading &&
                 !isGetLegalRepresentativeDocumentLoading &&
-                !isFunctionaLoading && (
+                !isFunctionaLoading &&
+                !isGetDocumentIdle &&
+                !isGetLegalRepresentativeDocumentIdle && (
                   <currentPage.Component
                     methods={methods}
                     isDisabled={true}

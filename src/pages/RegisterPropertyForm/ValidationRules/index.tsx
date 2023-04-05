@@ -7,13 +7,12 @@ export const PropertyDataRules = yup.object().shape({
   propertyData: yup.object().shape(
     {
       car_number: yup.string().when('cae_number', {
-        is: (caeNumber: string) => caeNumber,
+        is: undefined || null,
         then: yup.string().required('Campo obrigatório.'),
         otherwise: yup.string().nullable(),
       }),
       cae_number: yup.string().when('car_number', {
-        is: (carNumber: string, previousValue: string) =>
-          previousValue || previousValue === '',
+        is: undefined || null,
         then: yup.string().required('Campo obrigatório.'),
         otherwise: yup.string().nullable(),
       }),

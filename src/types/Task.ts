@@ -28,6 +28,7 @@ export interface ITask {
   organization_unit: IOrganizationUnit;
   organization_unit_in: IOrganizationUnit;
   solicitation: ISolicitation;
+
   time_process: string;
   time_total: string;
   movements: IMovements[];

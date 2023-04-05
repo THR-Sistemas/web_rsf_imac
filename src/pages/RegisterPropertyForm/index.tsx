@@ -201,6 +201,45 @@ const RegisterPropertyForm = () => {
     const { propertyData, ownerData, holderData, legalRepresentative } =
       methods.getValues();
 
+    const owners: IOwners[] | null = await Promise.all(
+      ownerData?.map?.(async (owner: any) => {
+        const ownerFiles = await Promise.all(
+          owner.files?.map(async (file: any) => {
+            // const fileBase64 = await toBase64(file.file);
+            // TODO CHANGE THE LOGIC OF SENDING FILE
+            return { name: file.file.name, file: 'fileBase64' };
+          }),
+        );
+
+        const ownerFormattedForApi = {
+          application_type: owner?.application_type?.value,
+          name: owner?.name,
+          document_number: owner?.cpfCnpj?.replace(/\D/g, ''),
+          identity_document: owner?.identity_document,
+          ssp: 'string',
+          email: owner?.email,
+          birth_date: FormatStringDate(owner?.birth_date),
+          mobile_number: owner?.mobile_number?.replace(/\D/g, ''),
+          nationality: 'BR',
+          marital_status: owner?.marital_status?.value,
+          nativity: owner?.nativity,
+          address_type: owner?.address_type?.value,
+          postal_code: owner?.postal_code?.replace(/\D/g, ''),
+          address: owner?.address,
+          number: owner?.number,
+          neighborhood: owner?.neighborhood,
+          complement: owner?.complement || 'Sem complemento',
+          state: owner?.state,
+          city: owner?.city,
+          owner_documents: ownerFiles,
+        };
+
+        return ownerFormattedForApi;
+      }),
+    ).catch(() => {
+      return null;
+    });
+
     const holderFiles = await Promise.all(
       holderData?.files?.map(async (file: any) => {
         const fileBase64 = await toBase64(file.file);
@@ -209,11 +248,12 @@ const RegisterPropertyForm = () => {
     ).catch(() => {
       return null;
     });
+
     const property = {
       type: propertyData?.type?.value,
       name: propertyData?.name,
-      register_number:
-        propertyData?.car_number || propertyData?.cae_number || null,
+      car_number: propertyData?.car_number || null,
+      cae_number: +propertyData?.cae_number,
       size: propertyData?.size?.value,
       institution: propertyData?.institution?.value,
       mobile_number: propertyData?.mobile_number?.replace(/\D/g, ''),
@@ -224,6 +264,7 @@ const RegisterPropertyForm = () => {
       complement: propertyData?.complement || 'Sem complemento',
       state: propertyData?.state,
       city: propertyData?.city,
+      owners,
 
       holder: holderData && {
         application_type: holderData?.application_type?.value,

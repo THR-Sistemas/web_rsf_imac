@@ -54,7 +54,6 @@ const PropertyData = ({ methods, isDisabled }: Props) => {
 
   const postalCode = watch('propertyData.postal_code');
   const car = watch('propertyData.car_number');
-  const cae = watch('propertyData.cae_number');
 
   const searchAddressBypostalCode = (postalCodeSearch: string) => {
     try {
@@ -213,7 +212,7 @@ const PropertyData = ({ methods, isDisabled }: Props) => {
             md: '1 / span 4',
           }}
           marginBottom="1rem"
-          display={isUrban && !isDisabled && !cae ? 'none' : 'initial'}
+          display={isUrban && !isDisabled ? 'none' : 'initial'}
         >
           {isUrban ? (
             <FormInput

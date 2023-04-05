@@ -6,15 +6,14 @@ export const PropertyDataRules = yup.object().shape({
   propertyData: yup.object().shape(
     {
       car_number: yup.string().when('cae_number', {
-        is: (caeNumber: string) => caeNumber,
+        is: undefined,
         then: yup.string().required('Campo obrigatório.'),
-        otherwise: yup.string().nullable(),
+        otherwise: yup.string(),
       }),
       cae_number: yup.string().when('car_number', {
-        is: (carNumber: string, previousValue: string) =>
-          previousValue || previousValue === '',
+        is: undefined,
         then: yup.string().required('Campo obrigatório.'),
-        otherwise: yup.string().nullable(),
+        otherwise: yup.string(),
       }),
       size: yup.object().test({
         message: 'Ao menos uma opção precisa ser escolhida',

@@ -23,6 +23,7 @@ import { LoadingModal } from 'components/LoadingModal';
 import steps from 'pages/RegisterPropertyForm/steps';
 import { IOwners } from 'types/Owner';
 import {
+  getOwnerById,
   getOwnerDocumentByID,
   IOwnerDocument,
   postOwner,
@@ -187,6 +188,16 @@ const EditPropertyForm = () => {
     methods.setValue('legalRepresentative', tempLegalRepresentative);
   };
 
+  const { mutateAsync: getOwnerByIdMutation, isLoading: isGetOwnerLoading } =
+    useMutation<IOwners, AxiosError<ResponseErrors>, string>(
+      (ownerId) => getOwnerById(ownerId),
+      {
+        onError: (error) => {
+          toast.error(parseErrors(error));
+        },
+      },
+    );
+
   const {
     mutateAsync: getLegalRepresentativeByIdMutation,
     isLoading: isGetLegalRepresentativeLoading,
@@ -207,12 +218,23 @@ const EditPropertyForm = () => {
   >(['getProperty'], () => getPropertyById(id!), {
     onSuccess: async (res) => {
       for (const owner of res.owners) {
-        setOwnerData(owner, 'ownerData');
-        return;
+        await getOwnerByIdMutation(owner.id!, {
+          onSuccess: (ownerRes) => {
+            setOwnerData(ownerRes, 'ownerData');
+            return;
+          },
+          onError: () => {
+            console.log('erro');
+          },
+        });
       }
 
       if (res.holder) {
-        setOwnerData(res.holder, 'holderData');
+        await getOwnerByIdMutation(res.holder, {
+          onSuccess: (holderRes) => {
+            setOwnerData(holderRes, 'holderData');
+          },
+        });
       }
       if (res.local_representatives.length > 0) {
         await getLegalRepresentativeByIdMutation(
@@ -419,6 +441,37 @@ const EditPropertyForm = () => {
     const { propertyData, ownerData, holderData, legalRepresentative } =
       methods.getValues();
 
+    const owners: IOwners[] | null = await Promise.all(
+      ownerData?.map?.(async (owner: any) => {
+        const ownerFiles = await Promise.all(
+          owner.files?.map(async (file: any) => {
+            // const fileBase64 = await toBase64(file.file);
+            // TODO CHANGE THE LOGIC OF SENDING FILE
+            return { name: file.file.name, file: 'fileBase64' };
+          }),
+        );
+
+        const ownerFormattedForApi = {
+          ...owner,
+          application_type: owner?.application_type?.value,
+          document_number: owner?.cpfCnpj?.replace(/\D/g, ''),
+          ssp: 'string',
+          birth_date: FormatStringDate(owner?.birth_date),
+          mobile_number: owner?.mobile_number?.replace(/\D/g, ''),
+          nationality: 'BR',
+          marital_status: owner?.marital_status?.value,
+          address_type: owner?.address_type?.value,
+          postal_code: owner?.postal_code?.replace(/\D/g, ''),
+          complement: owner?.complement || 'Sem complemento',
+          owner_documents: ownerFiles,
+        };
+
+        return ownerFormattedForApi;
+      }),
+    ).catch(() => {
+      return null;
+    });
+
     const holderFiles = await Promise.all(
       holderData?.files?.map(async (file: any) => {
         const fileBase64 = await toBase64(file.file);
@@ -433,13 +486,13 @@ const EditPropertyForm = () => {
       type: propertyData?.type?.value,
       car_number: propertyData?.car_number || null,
       cae_number: +propertyData?.cae_number,
-      register_number:
-        propertyData?.car_number || propertyData?.cae_number || null,
       size: propertyData?.size?.value,
       institution: propertyData?.institution?.value,
       mobile_number: propertyData?.mobile_number?.replace(/\D/g, ''),
       postal_code: propertyData?.postal_code?.replace(/\D/g, ''),
       complement: propertyData?.complement || 'Sem complemento',
+      owners,
+
       holder: holderData && {
         ...holderData,
         application_type: holderData?.application_type?.value,
@@ -641,16 +694,13 @@ const EditPropertyForm = () => {
   };
 
   useEffect(() => {
-    methods.setValue('propertyData', {
-      ...data,
-      car_number: data?.type === 'R' && data.register_number,
-      cae_number: data?.type === 'U' && data.register_number,
-    });
+    methods.setValue('propertyData', data);
   }, [data, methods]);
 
   return (
     <>
       {(isLoading ||
+        isGetOwnerLoading ||
         isGetDocumentLoading ||
         isGetLegalRepresentativeLoading ||
         isGetLegalRepresentativeDocumentLoading ||
@@ -740,6 +790,7 @@ const EditPropertyForm = () => {
             <Header pages={steps} currentPage={currentPage} />
             <Flex width="100%" maxHeight="3000px" justifyContent="center" p="2">
               {!isLoading &&
+                !isGetOwnerLoading &&
                 !isGetDocumentLoading &&
                 !isGetLegalRepresentativeLoading &&
                 !isGetLegalRepresentativeDocumentLoading && (

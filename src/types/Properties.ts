@@ -10,7 +10,7 @@ export interface IPropertiesRegister {
   id?: string;
   type: string;
   name: string;
-  register_number: string;
+  car_number: string;
   size: string;
   institution: string | null;
   mobile_number: string;
@@ -29,14 +29,13 @@ export interface IProperties {
   id: string;
   is_partial: boolean;
   owners: IOwners[];
-  holder: IOwners;
+  holder: string;
   local_representatives: ILegalRepresentative[];
   creation_date: string;
   modified_date: string;
   type: string;
   name: string;
-  register_number: string;
-  car_number?: string;
+  car_number: string;
   cae_number?: string;
   register_number: string;
   size: string;
@@ -62,8 +61,7 @@ export interface IPropertiesProcess {
   modified_date: string;
   type: string;
   name: string;
-  register_number: string;
-  car_number?: string;
+  car_number: string;
   cae_number?: string;
   register_number?: string;
   size: string;
