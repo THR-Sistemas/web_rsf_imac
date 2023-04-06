@@ -17,7 +17,7 @@ const Dashboard = () => {
   const { getUser } = useContext(AuthContext);
 
   const [organizationId, setOrganizationId] = useState<string>(
-    getUser().user_organization_units[0].organization_unit.id,
+    getUser()?.user_organization_units?.[0]?.organization_unit?.id,
   );
 
   const [tableBodyDaysAnalyzing, setTableBodyDaysAnalyzing] = useState<
@@ -29,13 +29,13 @@ const Dashboard = () => {
 
   const onPreviousPage = (index: number) => {
     setOrganizationId(
-      getUser().user_organization_units[index].organization_unit.id,
+      getUser()?.user_organization_units?.[index]?.organization_unit?.id,
     );
   };
 
   const onNextPage = (index: number) => {
     setOrganizationId(
-      getUser().user_organization_units[index].organization_unit.id,
+      getUser()?.user_organization_units?.[index]?.organization_unit?.id,
     );
   };
 
@@ -131,7 +131,7 @@ const Dashboard = () => {
           progressCardContent={progressCardContent}
           onNextPage={onNextPage}
           onPreviousPage={onPreviousPage}
-          userOrganizationUnits={getUser().user_organization_units}
+          userOrganizationUnits={getUser()?.user_organization_units}
           isLoading={isLoading}
           isRefetching={isRefetching}
         />

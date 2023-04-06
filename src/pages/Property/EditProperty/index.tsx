@@ -62,7 +62,7 @@ const EditPropertyForm = () => {
       icon: 'success',
       showConfirmButton: true,
       didClose: () => {
-        navigate('/properties');
+        navigate(-1);
       },
     });
 

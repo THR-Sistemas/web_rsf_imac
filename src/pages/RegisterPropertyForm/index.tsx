@@ -63,7 +63,7 @@ const RegisterPropertyForm = () => {
       icon: 'success',
       showConfirmButton: true,
       didClose: () => {
-        navigate('/properties');
+        navigate(-2);
       },
     });
 
