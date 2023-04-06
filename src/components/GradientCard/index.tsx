@@ -60,10 +60,28 @@ const GradientCard = ({ title, bgColor, content }: Props) => {
                 md: '1.125rem',
               }}
             >
-              <Text width={bgColor === 'green' ? '80%' : '85%'}>
+              <Text
+                width={{
+                  xxsm: bgColor === 'green' ? '78%' : '85%',
+                  xsm: bgColor === 'green' ? '78%' : '85%',
+                  sm: bgColor === 'green' ? '80%' : '85%',
+                  md: bgColor === 'green' ? '80%' : '85%',
+                  lg: '80%',
+                  xl: bgColor === 'green' ? '78%' : '85%',
+                }}
+              >
                 {line.startContent}
               </Text>
-              <Text width={bgColor === 'green' ? '15%' : '5%'}>
+              <Text
+                width={{
+                  xxsm: bgColor === 'green' ? '17%' : '5%',
+                  xsm: bgColor === 'green' ? '17%' : '5%',
+                  sm: bgColor === 'green' ? '10%' : '5%',
+                  md: bgColor === 'green' ? '10%' : '5%',
+                  lg: bgColor === 'green' ? '8%' : '5%',
+                  xl: bgColor === 'green' ? '17%' : '5%',
+                }}
+              >
                 {line.endContent}
               </Text>
             </Flex>
