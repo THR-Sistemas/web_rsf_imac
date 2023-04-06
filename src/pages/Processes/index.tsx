@@ -85,15 +85,7 @@ const Processes = () => {
       <Flex justifyContent="center">
         <Flex
           alignItems="center"
-          justifyContent={{
-            xxsm: 'center',
-            xsm: 'center',
-            sm: 'center',
-            md: 'center',
-            lg: 'flex-start',
-            xl: 'flex-start',
-            '2xl': 'flex-start',
-          }}
+          justifyContent="center"
           width={{
             xxsm: '8rem',
             xsm: '8rem',
@@ -108,19 +100,10 @@ const Processes = () => {
           border="0px"
           borderRadius="1rem"
           color="#fff"
-          pl={{
-            xxsm: '0rem',
-            xsm: '0rem',
-            sm: '1rem',
-            md: '1rem',
-            lg: '1rem',
-            xl: '1rem',
-            '2xl': '1rem',
-          }}
           backgroundColor={setColorAcordingToProcessStatus(statusText)}
         >
           <Text
-            textAlign="left"
+            textAlign="center"
             fontWeight="600"
             fontSize={{
               xxsm: '0.6rem',
