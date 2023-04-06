@@ -31,7 +31,7 @@ const DashboardDefault = ({
   const [currentIndex, setCurrentIndex] = useState(0);
 
   const nextPage = () => {
-    if (currentIndex >= userOrganizationUnits.length - 1) return;
+    if (currentIndex >= userOrganizationUnits?.length - 1) return;
 
     setCurrentIndex(currentIndex + 1);
     onNextPage?.(currentIndex + 1);
@@ -63,7 +63,7 @@ const DashboardDefault = ({
         lineHeight="34px"
         color="green-primary-700"
       >
-        {userOrganizationUnits[currentIndex].organization_unit.name}
+        {userOrganizationUnits?.[currentIndex]?.organization_unit.name}
       </Text>
 
       <Flex
@@ -156,7 +156,7 @@ const DashboardDefault = ({
             cursor="pointer"
             onClick={() => prevPage()}
           />
-          {userOrganizationUnits.map((dashboard, index) => {
+          {userOrganizationUnits?.map((dashboard, index) => {
             return (
               <>
                 <Div

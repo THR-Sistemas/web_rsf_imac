@@ -113,7 +113,7 @@ const HomeRequester = () => {
         border={`2px solid ${theme.colors['dark-primary-100']}`}
         cursor="pointer"
         className="home_card__transition home_card__hover home_card__hover_green"
-        onClick={() => navigate('/properties')}
+        onClick={() => navigate('/properties', { state: 'me' })}
       >
         <svg
           width="50"

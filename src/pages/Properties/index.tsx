@@ -1,6 +1,10 @@
-import React, { useContext, useEffect, useRef, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
-import { getProperties, IPropertyQuery } from 'services/http/properties';
+import React, { useEffect, useRef, useState } from 'react';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
+import {
+  getMyProperties,
+  getProperties,
+  IPropertyQuery,
+} from 'services/http/properties';
 import DefaultButton from 'components/styled/Buttons/DefaultButton';
 import Div from '../../components/styled/Containers/Div';
 import Flex from '../../components/styled/Containers/Flex';
@@ -13,7 +17,6 @@ import {
 } from '../../components/Tables/DataTable/types';
 import useViewport from '../../hooks/useViewPort';
 import { format } from 'date-fns';
-import { AuthContext } from 'contexts/Auth/AuthContext';
 import { useQuery } from '@tanstack/react-query';
 import { AxiosError } from 'axios';
 import { toast } from 'react-toastify';
@@ -52,8 +55,8 @@ interface ITasksQueryForm {
 }
 
 const Properties = () => {
-  const { getUser } = useContext(AuthContext);
   const navigate = useNavigate();
+  const { state } = useLocation();
   const { isMobile } = useViewport();
   const [properties, setProperties] = useState<Array<PropertiesDataTable>>([]);
   const [query, setQuery] = useState<IPropertyQuery>();
@@ -219,11 +222,17 @@ const Properties = () => {
   >(
     ['propertiesList', pages, query],
     () =>
-      getProperties({
-        limit: maxRowNumber,
-        offset: (pages.currentPage - 1) * maxRowNumber,
-        ...query,
-      }),
+      state
+        ? getMyProperties({
+            limit: maxRowNumber,
+            offset: (pages.currentPage - 1) * maxRowNumber,
+            ...query,
+          })
+        : getProperties({
+            limit: maxRowNumber,
+            offset: (pages.currentPage - 1) * maxRowNumber,
+            ...query,
+          }),
     {
       onSuccess: (res) => {
         const dataForTable: Array<PropertiesDataTable> = [];
@@ -376,7 +385,7 @@ const Properties = () => {
               md: '2rem',
             }}
           >
-            {getUser()?.is_superuser ? 'Propriedades' : 'Minhas Propriedades'}
+            {state ? 'Minhas Propriedades' : 'Propriedades'}
           </Text>
           <Flex position="relative" alignItems="center" justifyContent="center">
             <Flex

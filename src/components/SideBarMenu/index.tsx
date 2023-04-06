@@ -134,7 +134,7 @@ const SideBarMenu = () => {
             pl="1rem"
             cursor="pointer"
             className="sidebar_item__lateral_bar sidebar_item_underline"
-            onClick={() => navigate('/properties')}
+            onClick={() => navigate('/properties', { state: 'me' })}
           >
             <Img
               src="/icons/gray_location_icon.svg"
@@ -350,7 +350,7 @@ const SideBarMenu = () => {
             pl="1rem"
             cursor="pointer"
             className="sidebar_item__lateral_bar sidebar_item_underline"
-            onClick={() => navigate('/properties')}
+            onClick={() => navigate('/properties', { state: 'me' })}
           >
             <Img
               src="/icons/gray_location_icon.svg"

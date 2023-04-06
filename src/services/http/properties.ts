@@ -110,6 +110,21 @@ export const getProperties = async (queryParams?: IPropertyQuery) => {
   return response.data;
 };
 
+export const getMyProperties = async (queryParams?: IPropertyQuery) => {
+  const propertiesApi = getAxios();
+
+  const response = await propertiesApi.get<IPropertiesPaginate>(
+    ENDPOINTS.myProperties,
+    {
+      params: {
+        ...queryParams,
+      },
+    },
+  );
+
+  return response.data;
+};
+
 export const getPropertyById = async (id: string) => {
   const propertiesApi = getAxios();
 
