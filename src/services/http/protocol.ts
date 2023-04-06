@@ -1,13 +1,27 @@
 import { getAxios } from 'hooks/useAxios';
 import { ENDPOINTS } from 'services/endpoints';
 import { IPaginate } from 'types/Pagination';
-import { IAnalyzeProtocol, IProtocol } from 'types/Protocol';
+import { PersonalLicenseOrderingType } from 'types/Protocol';
+import { IAnalyzeProtocol, IGetAllLicenses, IProtocol } from 'types/Protocol';
 import { ProtocolEnum } from 'utils/enums/protocols.enum';
 
 interface IGetAllProtocolsQuery {
   limit?: number;
   offset?: number;
   template_type?: ProtocolEnum;
+}
+
+export interface IGetAllLicensesQuery {
+  limit?: number;
+  offset?: number;
+  activity?: string;
+  license_number?: string;
+  license_validity_date?: string;
+  signature_date?: string;
+  status?: string;
+  task?: string;
+  typology?: string;
+  ordering?: PersonalLicenseOrderingType;
 }
 
 export const getAllProtocols = async (query: IGetAllProtocolsQuery) => {
@@ -76,6 +90,19 @@ export const postAnalyzeProtocol = async (protocol?: IAnalyzeProtocol) => {
   const response = await protocolApi.post<IAnalyzeProtocol>(
     ENDPOINTS.taskProtocol,
     protocol,
+  );
+
+  return response.data;
+};
+
+export const getPersonalLicenses = async (query: IGetAllLicensesQuery) => {
+  const licenseApi = getAxios();
+
+  const response = await licenseApi.get<IPaginate<IGetAllLicenses>>(
+    ENDPOINTS.taskProtocol,
+    {
+      params: { ...query },
+    },
   );
 
   return response.data;

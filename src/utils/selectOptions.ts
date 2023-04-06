@@ -3,10 +3,8 @@ import {
   ConditionalOrderingType,
 } from 'types/Conditional';
 import { NotificationOrderingType } from 'types/Notification';
-import {
-  PersonalLicenseOrderingType,
-  PropertyOrderingType,
-} from 'types/Properties';
+import { PropertyOrderingType } from 'types/Properties';
+import { PersonalLicenseOrderingType } from 'types/Protocol';
 import { RecommendationOrderingType } from 'types/Recommendation';
 import { ISelectOption } from 'types/Select';
 import { SolicitationStatusOrderingType } from 'types/Task';
@@ -138,16 +136,28 @@ export const PropertiesOrderingOptions: ISelectOption<PropertyOrderingType>[] =
 
 export const PersonalLicensesOrderingOptions: ISelectOption<PersonalLicenseOrderingType>[] =
   [
-    { value: 'issueDate', label: 'Data da emissão - Crescente' },
-    { value: '-issueDate', label: 'Data da emissão - Decrescente' },
-    { value: 'proccessNumber', label: 'Número do Processo - Crescente' },
-    { value: '-proccessNumber', label: 'Número do Processo - Decrescente' },
-    { value: 'licenseTypology', label: 'Tipologia da Licença - Crescente' },
-    { value: '-licenseTypology', label: 'Tipologia da Licença - Decrescente' },
-    { value: 'activity', label: 'Atividade - Crescente' },
-    { value: '-activity', label: 'Atividade - Decrescente' },
-    { value: 'dueDate', label: 'Data de vencimento - Crescente' },
-    { value: '-dueDate', label: 'Data de vencimento - Decrescente' },
+    { value: 'signature_date', label: 'Data da emissão - Crescente' },
+    { value: '-signature_date', label: 'Data da emissão - Decrescente' },
+    { value: 'license_number', label: 'Número do Processo - Crescente' },
+    { value: '-license_number', label: 'Número do Processo - Decrescente' },
+    {
+      value: 'task__solicitation__typology__code',
+      label: 'Tipologia da Licença - Crescente',
+    },
+    {
+      value: '-task__solicitation__typology__code',
+      label: 'Tipologia da Licença - Decrescente',
+    },
+    {
+      value: 'task__solicitation__activity__name',
+      label: 'Atividade - Crescente',
+    },
+    {
+      value: '-task__solicitation__activity__name',
+      label: 'Atividade - Decrescente',
+    },
+    { value: 'license_validity', label: 'Data de vencimento - Crescente' },
+    { value: '-license_validity', label: 'Data de vencimento - Decrescente' },
     { value: 'status', label: 'Status - Crescente' },
     { value: '-status', label: 'Status - Decrescente' },
   ];

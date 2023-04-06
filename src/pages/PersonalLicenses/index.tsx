@@ -1,11 +1,14 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import Div from 'components/styled/Containers/Div';
 import Flex from 'components/styled/Containers/Flex';
 import Img from 'components/styled/Images/Img';
 import Text from 'components/styled/Texts/Text';
-import DataTable from 'components/Tables/DataTable';
-import { Pagination, TableHeader } from 'components/Tables/DataTable/types';
+import DataTableLicenses from 'components/Tables/DataTableLicenses';
+import {
+  Pagination,
+  TableHeader,
+} from 'components/Tables/DataTableLicenses/types';
 import DefaultButton from 'components/styled/Buttons/DefaultButton';
 import Button from '../../components/Buttons/DefaultButton';
 import { ISelectOption } from 'types/Select';
@@ -13,23 +16,27 @@ import FormInput from 'components/Inputs/FormInput';
 import Label from 'components/styled/Containers/Labels';
 import { FormReactSelect } from 'components/Selects/FormReactSelect';
 import { useForm } from 'react-hook-form';
-import { PersonalLicenseOrderingType } from 'types/Properties';
+import { PersonalLicenseOrderingType } from 'types/Protocol';
 import { PersonalLicensesOrderingOptions } from 'utils/selectOptions';
 import { toast } from 'react-toastify';
-import { useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery } from '@tanstack/react-query';
 import { AxiosError } from 'axios';
 import { IPaginate } from 'types/Pagination';
 import { ResponseErrors, parseErrors } from 'utils/parseErrors';
-import { format } from 'date-fns';
-import { getMyTasks } from 'services/http/task';
-import { ITask } from 'types/Task';
+import { format, parseISO } from 'date-fns';
 import { LoadingModal } from 'components/LoadingModal';
+import {
+  IGetAllLicensesQuery,
+  getPersonalLicenses,
+} from 'services/http/protocol';
+import { IGetAllLicenses } from 'types/Protocol';
+import { ILicensePdf, getLicensePdfById } from 'services/http/task';
 
 interface PersonalLicensesDataTable {
   id: string;
   issueDate: string;
   licenseNumber: string;
-  licenseTypology: string;
+  typology: string;
   activity: string;
   dueDate: string;
   license: JSX.Element;
@@ -40,20 +47,19 @@ interface PersonalLicensesDataTable {
 interface IPersonalLicensesQueryForm {
   issueDate: string;
   licenseNumber: string;
-  licenseTypology: string;
+  typology: string;
   activity: string;
   dueDate: string;
-  status: string;
+  status: ISelectOption;
   ordering: ISelectOption<PersonalLicenseOrderingType>;
 }
 
 const PersonalLicenses = () => {
-  const navigate = useNavigate();
+  // const navigate = useNavigate();
   const [personalLicenses, setPersonalLicenses] = useState<
     Array<PersonalLicensesDataTable>
   >([]);
-  const [query, setQuery] = useState<any>();
-  // const [query, setQuery] = useState<IPersonalLicensesQuery>();
+  const [query, setQuery] = useState<IGetAllLicensesQuery>();
   const [showModal, setShowModal] = useState<boolean>(false);
   const modalRef = useRef<HTMLDivElement>(null);
   const [pages, setPages] = useState<Pagination>({
@@ -64,7 +70,7 @@ const PersonalLicenses = () => {
 
   const tableHeader: Array<TableHeader> = [
     { label: 'Data da emissão' },
-    { label: 'N° Licença' },
+    { label: 'Número da Licença' },
     { label: 'Tipologia da Licença' },
     { label: 'Atividade' },
     { label: 'Data de vencimento' },
@@ -81,31 +87,51 @@ const PersonalLicenses = () => {
     reset,
   } = useForm<IPersonalLicensesQueryForm>();
 
-  const displayLinkColumn = (id: string) => {
+  const { mutateAsync: getLicensePdf, isLoading: isPdfLoading } = useMutation<
+    ILicensePdf,
+    AxiosError<ResponseErrors>,
+    string
+  >((taskId) => getLicensePdfById(taskId), {
+    onError: (error) => toast.error(parseErrors(error)),
+  });
+
+  const displayLinkColumn = (base64: string) => {
     return (
       <Flex
+        key={Math.random()}
+        as="a"
+        href={`data:application/pdf;base64,${base64}`}
+        download
         justifyContent={{
           xxsm: 'start',
           xsm: 'start',
           sm: 'center',
           md: 'center',
+          xl: 'center',
+          '2xl': 'center',
         }}
         width={{
           xxsm: '100%',
           xsm: '90%',
           sm: '80%',
           md: '80%',
-          lg: '60%',
-          xl: '45%',
-          '2xl': '35%',
+          lg: '35%',
+          xl: '35%',
+          '2xl': '25%',
+        }}
+        mr={{
+          xxsm: '1rem',
+          xsm: '1rem',
+          md: '2rem',
+          lg: '1rem',
+          '2xl': '2rem',
         }}
       >
-        <Link to={`/${id}`}>
-          <img
-            src="/icons/document_download_icon.svg"
-            alt="Download Icon"
-          ></img>
-        </Link>
+        <Img
+          src="/icons/document_download_icon.svg"
+          alt="Download Icon"
+          cursor="pointer"
+        ></Img>
       </Flex>
     );
   };
@@ -116,19 +142,41 @@ const PersonalLicenses = () => {
         width="100%"
         height="100%"
         alignItems="center"
-        justifyContent="center"
+        justifyContent={{
+          xxsm: 'start',
+          '2xl': 'center',
+        }}
       >
         <Flex
           justifyContent="center"
           alignItems="center"
-          width="55%"
-          height="100%"
+          width={{
+            xxsm: '100%',
+            xsm: '60%',
+            sm: '60%',
+            md: '100%',
+            lg: '100%',
+            xl: '100%',
+            '2xl': '100%',
+          }}
+          height={{
+            xxsm: '50%',
+            xsm: '50%',
+            sm: '100%',
+            md: '100%',
+            lg: '100%',
+            xl: '100%',
+            '2xl': '100%',
+          }}
           bg="dark-primary-100"
           border="0px"
           borderRadius="1rem"
           cursor="pointer"
           p="1rem"
-          onClick={() => navigate(`/${id}`)}
+          onClick={() => {
+            console.log(id);
+            // navigate(`/${id}`);
+          }}
         >
           <Img src="/icons/update_icon.svg" cursor="pointer" />
         </Flex>
@@ -138,55 +186,86 @@ const PersonalLicenses = () => {
 
   const textFormatted = (statusText: string) => {
     return (
-      <Text
-        fontWeight="500"
-        color={statusText === 'Vencida' ? 'red-negative' : 'blue-positive'}
+      <Flex
+        justifyContent={{
+          xxsm: 'start',
+          xsm: 'start',
+          sm: 'center',
+          md: 'center',
+          xl: 'center',
+          '2xl': 'center',
+        }}
+        width={{
+          xxsm: '100%',
+          xsm: '90%',
+          sm: '80%',
+          md: '80%',
+          lg: '35%',
+          xl: '35%',
+          '2xl': '25%',
+        }}
+        mr={{
+          xxsm: '1rem',
+          xsm: '1rem',
+          md: '2rem',
+          lg: '1rem',
+          '2xl': '2rem',
+        }}
       >
-        {statusText}
-      </Text>
+        <Text
+          fontWeight="500"
+          color={statusText === 'Vencida' ? 'red-negative' : 'blue-positive'}
+        >
+          {statusText}
+        </Text>
+      </Flex>
     );
   };
 
   const { isLoading: areTasksLoading, isRefetching } = useQuery<
-    IPaginate<ITask>,
+    IPaginate<IGetAllLicenses>,
     AxiosError<ResponseErrors>,
-    IPaginate<ITask>
+    IPaginate<IGetAllLicenses>
   >(
-    ['getMyTasks', pages, query],
+    ['getPersonalLicenses', pages, query],
     () =>
-      getMyTasks({
+      getPersonalLicenses({
         limit: maxRowNumber,
         offset: (pages.currentPage - 1) * maxRowNumber,
-        status: 'licenca_emitida',
         ...query,
       }),
     {
-      onSuccess: (res) => {
+      onSuccess: async (res) => {
         const dataForTable: Array<PersonalLicensesDataTable> = [];
 
-        res?.results.forEach(
-          ({
+        for (const result of res?.results) {
+          const {
             id,
-            creation_date,
-            license_number,
-            modified_date,
-            solicitation,
-          }) => {
-            const temp = {
-              id: String(id),
-              issueDate: format(new Date(creation_date!), 'dd/MM/yyyy'),
-              licenseNumber: license_number,
-              licenseTypology: solicitation.typology.name,
-              activity: solicitation.activity.name,
-              dueDate: format(new Date(modified_date!), 'dd/MM/yyyy')!,
-              license: displayLinkColumn(String(id)),
-              status: textFormatted('Vencida'),
-              requestRenewal: displayRequestRenewalColumn(String(id)),
-            };
+            activity,
+            license_number: licenseNumber,
+            license_validity_date: licenseValidityDate,
+            signature_date: signatureDate,
+            status_name: statusName,
+            task,
+            typology,
+          } = result;
 
-            dataForTable.push(temp);
-          },
-        );
+          const pdfBase64 = await getLicensePdf(task);
+
+          const temp = {
+            id: String(id),
+            issueDate: format(parseISO(signatureDate!), 'dd/MM/yyyy'),
+            licenseNumber: licenseNumber,
+            typology,
+            activity,
+            dueDate: format(parseISO(licenseValidityDate!), 'dd/MM/yyyy')!,
+            license: displayLinkColumn(pdfBase64.file),
+            status: textFormatted(statusName),
+            requestRenewal: displayRequestRenewalColumn(task),
+          };
+
+          dataForTable.push(temp);
+        }
 
         setPersonalLicenses(dataForTable);
 
@@ -210,11 +289,13 @@ const PersonalLicenses = () => {
   const handleFilter = (data: IPersonalLicensesQueryForm) => {
     setQuery({
       ...query,
-      issueDate: data?.issueDate,
-      licenseNumber: data?.licenseNumber,
-      dueDate: data?.dueDate,
-      status: data?.status,
-      // ordering: data?.ordering?.value,
+      typology: data?.typology,
+      activity: data?.activity,
+      signature_date: data?.issueDate,
+      license_number: data?.licenseNumber,
+      license_validity_date: data?.dueDate,
+      status: data?.status?.value,
+      ordering: data?.ordering?.value,
     });
 
     setPages({
@@ -249,7 +330,7 @@ const PersonalLicenses = () => {
 
   return (
     <>
-      {(areTasksLoading || isRefetching) && <LoadingModal />}
+      {(areTasksLoading || isRefetching || isPdfLoading) && <LoadingModal />}
       <Flex
         width="100%"
         px="1.25rem"
@@ -414,7 +495,7 @@ const PersonalLicenses = () => {
                         Data da emissão:
                       </Text>
                       <FormInput
-                        type="text"
+                        type="date"
                         width="100%"
                         height="2.5rem"
                         label=""
@@ -442,7 +523,7 @@ const PersonalLicenses = () => {
                         validationName="licenseNumber"
                         errors={errors?.licenseNumber}
                         border="1px solid #9CDBAD"
-                        mask="aa-9999/9999"
+                        mask="999999/9999"
                       />
                     </Label>
                     <Label>
@@ -460,8 +541,8 @@ const PersonalLicenses = () => {
                         height="2.5rem"
                         label=""
                         register={register}
-                        validationName="licenseTypology"
-                        errors={errors?.licenseTypology}
+                        validationName="typology"
+                        errors={errors?.typology}
                         border="1px solid #9CDBAD"
                       />
                     </Label>
@@ -492,7 +573,7 @@ const PersonalLicenses = () => {
                         Data de vencimento:
                       </Text>
                       <FormInput
-                        type="text"
+                        type="date"
                         width="100%"
                         height="2.5rem"
                         label=""
@@ -507,16 +588,39 @@ const PersonalLicenses = () => {
                       <Text fontSize="0.9rem" fontWeight="600" color="#353D49">
                         Status:
                       </Text>
-                      <FormInput
-                        type="text"
-                        width="100%"
-                        height="2.5rem"
+                      <FormReactSelect
+                        control={control}
                         label=""
-                        register={register}
+                        clearable
+                        options={[
+                          {
+                            value: 'vigente',
+                            label: 'Vigente',
+                          },
+                          {
+                            value: 'vencida',
+                            label: 'Vencida',
+                          },
+                          {
+                            value: 'aguardando',
+                            label: 'Aguardando Assinatura',
+                          },
+                        ]}
                         validationName="status"
-                        errors={errors?.status}
-                        border="1px solid #9CDBAD"
-                      />
+                        selectStyles={{
+                          control: (baseStyles) => ({
+                            ...baseStyles,
+                            borderColor: '#9CDBAD !important',
+                            outline: 'none',
+                            borderRadius: '0.6rem',
+                            height: '2.5rem',
+                          }),
+                          container: (baseStyles) => ({
+                            ...baseStyles,
+                            outline: 'none',
+                          }),
+                        }}
+                      ></FormReactSelect>
                     </Label>
 
                     <Flex py="1rem" justifyContent="flex-end">
@@ -544,13 +648,13 @@ const PersonalLicenses = () => {
         alignContent="center"
         alignItems="center"
       >
-        <DataTable
+        <DataTableLicenses
           tableHeader={tableHeader}
           tableData={personalLicenses}
           columns={[
             'issueDate',
             'licenseNumber',
-            'licenseTypology',
+            'typology',
             'activity',
             'dueDate',
             'license',
@@ -560,7 +664,7 @@ const PersonalLicenses = () => {
           hasPagination={true}
           pagination={pages}
           setPagination={setPages}
-        ></DataTable>
+        ></DataTableLicenses>
       </Flex>
       <Flex
         width="100%"

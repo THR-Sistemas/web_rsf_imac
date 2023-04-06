@@ -7,7 +7,6 @@ import {
   IPropertyLicensesPaginate,
   IProperties,
   PropertyOrderingType,
-  PersonalLicenseOrderingType,
 } from 'types/Properties';
 
 export interface IPropertyQuery {
@@ -31,16 +30,6 @@ export interface IPropertyLicensesQuery {
   property?: string;
   limit?: number;
   offset?: number;
-}
-
-export interface IPersonalLicensesQuery {
-  issueDate?: string;
-  proccessNumber?: string;
-  dueDate?: string;
-  status?: string;
-  limit?: number;
-  offset?: number;
-  ordering?: PersonalLicenseOrderingType;
 }
 
 export const postProperties = async (body: IPropertiesRegister) => {
