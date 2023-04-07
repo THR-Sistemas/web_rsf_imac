@@ -236,7 +236,7 @@ const Properties = () => {
     {
       onSuccess: (res) => {
         const dataForTable: Array<PropertiesDataTable> = [];
-        res?.results.forEach(
+        res?.results?.forEach?.(
           ({
             id,
             creation_date,
