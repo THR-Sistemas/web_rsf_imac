@@ -188,7 +188,7 @@ function SingIn() {
                       to="/login"
                       onClick={openModal}
                     >
-                      <img src={'/icons/x.png'} height="10px" alt="close" />
+                      <img src={'/icons/x.svg'} height="10px" alt="close" />
                     </Link>
                   </Div>
                   <Div>
@@ -268,7 +268,7 @@ function SingIn() {
                       to="/login"
                       onClick={openModal3}
                     >
-                      <img src={'/icons/x.png'} height="10px" alt="ok" />
+                      <img src={'/icons/x.svg'} height="10px" alt="ok" />
                     </Link>
                   </Div>
 

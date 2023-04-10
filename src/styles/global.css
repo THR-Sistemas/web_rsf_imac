@@ -232,6 +232,14 @@ code {
   }
 }
 
+@media screen and (min-width: 48rem) {
+  .notification_area {
+    background-color: transparent;
+    animation: notification_area__slide 2s;
+    animation-fill-mode: forwards;
+  }
+}
+
 @keyframes notification_area__slide {
   from {
     width: 0%;

@@ -17,7 +17,7 @@ interface Props {
 }
 
 const Bonds = ({ task }: Props) => {
-  const { data, isLoading } = useQuery<
+  const { data, isLoading, isRefetching } = useQuery<
     IPaginate<ITask>,
     AxiosError<ResponseErrors>,
     IPaginate<ITask>
@@ -36,7 +36,7 @@ const Bonds = ({ task }: Props) => {
 
   return (
     <>
-      {isLoading && <LoadingModal />}
+      {(isLoading || isRefetching) && <LoadingModal />}
       <Flex
         width="100%"
         height="100%"

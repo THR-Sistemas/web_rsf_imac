@@ -18,7 +18,7 @@ import { ResponseErrors, parseErrors } from 'utils/parseErrors';
 import { LoadingModal } from 'components/LoadingModal';
 import steps from 'pages/RegisterPropertyForm/steps';
 import { IOwners } from 'types/Owner';
-import { getOwnerById, getOwnerDocumentByID } from 'services/http/owner';
+import { getOwnerDocumentByID } from 'services/http/owner';
 import { IDocument } from 'services/http/document';
 import { dataUrlToFile } from 'utils/file';
 import { ILegalRepresentative } from 'types/LegalRepresentative';
@@ -50,7 +50,6 @@ const ViewPropertyForm = () => {
   const {
     mutateAsync: getDocumentByIdMutation,
     isLoading: isGetDocumentLoading,
-    isIdle: isGetDocumentIdle,
   } = useMutation<IDocument, AxiosError<ResponseErrors>, string>(
     (documentId) => getOwnerDocumentByID(documentId),
     {
@@ -63,7 +62,6 @@ const ViewPropertyForm = () => {
   const {
     mutateAsync: getLegalRepresentativeDocumentByIdMutation,
     isLoading: isGetLegalRepresentativeDocumentLoading,
-    isIdle: isGetLegalRepresentativeDocumentIdle,
   } = useMutation<
     ILegalRepresentativeDocumentRes,
     AxiosError<ResponseErrors>,
@@ -160,16 +158,6 @@ const ViewPropertyForm = () => {
     setIsFunctionaLoading(false);
   };
 
-  const { mutateAsync: getOwnerByIdMutation, isLoading: isGetOwnerLoading } =
-    useMutation<IOwners, AxiosError<ResponseErrors>, string>(
-      (ownerId) => getOwnerById(ownerId),
-      {
-        onError: (error) => {
-          toast.error(parseErrors(error));
-        },
-      },
-    );
-
   const {
     mutateAsync: getLegalRepresentativeByIdMutation,
     isLoading: isGetLegalRepresentativeLoading,
@@ -189,37 +177,23 @@ const ViewPropertyForm = () => {
     IProperties
   >(['getProperty'], () => getPropertyById(id!), {
     onSuccess: async (res) => {
-      await Promise.all(
-        res.owners.map(async (owner) => {
-          await getOwnerByIdMutation(owner.id!, {
-            onSuccess: (ownerRes) => {
-              setOwnerData(ownerRes, 'ownerData');
-              return;
-            },
-            onError: () => {
-              console.log('erro');
-            },
-          });
-          return;
-        }),
-      );
-
-      if (res.holder) {
-        await getOwnerByIdMutation(res.holder, {
-          onSuccess: (holderRes) => {
-            setOwnerData(holderRes, 'holderData');
-          },
-        });
+      for (const owner of res.owners) {
+        setOwnerData(owner, 'ownerData');
       }
 
-      await getLegalRepresentativeByIdMutation(
-        res.local_representatives[0].id!,
-        {
-          onSuccess: (legalRepresentativeRes) => {
-            setLegalRepresentativeData(legalRepresentativeRes);
+      if (res.holder) {
+        setOwnerData(res.holder, 'holderData');
+      }
+      if (res.local_representatives.length > 0) {
+        await getLegalRepresentativeByIdMutation(
+          res.local_representatives[0].id!,
+          {
+            onSuccess: (legalRepresentativeRes) => {
+              setLegalRepresentativeData(legalRepresentativeRes);
+            },
           },
-        },
-      );
+        );
+      }
     },
     onError: (error) => toast.error(parseErrors(error)),
     refetchOnMount: 'always',
@@ -227,19 +201,20 @@ const ViewPropertyForm = () => {
 
   const onSubmit = async () => {};
   useEffect(() => {
-    methods.setValue('propertyData', data);
+    methods.setValue('propertyData', {
+      ...data,
+      car_number: data?.type === 'R' && data.register_number,
+      cae_number: data?.type === 'U' && data.register_number,
+    });
   }, [data, methods]);
 
   return (
     <>
       {(isLoading ||
-        isGetOwnerLoading ||
         isGetDocumentLoading ||
         isGetLegalRepresentativeLoading ||
         isGetLegalRepresentativeDocumentLoading ||
-        isFunctionaLoading ||
-        isGetDocumentIdle ||
-        isGetLegalRepresentativeDocumentIdle) && <LoadingModal />}
+        isFunctionaLoading) && <LoadingModal />}
       <Div
         width={{
           xxsm: '70vw',
@@ -317,13 +292,10 @@ const ViewPropertyForm = () => {
             <Header pages={steps} currentPage={currentPage} />
             <Flex width="100%" maxHeight="3000px" justifyContent="center" p="2">
               {!isLoading &&
-                !isGetOwnerLoading &&
                 !isGetDocumentLoading &&
                 !isGetLegalRepresentativeLoading &&
                 !isGetLegalRepresentativeDocumentLoading &&
-                !isFunctionaLoading &&
-                !isGetDocumentIdle &&
-                !isGetLegalRepresentativeDocumentIdle && (
+                !isFunctionaLoading && (
                   <currentPage.Component
                     methods={methods}
                     isDisabled={true}

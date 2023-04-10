@@ -1,38 +1,51 @@
 /* eslint-disable @typescript-eslint/no-unused-vars */
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import SearchBar from 'components/SearchBar';
 import Div from 'components/styled/Containers/Div';
 import Flex from 'components/styled/Containers/Flex';
 import Grid from 'components/styled/Containers/Grid';
 import Text from 'components/styled/Texts/Text';
+import Img from 'components/styled/Images/Img';
+import Button from '../../components/Buttons/DefaultButton';
+import { FormReactSelect } from 'components/Selects/FormReactSelect';
+import Label from 'components/styled/Containers/Labels';
+import FormInput from 'components/Inputs/FormInput';
+import { useForm } from 'react-hook-form';
+import DefaultButton from 'components/styled/Buttons/DefaultButton';
+import { Link, useNavigate } from 'react-router-dom';
+import Input from 'components/styled/Inputs/Input';
+import { ISelectOption } from 'types/Select';
+import { INotification, NotificationOrderingType } from 'types/Notification';
+import { NotificationsOrderingOptions } from 'utils/selectOptions';
 
-interface INotification {
-  id: number;
-  title: string;
-  message: string;
-  author: string;
-  date: string;
-  wasRead: boolean;
+interface ITasksQueryForm {
+  date?: string;
+  title?: string;
+  author?: string;
+  wasRead?: boolean | null;
+  ordering?: ISelectOption<NotificationOrderingType>;
 }
 
 //TODO: INSERT TOKEN IN COOKIES TO PASS TO WEBSOCKET CONNECTION
 
 const Notifications = () => {
-  const [showSearchBarInMobile, setShowSearchBarInMobile] =
-    useState<boolean>(false);
+  const navigate = useNavigate();
+  const [query, setQuery] = useState<any>();
+  // const [query, setQuery] = useState<IGetAllTasks>();
+  const [showModal, setShowModal] = useState<boolean>(false);
+  const modalRef = useRef<HTMLDivElement>(null);
 
   const [notifications, setNotifications] = useState<Array<INotification>>([]);
   const [selectedNotification, setSelectedNotification] =
     useState<INotification | null>(null);
 
-  const handleSearchTerm = async (searchTerm: string) => {
-    try {
-      // const response = await axios.get(`approval-panel?term${searchTerm}`)
-      // approvalItems(response.data)
-    } catch (error) {
-      // Handle response error
-    }
-  };
+  const {
+    handleSubmit,
+    register,
+    formState: { errors },
+    control,
+    reset,
+  } = useForm<ITasksQueryForm>();
 
   const markNotificationAsRead = (notificationIndex: number) => {
     const updatedNotifications = [...notifications];
@@ -154,9 +167,53 @@ const Notifications = () => {
     ]);
   }, []);
 
+  const openModal = () => {
+    setTimeout(() => {
+      setShowModal((prev) => !prev);
+      reset();
+    }, 100);
+  };
+
+  const handleFilter = (data: ITasksQueryForm) => {
+    setQuery({
+      ...query,
+      year: data?.date?.split('-')[0],
+      month: data?.date?.split('-')[1],
+      day: data?.date?.split('-')[2],
+      title: data?.title,
+      author: data?.author,
+      wasRead: data?.wasRead,
+      // ordering: data?.ordering?.value,
+    });
+
+    openModal();
+  };
+
+  useEffect(() => {
+    function handleClickOutside(event: MouseEvent) {
+      const targetElement = event.target as Element;
+      const divElement = modalRef.current as HTMLDivElement;
+
+      if (
+        divElement &&
+        !divElement.contains(event.target as Node) &&
+        targetElement.tagName !== 'svg' &&
+        targetElement.tagName !== 'path'
+      ) {
+        openModal();
+      }
+    }
+
+    document.addEventListener('mousedown', handleClickOutside);
+
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+    };
+  }, [modalRef]);
+
   return (
     <>
-      <Div
+      <Flex
         width="100%"
         height="100%"
         px={{
@@ -164,48 +221,278 @@ const Notifications = () => {
           md: '1.5rem',
           lg: '3rem',
         }}
+        flexDirection="column"
       >
         <Flex
           width="100%"
-          pt="2.5rem"
-          pb="1.5rem"
-          justifyContent="space-between"
+          my="2rem"
+          mb="3rem"
+          justifyContent="center"
+          alignContent="center"
           flexDirection={{
             xxsm: 'column',
             xsm: 'column',
             md: 'row',
           }}
           alignItems="center"
+          style={{ rowGap: '1rem' }}
         >
-          <Div />
-          <Text
-            as="h1"
-            color="green-primary-600"
+          <DefaultButton
+            height="2.125rem"
+            minWidth="5.75rem"
+            backgroundColor="#D4D8DE"
+            border="none"
+            borderRadius="100px"
             ml={{
               xxsm: '0rem',
-              lg: '10rem',
-              xl: '15rem',
+              xsm: '0rem',
+              md: '2rem',
             }}
-            fontSize={{
-              xxsm: '1.2rem',
-              xsm: '1.5rem',
-              sm: '1.7rem',
-              lg: '2rem',
-            }}
-            textAlign="center"
+            style={{ alignSelf: 'center', cursor: 'pointer' }}
+            onClick={() => navigate(-1)}
           >
-            Caixa de entrada
-          </Text>
+            <Img src="/icons/arrow_left.svg" size="0.75rem" mr="0.25rem"></Img>
+            Voltar
+          </DefaultButton>
 
           <Flex
+            marginX="auto"
             alignItems="center"
-            mt={{ xxsm: '0rem', xsm: '1rem', md: '0rem' }}
+            flexDirection={{
+              xxs: 'column',
+              lg: 'row',
+            }}
+            style={{ rowGap: '1rem' }}
           >
-            <SearchBar
-              handleSearch={handleSearchTerm}
-              activeOnMobile={setShowSearchBarInMobile}
-              isActiveOnMobile={showSearchBarInMobile}
-            />
+            <Text
+              as="h1"
+              color="green-primary-700"
+              fontSize={{
+                xxsm: '1.2rem',
+                xsm: '1.5rem',
+                sm: '1.7rem',
+                lg: '2rem',
+              }}
+              textAlign="center"
+              mr={{
+                xxsm: '0rem',
+                xsm: '0rem',
+                md: '2rem',
+              }}
+            >
+              Caixa de entrada
+            </Text>
+
+            <Flex
+              position="relative"
+              alignItems="center"
+              justifyContent="center"
+            >
+              <Flex
+                alignItems="center"
+                justifyContent="center"
+                cursor="pointer"
+                onClick={openModal}
+              >
+                <img
+                  id="filterIcon"
+                  src="/icons/filter.svg"
+                  height="20px"
+                  alt="filter"
+                />
+
+                <Text fontWeight="700" color="dark-primary-600">
+                  Filtro
+                </Text>
+              </Flex>
+              {showModal ? (
+                <form
+                  onSubmit={handleSubmit(handleFilter)}
+                  className="formFilter"
+                >
+                  <Flex
+                    ref={modalRef}
+                    justifyContent="center"
+                    alignItems="center"
+                    width={{
+                      xxsm: '16rem',
+                      xsm: '19rem',
+                      md: '22rem',
+                      lg: '25rem',
+                    }}
+                    position="absolute"
+                    top="2rem"
+                    left={{
+                      xxsm: '-8rem',
+                      xsm: '-8rem',
+                      md: '-12rem',
+                      lg: '-10rem',
+                      xl: '0rem',
+                    }}
+                    background="#FFFFFF"
+                    borderRadius="0.5rem"
+                    className="shadow"
+                  >
+                    <Div
+                      py="0.75rem"
+                      position="absolute"
+                      right="3%"
+                      top="0%"
+                      onClick={openModal}
+                      cursor="pointer"
+                    >
+                      <img src={'/icons/x.svg'} height="10px" alt="close" />
+                    </Div>
+
+                    <Flex
+                      width="100%"
+                      height="100%"
+                      py="1rem"
+                      px="1rem"
+                      flexDirection="column"
+                      justifyContent="center"
+                    >
+                      <Label>
+                        <Text
+                          fontSize="0.9rem"
+                          fontWeight="600"
+                          color="#353D49"
+                        >
+                          Data:
+                        </Text>
+
+                        <FormInput
+                          type="date"
+                          width="100%"
+                          height="2.5rem"
+                          label={''}
+                          register={register}
+                          validationName="date"
+                          errors={errors?.date}
+                          border="1px solid #9CDBAD"
+                        />
+                      </Label>
+
+                      <Label>
+                        <Text
+                          fontSize="0.9rem"
+                          fontWeight="600"
+                          color="#353D49"
+                          mt={{ xsm: '1.1rem', sm: '0', md: '0' }}
+                        >
+                          Título:
+                        </Text>
+
+                        <FormInput
+                          type="text"
+                          width="100%"
+                          height="2.5rem"
+                          label=""
+                          register={register}
+                          validationName="title"
+                          errors={errors?.title}
+                          border="1px solid #9CDBAD"
+                        />
+                      </Label>
+
+                      <Label>
+                        <Text
+                          fontSize="0.9rem"
+                          fontWeight="600"
+                          color="#353D49"
+                        >
+                          Autor:
+                        </Text>
+
+                        <FormInput
+                          type="text"
+                          width="100%"
+                          height="2.5rem"
+                          label=""
+                          register={register}
+                          validationName="author"
+                          errors={errors?.author}
+                          border="1px solid #9CDBAD"
+                        />
+                      </Label>
+
+                      <Flex
+                        width="100%"
+                        justifyContent="center"
+                        alignItems="center"
+                        py="1rem"
+                      >
+                        <Text
+                          width="50%"
+                          fontSize="0.9rem"
+                          fontWeight="600"
+                          color="#353D49"
+                          ml="1rem"
+                        >
+                          Foi lido:
+                        </Text>
+
+                        <Flex
+                          width="100%"
+                          justifyContent="start"
+                          alignItems="center"
+                        >
+                          <Input
+                            className="checkbox"
+                            type="checkbox"
+                            mt="0rem !important"
+                            // checked={isActive}
+                            // onChange={(e) => {
+                            //   setIsActive(e.target.checked);
+                            // }}
+                          />
+                        </Flex>
+                      </Flex>
+
+                      <Label>
+                        <Text
+                          fontSize="0.9rem"
+                          fontWeight="600"
+                          color="#353D49"
+                          mt={{ xsm: '1.1rem', sm: '0', md: '0' }}
+                        >
+                          Ordenar por:
+                        </Text>
+                        <FormReactSelect
+                          control={control}
+                          label=""
+                          clearable
+                          options={NotificationsOrderingOptions}
+                          validationName="ordering"
+                          selectStyles={{
+                            control: (baseStyles) => ({
+                              ...baseStyles,
+                              borderColor: '#9CDBAD !important',
+                              outline: 'none',
+                              borderRadius: '0.6rem',
+                              height: '2.5rem',
+                            }),
+                            container: (baseStyles) => ({
+                              ...baseStyles,
+                              outline: 'none',
+                            }),
+                          }}
+                        ></FormReactSelect>
+                      </Label>
+                      <Flex py="1rem" justifyContent="flex-end">
+                        <Button
+                          type="submit"
+                          backgroundColor="blue-positive"
+                          width="6rem"
+                        >
+                          Aceitar
+                        </Button>
+                      </Flex>
+                    </Flex>
+                  </Flex>
+                </form>
+              ) : null}
+            </Flex>
           </Flex>
         </Flex>
 
@@ -380,36 +667,13 @@ const Notifications = () => {
                   <Flex
                     flexDirection="column"
                     mb="0.5rem"
-                    py="0.8rem"
-                    width="3rem"
+                    // py="0.8rem"
+                    // width="3rem"
                     flexWrap="wrap"
                     cursor="pointer"
                     onClick={() => setSelectedNotification(null)}
                   >
-                    <Div
-                      width="2.2rem"
-                      height="0.3rem"
-                      position="relative"
-                      borderRadius="0.5rem"
-                      bg="dark-primary-400"
-                      cursor="pointer"
-                      style={{
-                        transform: 'rotate(47deg)',
-                      }}
-                    ></Div>
-                    <Div
-                      width="2.2rem"
-                      height="0.3rem"
-                      position="relative"
-                      bottom="10px"
-                      borderRadius="0.5rem"
-                      mt="0.3rem"
-                      bg="dark-primary-400"
-                      cursor="pointer"
-                      style={{
-                        transform: 'rotate(-47deg)',
-                      }}
-                    ></Div>
+                    <Img cursor="pointer" src="/icons/x.svg"></Img>
                   </Flex>
 
                   <Flex
@@ -492,7 +756,7 @@ const Notifications = () => {
             )}
           </Div>
         </Grid>
-      </Div>
+      </Flex>
     </>
   );
 };

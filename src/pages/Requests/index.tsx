@@ -17,7 +17,7 @@ import Div from 'components/styled/Containers/Div';
 import { TableWithGap } from 'components/Tables/TableWithGap';
 import Modal from 'components/Modal';
 import Grid from 'components/styled/Containers/Grid';
-import DefaultButton from '../../components/Buttons/DefaultButton';
+import DefaultButton from 'components/styled/Buttons/DefaultButton';
 import H3 from 'components/styled/Texts/H3';
 import Img from 'components/styled/Images/Img';
 import { FormReactSelect } from 'components/Selects/FormReactSelect';
@@ -35,7 +35,7 @@ import {
   TasksStatusOrderingOptions,
 } from 'utils/selectOptions';
 import { setColorAcordingToProcessStatus } from 'utils/statusColor';
-import { getAllTasks, getTaskById, IGetAllTasks } from 'services/http/task';
+import { getMyTasks, getTaskById, IGetAllTasks } from 'services/http/task';
 
 interface ITableObject {
   date: string;
@@ -88,23 +88,27 @@ const Requests = () => {
       onSuccess: (res) => {
         const tableData: ITableObject[][] = [];
 
-        const originSector = res?.movements?.map((movement) => {
-          return {
-            date: format(new Date(movement.modified_date!), 'dd/MM/yyyy'),
-            text: movement.organization_unit_in,
-          };
-        });
+        if (res.movements.length >= 1) {
+          const originSector = res?.movements?.map((movement) => {
+            return {
+              date: format(new Date(movement.modified_date!), 'dd/MM/yyyy'),
+              text: movement.organization_unit_in,
+            };
+          });
 
-        const destinySector = res?.movements?.map((movement) => {
-          return {
-            date: format(new Date(movement.creation_date!), 'dd/MM/yyyy'),
-            text: movement.organization_unit_to,
-          };
-        });
+          const destinySector = res?.movements?.map((movement) => {
+            return {
+              date: format(new Date(movement.creation_date!), 'dd/MM/yyyy'),
+              text: movement.organization_unit_to,
+            };
+          });
 
-        tableData.push(originSector, destinySector);
+          tableData.push(originSector, destinySector);
 
-        setTableBodyState(tableData!);
+          setTableBodyState(tableData!);
+        } else {
+          setTableBodyState([]);
+        }
       },
       onError: (error: AxiosError<ResponseErrors, any> | undefined) => {
         toast.error(parseErrors(error));
@@ -246,9 +250,9 @@ const Requests = () => {
     AxiosError<ResponseErrors>,
     IPaginate<ITask>
   >(
-    ['getAllTasks', pages, query],
+    ['getMyTasks', pages, query],
     () =>
-      getAllTasks({
+      getMyTasks({
         limit: maxRowNumber,
         offset: (pages.currentPage - 1) * maxRowNumber,
         ...query,
@@ -364,7 +368,7 @@ const Requests = () => {
             <Img
               onClick={() => setShowViewProcessModal(false)}
               cursor="pointer"
-              src="/icons/x.png"
+              src="/icons/x.svg"
               position="absolute"
               right="1rem"
               top="1rem"
@@ -391,7 +395,12 @@ const Requests = () => {
             >
               <Text
                 textAlign="center"
-                px="3.75rem"
+                px={{
+                  xxsm: '1rem',
+                  xsm: '1rem',
+                  sm: '2rem',
+                  md: '3.75rem',
+                }}
                 fontWeight="600"
                 fontSize="1.5rem"
                 color="dark-primary-800"
@@ -490,12 +499,33 @@ const Requests = () => {
             </H3>
 
             <Div maxWidth="896px" width="100%" mb="2.75rem">
-              <TableWithGap
-                tableBody={tableBodyState}
-                tableHeaders={tableHeaders}
-                areColumnsEquallySized={areColumnsEquallySized}
-                columnsSizesInPercentage={columnsSizesInPercentage}
-              ></TableWithGap>
+              {tableBodyState.length >= 1 ? (
+                <>
+                  <TableWithGap
+                    tableBody={tableBodyState}
+                    tableHeaders={tableHeaders}
+                    areColumnsEquallySized={areColumnsEquallySized}
+                    columnsSizesInPercentage={columnsSizesInPercentage}
+                  ></TableWithGap>
+                </>
+              ) : (
+                <>
+                  <Flex
+                    width="100%"
+                    justifyContent="center"
+                    alignItems="center"
+                  >
+                    <Text
+                      fontSize="1rem"
+                      fontWeight="400"
+                      color="dark-primary-800"
+                      textAlign="center"
+                    >
+                      Processo sem movimentação...
+                    </Text>
+                  </Flex>
+                </>
+              )}
             </Div>
 
             <Flex
@@ -683,7 +713,7 @@ const Requests = () => {
                       onClick={openModal}
                       cursor="pointer"
                     >
-                      <img src={'/icons/x.png'} height="10px" alt="close" />
+                      <img src={'/icons/x.svg'} height="10px" alt="close" />
                     </Div>
 
                     <Flex

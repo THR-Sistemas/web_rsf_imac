@@ -1,6 +1,7 @@
 export const ENDPOINTS = {
   refreshToken: 'token/refresh/',
   properties: 'property/data/',
+  myProperties: 'property/data/me/',
   propertiesPartial: 'property/partial/',
   propertyById: (id: string) => `property/data/${id}/`,
   owner: 'owner/data/',
@@ -49,13 +50,25 @@ export const ENDPOINTS = {
   recommendationById: (id: string) => `support/recommendation/${id}/`,
   requirement: 'support/requirement/',
   requirementById: (id: string) => `support/requirement/${id}/`,
+  template: 'support/template/',
+  templateById: (id: string) => `support/template/${id}/`,
   task: 'task_center/task/',
+  myTasks: 'task_center/my_tasks/',
   taskById: (id: string) => `task_center/task/${id}/`,
   taskByQRCodeId: (id: string) => `task_center/task_qrcode/${id}/`,
   protocolPdfById: (id: string) => `task_center/pdf/${id}/`,
+  licensePdfById: (id: string) => `task_center/pdf/license/${id}/`,
   taskOpinion: 'task_center/opinion/',
+  taskOpinionById: (id: string) => `task_center/opinion/${id}/`,
   taskInspection: 'task_center/inspection/',
+  taskInspectionById: (id: string) => `task_center/inspection/${id}`,
   taskInspectionDocument: 'task_center/inspection_document/',
+  taskInspectionDocumentById: (id: string) =>
+    `task_center/inspection_document/${id}`,
+  taskProtocol: 'task_center/protocol/',
+  taskProtocolById: (id: string) => `task_center/protocol/${id}`,
+  dashboardByOrganizationId: (id: string) =>
+    `task_center/task/dashboard/${id}/`,
   dispatch: 'task_center/dispatch/',
   solicitation: 'framework-solicitation/solicitation/',
   solicitationById: (id: string) =>

@@ -17,7 +17,7 @@ import Profile from './pages/Profile';
 import Visao from './pages/Vision';
 import PropertyLicenses from './pages/PropertyLicenses';
 import PropertyRegisterLicense from './pages/PropertyRegisterLicense';
-import PersonalLicenses from 'pages/PersonalLicenses';
+import { PersonalLicenses } from 'pages/PersonalLicenses';
 import Notifications from 'pages/Notifications';
 import ProtectedRoute from 'Routes/ProtectedRoute';
 import RegistrationsScreen from 'pages/Registrations';
@@ -55,9 +55,18 @@ import { ViewPropertyForm } from 'pages/Property/ViewProperty';
 import { Dashboard } from 'pages/Dashboards';
 import { ROUTES } from 'utils/routes';
 import { ViewTaskProcess } from 'pages/TaskCenter/ViewTaskProcess';
-import { ProcessMovement } from 'pages/ProcessMovement';
+import { ProcessMovementQRCode } from 'pages/ProcessMovementQRCode';
 import { ProtocolPdf } from 'pages/ProtocolPdf';
 import RegisterDispatch from 'pages/TaskCenter/RegisterDispatch';
+import { ProtocolCategories } from 'pages/Registrations/Pages/Protocols/ProtocolCategoriesList';
+import { RegisterLicense } from 'pages/Registrations/Pages/Protocols/License';
+import { RegisterPublicationTemplate } from 'pages/Registrations/Pages/Protocols/PublicationTemplate';
+import { RegisterCommitmentTerm } from 'pages/Registrations/Pages/Protocols/CommitmentTerm';
+import { RegisterClosureTerm } from 'pages/Registrations/Pages/Protocols/ClosureTerm';
+import { AnalyzeTaskProcess } from 'pages/TaskCenter/AnalyzeTaskProcess';
+import ReturnProcess from 'pages/TaskCenter/ReturnProcess';
+import { EditPropertyForm } from 'pages/Property/EditProperty';
+import { LicensePdf } from 'pages/LicensePdf';
 
 function Routing() {
   return (
@@ -73,8 +82,10 @@ function Routing() {
       <Route element={<PublicNavbar />}>
         <Route
           path={ROUTES.processMovementQRCode(':id')}
-          element={<ProcessMovement />}
+          element={<ProcessMovementQRCode />}
         />
+
+        <Route path={ROUTES.licensePdf(':id')} element={<LicensePdf />} />
       </Route>
 
       <Route path={ROUTES.visao} element={<Visao />} />
@@ -96,8 +107,17 @@ function Routing() {
               element={<ViewTaskProcess />}
             />
             <Route
+              path={ROUTES.analyzeTaskProcess(':id')}
+              element={<AnalyzeTaskProcess />}
+            />
+            <Route
               path={ROUTES.dispatch(':id')}
               element={<RegisterDispatch />}
+            />
+
+            <Route
+              path={ROUTES.returnProcess(':id')}
+              element={<ReturnProcess />}
             />
           </Route>
           <Route path={ROUTES.notifications} element={<Notifications />} />
@@ -181,6 +201,23 @@ function Routing() {
               path={ROUTES.editRecommendation(':id')}
               element={<EditRecommendation />}
             />
+            <Route
+              path={ROUTES.protocolCategories}
+              element={<ProtocolCategories />}
+            />
+            <Route path={ROUTES.license} element={<RegisterLicense />} />
+            <Route
+              path={ROUTES.publicationTemplate}
+              element={<RegisterPublicationTemplate />}
+            />
+            <Route
+              path={ROUTES.commitmentTerm}
+              element={<RegisterCommitmentTerm />}
+            />
+            <Route
+              path={ROUTES.closureTerm}
+              element={<RegisterClosureTerm />}
+            />
           </Route>
 
           <Route path={ROUTES.requirements} element={<ListRequirements />} />
@@ -203,6 +240,10 @@ function Routing() {
           <Route
             path={ROUTES.viewPropertyForm(':id')}
             element={<ViewPropertyForm />}
+          />
+          <Route
+            path={ROUTES.editPropertyForm(':id')}
+            element={<EditPropertyForm />}
           />
           <Route
             path={ROUTES.registerPropertyForm}

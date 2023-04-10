@@ -54,6 +54,7 @@ const PropertyData = ({ methods, isDisabled }: Props) => {
 
   const postalCode = watch('propertyData.postal_code');
   const car = watch('propertyData.car_number');
+  const cae = watch('propertyData.cae_number');
 
   const searchAddressBypostalCode = (postalCodeSearch: string) => {
     try {
@@ -212,7 +213,7 @@ const PropertyData = ({ methods, isDisabled }: Props) => {
             md: '1 / span 4',
           }}
           marginBottom="1rem"
-          display={isUrban && !isDisabled ? 'none' : 'initial'}
+          display={isUrban && !isDisabled && !cae ? 'none' : 'initial'}
         >
           {isUrban ? (
             <FormInput
@@ -252,6 +253,19 @@ const PropertyData = ({ methods, isDisabled }: Props) => {
             errors={methods.formState.errors?.propertyData?.size}
             options={sizeOptions}
             disabled={isDisabled}
+            selectStyles={{
+              control: (baseStyles) => ({
+                ...baseStyles,
+                borderColor: '#DCDCDC !important',
+                outline: 'none',
+                borderRadius: '0.6rem',
+                height: '3rem',
+              }),
+              container: (baseStyles) => ({
+                ...baseStyles,
+                outline: 'none',
+              }),
+            }}
           ></FormReactSelect>
         </Div>
         <Div
@@ -275,6 +289,19 @@ const PropertyData = ({ methods, isDisabled }: Props) => {
             options={typeOptions}
             defaultValue={isUrban ? typeOptions[1] : typeOptions[0]}
             disabled={true}
+            selectStyles={{
+              control: (baseStyles) => ({
+                ...baseStyles,
+                borderColor: '#DCDCDC !important',
+                outline: 'none',
+                borderRadius: '0.6rem',
+                height: '3rem',
+              }),
+              container: (baseStyles) => ({
+                ...baseStyles,
+                outline: 'none',
+              }),
+            }}
           ></FormReactSelect>
         </Div>
         <Div
@@ -340,6 +367,19 @@ const PropertyData = ({ methods, isDisabled }: Props) => {
             errors={methods.formState.errors?.propertyData?.institution}
             options={institutions as ISelectOption[]}
             disabled={isDisabled}
+            selectStyles={{
+              control: (baseStyles) => ({
+                ...baseStyles,
+                borderColor: '#DCDCDC !important',
+                outline: 'none',
+                borderRadius: '0.6rem',
+                height: '3rem',
+              }),
+              container: (baseStyles) => ({
+                ...baseStyles,
+                outline: 'none',
+              }),
+            }}
           ></FormReactSelect>
         </Div>
 

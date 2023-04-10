@@ -81,13 +81,17 @@ const LegalRepresentative = ({ methods, isDisabled }: Props) => {
       onSuccess: (res) => {
         register('legalRepresentative.files');
         const temp: Array<IFile> = [];
-        res?.forEach((item: any) =>
-          temp.push({ wasUploaded: false, name: item.name, file: null }),
-        );
-        setFiles(temp);
         const values = getValues('legalRepresentative');
+        res?.forEach((item: any, index) => {
+          if (values?.files?.[index]) {
+            temp.push({ ...values.files[index], name: item.name });
+          } else {
+            temp.push({ wasUploaded: false, name: item.name, file: null });
+          }
+        });
+        setFiles(temp);
 
-        if (values.files) {
+        if (values?.files && isDisabled) {
           setFiles(values.files);
         }
       },
@@ -254,6 +258,19 @@ const LegalRepresentative = ({ methods, isDisabled }: Props) => {
           }
           options={functions}
           disabled={isDisabled}
+          selectStyles={{
+            control: (baseStyles) => ({
+              ...baseStyles,
+              borderColor: '#DCDCDC !important',
+              outline: 'none',
+              borderRadius: '0.6rem',
+              height: '3rem',
+            }),
+            container: (baseStyles) => ({
+              ...baseStyles,
+              outline: 'none',
+            }),
+          }}
         ></FormReactSelect>
       </Div>
       <Div
@@ -507,9 +524,7 @@ const LegalRepresentative = ({ methods, isDisabled }: Props) => {
                     </Text>
                     <Text fontSize="1.1rem" fontWeight="700" mr="1rem">
                       {''}
-                      Especificação do Documento:
-                      {''}
-                      {file.file!.name}
+                      Especificação do Documento: {file.file!.name}
                     </Text>
                   </Flex>
                   <Img

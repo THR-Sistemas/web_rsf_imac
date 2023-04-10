@@ -10,7 +10,6 @@ import axios, { AxiosError } from 'axios';
 import { getSupportTable } from 'services/http/supportTable';
 import { SupportTableEnum } from 'utils/enums/supportTable.enum';
 import { useDebounce } from 'hooks/useDebounce';
-import DefaultButton from 'components/Buttons/DefaultButton';
 import { setDefaultSelectValues } from 'utils/select';
 import { FormReactSelect } from 'components/Selects/FormReactSelect';
 import { ISelectOption } from 'types/Select';
@@ -18,6 +17,7 @@ import { useQuery } from '@tanstack/react-query';
 import { toast } from 'react-toastify';
 import { ISupportTable } from 'types/SupportTable';
 import { ResponseErrors, parseErrors } from 'utils/parseErrors';
+import DefaultButtonCursor from 'components/Buttons/DefaultButtonCursor';
 
 interface Props {
   methods: any;
@@ -28,6 +28,7 @@ interface IFile {
   file: File | null;
   name: string;
   wasUploaded: boolean;
+  application_type?: string;
 }
 
 const OwnerData = ({ methods, isDisabled }: Props) => {
@@ -131,29 +132,36 @@ const OwnerData = ({ methods, isDisabled }: Props) => {
   );
 
   useEffect(() => {
-    register(`ownerData[${currentOwnerIndex}].files`);
-
-    const getFiles = async () => {
-      try {
-        const ownerDocuments = await getSupportTable({
-          type: SupportTableEnum.Proprietario,
-          active: true,
-        });
-
-        const temp: Array<IFile> = [];
-
-        ownerDocuments.forEach((item: any) =>
-          temp.push({ wasUploaded: false, name: item.name, file: null }),
-        );
-
-        setFiles(temp);
-      } catch (error) {}
-    };
     const values = getValues('ownerData');
-    if (values[currentOwnerIndex].files) {
-      setFiles(values[currentOwnerIndex].files);
-    } else {
-      getFiles();
+    for (let i = 0; i < (getValues('ownerData')?.length || 1); i++) {
+      register(`ownerData[${i}].files`);
+
+      const getFiles = async () => {
+        try {
+          const ownerDocuments = await getSupportTable({
+            type: SupportTableEnum.Proprietario,
+            active: true,
+          });
+
+          const temp: Array<IFile> = [];
+
+          ownerDocuments.forEach((item: any, index) => {
+            if (values?.[i]?.files && isDisabled) {
+              temp.push({ ...values[i].files[index], name: item.name });
+            } else {
+              temp.push({ wasUploaded: false, name: item.name, file: null });
+            }
+          });
+
+          setFiles(temp);
+        } catch (error) {}
+      };
+
+      if (values?.[i]?.files && isDisabled) {
+        setFiles(values[i].files);
+      } else {
+        getFiles();
+      }
     }
   }, []);
 
@@ -163,28 +171,30 @@ const OwnerData = ({ methods, isDisabled }: Props) => {
   };
 
   useEffect(() => {
-    setDefaultSelectValues(
-      `ownerData[${currentOwnerIndex}].address_type`,
-      addressTypeOption,
-      getValues,
-      setValue,
-    );
-
-    if (applicantTypesOptions) {
+    for (let i = 0; i < (getValues('ownerData')?.length || 1); i++) {
       setDefaultSelectValues(
-        `ownerData[${currentOwnerIndex}].application_type`,
-        applicantTypesOptions,
+        `ownerData[${i}].address_type`,
+        addressTypeOption,
+        getValues,
+        setValue,
+      );
+
+      if (applicantTypesOptions) {
+        setDefaultSelectValues(
+          `ownerData[${i}].application_type`,
+          applicantTypesOptions,
+          getValues,
+          setValue,
+        );
+      }
+
+      setDefaultSelectValues(
+        `ownerData[${i}].marital_status`,
+        maritalStatusOptions,
         getValues,
         setValue,
       );
     }
-
-    setDefaultSelectValues(
-      `ownerData[${currentOwnerIndex}].marital_status`,
-      maritalStatusOptions,
-      getValues,
-      setValue,
-    );
   }, [
     addressTypeOption,
     currentOwnerIndex,
@@ -201,86 +211,84 @@ const OwnerData = ({ methods, isDisabled }: Props) => {
           <Flex flexDirection="column">
             {ownersList.length > 0 &&
               ownersList?.map?.((res: any, index: number) => (
-                <>
-                  <Flex mb="16px" key={Math.random()}>
-                    <Flex
-                      background="#9CDBAD"
-                      minHeight="4rem"
-                      alignItems="center"
-                      borderRadius="142px"
-                      padding="0 2rem"
-                      color="white"
-                      width="calc(100% - 2rem)"
+                <Flex mb="16px" key={Math.random()}>
+                  <Flex
+                    background="#9CDBAD"
+                    minHeight="4rem"
+                    alignItems="center"
+                    borderRadius="142px"
+                    padding="0 2rem"
+                    color="white"
+                    width="calc(100% - 2rem)"
+                  >
+                    <Div
+                      display={{
+                        xxsm: 'none',
+                        xsm: 'none',
+                        sm: 'flex',
+                        lg: 'flex',
+                      }}
+                      width="33%"
+                      justifyContent="start"
+                      key={index + res?.name}
                     >
-                      <Div
-                        display={{
-                          xxsm: 'none',
-                          xsm: 'none',
-                          sm: 'flex',
-                          lg: 'flex',
-                        }}
-                        width="33%"
-                        justifyContent="start"
-                        key={index + res?.name}
-                      >
-                        {res?.name}
-                      </Div>
-                      <Div
-                        display={{
-                          xxsm: 'none',
-                          xsm: 'none',
-                          sm: 'flex',
-                          lg: 'flex',
-                        }}
-                        width="33%"
-                        justifyContent="center"
-                        key={index + res?.document_number}
-                      >
-                        {res?.document_number || res?.cpfCpnj}
-                      </Div>
-                      <Flex width="33%" justifyContent="end" key={index}>
-                        <Img
-                          display="inline-block"
-                          src="/icons/black_edit_icon.svg"
-                          height="2.5rem"
-                          width="2.5rem"
-                          ml="1rem"
-                          cursor="pointer"
-                          onClick={() => {
-                            openModal(index || 0);
-                            setCurrentOwnerIndex(index || 0);
-                          }}
-                        />
-                      </Flex>
-                    </Flex>
-                    <Flex
-                      width="2rem"
-                      alignItems="center"
+                      {res?.name}
+                    </Div>
+                    <Div
+                      display={{
+                        xxsm: 'none',
+                        xsm: 'none',
+                        sm: 'flex',
+                        lg: 'flex',
+                      }}
+                      width="33%"
                       justifyContent="center"
+                      key={index + res?.document_number}
                     >
+                      {res?.document_number || res?.cpfCpnj}
+                    </Div>
+                    <Flex width="33%" justifyContent="end" key={index}>
                       <Img
-                        display={isDisabled ? 'none' : 'inline-block'}
-                        src="/icons/trash_icon.svg"
-                        height="2rem"
-                        width="2rem"
+                        display="inline-block"
+                        src="/icons/black_edit_icon.svg"
+                        height="2.5rem"
+                        width="2.5rem"
                         ml="1rem"
-                        cursor={isDisabled ? 'not-allowed' : 'pointer'}
+                        cursor="pointer"
                         onClick={() => {
-                          if (isDisabled) return;
-                          const tempOwnerData = getValues('ownerData');
-                          tempOwnerData?.splice(index, 1);
-                          setValue(`ownerData`, tempOwnerData);
-                          setOwnersList([...tempOwnerData]);
+                          openModal(index || 0);
+                          setCurrentOwnerIndex(index || 0);
                         }}
                       />
                     </Flex>
                   </Flex>
-                </>
+                  <Flex
+                    width="2rem"
+                    alignItems="center"
+                    justifyContent="center"
+                  >
+                    <Img
+                      display={isDisabled ? 'none' : 'inline-block'}
+                      src="/icons/trash_icon.svg"
+                      height="2rem"
+                      width="2rem"
+                      ml="1rem"
+                      cursor={isDisabled ? 'not-allowed' : 'pointer'}
+                      onClick={() => {
+                        if (isDisabled) return;
+                        const tempOwnerData = getValues('ownerData');
+                        tempOwnerData?.splice(index, 1);
+                        setValue(`ownerData`, tempOwnerData);
+                        setOwnersList([...tempOwnerData]);
+                      }}
+                    />
+                  </Flex>
+                </Flex>
               ))}
           </Flex>
           <Flex flexDirection="column">
             <Div key={Math.random()}>
-              <DefaultButton
+              <DefaultButtonCursor
                 minWidth={{
                   xxsm: '10rem',
                   xsm: '12rem',
@@ -293,7 +301,10 @@ const OwnerData = ({ methods, isDisabled }: Props) => {
                 backgroundColor="#9CDBAD"
                 paddingTop="0 !important"
                 paddingLeft="0.5rem"
+                cursor={isDisabled ? 'not-allowed' : 'pointer'}
                 onClick={() => {
+                  if (isDisabled) return;
+
                   openModal(ownersList?.length || 0);
                   setCurrentOwnerIndex(ownersList?.length || 0);
                 }}
@@ -307,8 +318,18 @@ const OwnerData = ({ methods, isDisabled }: Props) => {
                   borderRadius="50%"
                   mr="0.5rem"
                 />
-                <span>Adicionar Proprietário</span>
-              </DefaultButton>
+                <Text
+                  width="1.875rem"
+                  as="span"
+                  fontSize={{
+                    xxsm: '0.7rem',
+                    xsm: '0.9rem',
+                    md: '0.9rem',
+                  }}
+                >
+                  Adicionar Proprietário
+                </Text>
+              </DefaultButtonCursor>
             </Div>
           </Flex>
         </Flex>
@@ -348,6 +369,19 @@ const OwnerData = ({ methods, isDisabled }: Props) => {
               }
               options={applicantTypesOptions}
               disabled={isDisabled}
+              selectStyles={{
+                control: (baseStyles) => ({
+                  ...baseStyles,
+                  borderColor: '#DCDCDC !important',
+                  outline: 'none',
+                  borderRadius: '0.6rem',
+                  height: '3rem',
+                }),
+                container: (baseStyles) => ({
+                  ...baseStyles,
+                  outline: 'none',
+                }),
+              }}
             ></FormReactSelect>
           </Div>
           <Div
@@ -535,6 +569,19 @@ const OwnerData = ({ methods, isDisabled }: Props) => {
               }
               options={maritalStatusOptions}
               disabled={isDisabled}
+              selectStyles={{
+                control: (baseStyles) => ({
+                  ...baseStyles,
+                  borderColor: '#DCDCDC !important',
+                  outline: 'none',
+                  borderRadius: '0.6rem',
+                  height: '3rem',
+                }),
+                container: (baseStyles) => ({
+                  ...baseStyles,
+                  outline: 'none',
+                }),
+              }}
             ></FormReactSelect>
           </Div>
           <Div
@@ -618,6 +665,19 @@ const OwnerData = ({ methods, isDisabled }: Props) => {
               }
               options={addressTypeOption}
               disabled={isDisabled}
+              selectStyles={{
+                control: (baseStyles) => ({
+                  ...baseStyles,
+                  borderColor: '#DCDCDC !important',
+                  outline: 'none',
+                  borderRadius: '0.6rem',
+                  height: '3rem',
+                }),
+                container: (baseStyles) => ({
+                  ...baseStyles,
+                  outline: 'none',
+                }),
+              }}
             ></FormReactSelect>
           </Div>
           <Div
@@ -849,16 +909,15 @@ const OwnerData = ({ methods, isDisabled }: Props) => {
                           </Text>
                           <Text fontSize="1.1rem" fontWeight="700">
                             {''}
-                            Especificação do Documento:
-                            {''}
-                            {file.file!.name}
+                            Especificação do Documento: {file.file!.name}
                           </Text>
                         </Flex>
                         <Img
                           src="/icons/eye_icon.svg"
                           ml="1rem"
                           cursor="pointer"
-                          onClick={() => {
+                          onClick={async () => {
+                            console.log('entrou no click', file);
                             window.open(
                               URL.createObjectURL(file.file!),
                               '_blank',
@@ -978,9 +1037,9 @@ const OwnerData = ({ methods, isDisabled }: Props) => {
           </Div>
           <Flex>
             <Div key={Math.random()}>
-              <DefaultButton
+              <DefaultButtonCursor
                 minWidth={{
-                  xxsm: '10rem',
+                  xxsm: '8rem',
                   xsm: '12rem',
                   md: '18rem',
                 }}
@@ -991,13 +1050,17 @@ const OwnerData = ({ methods, isDisabled }: Props) => {
                 backgroundColor="#9CDBAD"
                 paddingTop="0 !important"
                 paddingLeft="0.5rem"
+                cursor={isDisabled ? 'not-allowed' : 'pointer'}
                 onClick={async () => {
+                  if (isDisabled) return;
+
                   await trigger(`ownerData.${currentOwnerIndex}`);
                   if (formState?.errors?.ownerData) return;
                   const tempOwners = getValues('ownerData');
                   setOwnersList(tempOwners);
                   openModal();
                 }}
+                overflow="auto"
               >
                 <Img
                   src="/icons/user_icon_inverted.svg"
@@ -1008,8 +1071,18 @@ const OwnerData = ({ methods, isDisabled }: Props) => {
                   borderRadius="50%"
                   mr="0.5rem"
                 />
-                <span>Salvar Proprietário</span>
-              </DefaultButton>
+                <Text
+                  width="1.875rem"
+                  as="span"
+                  fontSize={{
+                    xxsm: '0.7rem',
+                    xsm: '0.9rem',
+                    md: '0.9rem',
+                  }}
+                >
+                  Salvar Proprietário
+                </Text>
+              </DefaultButtonCursor>
             </Div>
           </Flex>
         </Grid>

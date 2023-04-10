@@ -7,12 +7,7 @@ import React, { useContext } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ROUTES } from 'utils/routes';
 
-interface Props {
-  userPermissions?: any;
-}
-
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
-const DashboardMenu = ({ userPermissions }: Props) => {
+const DashboardMenu = () => {
   const { getUser } = useContext(AuthContext);
 
   const attendantMenus = [
@@ -66,12 +61,52 @@ const DashboardMenu = ({ userPermissions }: Props) => {
   return (
     <>
       <Grid
-        gridTemplateColumns={`repeat(${
+        gridTemplateColumns={{
+          xxsm: '100%',
+          xsm: '100%',
+          sm: '50% 50%',
+          md: '50% 50%',
+          lg: `repeat(${
+            getUser().is_attendant
+              ? attendantMenus.length
+              : notAttendantMenus.length
+          }, 1fr)`,
+        }}
+        gridTemplateRows={
           getUser().is_attendant
-            ? attendantMenus.length
-            : notAttendantMenus.length
-        }, 1fr)`}
+            ? {
+                xxsm: '25% 25% 25% 25%',
+                xsm: '25% 25% 25% 25%',
+                sm: '33.3% 33.3% 33.3%',
+                md: '33.3% 33.3% 33.3%',
+                lg: '100%',
+              }
+            : {
+                xxsm: '33.3% 33.3% 33.3%',
+                xsm: '33.3% 33.3% 33.3%',
+                sm: '50% 50%',
+                md: '50% 50%',
+                lg: '100%',
+              }
+        }
         gridGap="0.625rem"
+        mb={
+          getUser().is_attendant
+            ? {
+                xxsm: '10rem',
+                xsm: '10rem',
+                sm: '2rem',
+                md: '2rem',
+                lg: '0rem',
+              }
+            : {
+                xxsm: '4rem',
+                xsm: '4rem',
+                sm: '2rem',
+                md: '2rem',
+                lg: '0rem',
+              }
+        }
       >
         {getUser().is_attendant
           ? attendantMenus.map((menu) => {

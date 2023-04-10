@@ -1,9 +1,11 @@
-/* eslint-disable @typescript-eslint/no-unused-vars */
-import React, { useContext, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
-import { getProperties } from 'services/http/properties';
-import SearchBar from '../../components/SearchBar';
-import DefaultButton from '../../components/styled/Buttons/DefaultButton';
+import React, { useEffect, useRef, useState } from 'react';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
+import {
+  getMyProperties,
+  getProperties,
+  IPropertyQuery,
+} from 'services/http/properties';
+import DefaultButton from 'components/styled/Buttons/DefaultButton';
 import Div from '../../components/styled/Containers/Div';
 import Flex from '../../components/styled/Containers/Flex';
 import Img from '../../components/styled/Images/Img';
@@ -15,14 +17,21 @@ import {
 } from '../../components/Tables/DataTable/types';
 import useViewport from '../../hooks/useViewPort';
 import { format } from 'date-fns';
-import { AuthContext } from 'contexts/Auth/AuthContext';
 import { useQuery } from '@tanstack/react-query';
 import { AxiosError } from 'axios';
 import { toast } from 'react-toastify';
 import { IPaginate } from 'types/Pagination';
-import { IProperties } from 'types/Properties';
+import { IProperties, PropertyOrderingType } from 'types/Properties';
 import { ResponseErrors, parseErrors } from 'utils/parseErrors';
 import { LoadingModal } from 'components/LoadingModal';
+import { FormReactSelect } from 'components/Selects/FormReactSelect';
+import Label from 'components/styled/Containers/Labels';
+import { useForm } from 'react-hook-form';
+import FormInput from 'components/Inputs/FormInput';
+import Button from '../../components/Buttons/DefaultButton';
+import { PropertiesOrderingOptions } from 'utils/selectOptions';
+import { ISelectOption } from 'types/Select';
+import { ROUTES } from 'utils/routes';
 
 interface PropertiesDataTable {
   id: string;
@@ -32,22 +41,32 @@ interface PropertiesDataTable {
   name: string;
   type: string;
   city: string;
-  register: (row: PropertiesDataTable) => JSX.Element;
+  registerProperty: (row: PropertiesDataTable) => JSX.Element;
   requestLicense: (row: PropertiesDataTable) => JSX.Element;
 }
 
+interface ITasksQueryForm {
+  registrationDate: string;
+  carCae: string;
+  name: string;
+  type: ISelectOption;
+  city: string;
+  ordering: ISelectOption<PropertyOrderingType>;
+}
+
 const Properties = () => {
-  const [showSearchBarInMobile, setShowSearchBarInMobile] =
-    useState<boolean>(false);
+  const navigate = useNavigate();
+  const { state } = useLocation();
   const { isMobile } = useViewport();
   const [properties, setProperties] = useState<Array<PropertiesDataTable>>([]);
+  const [query, setQuery] = useState<IPropertyQuery>();
+  const [showModal, setShowModal] = useState<boolean>(false);
+  const modalRef = useRef<HTMLDivElement>(null);
   const [pages, setPages] = useState<Pagination>({
     currentPage: 1,
     totalPages: 1,
   });
-  const navigate = useNavigate();
   const maxRowNumber = 10;
-  const { getUser } = useContext(AuthContext);
 
   const tableHeader: Array<TableHeader> = [
     { label: 'Data de registro' },
@@ -59,42 +78,64 @@ const Properties = () => {
     { label: 'Solicitar Licença' },
   ];
 
-  const handleSearchTerm = async (searchTerm: string) => {
-    try {
-      // const response = await axios.get(`approval-panel?term${searchTerm}`)
-      // approvalItems(response.data)
-    } catch (error) {
-      // Handle response error
-    }
-  };
+  const {
+    handleSubmit,
+    register,
+    formState: { errors },
+    control,
+    reset,
+  } = useForm<ITasksQueryForm>();
 
-  const register = (row: PropertiesDataTable) => {
-    if (!isMobile) {
-      if (row.is_partial) {
-        return (
-          <Link style={{ marginLeft: '2px' }} to={`/edit/property/${row.id}`}>
+  const registerProperty = (row: PropertiesDataTable) => {
+    if (row.is_partial) {
+      return (
+        <Flex
+          justifyContent={{
+            xxsm: 'start',
+            xsm: 'start',
+            sm: 'center',
+            md: 'center',
+          }}
+          width={{
+            xxsm: '100%',
+            xsm: '100%',
+            md: '80%',
+            lg: '65%',
+            xl: '55%',
+            '2xl': '35%',
+          }}
+        >
+          <Link to={`/edit/property/${row.id}`}>
             <img src="/icons/editarIcon.png" alt="Editar"></img>
           </Link>
-        );
-      }
+        </Flex>
+      );
+    }
 
-      return (
-        <Link to={`/view/property/${row.id}`}>
+    return (
+      <Flex
+        justifyContent={{
+          xxsm: 'start',
+          xsm: 'start',
+          sm: 'center',
+          md: 'center',
+        }}
+        width={{
+          xxsm: '100%',
+          xsm: '100%',
+          md: '80%',
+          lg: '65%',
+          xl: '55%',
+          '2xl': '35%',
+        }}
+      >
+        <Link to={ROUTES.viewPropertyForm(row.id)}>
           <img
             src="/icons/document_download_icon.svg"
             alt="Download Icon"
           ></img>
         </Link>
-      );
-    }
-
-    return (
-      <DefaultButton
-        className="w-full py-1 rounded-lg bg-blue-positive text-white"
-        onClick={() => navigate(`/view/property/${row.id}`)}
-      >
-        Detalhes
-      </DefaultButton>
+      </Flex>
     );
   };
 
@@ -111,9 +152,10 @@ const Properties = () => {
           fontSize={{
             xxsm: '0.75rem',
             xsm: '0.75rem',
-            sm: '0.75rem',
-            md: '0.75rem',
-            lg: '0.9rem',
+            sm: '0.55rem',
+            md: '0.55rem',
+            lg: '0.75rem',
+            xl: '0.9rem',
           }}
           border="none"
           cursor="not-allowed"
@@ -136,8 +178,10 @@ const Properties = () => {
           fontSize={{
             xxsm: '0.75rem',
             xsm: '0.75rem',
-            sm: '0.75rem',
-            md: '0.9rem',
+            sm: '0.55rem',
+            md: '0.55rem',
+            lg: '0.75rem',
+            xl: '0.9rem',
           }}
           border="none"
           cursor="pointer"
@@ -159,10 +203,11 @@ const Properties = () => {
         fontSize={{
           xxsm: '0.75rem',
           xsm: '0.75rem',
-          sm: '0.75rem',
-          md: '0.9rem',
+          sm: '0.55rem',
+          md: '0.55rem',
+          lg: '0.75rem',
+          xl: '0.9rem',
         }}
-        // onClick={() => navigate(`/`)}
         onClick={() => navigate(`/properties/${row.id}/licenses`)}
       >
         SOLICITAR
@@ -175,21 +220,27 @@ const Properties = () => {
     AxiosError<ResponseErrors>,
     IPaginate<IProperties>
   >(
-    ['propertiesList', pages],
+    ['propertiesList', pages, query],
     () =>
-      getProperties({
-        limit: maxRowNumber,
-        offset: (pages.currentPage - 1) * maxRowNumber,
-      }),
+      state
+        ? getMyProperties({
+            limit: maxRowNumber,
+            offset: (pages.currentPage - 1) * maxRowNumber,
+            ...query,
+          })
+        : getProperties({
+            limit: maxRowNumber,
+            offset: (pages.currentPage - 1) * maxRowNumber,
+            ...query,
+          }),
     {
       onSuccess: (res) => {
         const dataForTable: Array<PropertiesDataTable> = [];
-        res?.results.forEach(
+        res?.results?.forEach?.(
           ({
             id,
             creation_date,
-            car_number,
-            cae_number,
+            register_number,
             name,
             type,
             city,
@@ -198,11 +249,11 @@ const Properties = () => {
             const temp = {
               id,
               registerDate: format(new Date(creation_date), 'dd/MM/yyyy'),
-              carCae: car_number || cae_number || '',
+              carCae: register_number,
               name,
               type: type === 'U' ? 'Urbana' : 'Rural',
               city,
-              register,
+              registerProperty,
               requestLicense,
               is_partial,
             };
@@ -221,29 +272,106 @@ const Properties = () => {
     },
   );
 
+  const openModal = () => {
+    setTimeout(() => {
+      setShowModal((prev) => !prev);
+      reset();
+    }, 100);
+  };
+
+  const handleFilter = (data: ITasksQueryForm) => {
+    setQuery({
+      ...query,
+      year: data?.registrationDate?.split('-')[0],
+      month: data?.registrationDate?.split('-')[1],
+      day: data?.registrationDate?.split('-')[2],
+      register_number: data?.carCae,
+      name: data?.name,
+      type: data?.type?.value,
+      city: data?.city,
+      ordering: data?.ordering?.value,
+    });
+
+    setPages({
+      currentPage: 1,
+      totalPages: 0,
+    });
+
+    openModal();
+  };
+
+  useEffect(() => {
+    function handleClickOutside(event: MouseEvent) {
+      const targetElement = event.target as Element;
+      const divElement = modalRef.current as HTMLDivElement;
+
+      if (
+        divElement &&
+        !divElement.contains(event.target as Node) &&
+        targetElement.tagName !== 'svg' &&
+        targetElement.tagName !== 'path'
+      ) {
+        openModal();
+      }
+    }
+
+    document.addEventListener('mousedown', handleClickOutside);
+
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+    };
+  }, [modalRef]);
+
   return (
     <>
       {(getPropertiesLoading || isRefetching) && <LoadingModal />}
-      <Div width="100%" px="1.25rem">
+      <Flex
+        width="100%"
+        px="1.25rem"
+        my="1rem"
+        alignItems="center"
+        justifyContent="center"
+        flexDirection={{
+          xxsm: 'column',
+          xsm: 'column',
+          md: 'row',
+        }}
+        style={{ rowGap: '1rem' }}
+      >
+        <Link to="/">
+          <DefaultButton
+            height="2.125rem"
+            minWidth="5.75rem"
+            backgroundColor="#D4D8DE"
+            border="none"
+            borderRadius="100px"
+            ml={{
+              xxsm: '0rem',
+              xsm: '0rem',
+              md: '2rem',
+            }}
+            style={{ alignSelf: 'center', cursor: 'pointer' }}
+          >
+            <Img src="/icons/arrow_left.svg" size="0.75rem" mr="0.25rem"></Img>
+            Voltar
+          </DefaultButton>
+        </Link>
         <Flex
           width="100%"
           my="1rem"
-          justifyContent="space-between"
+          justifyContent="center"
+          alignContent="center"
           flexDirection={{
             xxsm: 'column',
             xsm: 'column',
             md: 'row',
           }}
           alignItems="center"
+          style={{ rowGap: '1rem' }}
         >
-          <Div />
           <Text
             as="h1"
             color="green-primary-700"
-            ml={{
-              lg: '10rem',
-              xl: '15rem',
-            }}
             fontSize={{
               xxsm: '1.2rem',
               xsm: '1.5rem',
@@ -251,24 +379,233 @@ const Properties = () => {
               lg: '2rem',
             }}
             textAlign="center"
+            mr={{
+              xxsm: '0rem',
+              xsm: '0rem',
+              md: '2rem',
+            }}
           >
-            {getUser()?.is_superuser ? 'Propriedades' : 'Minhas Propriedades'}
+            {state ? 'Minhas Propriedades' : 'Propriedades'}
           </Text>
+          <Flex position="relative" alignItems="center" justifyContent="center">
+            <Flex
+              alignItems="center"
+              justifyContent="center"
+              cursor="pointer"
+              onClick={openModal}
+            >
+              <img
+                id="filterIcon"
+                src="/icons/filter.svg"
+                height="20px"
+                alt="filter"
+              />
 
-          <Flex
-            alignItems="center"
-            mt={{ xxsm: '1rem', xsm: '1rem', md: '0rem' }}
-          >
-            <SearchBar
-              handleSearch={handleSearchTerm}
-              activeOnMobile={setShowSearchBarInMobile}
-              isActiveOnMobile={showSearchBarInMobile}
-            />
+              <Text fontWeight="700" color="dark-primary-600">
+                Filtro
+              </Text>
+            </Flex>
+
+            {showModal ? (
+              <form
+                onSubmit={handleSubmit(handleFilter)}
+                className="formFilter"
+              >
+                <Flex
+                  ref={modalRef}
+                  justifyContent="center"
+                  alignItems="center"
+                  width={{
+                    xxsm: '16rem',
+                    xsm: '19rem',
+                    md: '22rem',
+                    lg: '25rem',
+                  }}
+                  position="absolute"
+                  top="2rem"
+                  left={{
+                    xxsm: '-8rem',
+                    xsm: '-8rem',
+                    md: '-12rem',
+                    lg: '-10rem',
+                    xl: '0rem',
+                  }}
+                  background="#FFFFFF"
+                  borderRadius="0.5rem"
+                  className="shadow"
+                >
+                  <Div
+                    py="0.75rem"
+                    position="absolute"
+                    right="3%"
+                    top="0%"
+                    onClick={openModal}
+                    cursor="pointer"
+                  >
+                    <img src={'/icons/x.svg'} height="10px" alt="close" />
+                  </Div>
+                  <Flex
+                    width="100%"
+                    height="100%"
+                    py="1rem"
+                    px="1rem"
+                    flexDirection="column"
+                    justifyContent="center"
+                  >
+                    <Label>
+                      <Text
+                        fontSize="0.9rem"
+                        fontWeight="600"
+                        color="#353D49"
+                        mt={{ xsm: '1.1rem', sm: '0', md: '0' }}
+                      >
+                        Ordenar por:
+                      </Text>
+                      <FormReactSelect
+                        control={control}
+                        label=""
+                        clearable
+                        options={PropertiesOrderingOptions}
+                        validationName="ordering"
+                        selectStyles={{
+                          control: (baseStyles) => ({
+                            ...baseStyles,
+                            borderColor: '#9CDBAD !important',
+                            outline: 'none',
+                            borderRadius: '0.6rem',
+                            height: '2.5rem',
+                          }),
+                          container: (baseStyles) => ({
+                            ...baseStyles,
+                            outline: 'none',
+                          }),
+                        }}
+                      ></FormReactSelect>
+                    </Label>
+
+                    <Label>
+                      <Text fontSize="0.9rem" fontWeight="600" color="#353D49">
+                        Data de registro:
+                      </Text>
+                      <FormInput
+                        type="date"
+                        width="100%"
+                        height="2.5rem"
+                        label=""
+                        register={register}
+                        validationName="registrationDate"
+                        errors={errors?.registrationDate}
+                        border="1px solid #9CDBAD"
+                      />
+                    </Label>
+
+                    <Label>
+                      <Text
+                        fontSize="0.9rem"
+                        fontWeight="600"
+                        color="#353D49"
+                        mt={{ xsm: '1.1rem', sm: '0', md: '0' }}
+                      >
+                        CAR/CAE:
+                      </Text>
+                      <FormInput
+                        type="text"
+                        width="100%"
+                        height="2.5rem"
+                        label=""
+                        register={register}
+                        validationName="carCae"
+                        errors={errors?.carCae}
+                        border="1px solid #9CDBAD"
+                      />
+                    </Label>
+
+                    <Label>
+                      <Text fontSize="0.9rem" fontWeight="600" color="#353D49">
+                        Nome:
+                      </Text>
+                      <FormInput
+                        type="text"
+                        width="100%"
+                        height="2.5rem"
+                        label=""
+                        register={register}
+                        validationName="name"
+                        errors={errors?.name}
+                        border="1px solid #9CDBAD"
+                      />
+                    </Label>
+
+                    <Label>
+                      <Text fontSize="0.9rem" fontWeight="600" color="#353D49">
+                        Tipo:
+                      </Text>
+                      <FormReactSelect
+                        control={control}
+                        label=""
+                        clearable
+                        options={[
+                          { value: 'R', label: 'Rural' },
+                          { value: 'U', label: 'Urbana' },
+                        ]}
+                        validationName="type"
+                        selectStyles={{
+                          control: (baseStyles) => ({
+                            ...baseStyles,
+                            borderColor: '#9CDBAD !important',
+                            outline: 'none',
+                            borderRadius: '0.6rem',
+                            height: '2.5rem',
+                          }),
+                          container: (baseStyles) => ({
+                            ...baseStyles,
+                            outline: 'none',
+                          }),
+                        }}
+                      ></FormReactSelect>
+                    </Label>
+
+                    <Label>
+                      <Text fontSize="0.9rem" fontWeight="600" color="#353D49">
+                        Cidade:
+                      </Text>
+                      <FormInput
+                        type="text"
+                        width="100%"
+                        height="2.5rem"
+                        label=""
+                        register={register}
+                        validationName="city"
+                        errors={errors?.city}
+                        border="1px solid #9CDBAD"
+                      />
+                    </Label>
+
+                    <Flex py="1rem" justifyContent="flex-end">
+                      <Button
+                        type="submit"
+                        backgroundColor="blue-positive"
+                        width="6rem"
+                      >
+                        Aceitar
+                      </Button>
+                    </Flex>
+                  </Flex>
+                </Flex>
+              </form>
+            ) : null}
           </Flex>
         </Flex>
-      </Div>
-      <Div as="div"></Div>
-      <Div width="100%" px={`${showSearchBarInMobile ? '1.25rem' : '2rem'}`}>
+      </Flex>
+
+      <Flex
+        width="100%"
+        px="2rem"
+        my="1rem"
+        justifyContent="center"
+        alignContent="center"
+        alignItems="center"
+      >
         <DataTable
           tableHeader={tableHeader}
           tableData={properties}
@@ -278,14 +615,14 @@ const Properties = () => {
             'name',
             'type',
             'city',
-            'register',
+            'registerProperty',
             'requestLicense',
           ]}
           hasPagination={true}
           pagination={pages}
           setPagination={setPages}
         ></DataTable>
-      </Div>
+      </Flex>
       <Flex
         width="100%"
         justifyContent="center"

@@ -8,7 +8,7 @@ export enum SolicitationEnum {
   'aguardando_analise_minuta' = 'Aguardando Análise da Minuta',
   'aguardando_revisao_minuta' = 'Aguardando Revisão da Minuta',
   'aguardando_aprovacao_minuta' = 'Aguardando Aprovação da Minuta',
-  'aguardando_assinatura_eletronica' = 'Aguardando Assinatura Eletônica',
+  'aguardando_assinatura_eletronica' = 'Aguardando Assinatura Eletrônica',
   'licenca_emitida' = 'Licença Emitida',
 }
 

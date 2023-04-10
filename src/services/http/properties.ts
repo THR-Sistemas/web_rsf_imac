@@ -6,13 +6,21 @@ import {
   IPropertiesRegister,
   IPropertyLicensesPaginate,
   IProperties,
+  PropertyOrderingType,
+  PersonalLicenseOrderingType,
 } from 'types/Properties';
 
 export interface IPropertyQuery {
-  limit?: number;
+  year?: string;
+  month?: string;
+  day?: string;
+  register_number?: string;
   name?: string;
-  offset?: number;
   type?: string;
+  city?: string;
+  limit?: number;
+  offset?: number;
+  ordering?: PropertyOrderingType;
 }
 
 export interface IPropertyLicensesQuery {
@@ -25,11 +33,49 @@ export interface IPropertyLicensesQuery {
   offset?: number;
 }
 
+export interface IPersonalLicensesQuery {
+  issueDate?: string;
+  proccessNumber?: string;
+  dueDate?: string;
+  status?: string;
+  limit?: number;
+  offset?: number;
+  ordering?: PersonalLicenseOrderingType;
+}
+
 export const postProperties = async (body: IPropertiesRegister) => {
   const propertiesApi = getAxios();
 
   const response = await propertiesApi.post<IPropertiesRegister>(
     ENDPOINTS.properties,
+    body,
+  );
+
+  return response.data;
+};
+
+export const patchProperty = async (
+  id: string,
+  body: Partial<IPropertiesRegister>,
+) => {
+  const propertiesApi = getAxios();
+
+  const response = await propertiesApi.patch<IPropertiesRegister>(
+    ENDPOINTS.propertyById(id),
+    body,
+  );
+
+  return response.data;
+};
+
+export const putProperty = async (
+  id: string,
+  body: Partial<IPropertiesRegister>,
+) => {
+  const propertiesApi = getAxios();
+
+  const response = await propertiesApi.put<IPropertiesRegister>(
+    ENDPOINTS.propertyById(id),
     body,
   );
 
@@ -54,6 +100,21 @@ export const getProperties = async (queryParams?: IPropertyQuery) => {
 
   const response = await propertiesApi.get<IPropertiesPaginate>(
     ENDPOINTS.properties,
+    {
+      params: {
+        ...queryParams,
+      },
+    },
+  );
+
+  return response.data;
+};
+
+export const getMyProperties = async (queryParams?: IPropertyQuery) => {
+  const propertiesApi = getAxios();
+
+  const response = await propertiesApi.get<IPropertiesPaginate>(
+    ENDPOINTS.myProperties,
     {
       params: {
         ...queryParams,

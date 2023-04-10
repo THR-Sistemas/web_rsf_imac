@@ -10,7 +10,7 @@ export interface IPropertiesRegister {
   id?: string;
   type: string;
   name: string;
-  car_number: string;
+  register_number: string;
   size: string;
   institution: string | null;
   mobile_number: string;
@@ -29,14 +29,15 @@ export interface IProperties {
   id: string;
   is_partial: boolean;
   owners: IOwners[];
-  holder: string;
+  holder: IOwners;
   local_representatives: ILegalRepresentative[];
   creation_date: string;
   modified_date: string;
   type: string;
   name: string;
-  car_number: string;
+  car_number?: string;
   cae_number?: string;
+  register_number: string;
   size: string;
   institution: string;
   mobile_number: string;
@@ -60,8 +61,9 @@ export interface IPropertiesProcess {
   modified_date: string;
   type: string;
   name: string;
-  car_number: string;
+  car_number?: string;
   cae_number?: string;
+  register_number?: string;
   size: string;
   institution: string;
   mobile_number: string;
@@ -94,3 +96,31 @@ export interface IPropertyLicensesPaginate
   extends IPaginate<IPropertyLicenses> {
   results: IPropertyLicenses[];
 }
+
+export type PropertyOrderingType =
+  | 'creation_date'
+  | '-creation_date'
+  | 'register_number'
+  | 'register_number'
+  | '-register_number'
+  | '-register_number'
+  | 'name'
+  | '-name'
+  | 'type'
+  | '-type'
+  | 'city'
+  | '-city';
+
+export type PersonalLicenseOrderingType =
+  | 'issueDate'
+  | '-issueDate'
+  | 'proccessNumber'
+  | '-proccessNumber'
+  | 'licenseTypology'
+  | '-licenseTypology'
+  | 'activity'
+  | '-activity'
+  | 'dueDate'
+  | '-dueDate'
+  | 'status'
+  | '-status';

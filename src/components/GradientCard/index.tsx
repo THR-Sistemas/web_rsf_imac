@@ -1,7 +1,6 @@
-import Div from 'components/styled/Containers/CenterDiv';
+import React from 'react';
 import Flex from 'components/styled/Containers/Flex';
 import Text from 'components/styled/Texts/Text';
-import React from 'react';
 
 interface Props {
   title?: string;
@@ -21,14 +20,26 @@ const GradientCard = ({ title, bgColor, content }: Props) => {
 
   return (
     <>
-      <Div
+      <Flex
+        flexDirection="column"
+        alignItems="center"
+        justifyContent="start"
         background={bgColor === 'green' ? greenLinear : blueLinear}
         minHeight="15.313rem"
-        maxHeight="15.313rem"
         borderRadius="15px"
         py="0.875rem"
       >
-        <Text color="white" fontSize="0.875rem" my="0.75rem">
+        <Text
+          px="0.25rem"
+          textAlign="center"
+          color="white"
+          fontSize={{
+            xxsm: '0.75rem',
+            xsm: '1rem',
+          }}
+          fontWeight="600"
+          my="0.75rem"
+        >
           {title}
         </Text>
         {content?.map((line, index) => {
@@ -36,18 +47,29 @@ const GradientCard = ({ title, bgColor, content }: Props) => {
             <Flex
               key={Math.random() * index}
               justifyContent="space-between"
+              alignItems="center"
               width="90%"
+              height="100%"
               background={index % 2 === 0 ? 'rgba(255, 255, 255, 0.2)' : ''}
               padding="0.875rem"
               color="white"
-              fontSize="1.125rem"
+              fontSize={{
+                xxsm: '0.8rem',
+                xsm: '0.9rem',
+                sm: '1rem',
+                md: '1.125rem',
+              }}
             >
-              <Text>{line.startContent}</Text>
-              <Text>{line.endContent}</Text>
+              <Text width={bgColor === 'green' ? '80%' : '85%'}>
+                {line.startContent}
+              </Text>
+              <Text width={bgColor === 'green' ? '15%' : '5%'}>
+                {line.endContent}
+              </Text>
             </Flex>
           );
         })}
-      </Div>
+      </Flex>
     </>
   );
 };

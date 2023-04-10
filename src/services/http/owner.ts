@@ -5,7 +5,7 @@ import { IDocument } from './document';
 
 export interface IOwnerDocument {
   file: string;
-  type: string;
+  application_type: string;
   name: string;
   owner: string;
 }
@@ -18,10 +18,26 @@ export const postOwner = async (body: IOwners) => {
   return response.data;
 };
 
+export const patchOwner = async (id: string, body: Partial<IOwners>) => {
+  const ownerApi = getAxios();
+
+  const response = await ownerApi.patch<IOwners>(ENDPOINTS.ownerById(id), body);
+
+  return response.data;
+};
+
 export const getOwnerById = async (id: string) => {
   const ownerApi = getAxios();
 
   const response = await ownerApi.get<IOwners>(ENDPOINTS.ownerById(id));
+
+  return response.data;
+};
+
+export const deleteOwner = async (id: string) => {
+  const ownerApi = getAxios();
+
+  const response = await ownerApi.delete<{}>(ENDPOINTS.ownerById(id));
 
   return response.data;
 };
@@ -41,6 +57,20 @@ export const postOwnerDocument = async (body?: IOwnerDocument) => {
 
   const response = await documentApi.post<IOwnerDocument>(
     ENDPOINTS.ownerDocument,
+    body,
+  );
+
+  return response.data;
+};
+
+export const patchOwnerDocument = async (
+  id: string,
+  body: Partial<IOwnerDocument>,
+) => {
+  const documentApi = getAxios();
+
+  const response = await documentApi.patch<IOwnerDocument>(
+    ENDPOINTS.ownerDocumentById(id),
     body,
   );
 
