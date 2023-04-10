@@ -35,6 +35,8 @@ import { SolicitationEnum } from 'utils/enums/solicitations.enum';
 import Select from 'react-select';
 import { IOrganizationUnit } from 'types/OrganizationUnit';
 import { AuthContext } from 'contexts/Auth/AuthContext';
+import { getUserOrganizations } from 'services/http/user';
+import { IUserOrganizationUnit } from 'types/User';
 
 interface ITaskDataTable {
   id: string;
@@ -71,7 +73,7 @@ const TaskCenter = () => {
   const modalRef = useRef<HTMLDivElement>(null);
 
   const [organizationUnits, setOrganizationUnits] = useState<
-    Array<IOrganizationUnit | ISelectOption>
+    Array<IUserOrganizationUnit | ISelectOption>
   >([]);
   const [activeOrganization, setActiveOrganization] = useState<ISelectOption>();
 
@@ -94,6 +96,43 @@ const TaskCenter = () => {
     { label: 'Tempo Total' },
     { label: 'Ações' },
   ];
+
+  const {
+    isLoading: areOrganizationUnitsLoading,
+    isRefetching: isOrganizationUnitsRefetching,
+  } = useQuery<
+    IPaginate<IUserOrganizationUnit[]>,
+    AxiosError<ResponseErrors>,
+    IPaginate<IUserOrganizationUnit>
+  >(
+    ['getUserOrganizations', pages, query],
+    () =>
+      getUserOrganizations({
+        limit: maxRowNumber,
+        offset: (pages.currentPage - 1) * maxRowNumber,
+        user_uuid: getUser().uuid,
+      }),
+    {
+      onSuccess: (res) => {
+        if (!res) return;
+
+        const resFormatted = res?.results?.map((organizationUnit) => {
+          return organizationUnit;
+        });
+
+        setOrganizationUnits(
+          resFormatted?.map((organizationUnitFormatted) => {
+            return {
+              value: organizationUnitFormatted.organization_unit.id,
+              label: organizationUnitFormatted.organization_unit.name,
+            };
+          }),
+        );
+      },
+      onError: (error) => toast.error(parseErrors(error)),
+      refetchOnMount: 'always',
+    },
+  );
 
   const { isLoading: areTasksLoading, isRefetching } = useQuery<
     IPaginate<ITask>,
@@ -203,20 +242,12 @@ const TaskCenter = () => {
     openModal();
   };
 
-  useEffect(() => {
-    setOrganizationUnits(
-      getUser().user_organization_units?.map((organizationUnit) => {
-        return {
-          value: organizationUnit.organization_unit.id,
-          label: organizationUnit.organization_unit.name,
-        };
-      }),
-    );
-  }, [getUser]);
-
   return (
     <>
-      {(areTasksLoading || isRefetching) && <LoadingModal />}
+      {(areTasksLoading ||
+        isRefetching ||
+        areOrganizationUnitsLoading ||
+        isOrganizationUnitsRefetching) && <LoadingModal />}
       <Flex
         width="100%"
         alignItems="center"
