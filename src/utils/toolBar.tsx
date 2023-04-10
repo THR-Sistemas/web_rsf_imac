@@ -1,5 +1,48 @@
 import React from 'react';
 import { Quill } from 'react-quill';
+import { IVariable, Variables } from './variables';
+
+interface Props {
+  hasVariables?: boolean;
+}
+
+const InsertVariable = () => {
+  return (
+    <>
+      {Variables.map((variable: IVariable) => (
+        <option key={variable.value} value={variable.value}>
+          {variable.label}
+        </option>
+      ))}
+    </>
+  );
+};
+
+function insertCustomTags(
+  this: {
+    quill: any;
+    undo: (this: {
+      quill: any;
+      undo: () => void;
+      redo: (this: { undo: () => void; redo: () => void }) => void;
+    }) => void;
+    redo: (this: { quill: any; undo: () => void; redo: () => void }) => void;
+    insertCustomTags: (args: any[]) => void;
+  },
+  args: any,
+) {
+  const value = args;
+
+  const selection = this.quill.getSelection();
+  if (selection && selection.length > 0) {
+    // Delete the selected text
+    this.quill.deleteText(selection.index, selection.length, 'user');
+  }
+
+  const cursorPosition = this.quill.getSelection().index;
+  this.quill.insertText(cursorPosition, value);
+  this.quill.setSelection(cursorPosition + value.length);
+}
 
 // handle them correctly
 const CustomUndo = () => (
@@ -59,6 +102,7 @@ export const modules = {
     handlers: {
       undo: undoChange,
       redo: redoChange,
+      insertCustomTags: insertCustomTags,
     },
   },
   history: {
@@ -78,31 +122,24 @@ export const formats = [
   'underline',
   'align',
   'strike',
-  // 'script',
   'blockquote',
-  // 'background',
   'list',
   'bullet',
   'indent',
-  // 'link',
-  // 'image',
-  // 'color',
-  // 'code-block',
 ];
 
 // Quill Toolbar component
-export const QuillToolbar = () => (
+export const QuillToolbar = ({ hasVariables }: Props) => (
   <div id="toolbar">
+    {hasVariables && (
+      <>
+        <select className="ql-insertCustomTags">
+          <InsertVariable />
+        </select>
+      </>
+    )}
+
     <span className="ql-formats">
-      {/* <select className="ql-font" defaultValue="arial">
-        <option value="arial">Arial</option>
-        <option value="Montserrat">Montserrat</option>
-        <option value="comic-sans">Comic Sans</option>
-        <option value="courier-new">Courier New</option>
-        <option value="georgia">Georgia</option>
-        <option value="helvetica">Helvetica</option>
-        <option value="lucida">Lucida</option>
-      </select> */}
       <select className="ql-size" defaultValue="medium">
         <option value="extra-small">Size 1</option>
         <option value="small">Size 2</option>
@@ -128,24 +165,14 @@ export const QuillToolbar = () => (
       <button className="ql-indent" value="+1" />
     </span>
     <span className="ql-formats">
-      {/* <button className="ql-script" value="super" />
-      <button className="ql-script" value="sub" /> */}
       <button className="ql-blockquote" />
       <button className="ql-direction" />
     </span>
     <span className="ql-formats">
       <select className="ql-align" />
-      {/* <select className="ql-color" /> */}
-      {/* <select className="ql-background" /> */}
     </span>
-    {/* <span className="ql-formats">
-      <button className="ql-link" />
-      <button className="ql-image" />
-      <button className="ql-video" />
-    </span> */}
+
     <span className="ql-formats">
-      {/* <button className="ql-formula" />
-      <button className="ql-code-block" /> */}
       <button className="ql-clean" />
     </span>
     <span className="ql-formats">

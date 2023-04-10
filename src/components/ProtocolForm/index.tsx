@@ -91,7 +91,7 @@ const ProtocolForm: React.FC<FormProps> = ({
                 control={methods.control}
                 render={({ field: { onChange, value } }) => (
                   <>
-                    <QuillToolbar />
+                    <QuillToolbar hasVariables />
                     <ReactQuill
                       theme="snow"
                       value={value}
