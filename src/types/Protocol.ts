@@ -53,7 +53,7 @@ export type PersonalLicenseOrderingType =
   | '-task__solicitation__typology__code'
   | 'task__solicitation__activity__name'
   | '-task__solicitation__activity__name'
-  | 'license_validity'
-  | '-license_validity'
+  | 'license_validity_date'
+  | '-license_validity_date'
   | 'status'
   | '-status';

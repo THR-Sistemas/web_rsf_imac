@@ -156,10 +156,13 @@ export const PersonalLicensesOrderingOptions: ISelectOption<PersonalLicenseOrder
       value: '-task__solicitation__activity__name',
       label: 'Atividade - Decrescente',
     },
-    { value: 'license_validity', label: 'Data de vencimento - Crescente' },
-    { value: '-license_validity', label: 'Data de vencimento - Decrescente' },
-    { value: 'status', label: 'Status - Crescente' },
-    { value: '-status', label: 'Status - Decrescente' },
+    { value: 'license_validity_date', label: 'Data de vencimento - Crescente' },
+    {
+      value: '-license_validity_date',
+      label: 'Data de vencimento - Decrescente',
+    },
+    { value: 'license_validity_date', label: 'Status - Crescente' },
+    { value: '-license_validity_date', label: 'Status - Decrescente' },
   ];
 
 export const NotificationsOrderingOptions: ISelectOption<NotificationOrderingType>[] =

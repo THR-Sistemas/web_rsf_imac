@@ -95,44 +95,86 @@ const PersonalLicenses = () => {
     onError: (error) => toast.error(parseErrors(error)),
   });
 
-  const displayLinkColumn = (base64: string) => {
+  const displayLinkColumn = (base64?: string) => {
     return (
-      <Flex
-        key={Math.random()}
-        as="a"
-        href={`data:application/pdf;base64,${base64}`}
-        download
-        justifyContent={{
-          xxsm: 'start',
-          xsm: 'start',
-          sm: 'center',
-          md: 'center',
-          xl: 'center',
-          '2xl': 'center',
-        }}
-        width={{
-          xxsm: '100%',
-          xsm: '90%',
-          sm: '80%',
-          md: '80%',
-          lg: '35%',
-          xl: '35%',
-          '2xl': '25%',
-        }}
-        mr={{
-          xxsm: '1rem',
-          xsm: '1rem',
-          md: '2rem',
-          lg: '1rem',
-          '2xl': '2rem',
-        }}
-      >
-        <Img
-          src="/icons/document_download_icon.svg"
-          alt="Download Icon"
-          cursor="pointer"
-        ></Img>
-      </Flex>
+      <>
+        {base64 ? (
+          <>
+            <Flex
+              key={Math.random()}
+              as="a"
+              href={`data:application/pdf;base64,${base64}`}
+              download
+              justifyContent={{
+                xxsm: 'start',
+                xsm: 'start',
+                sm: 'center',
+                md: 'center',
+                xl: 'center',
+                '2xl': 'center',
+              }}
+              width={{
+                xxsm: '100%',
+                xsm: '90%',
+                sm: '80%',
+                md: '80%',
+                lg: '35%',
+                xl: '35%',
+                '2xl': '25%',
+              }}
+              mr={{
+                xxsm: '1rem',
+                xsm: '1rem',
+                md: '2rem',
+                lg: '1rem',
+                '2xl': '2rem',
+              }}
+            >
+              <Img
+                src="/icons/document_download_icon.svg"
+                alt="Download Icon"
+                cursor="pointer"
+              ></Img>
+            </Flex>
+          </>
+        ) : (
+          <>
+            <Flex
+              key={Math.random()}
+              justifyContent={{
+                xxsm: 'start',
+                xsm: 'start',
+                sm: 'center',
+                md: 'center',
+                xl: 'center',
+                '2xl': 'center',
+              }}
+              width={{
+                xxsm: '100%',
+                xsm: '90%',
+                sm: '80%',
+                md: '80%',
+                lg: '35%',
+                xl: '35%',
+                '2xl': '25%',
+              }}
+              mr={{
+                xxsm: '1rem',
+                xsm: '1rem',
+                md: '2rem',
+                lg: '1rem',
+                '2xl': '2rem',
+              }}
+            >
+              <Img
+                src="/icons/document_download_icon.svg"
+                alt="Download Icon"
+                cursor="not-allowed"
+              ></Img>
+            </Flex>
+          </>
+        )}
+      </>
     );
   };
 
@@ -250,16 +292,26 @@ const PersonalLicenses = () => {
             typology,
           } = result;
 
-          const pdfBase64 = await getLicensePdf(task);
+          const pdfBase64 =
+            statusName !== 'Aguardando assinatura'
+              ? await getLicensePdf(task)
+              : null;
+
+          const signatureDateFormatted = signatureDate
+            ? format(parseISO(signatureDate!), 'dd/MM/yyyy')
+            : '';
+          const licenseValidityDateFormatted = licenseValidityDate
+            ? format(parseISO(licenseValidityDate!), 'dd/MM/yyyy')
+            : '';
 
           const temp = {
             id: String(id),
-            issueDate: format(parseISO(signatureDate!), 'dd/MM/yyyy'),
+            issueDate: signatureDateFormatted,
             licenseNumber: licenseNumber,
             typology,
             activity,
-            dueDate: format(parseISO(licenseValidityDate!), 'dd/MM/yyyy')!,
-            license: displayLinkColumn(pdfBase64.file),
+            dueDate: licenseValidityDateFormatted,
+            license: displayLinkColumn(pdfBase64?.file),
             status: textFormatted(statusName),
             requestRenewal: displayRequestRenewalColumn(task),
           };
@@ -665,28 +717,6 @@ const PersonalLicenses = () => {
           pagination={pages}
           setPagination={setPages}
         ></DataTableLicenses>
-      </Flex>
-      <Flex
-        width="100%"
-        justifyContent="center"
-        mt="1.25rem"
-        mb={{
-          xxsm: '1rem',
-          xsm: '1rem',
-          md: '0rem',
-        }}
-      >
-        <Img
-          src="/icons/brasil_icon.svg"
-          position="absolute"
-          right="2rem"
-          bottom="1rem"
-          display={{
-            xxsm: 'none',
-            xsm: 'none',
-            md: 'inline',
-          }}
-        />
       </Flex>
     </>
   );
