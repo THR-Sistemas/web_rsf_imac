@@ -27,7 +27,7 @@ import { format, parseISO } from 'date-fns';
 import { LoadingModal } from 'components/LoadingModal';
 import {
   IGetAllLicensesQuery,
-  getPersonalLicenses,
+  getMyPersonalLicenses,
 } from 'services/http/protocol';
 import { IGetAllLicenses } from 'types/Protocol';
 import { ILicensePdf, getLicensePdfById } from 'services/http/task';
@@ -269,9 +269,9 @@ const PersonalLicenses = () => {
     AxiosError<ResponseErrors>,
     IPaginate<IGetAllLicenses>
   >(
-    ['getPersonalLicenses', pages, query],
+    ['getMyPersonalLicenses', pages, query],
     () =>
-      getPersonalLicenses({
+      getMyPersonalLicenses({
         limit: maxRowNumber,
         offset: (pages.currentPage - 1) * maxRowNumber,
         ...query,

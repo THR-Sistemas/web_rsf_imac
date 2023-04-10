@@ -107,3 +107,16 @@ export const getPersonalLicenses = async (query: IGetAllLicensesQuery) => {
 
   return response.data;
 };
+
+export const getMyPersonalLicenses = async (query: IGetAllLicensesQuery) => {
+  const licenseApi = getAxios();
+
+  const response = await licenseApi.get<IPaginate<IGetAllLicenses>>(
+    ENDPOINTS.myTasksProtocol,
+    {
+      params: { ...query },
+    },
+  );
+
+  return response.data;
+};

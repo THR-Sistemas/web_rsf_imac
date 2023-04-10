@@ -65,6 +65,7 @@ export const ENDPOINTS = {
   taskInspectionDocumentById: (id: string) =>
     `task_center/inspection_document/${id}`,
   taskProtocol: 'task_center/protocol/',
+  myTasksProtocol: 'task_center/protocol/me/',
   taskProtocolById: (id: string) => `task_center/protocol/${id}`,
   dashboardByOrganizationId: (id: string) =>
     `task_center/task/dashboard/${id}/`,
