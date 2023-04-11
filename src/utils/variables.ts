@@ -4,8 +4,13 @@ export interface IVariable {
 }
 
 export const Variables: IVariable[] = [
+  { value: '{{DATA}}', label: 'Data' },
+  { value: '{{PRESIDENTE}}', label: 'Presidente' },
+  { value: '{{DATA}}', label: 'Data' },
   { value: '{{TIPOLOGIA_LICENCA}}', label: 'Tipologia da Licença' },
   { value: '{{NUMERO_LICENCA}}', label: 'Número da Licença' },
+  { value: '{{ATIVIDADE}}', label: 'Atividade' },
+  { value: '{{VIGENCIA}}', label: 'Vigência da Licença' },
   { value: '{{NOME_PROPRIEDADE}}', label: 'Nome (Propriedade)' },
   { value: '{{CPF_CNPJ}}', label: 'CPF/CNPJ' },
   { value: '{{IE}}', label: 'IE' },
@@ -49,5 +54,4 @@ export const Variables: IVariable[] = [
     label: 'Cidade (Representante Legal)',
   },
   { value: '{{UF_REPRESENTANTE_LEGAL}}', label: 'UF (Representante Legal)' },
-  { value: '{{DATA}}', label: 'Data' },
 ];
