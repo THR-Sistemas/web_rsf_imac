@@ -6,7 +6,6 @@ export interface IVariable {
 export const Variables: IVariable[] = [
   { value: '{{DATA}}', label: 'Data' },
   { value: '{{PRESIDENTE}}', label: 'Presidente' },
-  { value: '{{DATA}}', label: 'Data' },
   { value: '{{TIPOLOGIA_LICENCA}}', label: 'Tipologia da Licença' },
   { value: '{{NUMERO_LICENCA}}', label: 'Número da Licença' },
   { value: '{{ATIVIDADE}}', label: 'Atividade' },
