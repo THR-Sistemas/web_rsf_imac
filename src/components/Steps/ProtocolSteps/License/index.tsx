@@ -1,9 +1,9 @@
 import React, { useEffect } from 'react';
 import Flex from 'components/styled/Containers/Flex';
 import { Controller, useFormContext } from 'react-hook-form';
-import { formats, modules } from 'utils/editor';
-import 'react-quill/dist/quill.snow.css';
 import ReactQuill from 'react-quill';
+import { QuillToolbar, licenseModules, formats } from 'utils/toolBar';
+import 'react-quill/dist/quill.snow.css';
 import Div from 'components/styled/Containers/Div';
 import { ITask } from 'types/Task';
 import { IStepsProps } from 'types/Stepper';
@@ -88,16 +88,19 @@ const LicenseStep = ({ isDisabled }: Props) => {
             name="license"
             control={control}
             render={({ field: { onChange, value } }) => (
-              <ReactQuill
-                theme="snow"
-                value={value}
-                onChange={onChange}
-                modules={modules}
-                formats={formats}
-                placeholder=""
-                readOnly={isDisabled}
-                style={{ cursor: isDisabled ? 'not-allowed' : 'initial' }}
-              />
+              <>
+                <QuillToolbar quillId="licenseToolbar" hasVariables />
+                <ReactQuill
+                  theme="snow"
+                  value={value}
+                  onChange={onChange}
+                  modules={licenseModules}
+                  formats={formats}
+                  placeholder=""
+                  readOnly={isDisabled}
+                  style={{ cursor: isDisabled ? 'not-allowed' : 'initial' }}
+                />
+              </>
             )}
           />
           <ErrorMessage

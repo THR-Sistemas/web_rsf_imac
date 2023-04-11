@@ -326,3 +326,9 @@ code {
     font-size: 0.6rem;
   }
 }
+
+@media screen and (max-width: 320px) {
+  .ql-picker-item {
+    font-size: 0.5rem;
+  }
+}

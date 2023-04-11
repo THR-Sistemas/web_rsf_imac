@@ -1,9 +1,11 @@
 import React from 'react';
 import { Quill } from 'react-quill';
 import { IVariable, Variables } from './variables';
+import { setToolbarAcordingToId } from './switchQuillToolbar';
 
 interface Props {
   hasVariables?: boolean;
+  quillId?: string;
 }
 
 const InsertVariable = () => {
@@ -112,6 +114,70 @@ export const modules = {
   },
 };
 
+export const licenseModules = {
+  toolbar: {
+    container: '#licenseToolbar',
+    handlers: {
+      undo: undoChange,
+      redo: redoChange,
+      insertCustomTags: insertCustomTags,
+    },
+  },
+  history: {
+    delay: 500,
+    maxStack: 100,
+    userOnly: true,
+  },
+};
+
+export const publicationModelModules = {
+  toolbar: {
+    container: '#publicationModelToolbar',
+    handlers: {
+      undo: undoChange,
+      redo: redoChange,
+      insertCustomTags: insertCustomTags,
+    },
+  },
+  history: {
+    delay: 500,
+    maxStack: 100,
+    userOnly: true,
+  },
+};
+
+export const termsModules = {
+  toolbar: {
+    container: '#termsToolbar',
+    handlers: {
+      undo: undoChange,
+      redo: redoChange,
+      insertCustomTags: insertCustomTags,
+    },
+  },
+  history: {
+    delay: 500,
+    maxStack: 100,
+    userOnly: true,
+  },
+};
+
+export const endingTermsModules = {
+  toolbar: {
+    container: '#endingTermsToolbar',
+    handlers: {
+      undo: undoChange,
+      redo: redoChange,
+      insertCustomTags: insertCustomTags,
+    },
+  },
+  history: {
+    delay: 500,
+    maxStack: 100,
+    userOnly: true,
+  },
+};
+
 // Formats objects for setting up the Quill editor
 export const formats = [
   'header',
@@ -129,8 +195,8 @@ export const formats = [
 ];
 
 // Quill Toolbar component
-export const QuillToolbar = ({ hasVariables }: Props) => (
-  <div id="toolbar">
+const QuillToolbar = ({ quillId, hasVariables }: Props) => (
+  <div id={setToolbarAcordingToId(quillId!)}>
     {hasVariables && (
       <>
         <select className="ql-insertCustomTags">
@@ -186,4 +252,4 @@ export const QuillToolbar = ({ hasVariables }: Props) => (
   </div>
 );
 
-export default QuillToolbar;
+export { QuillToolbar };

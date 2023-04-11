@@ -2,7 +2,8 @@ import React, { useState } from 'react';
 import Flex from 'components/styled/Containers/Flex';
 import { Controller, useForm, useFormContext } from 'react-hook-form';
 import ReactQuill from 'react-quill';
-import { formats, modules } from 'utils/editor';
+import { QuillToolbar, modules, formats } from 'utils/toolBar';
+import 'react-quill/dist/quill.snow.css';
 import Div from 'components/styled/Containers/Div';
 import { ITask } from 'types/Task';
 import { IStepsProps } from 'types/Stepper';
@@ -374,16 +375,18 @@ const ConditionalAndRecommendationStep = ({ isDisabled }: Props) => {
             name="conditionalAndRecommendation"
             control={control}
             render={({ field: { onChange, value } }) => (
-              <ReactQuill
-                readOnly={isDisabled}
-                theme="snow"
-                value={value}
-                onChange={onChange}
-                modules={modules}
-                formats={formats}
-                placeholder=""
-                style={{ cursor: isDisabled ? 'not-allowed' : 'initial' }}
-              />
+              <>
+                <QuillToolbar />
+                <ReactQuill
+                  theme="snow"
+                  value={value}
+                  onChange={onChange}
+                  modules={modules}
+                  formats={formats}
+                  placeholder=""
+                  style={{ cursor: isDisabled ? 'not-allowed' : 'initial' }}
+                />
+              </>
             )}
           />
           <ErrorMessage

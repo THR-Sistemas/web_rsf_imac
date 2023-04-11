@@ -8,7 +8,7 @@ import DefaultButtonBlack from 'components/Buttons/DefaultButtonBlack';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { Controller, useForm } from 'react-hook-form';
 import ReactQuill from 'react-quill';
-import QuillToolbar, { modules, formats } from 'utils/toolBar';
+import { QuillToolbar, modules, formats } from 'utils/toolBar';
 import 'react-quill/dist/quill.snow.css';
 import { ErrorMessage } from '@hookform/error-message';
 import { ROUTES } from 'utils/routes';
