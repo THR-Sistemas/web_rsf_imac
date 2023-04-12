@@ -1,10 +1,12 @@
 export interface INotification {
-  id: number;
-  title: string;
-  message: string;
-  author: string;
-  date: string;
-  wasRead: boolean;
+  id: string;
+  type_display: string;
+  notification_type: string;
+  header: string;
+  created_date: string;
+  content: string;
+  read: boolean;
+  user: number;
 }
 
 export type NotificationOrderingType =
