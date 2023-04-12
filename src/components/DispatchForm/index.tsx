@@ -16,7 +16,6 @@ import { ROUTES } from 'utils/routes';
 import { LoadingModal } from 'components/LoadingModal';
 import Label from 'components/styled/Containers/Labels';
 import Img from 'components/styled/Images/Img';
-import { FormReactSelect } from 'components/Selects/FormReactSelect';
 import { ISelectOption } from 'types/Select';
 import { toast } from 'react-toastify';
 import { useQuery } from '@tanstack/react-query';
@@ -38,6 +37,7 @@ import {
 import { ITask } from 'types/Task';
 import { setNextStatusAcordingToProcessStatus } from 'utils/nextStatus';
 import { SolicitationEnum } from 'utils/enums/solicitations.enum';
+import Select from 'react-select';
 
 export interface IDispatchForm {
   text: string;
@@ -65,7 +65,7 @@ const DispatchForm: React.FC<FormProps> = ({
   const [organizationUnits, setOrganizationUnits] = useState<
     Array<IOrganizationUnit | ISelectOption>
   >([]);
-
+  const [activeOrganization, setActiveOrganization] = useState<ISelectOption>();
   const [file, setFile] = useState<File | null>(null);
 
   useQuery<
@@ -278,26 +278,37 @@ const DispatchForm: React.FC<FormProps> = ({
                   Unidade Organizacional
                 </Text>
 
-                <FormReactSelect
-                  disabled={isDisabled}
+                <Controller
+                  name="organizationUnit"
                   control={methods.control}
-                  label=""
-                  clearable
-                  options={organizationUnits as ISelectOption[]}
-                  validationName="organizationUnit"
-                  selectStyles={{
-                    control: (baseStyles) => ({
-                      ...baseStyles,
-                      minHeight: '3rem',
-                      borderRadius: '0.5rem',
-                      fontSize: '1rem',
-                    }),
-                    container: (baseStyles) => ({
-                      ...baseStyles,
-                      outline: 'none',
-                    }),
-                  }}
-                ></FormReactSelect>
+                  render={({ field: { value, onChange } }) => (
+                    <Select
+                      isDisabled={isDisabled}
+                      isClearable={true}
+                      isSearchable={true}
+                      placeholder="Selecione"
+                      name="organizationUnit"
+                      options={organizationUnits as ISelectOption[]}
+                      value={value}
+                      onChange={(e) => {
+                        onChange(e);
+                        setActiveOrganization(e as ISelectOption);
+                      }}
+                      styles={{
+                        control: (baseStyles) => ({
+                          ...baseStyles,
+                          minHeight: '3rem',
+                          borderRadius: '0.5rem',
+                          fontSize: '1rem',
+                        }),
+                        container: (css) => ({
+                          ...css,
+                          outline: 'none',
+                        }),
+                      }}
+                    />
+                  )}
+                />
 
                 <ErrorMessage
                   errors={methods.formState.errors}
@@ -331,30 +342,45 @@ const DispatchForm: React.FC<FormProps> = ({
                   Status
                 </Text>
 
-                <FormReactSelect
-                  disabled={isDisabled}
+                <Controller
+                  name="status"
                   control={methods.control}
-                  label=""
-                  clearable
-                  options={
-                    setNextStatusAcordingToProcessStatus(
-                      taskData?.status,
-                    ) as ISelectOption[]
-                  }
-                  validationName="status"
-                  selectStyles={{
-                    control: (baseStyles) => ({
-                      ...baseStyles,
-                      minHeight: '3rem',
-                      borderRadius: '0.5rem',
-                      fontSize: '1rem',
-                    }),
-                    container: (baseStyles) => ({
-                      ...baseStyles,
-                      outline: 'none',
-                    }),
-                  }}
-                ></FormReactSelect>
+                  render={({ field: { value, onChange } }) => (
+                    <Select
+                      isDisabled={isDisabled || !activeOrganization}
+                      isClearable={true}
+                      isSearchable={true}
+                      placeholder="Selecione"
+                      name="status"
+                      options={
+                        activeOrganization?.label === 'Presidência'
+                          ? [
+                              {
+                                value: 'aguardando_assinatura_eletronica',
+                                label: 'Aguardando Assinatura Eletônica',
+                              },
+                            ]
+                          : (setNextStatusAcordingToProcessStatus(
+                              taskData?.status,
+                            ) as ISelectOption[])
+                      }
+                      value={value}
+                      onChange={onChange}
+                      styles={{
+                        control: (baseStyles) => ({
+                          ...baseStyles,
+                          minHeight: '3rem',
+                          borderRadius: '0.5rem',
+                          fontSize: '1rem',
+                        }),
+                        container: (css) => ({
+                          ...css,
+                          outline: 'none',
+                        }),
+                      }}
+                    />
+                  )}
+                />
 
                 <ErrorMessage
                   errors={methods.formState.errors}
