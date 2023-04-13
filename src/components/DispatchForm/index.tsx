@@ -353,7 +353,8 @@ const DispatchForm: React.FC<FormProps> = ({
                       placeholder="Selecione"
                       name="status"
                       options={
-                        activeOrganization?.label === 'Presidência'
+                        activeOrganization?.label === 'Presidência' &&
+                        taskData?.status !== 'licenca_emitida'
                           ? [
                               {
                                 value: 'aguardando_assinatura_eletronica',

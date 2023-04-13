@@ -49,6 +49,19 @@ export const setNextStatusAcordingToProcessStatus = (text?: string) => {
         },
       ];
 
+    case 'aguardando_analise_minuta':
+      return [
+        {
+          value: 'aguardando_analise_minuta',
+          label: 'Aguardando Análise da Minuta',
+        },
+        { value: 'aguardando_ajustes', label: 'Aguardando Ajustes' },
+        {
+          value: 'aguardando_revisao_minuta',
+          label: 'Aguardando Revisão da Minuta',
+        },
+      ];
+
     case 'aguardando_revisao_minuta':
       return [
         {
