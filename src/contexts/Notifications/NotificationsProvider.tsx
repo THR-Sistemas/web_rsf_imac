@@ -17,7 +17,6 @@ const NotificationsProvider = ({ children }: { children: JSX.Element }) => {
   useEffect(() => {
     const catchAllListener = (event: MessageEvent) => {
       setIsConnected(true);
-      console.log(`got event ${event.data}`);
       const messageParsed = JSON.parse(event.data);
       if (isNaN(messageParsed.message)) return;
       setNotificationsNumber(+messageParsed.message);
@@ -26,7 +25,6 @@ const NotificationsProvider = ({ children }: { children: JSX.Element }) => {
 
     // Add the event listener when the component mounts.
     socket?.addMessageListener(catchAllListener);
-    console.log(socket);
 
     return () => {
       socket?.removeAllMessageListeners();
