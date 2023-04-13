@@ -1,18 +1,20 @@
 export interface INotification {
-  id: number;
-  title: string;
-  message: string;
-  author: string;
-  date: string;
-  wasRead: boolean;
+  id: string;
+  type_display: string;
+  notification_type: string;
+  header: string;
+  created_date: string;
+  content: string;
+  read: boolean;
+  user_name: string;
 }
 
 export type NotificationOrderingType =
-  | 'date'
-  | '-date'
-  | 'title'
-  | '-title'
-  | 'author'
-  | '-author'
-  | 'wasRead'
-  | '-wasRead';
+  | 'created_date'
+  | '-created_date'
+  | 'header'
+  | '-header'
+  | 'user'
+  | '-user'
+  | 'read'
+  | '-read';

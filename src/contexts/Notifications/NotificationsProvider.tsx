@@ -1,45 +1,56 @@
-import { AuthContext } from 'contexts/Auth/AuthContext';
-import React, { useContext, useEffect, useRef, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { NotificationContext } from './NotificationsContext';
-
-const WEBSOCKET_ENDPOINT: string = '';
+import { toast } from 'react-toastify';
+import { SocketWrapper } from 'socket';
 
 const NotificationsProvider = ({ children }: { children: JSX.Element }) => {
   const [isConnected, setIsConnected] = useState<boolean>(false);
   const [notificationsNumber, setNotificationsNumber] = useState<number>(0);
+  const [socket, setSocket] = useState<SocketWrapper | undefined>(undefined);
 
-  const { getUser } = useContext(AuthContext);
-
-  const websocket = useRef<WebSocket | null>(null);
-
-  const setupWebSocket = () => {
-    const socket = new WebSocket(WEBSOCKET_ENDPOINT);
-
-    socket.onopen = () => {
-      websocket.current = socket;
-      setIsConnected(true);
-    };
-
-    socket.onmessage = (e: MessageEvent) => {
-      const notificationsNumberParsed = parseInt(e.data);
-
-      if (!isNaN(notificationsNumberParsed)) {
-        setNotificationsNumber(notificationsNumberParsed);
-      }
-    };
-
-    socket.onclose = () => {
-      setIsConnected(false);
-    };
+  const clearSocket = () => {
+    socket?.removeAllMessageListeners();
+    socket?.close();
+    setSocket(undefined);
   };
 
   useEffect(() => {
-    if (getUser() && WEBSOCKET_ENDPOINT) setupWebSocket();
-  }, [getUser]);
+    const catchAllListener = (event: MessageEvent) => {
+      setIsConnected(true);
+      const messageParsed = JSON.parse(event.data);
+      if (isNaN(messageParsed.message)) return;
+
+      if (+messageParsed.message === notificationsNumber) return;
+
+      setNotificationsNumber(+messageParsed.message);
+      toast.success('Nova notificação!');
+    };
+
+    // Add the event listener when the component mounts.
+    socket?.addMessageListener(catchAllListener);
+
+    return () => {
+      socket?.removeAllMessageListeners();
+    };
+  }, [socket]);
+
+  useEffect(() => {
+    return () => {
+      if (socket) {
+        socket.close();
+      }
+    };
+  }, [socket]);
 
   return (
     <NotificationContext.Provider
-      value={{ isConnected, notificationsNumber, websocket: websocket.current }}
+      value={{
+        isConnected,
+        notificationsNumber,
+        socket,
+        setSocket,
+        clearSocket,
+      }}
     >
       {children}
     </NotificationContext.Provider>

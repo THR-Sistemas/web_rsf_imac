@@ -8,7 +8,7 @@ import DefaultButtonBlack from 'components/Buttons/DefaultButtonBlack';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { Controller, useForm } from 'react-hook-form';
 import ReactQuill from 'react-quill';
-import QuillToolbar, { modules, formats } from 'utils/toolBar';
+import { QuillToolbar, modules, formats } from 'utils/toolBar';
 import 'react-quill/dist/quill.snow.css';
 import { ErrorMessage } from '@hookform/error-message';
 import { ROUTES } from 'utils/routes';
@@ -24,6 +24,8 @@ interface FormProps {
   protocolData?: IProtocolForm;
   isLoading: boolean;
   isRefetching: boolean;
+  isCreationLoading: boolean;
+  isEditingLoading: boolean;
   pageTitle: string;
 }
 
@@ -33,6 +35,8 @@ const ProtocolForm: React.FC<FormProps> = ({
   protocolData,
   isLoading,
   isRefetching,
+  isCreationLoading,
+  isEditingLoading,
   pageTitle,
 }) => {
   const methods = useForm<IProtocolForm>({
@@ -47,7 +51,9 @@ const ProtocolForm: React.FC<FormProps> = ({
 
   return (
     <>
-      {(isLoading || isRefetching) && <LoadingModal />}
+      {(isLoading || isRefetching || isCreationLoading || isEditingLoading) && (
+        <LoadingModal />
+      )}
       <Flex width="100%" flexDirection="column" justifyContent="center">
         <Flex
           width="100%"
@@ -91,7 +97,7 @@ const ProtocolForm: React.FC<FormProps> = ({
                 control={methods.control}
                 render={({ field: { onChange, value } }) => (
                   <>
-                    <QuillToolbar />
+                    <QuillToolbar hasVariables />
                     <ReactQuill
                       theme="snow"
                       value={value}

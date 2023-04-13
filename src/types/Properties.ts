@@ -110,17 +110,3 @@ export type PropertyOrderingType =
   | '-type'
   | 'city'
   | '-city';
-
-export type PersonalLicenseOrderingType =
-  | 'issueDate'
-  | '-issueDate'
-  | 'proccessNumber'
-  | '-proccessNumber'
-  | 'licenseTypology'
-  | '-licenseTypology'
-  | 'activity'
-  | '-activity'
-  | 'dueDate'
-  | '-dueDate'
-  | 'status'
-  | '-status';

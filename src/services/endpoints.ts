@@ -45,6 +45,7 @@ export const ENDPOINTS = {
   conditionalCategories: 'support/conditional-category/',
   conditionalCategoriesById: (id: string) =>
     `support/conditional-category/${id}/`,
+  userOrganizations: 'users_organization/unit/',
   userOrganizationsById: (id: string) => `users_organization/unit/${id}`,
   recommendation: 'support/recommendation/',
   recommendationById: (id: string) => `support/recommendation/${id}/`,
@@ -66,6 +67,7 @@ export const ENDPOINTS = {
   taskInspectionDocumentById: (id: string) =>
     `task_center/inspection_document/${id}`,
   taskProtocol: 'task_center/protocol/',
+  myTasksProtocol: 'task_center/protocol/me/',
   taskProtocolById: (id: string) => `task_center/protocol/${id}`,
   dashboardByOrganizationId: (id: string) =>
     `task_center/task/dashboard/${id}/`,
@@ -73,4 +75,7 @@ export const ENDPOINTS = {
   solicitation: 'framework-solicitation/solicitation/',
   solicitationById: (id: string) =>
     `framework-solicitation/solicitation/${id}/`,
+  notification: 'notification/',
+  notificationById: (id: string) => `notification/${id}/`,
+  taskTemplateById: (id: string) => `task_center/task/${id}/templates/`,
 };

@@ -1,18 +1,18 @@
 import React, { useEffect } from 'react';
 import Flex from 'components/styled/Containers/Flex';
 import { Controller, useFormContext } from 'react-hook-form';
-import { formats, modules } from 'utils/editor';
-import 'react-quill/dist/quill.snow.css';
 import ReactQuill from 'react-quill';
+import { QuillToolbar, publicationModelModules, formats } from 'utils/toolBar';
+import 'react-quill/dist/quill.snow.css';
 import Div from 'components/styled/Containers/Div';
 import { ITask } from 'types/Task';
 import { IStepsProps } from 'types/Stepper';
 import { ErrorMessage } from '@hookform/error-message';
 import { ErrorText } from 'components/styled/Texts/ErrorText';
-import { useMutation, useQuery } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 import { AxiosError } from 'axios';
 import { toast } from 'react-toastify';
-import { getAllProtocols, getProtocolById } from 'services/http/protocol';
+import { getAllProtocols } from 'services/http/protocol';
 import { IProtocol } from 'types/Protocol';
 import { ResponseErrors, parseErrors } from 'utils/parseErrors';
 import { LoadingModal } from 'components/LoadingModal';
@@ -21,9 +21,10 @@ import { IPaginate } from 'types/Pagination';
 
 interface Props extends IStepsProps {
   task: ITask;
+  taskData?: string;
 }
 
-const PublicationModelStep = ({ isDisabled }: Props) => {
+const PublicationModelStep = ({ isDisabled, taskData }: Props) => {
   const {
     control,
     setValue,
@@ -31,18 +32,6 @@ const PublicationModelStep = ({ isDisabled }: Props) => {
   } = useFormContext();
 
   const {
-    mutate: getPublicationModelDataById,
-    data: publicationModelDataById,
-    isLoading: publicationModelDataByIdLoading,
-  } = useMutation<IProtocol, AxiosError<ResponseErrors>, string>(
-    (id) => getProtocolById(id!),
-    {
-      onError: (error) => toast.error(parseErrors(error)),
-    },
-  );
-
-  const {
-    data,
     isLoading: publicationModelDataLoading,
     isRefetching: isPublicationModelDataRefetching,
   } = useQuery<
@@ -64,18 +53,16 @@ const PublicationModelStep = ({ isDisabled }: Props) => {
   );
 
   useEffect(() => {
-    if (!publicationModelDataById) return;
+    if (!taskData) return;
 
-    getPublicationModelDataById(data?.results[0]?.id!);
-
-    setValue('publicationModel', publicationModelDataById!.html!);
-  }, []);
+    setValue('publicationModel', taskData!);
+  }, [setValue, taskData]);
 
   return (
     <>
-      {(publicationModelDataLoading ||
-        publicationModelDataByIdLoading ||
-        isPublicationModelDataRefetching) && <LoadingModal />}
+      {(publicationModelDataLoading || isPublicationModelDataRefetching) && (
+        <LoadingModal />
+      )}
       <Flex
         width="100%"
         height="100%"
@@ -87,16 +74,19 @@ const PublicationModelStep = ({ isDisabled }: Props) => {
             name="publicationModel"
             control={control}
             render={({ field: { onChange, value } }) => (
-              <ReactQuill
-                theme="snow"
-                value={value}
-                onChange={onChange}
-                modules={modules}
-                formats={formats}
-                placeholder=""
-                readOnly={isDisabled}
-                style={{ cursor: isDisabled ? 'not-allowed' : 'initial' }}
-              />
+              <>
+                <QuillToolbar quillId="publicationModelToolbar" hasVariables />
+                <ReactQuill
+                  theme="snow"
+                  value={value}
+                  onChange={onChange}
+                  modules={publicationModelModules}
+                  formats={formats}
+                  placeholder=""
+                  readOnly={isDisabled}
+                  style={{ cursor: isDisabled ? 'not-allowed' : 'initial' }}
+                />
+              </>
             )}
           />
           <ErrorMessage

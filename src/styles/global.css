@@ -304,3 +304,31 @@ code {
 .document .react-pdf__message {
   padding: 20px;
 }
+
+.ql-picker-item {
+  font-size: 0.9rem;
+}
+
+.ql-picker.ql-insertCustomTags {
+  width: 90px;
+}
+
+.ql-picker.ql-insertCustomTags .ql-picker-item::before {
+  content: attr(data-label);
+}
+
+.ql-picker.ql-insertCustomTags .ql-picker-label::before {
+  content: 'Variáveis';
+}
+
+@media screen and (max-width: 400px) {
+  .ql-picker-item {
+    font-size: 0.6rem;
+  }
+}
+
+@media screen and (max-width: 320px) {
+  .ql-picker-item {
+    font-size: 0.5rem;
+  }
+}

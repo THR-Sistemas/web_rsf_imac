@@ -2,17 +2,18 @@ import React, { useEffect } from 'react';
 import Flex from 'components/styled/Containers/Flex';
 import { Controller, useFormContext } from 'react-hook-form';
 import ReactQuill from 'react-quill';
-import { formats, modules } from 'utils/editor';
+import { QuillToolbar, endingTermsModules, formats } from 'utils/toolBar';
+import 'react-quill/dist/quill.snow.css';
 import Div from 'components/styled/Containers/Div';
 import { ITask } from 'types/Task';
 import { ErrorMessage } from '@hookform/error-message';
 import { ErrorText } from 'components/styled/Texts/ErrorText';
 import { IStepsProps } from 'types/Stepper';
 import { LoadingModal } from 'components/LoadingModal';
-import { useMutation, useQuery } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 import { AxiosError } from 'axios';
 import { toast } from 'react-toastify';
-import { getAllProtocols, getProtocolById } from 'services/http/protocol';
+import { getAllProtocols } from 'services/http/protocol';
 import { IProtocol } from 'types/Protocol';
 import { ResponseErrors, parseErrors } from 'utils/parseErrors';
 import { ProtocolEnum } from 'utils/enums/protocols.enum';
@@ -20,9 +21,10 @@ import { IPaginate } from 'types/Pagination';
 
 interface Props extends IStepsProps {
   task: ITask;
+  taskData?: string;
 }
 
-const EndingTermsStep = ({ isDisabled }: Props) => {
+const EndingTermsStep = ({ isDisabled, taskData }: Props) => {
   const {
     control,
     setValue,
@@ -30,19 +32,6 @@ const EndingTermsStep = ({ isDisabled }: Props) => {
   } = useFormContext();
 
   const {
-    mutate: getEndingTermsDataById,
-    data: EndingTermsDataById,
-    isLoading: isEndingTermsDataByIdLoading,
-  } = useMutation<IProtocol, AxiosError<ResponseErrors>, string>(
-    ['getProtocolById'],
-    (id) => getProtocolById(id!),
-    {
-      onError: (error) => toast.error(parseErrors(error)),
-    },
-  );
-
-  const {
-    data,
     isLoading: isEndingTermsDataLoading,
     isRefetching: isEndingTermsDataRefetching,
   } = useQuery<
@@ -64,18 +53,16 @@ const EndingTermsStep = ({ isDisabled }: Props) => {
   );
 
   useEffect(() => {
-    if (!EndingTermsDataById) return;
+    if (!taskData) return;
 
-    getEndingTermsDataById(data?.results[0]?.id!);
-
-    setValue('endingTerms', EndingTermsDataById!.html!);
-  }, []);
+    setValue('endingTerms', taskData!);
+  }, [setValue, taskData]);
 
   return (
     <>
-      {(isEndingTermsDataByIdLoading ||
-        isEndingTermsDataLoading ||
-        isEndingTermsDataRefetching) && <LoadingModal />}
+      {(isEndingTermsDataLoading || isEndingTermsDataRefetching) && (
+        <LoadingModal />
+      )}
       <Flex
         width="100%"
         height="100%"
@@ -87,16 +74,19 @@ const EndingTermsStep = ({ isDisabled }: Props) => {
             name="endingTerms"
             control={control}
             render={({ field: { onChange, value } }) => (
-              <ReactQuill
-                theme="snow"
-                value={value}
-                onChange={onChange}
-                modules={modules}
-                formats={formats}
-                placeholder=""
-                readOnly={isDisabled}
-                style={{ cursor: isDisabled ? 'not-allowed' : 'initial' }}
-              />
+              <>
+                <QuillToolbar quillId="endingTermsToolbar" hasVariables />
+                <ReactQuill
+                  theme="snow"
+                  value={value}
+                  onChange={onChange}
+                  modules={endingTermsModules}
+                  formats={formats}
+                  placeholder=""
+                  readOnly={isDisabled}
+                  style={{ cursor: isDisabled ? 'not-allowed' : 'initial' }}
+                />
+              </>
             )}
           />
           <ErrorMessage

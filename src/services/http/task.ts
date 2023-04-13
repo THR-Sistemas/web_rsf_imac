@@ -51,6 +51,13 @@ export interface IDashboard {
   processos_media: IDivisionProcesses[];
 }
 
+export interface ITaskTemplate {
+  licenca: string;
+  termo_de_compromisso: string;
+  modelo_de_publicacao: string;
+  termos_de_encerramento: string;
+}
+
 export const getAllTasks = async (query: IGetAllTasks) => {
   const taskApi = getAxios();
 
@@ -158,6 +165,16 @@ export const getDashboardByOrganizationId = async (id: string) => {
 
   const response = await dashboardApi.get<IDashboard>(
     ENDPOINTS.dashboardByOrganizationId(id),
+  );
+
+  return response.data;
+};
+
+export const getTaskTemplateById = async (id: string) => {
+  const taskApi = getAxios();
+
+  const response = await taskApi.get<ITaskTemplate>(
+    ENDPOINTS.taskTemplateById(id),
   );
 
   return response.data;
