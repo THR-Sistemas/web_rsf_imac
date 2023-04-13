@@ -77,4 +77,5 @@ export const ENDPOINTS = {
     `framework-solicitation/solicitation/${id}/`,
   notification: 'notification/',
   notificationById: (id: string) => `notification/${id}/`,
+  taskTemplateById: (id: string) => `task_center/task/${id}/templates/`,
 };

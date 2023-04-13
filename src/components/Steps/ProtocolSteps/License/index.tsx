@@ -9,10 +9,10 @@ import { ITask } from 'types/Task';
 import { IStepsProps } from 'types/Stepper';
 import { ErrorMessage } from '@hookform/error-message';
 import { ErrorText } from 'components/styled/Texts/ErrorText';
-import { useMutation, useQuery } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 import { AxiosError } from 'axios';
 import { toast } from 'react-toastify';
-import { getAllProtocols, getProtocolById } from 'services/http/protocol';
+import { getAllProtocols } from 'services/http/protocol';
 import { IProtocol } from 'types/Protocol';
 import { ResponseErrors, parseErrors } from 'utils/parseErrors';
 import { LoadingModal } from 'components/LoadingModal';
@@ -21,9 +21,10 @@ import { ProtocolEnum } from 'utils/enums/protocols.enum';
 
 interface Props extends IStepsProps {
   task: ITask;
+  taskData?: string;
 }
 
-const LicenseStep = ({ isDisabled }: Props) => {
+const LicenseStep = ({ isDisabled, taskData }: Props) => {
   const {
     control,
     setValue,
@@ -31,19 +32,6 @@ const LicenseStep = ({ isDisabled }: Props) => {
   } = useFormContext();
 
   const {
-    mutate: getLicenseDataById,
-    data: licenseDataById,
-    isLoading: isLicenseDataByIdLoading,
-  } = useMutation<IProtocol, AxiosError<ResponseErrors>, string>(
-    ['getProtocolById'],
-    (id) => getProtocolById(id!),
-    {
-      onError: (error) => toast.error(parseErrors(error)),
-    },
-  );
-
-  const {
-    data,
     isLoading: isLicenseDataLoading,
     isRefetching: isLicenseDataRefetching,
   } = useQuery<
@@ -65,18 +53,14 @@ const LicenseStep = ({ isDisabled }: Props) => {
   );
 
   useEffect(() => {
-    if (!licenseDataById) return;
+    if (!taskData) return;
 
-    getLicenseDataById(data?.results[0]?.id!);
-
-    setValue('license', licenseDataById!.html!);
-  }, []);
+    setValue('license', taskData!);
+  }, [setValue, taskData]);
 
   return (
     <>
-      {(isLicenseDataLoading ||
-        isLicenseDataByIdLoading ||
-        isLicenseDataRefetching) && <LoadingModal />}
+      {(isLicenseDataLoading || isLicenseDataRefetching) && <LoadingModal />}
       <Flex
         width="100%"
         height="100%"
