@@ -75,6 +75,7 @@ const Notifications = () => {
         limit: 999,
         offset: 0,
         user_id: getUser().uuid,
+        ordering: '-created_date',
         ...query,
       }),
     {
@@ -136,6 +137,10 @@ const Notifications = () => {
   const handleFilter = (data: ITasksQueryForm) => {
     const userFormatted = data?.author ? data?.author : undefined;
 
+    const orderingFormatted = data?.ordering?.value
+      ? data?.ordering?.value
+      : '-created_date';
+
     if (wasRead !== wasNotRead) {
       if (wasRead) setValue('read', true);
       if (wasNotRead) setValue('read', false);
@@ -151,7 +156,7 @@ const Notifications = () => {
       header: data?.title,
       user: userFormatted,
       read: getValues('read'),
-      ordering: data?.ordering?.value,
+      ordering: orderingFormatted,
     });
 
     openModal();
