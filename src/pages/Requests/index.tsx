@@ -35,7 +35,13 @@ import {
   TasksStatusOrderingOptions,
 } from 'utils/selectOptions';
 import { setColorAcordingToProcessStatus } from 'utils/statusColor';
-import { getMyTasks, getTaskById, IGetAllTasks } from 'services/http/task';
+import {
+  getLicensePdfById,
+  getMyTasks,
+  getTaskById,
+  IGetAllTasks,
+  ILicensePdf,
+} from 'services/http/task';
 
 interface ITableObject {
   date: string;
@@ -75,8 +81,19 @@ const Requests = () => {
   const modalMovementRef = useRef<HTMLDivElement>(null);
   const [showViewProcessModal, setShowViewProcessModal] =
     useState<boolean>(false);
-
   const [tableBodyState, setTableBodyState] = useState<ITableObject[][]>([]);
+  const [base64File, setBase64File] = useState('');
+
+  const { mutate: getLicensePdf, isLoading: isPdfLoading } = useMutation<
+    ILicensePdf,
+    AxiosError<ResponseErrors>,
+    string
+  >((id) => getLicensePdfById(id), {
+    onSuccess: (res) => {
+      setBase64File(res.file);
+    },
+    onError: (error) => toast.error(parseErrors(error)),
+  });
 
   const {
     mutate,
@@ -86,6 +103,10 @@ const Requests = () => {
     (id) => getTaskById(id),
     {
       onSuccess: (res) => {
+        if (res.status === 'licenca_emitida') {
+          getLicensePdf(res.id);
+        }
+
         const tableData: ITableObject[][] = [];
 
         if (res.movements.length >= 1) {
@@ -141,15 +162,7 @@ const Requests = () => {
       <Flex justifyContent="center">
         <Flex
           alignItems="center"
-          justifyContent={{
-            xxsm: 'center',
-            xsm: 'center',
-            sm: 'center',
-            md: 'center',
-            lg: 'flex-start',
-            xl: 'flex-start',
-            '2xl': 'flex-start',
-          }}
+          justifyContent="center"
           width={{
             xxsm: '8rem',
             xsm: '8rem',
@@ -164,15 +177,6 @@ const Requests = () => {
           border="0px"
           borderRadius="1rem"
           color="#fff"
-          pl={{
-            xxsm: '0rem',
-            xsm: '0rem',
-            sm: '0rem',
-            md: '0rem',
-            lg: '1rem',
-            xl: '1rem',
-            '2xl': '1rem',
-          }}
           backgroundColor={setColorAcordingToProcessStatus(statusText)}
         >
           <Text
@@ -348,13 +352,14 @@ const Requests = () => {
 
   return (
     <>
-      {(areTasksLoading || isRefetching || isTaskLoading) && <LoadingModal />}
+      {(areTasksLoading || isRefetching || isTaskLoading || isPdfLoading) && (
+        <LoadingModal />
+      )}
       <Flex
         width="100%"
         flexDirection="column"
         alignItems="center"
         justifyContent="center"
-        // onClick={() => openModal()}
       >
         <Modal width="75%" show={showViewProcessModal}>
           <Flex
@@ -585,10 +590,43 @@ const Requests = () => {
               aprovação do processo
             </Text>
 
-            <Flex>
-              <Img mr="0.5rem" src="/icons/printer_icon.svg"></Img>
-              <Text color="dark-primary-100">Imprimir</Text>
-            </Flex>
+            {taskData?.status !== 'licenca_emitida' ? (
+              <>
+                <Flex cursor="not-allowed">
+                  <Img
+                    mr="0.5rem"
+                    color="dark-primary-800"
+                    cursor="not-allowed"
+                    src="/icons/printer_icon.svg"
+                  ></Img>
+
+                  <Text fontWeight="500" color="dark-primary-100">
+                    Visualizar
+                  </Text>
+                </Flex>
+              </>
+            ) : (
+              <>
+                <Flex
+                  as="a"
+                  href={`data:application/pdf;base64,${base64File}`}
+                  download
+                  style={{ textDecoration: 'none' }}
+                  cursor="pointer"
+                >
+                  <Img
+                    mr="0.5rem"
+                    color="dark-primary-800"
+                    cursor="pointer"
+                    src="/icons/printer_icon_black.svg"
+                  ></Img>
+
+                  <Text fontWeight="500" color="dark-primary-800">
+                    Visualizar
+                  </Text>
+                </Flex>
+              </>
+            )}
           </Flex>
         </Modal>
 

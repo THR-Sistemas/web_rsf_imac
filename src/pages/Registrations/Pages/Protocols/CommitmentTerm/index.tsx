@@ -9,7 +9,11 @@ import { useNavigate } from 'react-router-dom';
 import ProtocolForm, { IProtocolForm } from 'components/ProtocolForm';
 import { ROUTES } from 'utils/routes';
 import { IProtocol } from 'types/Protocol';
-import { getAllProtocols, putProtocol } from 'services/http/protocol';
+import {
+  getAllProtocols,
+  postProtocol,
+  putProtocol,
+} from 'services/http/protocol';
 import { ProtocolEnum } from 'utils/enums/protocols.enum';
 import { IPaginate } from 'types/Pagination';
 
@@ -43,25 +47,45 @@ const RegisterCommitmentTerm: React.FC = () => {
     },
   );
 
-  const { mutateAsync: editCommitmentTerm } = useMutation<
-    IProtocol,
-    AxiosError<ResponseErrors>,
-    IProtocol
-  >((protocol) => putProtocol(commitmentTermData?.results[0]?.id!, protocol), {
-    onSuccess: () => {
-      MySwal.fire({
-        title: <p>Edição de Termo de Compromisso realizada com sucesso!</p>,
-        icon: 'success',
-        showConfirmButton: true,
-        didClose: () => {
-          navigate(ROUTES.protocolCategories);
+  const { mutateAsync: createCommitmentTerm, isLoading: creationLoading } =
+    useMutation<IProtocol, AxiosError<ResponseErrors>, IProtocol>(
+      (protocol) => postProtocol(protocol),
+      {
+        onSuccess: () => {
+          MySwal.fire({
+            title: <p>Termo de Compromisso criado com sucesso!</p>,
+            icon: 'success',
+            showConfirmButton: true,
+            didClose: () => {
+              navigate(ROUTES.protocolCategories);
+            },
+          });
         },
-      });
-    },
-    onError: (error) => {
-      toast.error(parseErrors(error));
-    },
-  });
+        onError: (error) => {
+          toast.error(parseErrors(error));
+        },
+      },
+    );
+
+  const { mutateAsync: editCommitmentTerm, isLoading: editingLoading } =
+    useMutation<IProtocol, AxiosError<ResponseErrors>, IProtocol>(
+      (protocol) => putProtocol(commitmentTermData?.results[0]?.id!, protocol),
+      {
+        onSuccess: () => {
+          MySwal.fire({
+            title: <p>Edição de Termo de Compromisso realizada com sucesso!</p>,
+            icon: 'success',
+            showConfirmButton: true,
+            didClose: () => {
+              navigate(ROUTES.protocolCategories);
+            },
+          });
+        },
+        onError: (error) => {
+          toast.error(parseErrors(error));
+        },
+      },
+    );
 
   const onSubmit = async (data: IProtocolForm) => {
     const dataCreation = {
@@ -70,7 +94,14 @@ const RegisterCommitmentTerm: React.FC = () => {
       template_type: ProtocolEnum.TermoDeCompromisso,
     };
 
-    editCommitmentTerm(dataCreation);
+    if (
+      commitmentTermData?.results &&
+      commitmentTermData?.results?.length >= 1
+    ) {
+      editCommitmentTerm(dataCreation);
+    } else {
+      createCommitmentTerm(dataCreation);
+    }
   };
 
   return (
@@ -80,6 +111,8 @@ const RegisterCommitmentTerm: React.FC = () => {
       protocolData={commitmentTermData?.results[0]}
       isLoading={isLoading}
       isRefetching={isRefetching}
+      isCreationLoading={creationLoading}
+      isEditingLoading={editingLoading}
       pageTitle="Minuta - Termo de Compromisso"
     />
   );

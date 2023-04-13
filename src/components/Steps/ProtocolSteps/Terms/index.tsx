@@ -2,17 +2,18 @@ import React, { useEffect } from 'react';
 import Flex from 'components/styled/Containers/Flex';
 import { Controller, useFormContext } from 'react-hook-form';
 import ReactQuill from 'react-quill';
-import { formats, modules } from 'utils/editor';
+import { QuillToolbar, termsModules, formats } from 'utils/toolBar';
+import 'react-quill/dist/quill.snow.css';
 import Div from 'components/styled/Containers/Div';
 import { ITask } from 'types/Task';
 import { ErrorMessage } from '@hookform/error-message';
 import { ErrorText } from 'components/styled/Texts/ErrorText';
 import { IStepsProps } from 'types/Stepper';
-import { useMutation, useQuery } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 import { AxiosError } from 'axios';
 import { LoadingModal } from 'components/LoadingModal';
 import { toast } from 'react-toastify';
-import { getAllProtocols, getProtocolById } from 'services/http/protocol';
+import { getAllProtocols } from 'services/http/protocol';
 import { IProtocol } from 'types/Protocol';
 import { ResponseErrors, parseErrors } from 'utils/parseErrors';
 import { IPaginate } from 'types/Pagination';
@@ -20,62 +21,44 @@ import { ProtocolEnum } from 'utils/enums/protocols.enum';
 
 interface Props extends IStepsProps {
   task: ITask;
+  taskData?: string;
 }
 
-const TermsStep = ({ isDisabled }: Props) => {
+const TermsStep = ({ isDisabled, taskData }: Props) => {
   const {
     control,
     setValue,
     formState: { errors },
   } = useFormContext();
 
-  const {
-    mutate: getTermsDataById,
-    data: termsDataById,
-    isLoading: isTermsDataByIdLoading,
-  } = useMutation<IProtocol, AxiosError<ResponseErrors>, string>(
-    ['getProtocolById'],
-    (id) => getProtocolById(id!),
-    {
-      onError: (error) => toast.error(parseErrors(error)),
-    },
-  );
-
-  const {
-    data,
-    isLoading: isTermsDataLoading,
-    isRefetching: isTermsDataRefetching,
-  } = useQuery<
-    IPaginate<IProtocol>,
-    AxiosError<ResponseErrors>,
-    IPaginate<IProtocol>
-  >(
-    ['getAllTermsProtocols'],
-    () =>
-      getAllProtocols({
-        limit: 999,
-        offset: 0,
-        template_type: ProtocolEnum.TermoDeCompromisso,
-      }),
-    {
-      onError: (error) => toast.error(parseErrors(error)),
-      refetchOnMount: 'always',
-    },
-  );
+  const { isLoading: isTermsDataLoading, isRefetching: isTermsDataRefetching } =
+    useQuery<
+      IPaginate<IProtocol>,
+      AxiosError<ResponseErrors>,
+      IPaginate<IProtocol>
+    >(
+      ['getAllTermsProtocols'],
+      () =>
+        getAllProtocols({
+          limit: 999,
+          offset: 0,
+          template_type: ProtocolEnum.TermoDeCompromisso,
+        }),
+      {
+        onError: (error) => toast.error(parseErrors(error)),
+        refetchOnMount: 'always',
+      },
+    );
 
   useEffect(() => {
-    if (!termsDataById) return;
+    if (!taskData) return;
 
-    getTermsDataById(data?.results[0]?.id!);
-
-    setValue('terms', termsDataById!.html!);
-  }, []);
+    setValue('terms', taskData!);
+  }, [setValue, taskData]);
 
   return (
     <>
-      {(isTermsDataByIdLoading ||
-        isTermsDataLoading ||
-        isTermsDataRefetching) && <LoadingModal />}
+      {(isTermsDataLoading || isTermsDataRefetching) && <LoadingModal />}
       <Flex
         width="100%"
         height="100%"
@@ -87,16 +70,19 @@ const TermsStep = ({ isDisabled }: Props) => {
             name="terms"
             control={control}
             render={({ field: { onChange, value } }) => (
-              <ReactQuill
-                theme="snow"
-                value={value}
-                onChange={onChange}
-                modules={modules}
-                formats={formats}
-                placeholder=""
-                readOnly={isDisabled}
-                style={{ cursor: isDisabled ? 'not-allowed' : 'initial' }}
-              />
+              <>
+                <QuillToolbar quillId="termsToolbar" hasVariables />
+                <ReactQuill
+                  theme="snow"
+                  value={value}
+                  onChange={onChange}
+                  modules={termsModules}
+                  formats={formats}
+                  placeholder=""
+                  readOnly={isDisabled}
+                  style={{ cursor: isDisabled ? 'not-allowed' : 'initial' }}
+                />
+              </>
             )}
           />
           <ErrorMessage

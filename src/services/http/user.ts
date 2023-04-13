@@ -2,7 +2,7 @@ import { getAxios } from 'hooks/useAxios';
 import { ENDPOINTS } from 'services/endpoints';
 import { IOrganizationUnit } from 'types/OrganizationUnit';
 import { IPaginate } from 'types/Pagination';
-import User, { IRegisterUser } from 'types/User';
+import User, { IRegisterUser, IUserOrganizationUnit } from 'types/User';
 
 export interface IUserOrganizationalUnit {
   id: string;
@@ -36,6 +36,12 @@ export interface IGetAllUsersQuery {
   ordering?: string;
   name?: string;
   is_active?: boolean | null;
+}
+
+export interface IGetAllOrganizationUnitsQuery {
+  limit?: number;
+  offset?: number;
+  user_uuid: string;
 }
 
 export interface IRedefinePasswordBody {
@@ -160,6 +166,18 @@ export const changePassword = async (userBody: IChangePasswordBody) => {
     ENDPOINTS.changePassword,
     userBody,
   );
+
+  return response.data;
+};
+
+export const getUserOrganizations = async (
+  query: IGetAllOrganizationUnitsQuery,
+) => {
+  const organizationUnitApi = getAxios();
+
+  const response = await organizationUnitApi.get<
+    IPaginate<IUserOrganizationUnit[]>
+  >(ENDPOINTS.userOrganizations, { params: { ...query } });
 
   return response.data;
 };

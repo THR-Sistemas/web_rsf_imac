@@ -1,6 +1,4 @@
-/* eslint-disable @typescript-eslint/no-unused-vars */
 import React, { useEffect, useRef, useState } from 'react';
-import SearchBar from 'components/SearchBar';
 import Div from 'components/styled/Containers/Div';
 import Flex from 'components/styled/Containers/Flex';
 import Grid from 'components/styled/Containers/Grid';
@@ -12,27 +10,37 @@ import Label from 'components/styled/Containers/Labels';
 import FormInput from 'components/Inputs/FormInput';
 import { useForm } from 'react-hook-form';
 import DefaultButton from 'components/styled/Buttons/DefaultButton';
-import { Link, useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import Input from 'components/styled/Inputs/Input';
 import { ISelectOption } from 'types/Select';
 import { INotification, NotificationOrderingType } from 'types/Notification';
 import { NotificationsOrderingOptions } from 'utils/selectOptions';
+import {
+  IGetAllNotificationsQuery,
+  getAllNotifications,
+  patchActivity,
+} from 'services/http/notification';
+import { useMutation, useQuery } from '@tanstack/react-query';
+import { AxiosError } from 'axios';
+import { toast } from 'react-toastify';
+import { IPaginate } from 'types/Pagination';
+import { ResponseErrors, parseErrors } from 'utils/parseErrors';
+import { LoadingModal } from 'components/LoadingModal';
 
 interface ITasksQueryForm {
   date?: string;
   title?: string;
   author?: string;
-  wasRead?: boolean | null;
+  read?: boolean | null;
   ordering?: ISelectOption<NotificationOrderingType>;
 }
 
-//TODO: INSERT TOKEN IN COOKIES TO PASS TO WEBSOCKET CONNECTION
-
 const Notifications = () => {
   const navigate = useNavigate();
-  const [query, setQuery] = useState<any>();
-  // const [query, setQuery] = useState<IGetAllTasks>();
+  const [query, setQuery] = useState<IGetAllNotificationsQuery>();
   const [showModal, setShowModal] = useState<boolean>(false);
+  const [wasNotRead, setWasNotRead] = useState<boolean>(false);
+  const [wasRead, setWasRead] = useState<boolean>(false);
   const modalRef = useRef<HTMLDivElement>(null);
 
   const [notifications, setNotifications] = useState<Array<INotification>>([]);
@@ -40,6 +48,8 @@ const Notifications = () => {
     useState<INotification | null>(null);
 
   const {
+    getValues,
+    setValue,
     handleSubmit,
     register,
     formState: { errors },
@@ -47,11 +57,44 @@ const Notifications = () => {
     reset,
   } = useForm<ITasksQueryForm>();
 
+  const {
+    isLoading: areNotificationsLoading,
+    isRefetching,
+    refetch,
+  } = useQuery<
+    IPaginate<INotification>,
+    AxiosError<ResponseErrors>,
+    IPaginate<INotification>
+  >(
+    ['getAllNotifications', query],
+    () => getAllNotifications({ limit: 999, offset: 0, ...query }),
+    {
+      onSuccess: (res) => {
+        if (!res) return;
+
+        setNotifications(res?.results);
+      },
+      onError: (error) => toast.error(error.message),
+      refetchOnMount: 'always',
+    },
+  );
+
+  const { mutateAsync: updateStatus, isLoading: isUpdateStatusLoading } =
+    useMutation<
+      Partial<INotification>,
+      AxiosError<ResponseErrors>,
+      Partial<INotification>
+    >((notification) => patchActivity(notification.id!, notification), {
+      onError: (error) => {
+        toast.error(parseErrors(error));
+      },
+    });
+
   const markNotificationAsRead = (notificationIndex: number) => {
     const updatedNotifications = [...notifications];
     const notificationRead = { ...updatedNotifications[notificationIndex] };
 
-    notificationRead.wasRead = true;
+    notificationRead.read = true;
 
     updatedNotifications.splice(notificationIndex, 1, notificationRead);
 
@@ -61,111 +104,18 @@ const Notifications = () => {
   const selectNotification = (notification: INotification, index: number) => {
     setSelectedNotification(notification);
 
-    try {
-      // Request to mark notification as read
+    const notificationFormatted = !notification.read ? true : notification.read;
 
-      if (!notification.wasRead) {
-        markNotificationAsRead(index);
-      }
-    } catch (error) {
-      //
+    const dataFormatted = {
+      id: notification.id,
+      read: notificationFormatted,
+    };
+
+    if (!notification.read) {
+      updateStatus(dataFormatted);
+      markNotificationAsRead(index);
     }
   };
-
-  useEffect(() => {
-    setNotifications([
-      {
-        id: Math.round(Math.random() * 1000),
-        title: 'Resultado da sua solicitação de licença: n° 808080',
-        message:
-          'Lorem ipsum, dolor sit amet consectetur adipisicing elit. Ex sequi, aperiam ipsam dolores in inventore et velit repellat laudantium assumenda nesciunt sunt qui corrupti vitae? Beatae placeat officiis ab voluptatem.Lorem ipsum dolor sit amet, consectetur adipisicing elit. Ducimus iusto illo aliquam. Magni odio beatae doloribus et architecto veritatis cum suscipit repellat, voluptate minus alias nihil explicabo reiciendis, sint nulla?Lorem ipsum dolor, sit amet consectetur adipisicing elit. Ad, neque laudantium consectetur sequi velit hic aut officia molestiae culpa officiis nam, ut autem ullam fuga est consequuntur, eos illum quaerat. Lorem ipsum, dolor sit amet consectetur adipisicing elit. Ex sequi, aperiam ipsam dolores in inventore et velit repellat laudantium assumenda nesciunt sunt qui corrupti vitae? Beatae placeat officiis ab voluptatem.Lorem ipsum dolor sit amet, consectetur adipisicing elit. Ducimus iusto illo aliquam. Magni odio beatae doloribus et architecto veritatis cum suscipit repellat, voluptate minus alias nihil explicabo reiciendis, sint nulla?Lorem ipsum dolor, sit amet consectetur adipisicing elit. Ad, neque laudantium consectetur sequi velit hic aut officia molestiae culpa officiis nam, ut autem ullam fuga est consequuntur, eos illum quaerat. Lorem ipsum, dolor sit amet consectetur adipisicing elit. Ex sequi, aperiam ipsam dolores in inventore et velit repellat laudantium assumenda nesciunt sunt qui corrupti vitae? Beatae placeat officiis ab voluptatem.Lorem ipsum dolor sit amet, consectetur adipisicing elit. Ducimus iusto illo aliquam. Magni odio beatae doloribus et architecto veritatis cum suscipit repellat, voluptate minus alias nihil explicabo reiciendis, sint nulla?Lorem ipsum dolor, sit amet consectetur adipisicing elit. Ad, neque laudantium consectetur sequi velit hic aut officia molestiae culpa officiis nam, ut autem ullam fuga est consequuntur, eos illum quaerat. Lorem ipsum, dolor sit amet consectetur adipisicing elit. Ex sequi, aperiam ipsam dolores in inventore et velit repellat laudantium assumenda nesciunt sunt qui corrupti vitae? Beatae placeat officiis ab voluptatem.Lorem ipsum dolor sit amet, consectetur adipisicing elit. Ducimus iusto illo aliquam. Magni odio beatae doloribus et architecto veritatis cum suscipit repellat, voluptate minus alias nihil explicabo reiciendis, sint nulla?Lorem ipsum dolor, sit amet consectetur adipisicing elit. Ad, neque laudantium consectetur sequi velit hic aut officia molestiae culpa officiis nam, ut autem ullam fuga est consequuntur, eos illum quaerat. Lorem ipsum, dolor sit amet consectetur adipisicing elit. Ex sequi, aperiam ipsam dolores in inventore et velit repellat laudantium assumenda nesciunt sunt qui corrupti vitae? Beatae placeat officiis ab voluptatem.Lorem ipsum dolor sit amet, consectetur adipisicing elit. Ducimus iusto illo aliquam. Magni odio beatae doloribus et architecto veritatis cum suscipit repellat, voluptate minus alias nihil explicabo reiciendis, sint nulla?Lorem ipsum dolor, sit amet consectetur adipisicing elit. Ad, neque laudantium consectetur sequi velit hic aut officia molestiae culpa officiis nam, ut autem ullam fuga est consequuntur, eos illum quaerat. Lorem ipsum, dolor sit amet consectetur adipisicing elit. Ex sequi, aperiam ipsam dolores in inventore et velit repellat laudantium assumenda nesciunt sunt qui corrupti vitae? Beatae placeat officiis ab voluptatem.Lorem ipsum dolor sit amet, consectetur adipisicing elit. Ducimus iusto illo aliquam. Magni odio beatae doloribus et architecto veritatis cum suscipit repellat, voluptate minus alias nihil explicabo reiciendis, sint nulla?Lorem ipsum dolor, sit amet consectetur adipisicing elit. Ad, neque laudantium consectetur sequi velit hic aut officia molestiae culpa officiis nam, ut autem ullam fuga est consequuntur, eos illum quaerat. Lorem ipsum, dolor sit amet consectetur adipisicing elit. Ex sequi, aperiam ipsam dolores in inventore et velit repellat laudantium assumenda nesciunt sunt qui corrupti vitae? Beatae placeat officiis ab voluptatem.Lorem ipsum dolor sit amet, consectetur adipisicing elit. Ducimus iusto illo aliquam. Magni odio beatae doloribus et architecto veritatis cum suscipit repellat, voluptate minus alias nihil explicabo reiciendis, sint nulla?Lorem ipsum dolor, sit amet consectetur adipisicing elit. Ad, neque laudantium consectetur sequi velit hic aut officia molestiae culpa officiis nam, ut autem ullam fuga est consequuntur, eos illum quaerat.',
-        author: 'Matheus',
-        date: '2021-10-12 08:55:55',
-        wasRead: Math.random() * 10 > 3,
-      },
-      {
-        id: Math.round(Math.random() * 1000),
-        title: 'Tittle test',
-        message:
-          'Lorem ipsum, dolor sit amet consectetur adipisicing elit. Ex sequi, aperiam ipsam dolores in inventore et velit repellat laudantium assumenda nesciunt sunt qui corrupti vitae? Beatae placeat officiis ab voluptatem.Lorem ipsum dolor sit amet, consectetur adipisicing elit. Ducimus iusto illo aliquam. Magni odio beatae doloribus et architecto veritatis cum suscipit repellat, voluptate minus alias nihil explicabo reiciendis, sint nulla?Lorem ipsum dolor, sit amet consectetur adipisicing elit. Ad, neque laudantium consectetur sequi velit hic aut officia molestiae culpa officiis nam, ut autem ullam fuga est consequuntur, eos illum quaerat.',
-        author: 'Matheus',
-        date: '2023-12-12 08:55:55',
-        wasRead: Math.random() * 10 > 3,
-      },
-      {
-        id: Math.round(Math.random() * 1000),
-        title: 'Tittle test',
-        message:
-          'Lorem ipsum, dolor sit amet consectetur adipisicing elit. Ex sequi, aperiam ipsam dolores in inventore et velit repellat laudantium assumenda nesciunt sunt qui corrupti vitae? Beatae placeat officiis ab voluptatem.Lorem ipsum dolor sit amet, consectetur adipisicing elit. Ducimus iusto illo aliquam. Magni odio beatae doloribus et architecto veritatis cum suscipit repellat, voluptate minus alias nihil explicabo reiciendis, sint nulla?Lorem ipsum dolor, sit amet consectetur adipisicing elit. Ad, neque laudantium consectetur sequi velit hic aut officia molestiae culpa officiis nam, ut autem ullam fuga est consequuntur, eos illum quaerat.',
-        author: 'Matheus',
-        date: '2022-07-15 08:55:55',
-        wasRead: Math.random() * 10 > 3,
-      },
-      {
-        id: Math.round(Math.random() * 1000),
-        title: 'Tittle test',
-        message:
-          'Lorem ipsum, dolor sit amet consectetur adipisicing elit. Ex sequi, aperiam ipsam dolores in inventore et velit repellat laudantium assumenda nesciunt sunt qui corrupti vitae? Beatae placeat officiis ab voluptatem.Lorem ipsum dolor sit amet, consectetur adipisicing elit. Ducimus iusto illo aliquam. Magni odio beatae doloribus et architecto veritatis cum suscipit repellat, voluptate minus alias nihil explicabo reiciendis, sint nulla?Lorem ipsum dolor, sit amet consectetur adipisicing elit. Ad, neque laudantium consectetur sequi velit hic aut officia molestiae culpa officiis nam, ut autem ullam fuga est consequuntur, eos illum quaerat.',
-        author: 'Matheus',
-        date: '2021-01-01 08:55:55',
-        wasRead: Math.random() * 10 > 3,
-      },
-      {
-        id: Math.round(Math.random() * 1000),
-        title: 'Tittle test',
-        message:
-          'Lorem ipsum, dolor sit amet consectetur adipisicing elit. Ex sequi, aperiam ipsam dolores in inventore et velit repellat laudantium assumenda nesciunt sunt qui corrupti vitae? Beatae placeat officiis ab voluptatem.Lorem ipsum dolor sit amet, consectetur adipisicing elit. Ducimus iusto illo aliquam. Magni odio beatae doloribus et architecto veritatis cum suscipit repellat, voluptate minus alias nihil explicabo reiciendis, sint nulla?Lorem ipsum dolor, sit amet consectetur adipisicing elit. Ad, neque laudantium consectetur sequi velit hic aut officia molestiae culpa officiis nam, ut autem ullam fuga est consequuntur, eos illum quaerat.',
-        author: 'Matheus',
-        date: '2021-04-12 08:55:55',
-        wasRead: Math.random() * 10 > 3,
-      },
-      {
-        id: Math.round(Math.random() * 1000),
-        title: 'Tittle test',
-        message:
-          'Lorem ipsum, dolor sit amet consectetur adipisicing elit. Ex sequi, aperiam ipsam dolores in inventore et velit repellat laudantium assumenda nesciunt sunt qui corrupti vitae? Beatae placeat officiis ab voluptatem.Lorem ipsum dolor sit amet, consectetur adipisicing elit. Ducimus iusto illo aliquam. Magni odio beatae doloribus et architecto veritatis cum suscipit repellat, voluptate minus alias nihil explicabo reiciendis, sint nulla?Lorem ipsum dolor, sit amet consectetur adipisicing elit. Ad, neque laudantium consectetur sequi velit hic aut officia molestiae culpa officiis nam, ut autem ullam fuga est consequuntur, eos illum quaerat.',
-        author: 'Matheus',
-        date: '2019-12-12 08:55:55',
-        wasRead: Math.random() * 10 > 3,
-      },
-      {
-        id: Math.round(Math.random() * 1000),
-        title: 'Tittle test',
-        message:
-          'Lorem ipsum, dolor sit amet consectetur adipisicing elit. Ex sequi, aperiam ipsam dolores in inventore et velit repellat laudantium assumenda nesciunt sunt qui corrupti vitae? Beatae placeat officiis ab voluptatem.Lorem ipsum dolor sit amet, consectetur adipisicing elit. Ducimus iusto illo aliquam. Magni odio beatae doloribus et architecto veritatis cum suscipit repellat, voluptate minus alias nihil explicabo reiciendis, sint nulla?Lorem ipsum dolor, sit amet consectetur adipisicing elit. Ad, neque laudantium consectetur sequi velit hic aut officia molestiae culpa officiis nam, ut autem ullam fuga est consequuntur, eos illum quaerat.',
-        author: 'Matheus',
-        date: '2021-12-12 12:00:00',
-        wasRead: Math.random() * 10 > 3,
-      },
-      {
-        id: Math.round(Math.random() * 1000),
-        title: 'Tittle test',
-        message:
-          'Lorem ipsum, dolor sit amet consectetur adipisicing elit. Ex sequi, aperiam ipsam dolores in inventore et velit repellat laudantium assumenda nesciunt sunt qui corrupti vitae? Beatae placeat officiis ab voluptatem.Lorem ipsum dolor sit amet, consectetur adipisicing elit. Ducimus iusto illo aliquam. Magni odio beatae doloribus et architecto veritatis cum suscipit repellat, voluptate minus alias nihil explicabo reiciendis, sint nulla?Lorem ipsum dolor, sit amet consectetur adipisicing elit. Ad, neque laudantium consectetur sequi velit hic aut officia molestiae culpa officiis nam, ut autem ullam fuga est consequuntur, eos illum quaerat.',
-        author: 'Matheus',
-        date: '2021-12-12 08:55:55',
-        wasRead: Math.random() * 10 > 3,
-      },
-      {
-        id: Math.round(Math.random() * 1000),
-        title: 'Tittle test',
-        message:
-          'Lorem ipsum, dolor sit amet consectetur adipisicing elit. Ex sequi, aperiam ipsam dolores in inventore et velit repellat laudantium assumenda nesciunt sunt qui corrupti vitae? Beatae placeat officiis ab voluptatem.Lorem ipsum dolor sit amet, consectetur adipisicing elit. Ducimus iusto illo aliquam. Magni odio beatae doloribus et architecto veritatis cum suscipit repellat, voluptate minus alias nihil explicabo reiciendis, sint nulla?Lorem ipsum dolor, sit amet consectetur adipisicing elit. Ad, neque laudantium consectetur sequi velit hic aut officia molestiae culpa officiis nam, ut autem ullam fuga est consequuntur, eos illum quaerat.',
-        author: 'Matheus',
-        date: '2021-12-12 08:55:55',
-        wasRead: Math.random() * 10 > 3,
-      },
-      {
-        id: Math.round(Math.random() * 1000),
-        title: 'Tittle test',
-        message:
-          'Lorem ipsum, dolor sit amet consectetur adipisicing elit. Ex sequi, aperiam ipsam dolores in inventore et velit repellat laudantium assumenda nesciunt sunt qui corrupti vitae? Beatae placeat officiis ab voluptatem.Lorem ipsum dolor sit amet, consectetur adipisicing elit. Ducimus iusto illo aliquam. Magni odio beatae doloribus et architecto veritatis cum suscipit repellat, voluptate minus alias nihil explicabo reiciendis, sint nulla?Lorem ipsum dolor, sit amet consectetur adipisicing elit. Ad, neque laudantium consectetur sequi velit hic aut officia molestiae culpa officiis nam, ut autem ullam fuga est consequuntur, eos illum quaerat.',
-        author: 'Matheus',
-        date: '2021-12-12 08:55:55',
-        wasRead: Math.random() * 10 > 3,
-      },
-    ]);
-  }, []);
 
   const openModal = () => {
     setTimeout(() => {
@@ -175,15 +125,24 @@ const Notifications = () => {
   };
 
   const handleFilter = (data: ITasksQueryForm) => {
+    const userFormatted = data?.author ? data?.author : undefined;
+
+    if (wasRead !== wasNotRead) {
+      if (wasRead) setValue('read', true);
+      if (wasNotRead) setValue('read', false);
+    } else {
+      setValue('read', null);
+    }
+
     setQuery({
       ...query,
       year: data?.date?.split('-')[0],
       month: data?.date?.split('-')[1],
       day: data?.date?.split('-')[2],
-      title: data?.title,
-      author: data?.author,
-      wasRead: data?.wasRead,
-      // ordering: data?.ordering?.value,
+      header: data?.title,
+      user: userFormatted,
+      read: getValues('read'),
+      ordering: data?.ordering?.value,
     });
 
     openModal();
@@ -213,6 +172,9 @@ const Notifications = () => {
 
   return (
     <>
+      {(areNotificationsLoading || isRefetching || isUpdateStatusLoading) && (
+        <LoadingModal />
+      )}
       <Flex
         width="100%"
         height="100%"
@@ -418,34 +380,65 @@ const Notifications = () => {
 
                       <Flex
                         width="100%"
-                        justifyContent="center"
+                        justifyContent="space-between"
                         alignItems="center"
                         py="1rem"
                       >
                         <Text
-                          width="50%"
                           fontSize="0.9rem"
                           fontWeight="600"
                           color="#353D49"
                           ml="1rem"
                         >
-                          Foi lido:
+                          Status:
                         </Text>
 
                         <Flex
                           width="100%"
-                          justifyContent="start"
+                          justifyContent="center"
                           alignItems="center"
                         >
                           <Input
                             className="checkbox"
                             type="checkbox"
                             mt="0rem !important"
-                            // checked={isActive}
-                            // onChange={(e) => {
-                            //   setIsActive(e.target.checked);
-                            // }}
+                            checked={wasRead}
+                            onChange={(e) => {
+                              setWasRead(e.target.checked);
+                            }}
                           />
+                          <Text
+                            fontSize="0.9rem"
+                            fontWeight="400"
+                            color="#353D49"
+                            ml="1rem"
+                          >
+                            Foi lido?
+                          </Text>
+                        </Flex>
+
+                        <Flex
+                          width="100%"
+                          justifyContent="center"
+                          alignItems="center"
+                        >
+                          <Input
+                            className="checkbox"
+                            type="checkbox"
+                            mt="0rem !important"
+                            checked={wasNotRead}
+                            onChange={(e) => {
+                              setWasNotRead(e.target.checked);
+                            }}
+                          />
+                          <Text
+                            fontSize="0.9rem"
+                            fontWeight="400"
+                            color="#353D49"
+                            ml="1rem"
+                          >
+                            Não foi lido?
+                          </Text>
                         </Flex>
                       </Flex>
 
@@ -494,12 +487,19 @@ const Notifications = () => {
               ) : null}
             </Flex>
           </Flex>
+
+          <Img
+            src="/icons/reload_icon.svg"
+            size="1.5rem"
+            cursor="pointer"
+            onClick={() => refetch()}
+          ></Img>
         </Flex>
 
         <Grid
           as="main"
-          height="78vh"
-          gridTemplateColumns="40% 60%"
+          height="70vh"
+          gridTemplateColumns="45% 55%"
           position="relative"
         >
           <Div
@@ -507,7 +507,7 @@ const Notifications = () => {
             width={{
               xxsm: '100%',
               xsm: '100%',
-              md: '40%',
+              md: '45%',
             }}
             top="0rem"
             left="0rem"
@@ -516,13 +516,12 @@ const Notifications = () => {
             className="scroll_list"
           >
             {notifications.map((notification, index) => {
-              const dateFormatted = new Date(notification.date).toLocaleString(
-                'pt-br',
-                {
-                  day: '2-digit',
-                  month: 'long',
-                },
-              );
+              const dateFormatted = new Date(
+                notification.created_date,
+              ).toLocaleString('pt-br', {
+                day: '2-digit',
+                month: 'long',
+              });
 
               return (
                 <Flex
@@ -543,13 +542,11 @@ const Notifications = () => {
                     mt="0.5rem"
                     mr="1rem"
                     ml="0.5rem"
-                    bg={
-                      notification.wasRead ? 'dark-primary-100' : 'green-check'
-                    }
+                    bg={notification.read ? 'dark-primary-100' : 'green-check'}
                     border="0px"
                     borderRadius="50%"
                     cursor="pointer"
-                    className={!notification.wasRead ? 'pulse' : ''}
+                    className={!notification.read ? 'pulse' : ''}
                   />
                   <Flex
                     flexDirection="column"
@@ -583,11 +580,14 @@ const Notifications = () => {
                         color="dark-primary-700"
                         fontSize={{
                           xxsm: '0.9rem',
-                          xsm: '1.1rem',
-                          md: '1.2rem',
+                          xsm: '1rem',
+                          sm: '1.1rem',
+                          md: '1rem',
+                          lg: '1rem',
+                          xl: '1.2rem',
                         }}
                       >
-                        {notification.title}
+                        {notification.header}
                       </Text>
                       <Text
                         as="h5"
@@ -614,7 +614,7 @@ const Notifications = () => {
                       color="dark-primary-500"
                       fontSize="1rem"
                     >
-                      @{notification.author}
+                      @{notification.user_name}
                     </Text>
                     <Text
                       mt="0.8rem"
@@ -623,11 +623,14 @@ const Notifications = () => {
                       className="ellipsed_text"
                       fontSize={{
                         xxsm: '0.9rem',
-                        xsm: '1.1rem',
-                        md: '1.2rem',
+                        xsm: '1rem',
+                        sm: '1.1rem',
+                        md: '1rem',
+                        lg: '1rem',
+                        xl: '1.2rem',
                       }}
                     >
-                      {notification.message}
+                      {notification.content}
                     </Text>
                   </Flex>
                 </Flex>
@@ -638,14 +641,14 @@ const Notifications = () => {
             width={{
               xxsm: '0%',
               xsm: '0%',
-              md: '60%',
+              md: '55%',
             }}
             position="absolute"
             top="0rem"
             left={{
               xxsm: '0%',
               xsm: '0%',
-              md: '40%',
+              md: '45%',
             }}
             bottom="0rem"
             overflowY="auto"
@@ -667,8 +670,6 @@ const Notifications = () => {
                   <Flex
                     flexDirection="column"
                     mb="0.5rem"
-                    // py="0.8rem"
-                    // width="3rem"
                     flexWrap="wrap"
                     cursor="pointer"
                     onClick={() => setSelectedNotification(null)}
@@ -706,7 +707,7 @@ const Notifications = () => {
                         md: '1.5rem',
                       }}
                     >
-                      {selectedNotification.title}
+                      {selectedNotification.header}
                     </Text>
                     <Text
                       as="h5"
@@ -719,14 +720,13 @@ const Notifications = () => {
                       fontSize="0.9rem"
                       color="dark-primary-300"
                     >
-                      {new Date(selectedNotification.date).toLocaleTimeString(
-                        'pt-br',
-                        {
-                          day: '2-digit',
-                          month: 'long',
-                          year: 'numeric',
-                        },
-                      )}
+                      {new Date(
+                        selectedNotification.created_date,
+                      ).toLocaleTimeString('pt-br', {
+                        day: '2-digit',
+                        month: 'long',
+                        year: 'numeric',
+                      })}
                     </Text>
                   </Flex>
                 </Flex>
@@ -741,7 +741,7 @@ const Notifications = () => {
                   color="dark-primary-500"
                   fontSize="1rem"
                 >
-                  @{selectedNotification.author}
+                  @{selectedNotification.user_name}
                 </Text>
                 <Text
                   mt="1rem"
@@ -750,7 +750,7 @@ const Notifications = () => {
                   letterSpacing="0.05rem"
                   lineHeight="1.75rem"
                 >
-                  {selectedNotification.message}
+                  {selectedNotification.content}
                 </Text>
               </Flex>
             )}

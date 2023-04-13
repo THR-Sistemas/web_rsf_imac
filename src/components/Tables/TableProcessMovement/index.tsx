@@ -99,6 +99,7 @@ const TableProcessMovement = ({
                           <>
                             {
                               <Flex
+                                key={value}
                                 width="100%"
                                 height={{
                                   xxsm: '4rem',
@@ -115,6 +116,7 @@ const TableProcessMovement = ({
                                 style={{ wordBreak: 'break-word' }}
                               >
                                 <Text
+                                  width="100%"
                                   textAlign="center"
                                   color="dark-primary-700"
                                   fontSize={{
@@ -136,10 +138,6 @@ const TableProcessMovement = ({
                       })}
                     </Grid>
                   );
-
-                  // <Text backgroundColor={index % 2 ? 'gray' : 'white'}>
-                  //   {rowContent}
-                  // </Text>
                 })}
               </Div>
             );

@@ -9,7 +9,11 @@ import { useNavigate } from 'react-router-dom';
 import ProtocolForm, { IProtocolForm } from 'components/ProtocolForm';
 import { ROUTES } from 'utils/routes';
 import { IProtocol } from 'types/Protocol';
-import { getAllProtocols, putProtocol } from 'services/http/protocol';
+import {
+  getAllProtocols,
+  postProtocol,
+  putProtocol,
+} from 'services/http/protocol';
 import { ProtocolEnum } from 'utils/enums/protocols.enum';
 import { IPaginate } from 'types/Pagination';
 
@@ -43,29 +47,46 @@ const RegisterPublicationTemplate: React.FC = () => {
     },
   );
 
-  const { mutateAsync: editPublicationTemplate } = useMutation<
-    IProtocol,
-    AxiosError<ResponseErrors>,
-    IProtocol
-  >(
-    (protocol) =>
-      putProtocol(publicationTemplateData?.results[0]?.id!, protocol),
-    {
-      onSuccess: () => {
-        MySwal.fire({
-          title: <p>Edição de Modelo de Publicação realizada com sucesso!</p>,
-          icon: 'success',
-          showConfirmButton: true,
-          didClose: () => {
-            navigate(ROUTES.protocolCategories);
-          },
-        });
+  const { mutateAsync: createPublicationTemplate, isLoading: creationLoading } =
+    useMutation<IProtocol, AxiosError<ResponseErrors>, IProtocol>(
+      (protocol) => postProtocol(protocol),
+      {
+        onSuccess: () => {
+          MySwal.fire({
+            title: <p>Modelo de Publicação criado com sucesso!</p>,
+            icon: 'success',
+            showConfirmButton: true,
+            didClose: () => {
+              navigate(ROUTES.protocolCategories);
+            },
+          });
+        },
+        onError: (error) => {
+          toast.error(parseErrors(error));
+        },
       },
-      onError: (error) => {
-        toast.error(parseErrors(error));
+    );
+
+  const { mutateAsync: editPublicationTemplate, isLoading: editingLoading } =
+    useMutation<IProtocol, AxiosError<ResponseErrors>, IProtocol>(
+      (protocol) =>
+        putProtocol(publicationTemplateData?.results[0]?.id!, protocol),
+      {
+        onSuccess: () => {
+          MySwal.fire({
+            title: <p>Edição de Modelo de Publicação realizada com sucesso!</p>,
+            icon: 'success',
+            showConfirmButton: true,
+            didClose: () => {
+              navigate(ROUTES.protocolCategories);
+            },
+          });
+        },
+        onError: (error) => {
+          toast.error(parseErrors(error));
+        },
       },
-    },
-  );
+    );
 
   const onSubmit = async (data: IProtocolForm) => {
     const dataCreation = {
@@ -74,7 +95,14 @@ const RegisterPublicationTemplate: React.FC = () => {
       template_type: ProtocolEnum.ModeloDePublicacao,
     };
 
-    editPublicationTemplate(dataCreation);
+    if (
+      publicationTemplateData?.results &&
+      publicationTemplateData?.results?.length >= 1
+    ) {
+      editPublicationTemplate(dataCreation);
+    } else {
+      createPublicationTemplate(dataCreation);
+    }
   };
 
   return (
@@ -84,6 +112,8 @@ const RegisterPublicationTemplate: React.FC = () => {
       protocolData={publicationTemplateData?.results[0]}
       isLoading={isLoading}
       isRefetching={isRefetching}
+      isCreationLoading={creationLoading}
+      isEditingLoading={editingLoading}
       pageTitle="Minuta - Modelo de Publicação"
     />
   );

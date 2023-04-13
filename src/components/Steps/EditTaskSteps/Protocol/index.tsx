@@ -25,7 +25,11 @@ import DefaultButton from 'components/Buttons/DefaultButton';
 import Div from 'components/styled/Containers/Div';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { AxiosError } from 'axios';
-import { getAllTasks } from 'services/http/task';
+import {
+  ITaskTemplate,
+  getAllTasks,
+  getTaskTemplateById,
+} from 'services/http/task';
 import { IPaginate } from 'types/Pagination';
 import { ResponseErrors, parseErrors } from 'utils/parseErrors';
 import { LoadingModal } from 'components/LoadingModal';
@@ -39,6 +43,7 @@ import { useNavigate } from 'react-router-dom';
 interface Props {
   task: ITask;
   isDisabled: boolean;
+  taskData?: string;
 }
 
 interface IForm {
@@ -53,17 +58,37 @@ interface IForm {
 }
 
 const Protocol = ({ task }: Props) => {
+  const {
+    data: taskData,
+    isLoading: isTaskLoading,
+    isRefetching,
+  } = useQuery<ITaskTemplate, AxiosError<ResponseErrors>, ITaskTemplate>(
+    ['getTaskTemplateById'],
+    () => getTaskTemplateById(task.id!),
+    {
+      onError: (error) => toast.error(parseErrors(error)),
+      refetchOnMount: 'always',
+    },
+  );
+
   const steps: ISteps[] = [
     {
-      content: <LicenseStep task={task} />,
+      content: <LicenseStep task={task} taskData={taskData?.licenca} />,
       header: 'Licença',
     },
     {
-      content: <PublicationModelStep task={task} />,
+      content: (
+        <PublicationModelStep
+          task={task}
+          taskData={taskData?.modelo_de_publicacao}
+        />
+      ),
       header: 'Modelo de publicação',
     },
     {
-      content: <TermsStep task={task} />,
+      content: (
+        <TermsStep task={task} taskData={taskData?.termo_de_compromisso} />
+      ),
       header: 'Termo de compromisso',
     },
     {
@@ -71,7 +96,12 @@ const Protocol = ({ task }: Props) => {
       header: 'Recomendações e Condicionantes',
     },
     {
-      content: <EndingTermsStep task={task} />,
+      content: (
+        <EndingTermsStep
+          task={task}
+          taskData={taskData?.termos_de_encerramento}
+        />
+      ),
       header: 'Termo de encerramento',
     },
   ];
@@ -178,7 +208,7 @@ const Protocol = ({ task }: Props) => {
 
   return (
     <>
-      {isLoading && <LoadingModal />}
+      {(isLoading || isTaskLoading || isRefetching) && <LoadingModal />}
       <Flex
         width="100%"
         height="100%"

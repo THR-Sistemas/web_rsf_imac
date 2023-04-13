@@ -34,12 +34,8 @@ const ListRequirements = () => {
 
   return (
     <>
-      {isLoading && (
-        <>
-          <LoadingModal />
-        </>
-      )}
-      <Div>
+      {isLoading && <LoadingModal />}
+      <Div minHeight="90vh" overflowY="hidden">
         <Text
           as="h1"
           my="2rem"

@@ -9,7 +9,11 @@ import { useNavigate } from 'react-router-dom';
 import ProtocolForm, { IProtocolForm } from 'components/ProtocolForm';
 import { ROUTES } from 'utils/routes';
 import { IProtocol } from 'types/Protocol';
-import { getAllProtocols, putProtocol } from 'services/http/protocol';
+import {
+  getAllProtocols,
+  postProtocol,
+  putProtocol,
+} from 'services/http/protocol';
 import { ProtocolEnum } from 'utils/enums/protocols.enum';
 import { IPaginate } from 'types/Pagination';
 
@@ -43,25 +47,47 @@ const RegisterClosureTerm: React.FC = () => {
     },
   );
 
-  const { mutateAsync: editClosureTerm } = useMutation<
-    IProtocol,
-    AxiosError<ResponseErrors>,
-    IProtocol
-  >((protocol) => putProtocol(closureTermData?.results[0]?.id!, protocol), {
-    onSuccess: () => {
-      MySwal.fire({
-        title: <p>Edição de Termo de Encerramento realizada com sucesso!</p>,
-        icon: 'success',
-        showConfirmButton: true,
-        didClose: () => {
-          navigate(ROUTES.protocolCategories);
+  const { mutateAsync: createClosureTerm, isLoading: creationLoading } =
+    useMutation<IProtocol, AxiosError<ResponseErrors>, IProtocol>(
+      (protocol) => postProtocol(protocol),
+      {
+        onSuccess: () => {
+          MySwal.fire({
+            title: <p>Termo de Encerramento criado com sucesso!</p>,
+            icon: 'success',
+            showConfirmButton: true,
+            didClose: () => {
+              navigate(ROUTES.protocolCategories);
+            },
+          });
         },
-      });
-    },
-    onError: (error) => {
-      toast.error(parseErrors(error));
-    },
-  });
+        onError: (error) => {
+          toast.error(parseErrors(error));
+        },
+      },
+    );
+
+  const { mutateAsync: editClosureTerm, isLoading: editingLoading } =
+    useMutation<IProtocol, AxiosError<ResponseErrors>, IProtocol>(
+      (protocol) => putProtocol(closureTermData?.results[0]?.id!, protocol),
+      {
+        onSuccess: () => {
+          MySwal.fire({
+            title: (
+              <p>Edição de Termo de Encerramento realizada com sucesso!</p>
+            ),
+            icon: 'success',
+            showConfirmButton: true,
+            didClose: () => {
+              navigate(ROUTES.protocolCategories);
+            },
+          });
+        },
+        onError: (error) => {
+          toast.error(parseErrors(error));
+        },
+      },
+    );
 
   const onSubmit = async (data: IProtocolForm) => {
     const dataCreation = {
@@ -70,7 +96,11 @@ const RegisterClosureTerm: React.FC = () => {
       template_type: ProtocolEnum.TermosDeEncerramento,
     };
 
-    editClosureTerm(dataCreation);
+    if (closureTermData?.results && closureTermData?.results?.length >= 1) {
+      editClosureTerm(dataCreation);
+    } else {
+      createClosureTerm(dataCreation);
+    }
   };
 
   return (
@@ -80,6 +110,8 @@ const RegisterClosureTerm: React.FC = () => {
       protocolData={closureTermData?.results[0]}
       isLoading={isLoading}
       isRefetching={isRefetching}
+      isCreationLoading={creationLoading}
+      isEditingLoading={editingLoading}
       pageTitle="Minuta - Termo de Encerramento"
     />
   );

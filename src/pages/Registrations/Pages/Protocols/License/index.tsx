@@ -9,7 +9,11 @@ import { useNavigate } from 'react-router-dom';
 import ProtocolForm, { IProtocolForm } from 'components/ProtocolForm';
 import { ROUTES } from 'utils/routes';
 import { IProtocol } from 'types/Protocol';
-import { getAllProtocols, putProtocol } from 'services/http/protocol';
+import {
+  getAllProtocols,
+  postProtocol,
+  putProtocol,
+} from 'services/http/protocol';
 import { ProtocolEnum } from 'utils/enums/protocols.enum';
 import { IPaginate } from 'types/Pagination';
 
@@ -43,7 +47,27 @@ const RegisterLicense: React.FC = () => {
     },
   );
 
-  const { mutateAsync: editLicense } = useMutation<
+  const { mutateAsync: createLicense, isLoading: creationLoading } =
+    useMutation<IProtocol, AxiosError<ResponseErrors>, IProtocol>(
+      (protocol) => postProtocol(protocol),
+      {
+        onSuccess: () => {
+          MySwal.fire({
+            title: <p>Licença criada com sucesso!</p>,
+            icon: 'success',
+            showConfirmButton: true,
+            didClose: () => {
+              navigate(ROUTES.protocolCategories);
+            },
+          });
+        },
+        onError: (error) => {
+          toast.error(parseErrors(error));
+        },
+      },
+    );
+
+  const { mutateAsync: editLicense, isLoading: editingLoading } = useMutation<
     IProtocol,
     AxiosError<ResponseErrors>,
     IProtocol
@@ -70,7 +94,11 @@ const RegisterLicense: React.FC = () => {
       template_type: ProtocolEnum.Licenca,
     };
 
-    editLicense(dataCreation);
+    if (licenseData?.results && licenseData?.results?.length >= 1) {
+      editLicense(dataCreation);
+    } else {
+      createLicense(dataCreation);
+    }
   };
 
   return (
@@ -80,6 +108,8 @@ const RegisterLicense: React.FC = () => {
       protocolData={licenseData?.results[0]}
       isLoading={isLoading}
       isRefetching={isRefetching}
+      isCreationLoading={creationLoading}
+      isEditingLoading={editingLoading}
       pageTitle="Minuta - Licença"
     />
   );

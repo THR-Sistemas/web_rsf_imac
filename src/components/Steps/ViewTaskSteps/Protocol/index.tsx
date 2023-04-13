@@ -17,13 +17,18 @@ import Div from 'components/styled/Containers/Div';
 import { LoadingModal } from 'components/LoadingModal';
 import { useQuery } from '@tanstack/react-query';
 import { AxiosError } from 'axios';
-import { getAllTasks } from 'services/http/task';
+import {
+  ITaskTemplate,
+  getAllTasks,
+  getTaskTemplateById,
+} from 'services/http/task';
 import { IPaginate } from 'types/Pagination';
 import { ResponseErrors, parseErrors } from 'utils/parseErrors';
 
 interface Props {
   task: ITask;
   isDisabled: boolean;
+  taskData?: string;
 }
 
 interface IForm {
@@ -33,17 +38,48 @@ interface IForm {
 }
 
 const Protocol = ({ task, isDisabled }: Props) => {
+  const {
+    data: taskData,
+    isLoading: isTaskLoading,
+    isRefetching,
+  } = useQuery<ITaskTemplate, AxiosError<ResponseErrors>, ITaskTemplate>(
+    ['getTaskTemplateById'],
+    () => getTaskTemplateById(task.id!),
+    {
+      onError: (error) => toast.error(parseErrors(error)),
+      refetchOnMount: 'always',
+    },
+  );
+
   const steps: ISteps[] = [
     {
-      content: <LicenseStep task={task} isDisabled={isDisabled} />,
+      content: (
+        <LicenseStep
+          task={task}
+          isDisabled={isDisabled}
+          taskData={taskData?.licenca}
+        />
+      ),
       header: 'Licença',
     },
     {
-      content: <PublicationModelStep task={task} isDisabled={isDisabled} />,
+      content: (
+        <PublicationModelStep
+          task={task}
+          isDisabled={isDisabled}
+          taskData={taskData?.modelo_de_publicacao}
+        />
+      ),
       header: 'Modelo de publicação',
     },
     {
-      content: <TermsStep task={task} isDisabled={isDisabled} />,
+      content: (
+        <TermsStep
+          task={task}
+          isDisabled={isDisabled}
+          taskData={taskData?.termo_de_compromisso}
+        />
+      ),
       header: 'Termo de compromisso',
     },
     {
@@ -53,7 +89,13 @@ const Protocol = ({ task, isDisabled }: Props) => {
       header: 'Recomendações e Condicionantes',
     },
     {
-      content: <EndingTermsStep task={task} isDisabled={isDisabled} />,
+      content: (
+        <EndingTermsStep
+          task={task}
+          isDisabled={isDisabled}
+          taskData={taskData?.termos_de_encerramento}
+        />
+      ),
       header: 'Termo de encerramento',
     },
   ];
@@ -92,7 +134,7 @@ const Protocol = ({ task, isDisabled }: Props) => {
 
   return (
     <>
-      {isLoading && <LoadingModal />}
+      {(isLoading || isTaskLoading || isRefetching) && <LoadingModal />}
       <Flex
         width="100%"
         height="100%"

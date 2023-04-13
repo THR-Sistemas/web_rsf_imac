@@ -3,10 +3,8 @@ import {
   ConditionalOrderingType,
 } from 'types/Conditional';
 import { NotificationOrderingType } from 'types/Notification';
-import {
-  PersonalLicenseOrderingType,
-  PropertyOrderingType,
-} from 'types/Properties';
+import { PropertyOrderingType } from 'types/Properties';
+import { PersonalLicenseOrderingType } from 'types/Protocol';
 import { RecommendationOrderingType } from 'types/Recommendation';
 import { ISelectOption } from 'types/Select';
 import { SolicitationStatusOrderingType } from 'types/Task';
@@ -46,8 +44,8 @@ export const RecommendationOrderingOptions: ISelectOption<RecommendationOrdering
   ];
 
 export const TasksOrderingOptions: ISelectOption<TaskOrderingType>[] = [
-  { value: 'process_number', label: 'Número do Processo - Crescente' },
-  { value: '-process_number', label: 'Número do Processo - Decrescente' },
+  { value: 'code', label: 'Número do Processo - Crescente' },
+  { value: '-code', label: 'Número do Processo - Decrescente' },
   { value: 'process', label: 'Processo - Crescente' },
   { value: '-process', label: 'Processo - Decrescente' },
   { value: 'status', label: 'Status - Crescente' },
@@ -63,8 +61,8 @@ export const TasksOrderingOptions: ISelectOption<TaskOrderingType>[] = [
 export const SolicitationOrderingOptions: ISelectOption<TaskOrderingType>[] = [
   { value: 'creation_date', label: 'Data da solicitação - Crescente' },
   { value: '-creation_date', label: 'Data da solicitação - Decrescente' },
-  { value: 'process_number', label: 'Número do processo - Crescente' },
-  { value: '-process_number', label: 'Número do processo - Decrescente' },
+  { value: 'code', label: 'Número do processo - Crescente' },
+  { value: '-code', label: 'Número do processo - Decrescente' },
   { value: 'process', label: 'Processo - Crescente' },
   { value: '-process', label: 'Processo - Decrescente' },
   { value: 'status', label: 'Status - Crescente' },
@@ -138,28 +136,43 @@ export const PropertiesOrderingOptions: ISelectOption<PropertyOrderingType>[] =
 
 export const PersonalLicensesOrderingOptions: ISelectOption<PersonalLicenseOrderingType>[] =
   [
-    { value: 'issueDate', label: 'Data da emissão - Crescente' },
-    { value: '-issueDate', label: 'Data da emissão - Decrescente' },
-    { value: 'proccessNumber', label: 'Número do Processo - Crescente' },
-    { value: '-proccessNumber', label: 'Número do Processo - Decrescente' },
-    { value: 'licenseTypology', label: 'Tipologia da Licença - Crescente' },
-    { value: '-licenseTypology', label: 'Tipologia da Licença - Decrescente' },
-    { value: 'activity', label: 'Atividade - Crescente' },
-    { value: '-activity', label: 'Atividade - Decrescente' },
-    { value: 'dueDate', label: 'Data de vencimento - Crescente' },
-    { value: '-dueDate', label: 'Data de vencimento - Decrescente' },
-    { value: 'status', label: 'Status - Crescente' },
-    { value: '-status', label: 'Status - Decrescente' },
+    { value: 'signature_date', label: 'Data da emissão - Crescente' },
+    { value: '-signature_date', label: 'Data da emissão - Decrescente' },
+    { value: 'license_number', label: 'Número do Processo - Crescente' },
+    { value: '-license_number', label: 'Número do Processo - Decrescente' },
+    {
+      value: 'task__solicitation__typology__code',
+      label: 'Tipologia da Licença - Crescente',
+    },
+    {
+      value: '-task__solicitation__typology__code',
+      label: 'Tipologia da Licença - Decrescente',
+    },
+    {
+      value: 'task__solicitation__activity__name',
+      label: 'Atividade - Crescente',
+    },
+    {
+      value: '-task__solicitation__activity__name',
+      label: 'Atividade - Decrescente',
+    },
+    { value: 'license_validity_date', label: 'Data de vencimento - Crescente' },
+    {
+      value: '-license_validity_date',
+      label: 'Data de vencimento - Decrescente',
+    },
+    { value: 'license_validity_date', label: 'Status - Crescente' },
+    { value: '-license_validity_date', label: 'Status - Decrescente' },
   ];
 
 export const NotificationsOrderingOptions: ISelectOption<NotificationOrderingType>[] =
   [
-    { value: 'date', label: 'Data - Crescente' },
-    { value: '-date', label: 'Data - Decrescente' },
-    { value: 'title', label: 'Título - Crescente' },
-    { value: '-title', label: 'Título - Decrescente' },
-    { value: 'author', label: 'Autor - Crescente' },
-    { value: '-author', label: 'Autor - Decrescente' },
-    { value: 'wasRead', label: 'Foi lido - Crescente' },
-    { value: '-wasRead', label: 'Foi lido - Decrescente' },
+    { value: 'created_date', label: 'Data - Crescente' },
+    { value: '-created_date', label: 'Data - Decrescente' },
+    { value: 'header', label: 'Título - Crescente' },
+    { value: '-header', label: 'Título - Decrescente' },
+    { value: 'user', label: 'Autor - Crescente' },
+    { value: '-user', label: 'Autor - Decrescente' },
+    { value: 'read', label: 'Status - Crescente' },
+    { value: '-read', label: 'Status - Decrescente' },
   ];
