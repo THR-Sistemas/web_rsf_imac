@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useContext, useEffect, useRef, useState } from 'react';
 import Div from 'components/styled/Containers/Div';
 import Flex from 'components/styled/Containers/Flex';
 import Grid from 'components/styled/Containers/Grid';
@@ -26,6 +26,7 @@ import { toast } from 'react-toastify';
 import { IPaginate } from 'types/Pagination';
 import { ResponseErrors, parseErrors } from 'utils/parseErrors';
 import { LoadingModal } from 'components/LoadingModal';
+import { AuthContext } from 'contexts/Auth/AuthContext';
 
 interface ITasksQueryForm {
   date?: string;
@@ -36,6 +37,8 @@ interface ITasksQueryForm {
 }
 
 const Notifications = () => {
+  const { getUser } = useContext(AuthContext);
+
   const navigate = useNavigate();
   const [query, setQuery] = useState<IGetAllNotificationsQuery>();
   const [showModal, setShowModal] = useState<boolean>(false);
@@ -67,7 +70,13 @@ const Notifications = () => {
     IPaginate<INotification>
   >(
     ['getAllNotifications', query],
-    () => getAllNotifications({ limit: 999, offset: 0, ...query }),
+    () =>
+      getAllNotifications({
+        limit: 999,
+        offset: 0,
+        user_id: getUser().uuid,
+        ...query,
+      }),
     {
       onSuccess: (res) => {
         if (!res) return;

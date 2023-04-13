@@ -8,6 +8,7 @@ export interface IGetAllNotificationsQuery {
   offset?: number;
   read?: boolean | null;
   user?: string;
+  user_id?: string;
   header?: string;
   year?: string;
   month?: string;
