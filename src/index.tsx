@@ -29,9 +29,9 @@ const root = ReactDOM.createRoot(
 
 root.render(
   <BrowserRouter>
-    <AuthProvider>
-      <QueryClientProvider client={queryClient}>
-        <NotificationsProvider>
+    <NotificationsProvider>
+      <AuthProvider>
+        <QueryClientProvider client={queryClient}>
           <ThemeProvider theme={theme}>
             <GlobalStyle />
             <App />
@@ -48,9 +48,9 @@ root.render(
               theme="colored"
             />
           </ThemeProvider>
-        </NotificationsProvider>
-      </QueryClientProvider>
-    </AuthProvider>
+        </QueryClientProvider>
+      </AuthProvider>
+    </NotificationsProvider>
   </BrowserRouter>,
 );
 

@@ -27,6 +27,8 @@ import {
   redefineUserPassword,
 } from 'services/http/user';
 import { ResponseErrors, parseErrors } from 'utils/parseErrors';
+import { useSocket } from 'hooks/useSocket';
+import { initializeSocket } from 'socket';
 
 interface ILogin {
   cpfCnpj: string;
@@ -40,7 +42,8 @@ interface IForgotPassword {
 }
 
 function SingIn() {
-  const { login } = useContext(AuthContext);
+  const { login, getUser } = useContext(AuthContext);
+  const { setSocket } = useSocket();
   const navigate = useNavigate();
 
   const [showModal, setShowModal] = useState(false);
@@ -142,6 +145,8 @@ function SingIn() {
       const isLoggedIn = await login(cnpj, password, rememberMe);
 
       if (isLoggedIn) {
+        const newSocket = initializeSocket(`${getUser().uuid}/`);
+        setSocket(newSocket);
         navigate('/');
         return;
       }
