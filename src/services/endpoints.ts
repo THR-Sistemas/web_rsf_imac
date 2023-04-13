@@ -75,6 +75,6 @@ export const ENDPOINTS = {
   solicitation: 'framework-solicitation/solicitation/',
   solicitationById: (id: string) =>
     `framework-solicitation/solicitation/${id}/`,
-  notification: 'notification',
+  notification: 'notification/',
   notificationById: (id: string) => `notification/${id}/`,
 };
