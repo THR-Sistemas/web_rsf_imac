@@ -167,12 +167,12 @@ export const PersonalLicensesOrderingOptions: ISelectOption<PersonalLicenseOrder
 
 export const NotificationsOrderingOptions: ISelectOption<NotificationOrderingType>[] =
   [
-    { value: 'date', label: 'Data - Crescente' },
-    { value: '-date', label: 'Data - Decrescente' },
-    { value: 'title', label: 'Título - Crescente' },
-    { value: '-title', label: 'Título - Decrescente' },
-    { value: 'author', label: 'Autor - Crescente' },
-    { value: '-author', label: 'Autor - Decrescente' },
-    { value: 'wasRead', label: 'Foi lido - Crescente' },
-    { value: '-wasRead', label: 'Foi lido - Decrescente' },
+    { value: 'created_date', label: 'Data - Crescente' },
+    { value: '-created_date', label: 'Data - Decrescente' },
+    { value: 'header', label: 'Título - Crescente' },
+    { value: '-header', label: 'Título - Decrescente' },
+    { value: 'user', label: 'Autor - Crescente' },
+    { value: '-user', label: 'Autor - Decrescente' },
+    { value: 'read', label: 'Status - Crescente' },
+    { value: '-read', label: 'Status - Decrescente' },
   ];

@@ -1,14 +1,18 @@
 import { getAxios } from 'hooks/useAxios';
 import { ENDPOINTS } from 'services/endpoints';
-import { INotification } from 'types/Notification';
+import { INotification, NotificationOrderingType } from 'types/Notification';
 import { IPaginate } from 'types/Pagination';
 
 export interface IGetAllNotificationsQuery {
   limit?: number;
   offset?: number;
   read?: boolean | null;
-  user?: number;
-  // ordering?: string;
+  user?: string;
+  header?: string;
+  year?: string;
+  month?: string;
+  day?: string;
+  ordering?: NotificationOrderingType;
 }
 
 export const getAllNotifications = async (query: IGetAllNotificationsQuery) => {

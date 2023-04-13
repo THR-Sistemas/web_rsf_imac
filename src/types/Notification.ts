@@ -6,15 +6,15 @@ export interface INotification {
   created_date: string;
   content: string;
   read: boolean;
-  user: number;
+  user_name: string;
 }
 
 export type NotificationOrderingType =
-  | 'date'
-  | '-date'
-  | 'title'
-  | '-title'
-  | 'author'
-  | '-author'
-  | 'wasRead'
-  | '-wasRead';
+  | 'created_date'
+  | '-created_date'
+  | 'header'
+  | '-header'
+  | 'user'
+  | '-user'
+  | 'read'
+  | '-read';

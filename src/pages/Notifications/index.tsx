@@ -1,6 +1,4 @@
-/* eslint-disable @typescript-eslint/no-unused-vars */
 import React, { useEffect, useRef, useState } from 'react';
-import SearchBar from 'components/SearchBar';
 import Div from 'components/styled/Containers/Div';
 import Flex from 'components/styled/Containers/Flex';
 import Grid from 'components/styled/Containers/Grid';
@@ -12,7 +10,7 @@ import Label from 'components/styled/Containers/Labels';
 import FormInput from 'components/Inputs/FormInput';
 import { useForm } from 'react-hook-form';
 import DefaultButton from 'components/styled/Buttons/DefaultButton';
-import { Link, useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import Input from 'components/styled/Inputs/Input';
 import { ISelectOption } from 'types/Select';
 import { INotification, NotificationOrderingType } from 'types/Notification';
@@ -28,7 +26,6 @@ import { toast } from 'react-toastify';
 import { IPaginate } from 'types/Pagination';
 import { ResponseErrors, parseErrors } from 'utils/parseErrors';
 import { LoadingModal } from 'components/LoadingModal';
-import { id } from 'date-fns/locale';
 
 interface ITasksQueryForm {
   date?: string;
@@ -37,8 +34,6 @@ interface ITasksQueryForm {
   read?: boolean | null;
   ordering?: ISelectOption<NotificationOrderingType>;
 }
-
-//TODO: INSERT TOKEN IN COOKIES TO PASS TO WEBSOCKET CONNECTION
 
 const Notifications = () => {
   const navigate = useNavigate();
@@ -62,7 +57,11 @@ const Notifications = () => {
     reset,
   } = useForm<ITasksQueryForm>();
 
-  const { isLoading: areNotificationsLoading, isRefetching } = useQuery<
+  const {
+    isLoading: areNotificationsLoading,
+    isRefetching,
+    refetch,
+  } = useQuery<
     IPaginate<INotification>,
     AxiosError<ResponseErrors>,
     IPaginate<INotification>
@@ -126,7 +125,7 @@ const Notifications = () => {
   };
 
   const handleFilter = (data: ITasksQueryForm) => {
-    const userFormatted = data?.author ? Number(data?.author) : undefined;
+    const userFormatted = data?.author ? data?.author : undefined;
 
     if (wasRead !== wasNotRead) {
       if (wasRead) setValue('read', true);
@@ -137,13 +136,13 @@ const Notifications = () => {
 
     setQuery({
       ...query,
-      // year: data?.date?.split('-')[0],
-      // month: data?.date?.split('-')[1],
-      // day: data?.date?.split('-')[2],
-      // title: data?.title,
+      year: data?.date?.split('-')[0],
+      month: data?.date?.split('-')[1],
+      day: data?.date?.split('-')[2],
+      header: data?.title,
       user: userFormatted,
       read: getValues('read'),
-      // ordering: data?.ordering?.value,
+      ordering: data?.ordering?.value,
     });
 
     openModal();
@@ -488,12 +487,19 @@ const Notifications = () => {
               ) : null}
             </Flex>
           </Flex>
+
+          <Img
+            src="/icons/reload_icon.svg"
+            size="1.5rem"
+            cursor="pointer"
+            onClick={() => refetch()}
+          ></Img>
         </Flex>
 
         <Grid
           as="main"
-          height="78vh"
-          gridTemplateColumns="40% 60%"
+          height="70vh"
+          gridTemplateColumns="45% 55%"
           position="relative"
         >
           <Div
@@ -501,7 +507,7 @@ const Notifications = () => {
             width={{
               xxsm: '100%',
               xsm: '100%',
-              md: '40%',
+              md: '45%',
             }}
             top="0rem"
             left="0rem"
@@ -574,8 +580,11 @@ const Notifications = () => {
                         color="dark-primary-700"
                         fontSize={{
                           xxsm: '0.9rem',
-                          xsm: '1.1rem',
-                          md: '1.2rem',
+                          xsm: '1rem',
+                          sm: '1.1rem',
+                          md: '1rem',
+                          lg: '1rem',
+                          xl: '1.2rem',
                         }}
                       >
                         {notification.header}
@@ -605,7 +614,7 @@ const Notifications = () => {
                       color="dark-primary-500"
                       fontSize="1rem"
                     >
-                      @{notification.user}
+                      @{notification.user_name}
                     </Text>
                     <Text
                       mt="0.8rem"
@@ -614,8 +623,11 @@ const Notifications = () => {
                       className="ellipsed_text"
                       fontSize={{
                         xxsm: '0.9rem',
-                        xsm: '1.1rem',
-                        md: '1.2rem',
+                        xsm: '1rem',
+                        sm: '1.1rem',
+                        md: '1rem',
+                        lg: '1rem',
+                        xl: '1.2rem',
                       }}
                     >
                       {notification.content}
@@ -629,14 +641,14 @@ const Notifications = () => {
             width={{
               xxsm: '0%',
               xsm: '0%',
-              md: '60%',
+              md: '55%',
             }}
             position="absolute"
             top="0rem"
             left={{
               xxsm: '0%',
               xsm: '0%',
-              md: '40%',
+              md: '45%',
             }}
             bottom="0rem"
             overflowY="auto"
@@ -658,8 +670,6 @@ const Notifications = () => {
                   <Flex
                     flexDirection="column"
                     mb="0.5rem"
-                    // py="0.8rem"
-                    // width="3rem"
                     flexWrap="wrap"
                     cursor="pointer"
                     onClick={() => setSelectedNotification(null)}
@@ -731,7 +741,7 @@ const Notifications = () => {
                   color="dark-primary-500"
                   fontSize="1rem"
                 >
-                  @{selectedNotification.user}
+                  @{selectedNotification.user_name}
                 </Text>
                 <Text
                   mt="1rem"
