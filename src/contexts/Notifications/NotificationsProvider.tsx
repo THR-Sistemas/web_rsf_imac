@@ -19,6 +19,9 @@ const NotificationsProvider = ({ children }: { children: JSX.Element }) => {
       setIsConnected(true);
       const messageParsed = JSON.parse(event.data);
       if (isNaN(messageParsed.message)) return;
+
+      if (+messageParsed.message === notificationsNumber) return;
+
       setNotificationsNumber(+messageParsed.message);
       toast.success('Nova notificação!');
     };
