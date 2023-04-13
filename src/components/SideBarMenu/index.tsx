@@ -119,7 +119,7 @@ const SideBarMenu = () => {
                   fontSize: '1rem',
                 }}
               >
-                {notificationsNumber}
+                {notificationsNumber > 9 ? '9+' : notificationsNumber}
               </Flex>
             )}
             <Text as="p" fontWeight="400" ml="1rem" color="dark-primary-400">
@@ -335,7 +335,7 @@ const SideBarMenu = () => {
                   fontSize: '1rem',
                 }}
               >
-                {notificationsNumber}
+                {notificationsNumber > 9 ? '9+' : notificationsNumber}
               </Flex>
             )}
             <Text as="p" fontWeight="400" ml="1rem" color="dark-primary-400">

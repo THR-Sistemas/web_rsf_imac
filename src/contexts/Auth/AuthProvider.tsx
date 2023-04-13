@@ -4,9 +4,11 @@ import User from 'types/User';
 import { AuthContext } from './AuthContext';
 import { useNavigate } from 'react-router-dom';
 import { unmaskValue } from 'utils/mask';
+import { useSocket } from 'hooks/useSocket';
 
 export const AuthProvider = ({ children }: { children: JSX.Element }) => {
   const navigate = useNavigate();
+  const { clearSocket } = useSocket();
 
   const setToken = (
     accessToken: string,
@@ -95,6 +97,7 @@ export const AuthProvider = ({ children }: { children: JSX.Element }) => {
   };
 
   const logout = (): void => {
+    clearSocket();
     localStorage.clear();
     sessionStorage.clear();
     navigate('/login', { replace: true });
