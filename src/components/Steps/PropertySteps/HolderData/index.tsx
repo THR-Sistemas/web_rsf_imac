@@ -13,7 +13,6 @@ import { setDefaultSelectValues } from 'utils/select';
 import { FormReactSelect } from 'components/Selects/FormReactSelect';
 import { ISelectOption } from 'types/Select';
 import { useQuery } from '@tanstack/react-query';
-import { toast } from 'react-toastify';
 import { ISupportTable } from 'types/SupportTable';
 import { ResponseErrors, parseErrors } from 'utils/parseErrors';
 

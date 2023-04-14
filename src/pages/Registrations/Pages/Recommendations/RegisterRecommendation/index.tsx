@@ -4,7 +4,6 @@ import RecommendationForm, {
 } from 'components/RecommendationForm';
 import { useMutation } from '@tanstack/react-query';
 import { AxiosError } from 'axios';
-import { toast } from 'react-toastify';
 import { postRecommendation } from 'services/http/recommendation';
 import { IRecommendation } from 'types/Recommendation';
 import { ResponseErrors, parseErrors } from 'utils/parseErrors';

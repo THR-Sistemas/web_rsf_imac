@@ -1,7 +1,6 @@
 import * as yup from 'yup';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { AxiosError } from 'axios';
-import { toast } from 'react-toastify';
 import { ResponseErrors, parseErrors } from 'utils/parseErrors';
 import Swal from 'sweetalert2';
 import withReactContent from 'sweetalert2-react-content';

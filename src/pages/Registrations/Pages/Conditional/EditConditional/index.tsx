@@ -5,7 +5,6 @@ import ConditionalsForm, {
 import { useNavigate, useParams } from 'react-router-dom';
 import { useQuery, useMutation } from '@tanstack/react-query';
 import { AxiosError } from 'axios';
-import { toast } from 'react-toastify';
 import { getConditionalById, putConditional } from 'services/http/conditional';
 import Swal from 'sweetalert2';
 import withReactContent from 'sweetalert2-react-content';

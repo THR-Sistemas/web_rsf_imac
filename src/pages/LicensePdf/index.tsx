@@ -8,7 +8,6 @@ import { ILicensePdf, getLicensePdfById } from 'services/http/task';
 import { useParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { AxiosError } from 'axios';
-import { toast } from 'react-toastify';
 import { ResponseErrors, parseErrors } from 'utils/parseErrors';
 import useViewport from 'hooks/useViewPort';
 import { Document, Page, pdfjs } from 'react-pdf/dist/esm/entry.webpack5';

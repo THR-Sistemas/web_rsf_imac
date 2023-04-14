@@ -10,7 +10,6 @@ import { ISolicitation } from 'types/Solicitation';
 import { dataUrlToFile } from 'utils/file';
 import { useMutation } from '@tanstack/react-query';
 import { AxiosError } from 'axios';
-import { toast } from 'react-toastify';
 import {
   IDocument,
   IFrameworkSolicitationDocumentQuery,

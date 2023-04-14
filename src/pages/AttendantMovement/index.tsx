@@ -11,7 +11,6 @@ import { useNavigate, useParams } from 'react-router-dom';
 import Label from 'components/styled/Containers/Labels';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { AxiosError } from 'axios';
-import { toast } from 'react-toastify';
 import {
   ILicensePdf,
   getLicensePdfById,

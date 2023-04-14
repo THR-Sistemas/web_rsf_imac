@@ -8,7 +8,6 @@ import { Link, useNavigate } from 'react-router-dom';
 import GridNone from 'components/styled/Containers/GridNone';
 import { useQuery } from '@tanstack/react-query';
 import { AxiosError } from 'axios';
-import { toast } from 'react-toastify';
 import { ResponseErrors, parseErrors } from 'utils/parseErrors';
 import DefaultButton from 'components/Buttons/DefaultButton';
 import { getAllRequirements } from 'services/http/requirement';

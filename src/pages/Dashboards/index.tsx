@@ -9,7 +9,6 @@ import { DashboardMenu } from 'components/DashboardMenu';
 import { DashboardDefault } from 'components/Dashboards/DashboardDefault';
 import { useQuery } from '@tanstack/react-query';
 import { AxiosError } from 'axios';
-import { toast } from 'react-toastify';
 import { getDashboardByOrganizationId, IDashboard } from 'services/http/task';
 import { ResponseErrors, parseErrors } from 'utils/parseErrors';
 

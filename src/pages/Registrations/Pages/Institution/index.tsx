@@ -10,7 +10,6 @@ import Img from 'components/styled/Images/Img';
 import Text from 'components/styled/Texts/Text';
 import React, { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { toast } from 'react-toastify';
 import { parseErrors, ResponseErrors } from 'utils/parseErrors';
 import * as yup from 'yup';
 import { yupResolver } from '@hookform/resolvers/yup';

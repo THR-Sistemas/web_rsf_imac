@@ -10,7 +10,6 @@ import Text from 'components/styled/Texts/Text';
 import { AxiosError } from 'axios';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useMutation, useQuery } from '@tanstack/react-query';
-import { toast } from 'react-toastify';
 import {
   IActivityGroupRes,
   IActivityGroupPost,
