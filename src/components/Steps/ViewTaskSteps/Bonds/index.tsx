@@ -29,7 +29,7 @@ const Bonds = ({ task }: Props) => {
         limit: 999,
       }),
     {
-      onError: (error) => toast.error(parseErrors(error)),
+      onError: (error) => parseErrors(error),
       refetchOnMount: 'always',
     },
   );

@@ -43,7 +43,7 @@ const Activity = ({ isDisabled, solicitation }: Props) => {
     IFrameworkSolicitationDocumentQuery
   >((mutation) => getFrameworkSolicitationDocument(mutation), {
     onError: (error) => {
-      toast.error(parseErrors(error));
+      parseErrors(error);
     },
   });
 

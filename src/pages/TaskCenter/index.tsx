@@ -6,7 +6,6 @@ import { AxiosError } from 'axios';
 import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { IPaginate } from 'types/Pagination';
-import { toast } from 'react-toastify';
 import { ResponseErrors, parseErrors } from 'utils/parseErrors';
 import { LoadingModal } from 'components/LoadingModal';
 import DataTableTaskCenter from 'components/Tables/DataTableTaskCenter';
@@ -129,7 +128,7 @@ const TaskCenter = () => {
           }),
         );
       },
-      onError: (error) => toast.error(parseErrors(error)),
+      onError: (error) => parseErrors(error),
       refetchOnMount: 'always',
     },
   );
@@ -186,7 +185,7 @@ const TaskCenter = () => {
           totalPages: Math.ceil(res?.count / maxRowNumber),
         });
       },
-      onError: (error) => toast.error(parseErrors(error)),
+      onError: (error) => parseErrors(error),
       refetchOnMount: 'always',
     },
   );

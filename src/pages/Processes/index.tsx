@@ -206,7 +206,7 @@ const Processes = () => {
           totalPages: Math.ceil(res?.count / maxRowNumber),
         });
       },
-      onError: (error) => toast.error(parseErrors(error)),
+      onError: (error) => parseErrors(error),
       refetchOnMount: 'always',
     },
   );

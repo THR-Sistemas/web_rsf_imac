@@ -30,7 +30,7 @@ const EditRecommendation: React.FC = () => {
     AxiosError<ResponseErrors>,
     IRecommendation
   >(['getRecommendationById'], () => getRecommendationById(id!), {
-    onError: (error) => toast.error(parseErrors(error)),
+    onError: (error) => parseErrors(error),
     refetchOnMount: 'always',
   });
 
@@ -50,7 +50,7 @@ const EditRecommendation: React.FC = () => {
       });
     },
     onError: (error) => {
-      toast.error(parseErrors(error));
+      parseErrors(error);
     },
   });
 

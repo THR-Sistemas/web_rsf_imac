@@ -42,7 +42,7 @@ const RegisterClosureTerm: React.FC = () => {
         template_type: ProtocolEnum.TermosDeEncerramento,
       }),
     {
-      onError: (error) => toast.error(parseErrors(error)),
+      onError: (error) => parseErrors(error),
       refetchOnMount: 'always',
     },
   );
@@ -62,7 +62,7 @@ const RegisterClosureTerm: React.FC = () => {
           });
         },
         onError: (error) => {
-          toast.error(parseErrors(error));
+          parseErrors(error);
         },
       },
     );
@@ -84,7 +84,7 @@ const RegisterClosureTerm: React.FC = () => {
           });
         },
         onError: (error) => {
-          toast.error(parseErrors(error));
+          parseErrors(error);
         },
       },
     );

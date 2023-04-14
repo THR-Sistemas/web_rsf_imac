@@ -92,7 +92,7 @@ const PersonalLicenses = () => {
     AxiosError<ResponseErrors>,
     string
   >((taskId) => getLicensePdfById(taskId), {
-    onError: (error) => toast.error(parseErrors(error)),
+    onError: (error) => parseErrors(error),
   });
 
   const displayLinkColumn = (base64?: string) => {
@@ -326,7 +326,7 @@ const PersonalLicenses = () => {
           totalPages: Math.ceil(res?.count / maxRowNumber),
         });
       },
-      onError: (error) => toast.error(parseErrors(error)),
+      onError: (error) => parseErrors(error),
       refetchOnMount: 'always',
     },
   );

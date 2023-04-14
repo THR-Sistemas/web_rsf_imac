@@ -47,7 +47,7 @@ const LicenseStep = ({ isDisabled, taskData }: Props) => {
         template_type: ProtocolEnum.Licenca,
       }),
     {
-      onError: (error) => toast.error(parseErrors(error)),
+      onError: (error) => parseErrors(error),
       refetchOnMount: 'always',
     },
   );

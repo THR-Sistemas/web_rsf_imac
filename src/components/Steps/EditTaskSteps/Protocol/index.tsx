@@ -66,7 +66,7 @@ const Protocol = ({ task }: Props) => {
     ['getTaskTemplateById'],
     () => getTaskTemplateById(task.id!),
     {
-      onError: (error) => toast.error(parseErrors(error)),
+      onError: (error) => parseErrors(error),
       refetchOnMount: 'always',
     },
   );
@@ -154,7 +154,7 @@ const Protocol = ({ task }: Props) => {
         setValue('generateFact', generateFactFormatted);
         setValue('activityAddress', propertyAddress);
       },
-      onError: (error) => toast.error(parseErrors(error)),
+      onError: (error) => parseErrors(error),
       refetchOnMount: 'always',
     },
   );
@@ -175,7 +175,7 @@ const Protocol = ({ task }: Props) => {
       });
     },
     onError: (error) => {
-      toast.error(parseErrors(error));
+      parseErrors(error);
     },
   });
 

@@ -115,7 +115,7 @@ const HolderData = ({ methods, isDisabled }: Props) => {
           return { value: role.id, label: role.name };
         });
       },
-      onError: (error) => toast.error(parseErrors(error)),
+      onError: (error) => parseErrors(error),
       refetchOnMount: 'always',
     },
   );

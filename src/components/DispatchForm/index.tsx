@@ -93,7 +93,7 @@ const DispatchForm: React.FC<FormProps> = ({
           ),
         );
       },
-      onError: (error) => toast.error(parseErrors(error)),
+      onError: (error) => parseErrors(error),
       refetchOnMount: 'always',
     },
   );
@@ -114,7 +114,7 @@ const DispatchForm: React.FC<FormProps> = ({
       });
     },
     onError: (error) => {
-      toast.error(parseErrors(error));
+      parseErrors(error);
     },
   });
 
@@ -123,7 +123,7 @@ const DispatchForm: React.FC<FormProps> = ({
       (task) => patchTask(id!, task),
       {
         onError: (error) => {
-          toast.error(parseErrors(error));
+          parseErrors(error);
         },
       },
     );
@@ -136,7 +136,7 @@ const DispatchForm: React.FC<FormProps> = ({
     ['getTaskById'],
     () => getTaskById(id!),
     {
-      onError: (error) => toast.error(parseErrors(error)),
+      onError: (error) => parseErrors(error),
       refetchOnMount: 'always',
     },
   );

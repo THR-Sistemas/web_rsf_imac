@@ -36,7 +36,7 @@ const RegisterRecommendation: React.FC = () => {
       });
     },
     onError: (error) => {
-      toast.error(parseErrors(error));
+      parseErrors(error);
     },
   });
 

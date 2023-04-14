@@ -55,7 +55,7 @@ const Groups = () => {
       setShowModal(false);
     },
     onError: (error) => {
-      toast.error(parseErrors(error));
+      parseErrors(error);
     },
   });
 
@@ -65,7 +65,7 @@ const Groups = () => {
     { body: Partial<IActivityGroupPost>; id: string; index?: number }
   >((group) => patchActivityGroup(group.body, group.id), {
     onError: (error) => {
-      toast.error(parseErrors(error));
+      parseErrors(error);
     },
   });
 
@@ -77,7 +77,7 @@ const Groups = () => {
     onSuccess: (res) => {
       setGroups(res);
     },
-    onError: (error) => toast.error(parseErrors(error)),
+    onError: (error) => parseErrors(error),
     refetchOnMount: 'always',
   });
 

@@ -49,7 +49,7 @@ function SingUp2() {
       });
     },
     onError: (error) => {
-      toast.error(parseErrors(error));
+      parseErrors(error);
     },
   });
 

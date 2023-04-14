@@ -47,7 +47,7 @@ const PublicationModelStep = ({ isDisabled, taskData }: Props) => {
         template_type: ProtocolEnum.ModeloDePublicacao,
       }),
     {
-      onError: (error) => toast.error(parseErrors(error)),
+      onError: (error) => parseErrors(error),
       refetchOnMount: 'always',
     },
   );

@@ -28,7 +28,7 @@ const LicensePdf = () => {
     AxiosError<ResponseErrors>,
     ILicensePdf
   >(['getLicensePdfById', id], () => getLicensePdfById(id!), {
-    onError: (error) => toast.error(parseErrors(error)),
+    onError: (error) => parseErrors(error),
     refetchOnMount: 'always',
   });
 

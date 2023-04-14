@@ -37,7 +37,7 @@ const EditConditionals: React.FC = () => {
     AxiosError<ResponseErrors>,
     IConditional
   >(['getConditionalById'], () => getConditionalById(id!), {
-    onError: (error) => toast.error(parseErrors(error)),
+    onError: (error) => parseErrors(error),
     refetchOnMount: 'always',
   });
 
@@ -57,7 +57,7 @@ const EditConditionals: React.FC = () => {
       });
     },
     onError: (error) => {
-      toast.error(parseErrors(error));
+      parseErrors(error);
     },
   });
 

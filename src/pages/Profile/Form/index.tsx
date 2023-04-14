@@ -138,7 +138,7 @@ const UserForm = ({ userData, onSubmit }: Props) => {
       });
     },
     onError: (error) => {
-      toast.error(parseErrors(error));
+      parseErrors(error);
     },
   });
 

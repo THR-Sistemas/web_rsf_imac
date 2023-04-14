@@ -127,7 +127,7 @@ const ConditionalCategories = () => {
       refetch();
     },
     onError: (error) => {
-      toast.error(parseErrors(error));
+      parseErrors(error);
     },
   });
 
@@ -143,7 +143,7 @@ const ConditionalCategories = () => {
       refetch();
     },
     onError: (error) => {
-      toast.error(parseErrors(error));
+      parseErrors(error);
     },
   });
 

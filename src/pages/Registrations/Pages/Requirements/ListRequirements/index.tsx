@@ -27,7 +27,7 @@ const ListRequirements = () => {
     ['getAllRequirements'],
     () => getAllRequirements({ limit: 999, offset: 0 }),
     {
-      onError: (error) => toast.error(parseErrors(error)),
+      onError: (error) => parseErrors(error),
       refetchOnMount: 'always',
     },
   );

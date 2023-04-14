@@ -23,7 +23,7 @@ const ViewTaskProcess = () => {
     AxiosError<ResponseErrors>,
     ITask
   >(['getTaskById'], () => getTaskById(id!), {
-    onError: (error) => toast.error(parseErrors(error)),
+    onError: (error) => parseErrors(error),
     refetchOnMount: 'always',
   });
 

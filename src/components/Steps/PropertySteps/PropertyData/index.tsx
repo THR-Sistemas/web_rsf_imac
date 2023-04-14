@@ -139,7 +139,7 @@ const PropertyData = ({ methods, isDisabled }: Props) => {
           }),
         );
       },
-      onError: (error) => toast.error(parseErrors(error)),
+      onError: (error) => parseErrors(error),
       onSettled: () => {},
       refetchOnMount: 'always',
     },

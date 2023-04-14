@@ -69,7 +69,7 @@ const AttendantMovement = () => {
     onSuccess: (res) => {
       setBase64File(res.file);
     },
-    onError: (error) => toast.error(parseErrors(error)),
+    onError: (error) => parseErrors(error),
   });
 
   const {
@@ -111,7 +111,7 @@ const AttendantMovement = () => {
           setTableBodyState([]);
         }
       },
-      onError: (error) => toast.error(parseErrors(error)),
+      onError: (error) => parseErrors(error),
       refetchOnMount: 'always',
     },
   );

@@ -129,7 +129,7 @@ const Inspection = ({ task }: Props) => {
     IInspectionDocument
   >((document) => postInspectionDocument(document), {
     onError: (error) => {
-      toast.error(parseErrors(error));
+      parseErrors(error);
     },
   });
 
@@ -160,7 +160,7 @@ const Inspection = ({ task }: Props) => {
         );
       },
       onError: (error) => {
-        toast.error(parseErrors(error));
+        parseErrors(error);
       },
       onSettled: (res, err) => {
         if (err) {

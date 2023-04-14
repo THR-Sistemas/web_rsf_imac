@@ -42,7 +42,7 @@ const RegisterPublicationTemplate: React.FC = () => {
         template_type: ProtocolEnum.ModeloDePublicacao,
       }),
     {
-      onError: (error) => toast.error(parseErrors(error)),
+      onError: (error) => parseErrors(error),
       refetchOnMount: 'always',
     },
   );
@@ -62,7 +62,7 @@ const RegisterPublicationTemplate: React.FC = () => {
           });
         },
         onError: (error) => {
-          toast.error(parseErrors(error));
+          parseErrors(error);
         },
       },
     );
@@ -83,7 +83,7 @@ const RegisterPublicationTemplate: React.FC = () => {
           });
         },
         onError: (error) => {
-          toast.error(parseErrors(error));
+          parseErrors(error);
         },
       },
     );

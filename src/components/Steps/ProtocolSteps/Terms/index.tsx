@@ -45,7 +45,7 @@ const TermsStep = ({ isDisabled, taskData }: Props) => {
           template_type: ProtocolEnum.TermoDeCompromisso,
         }),
       {
-        onError: (error) => toast.error(parseErrors(error)),
+        onError: (error) => parseErrors(error),
         refetchOnMount: 'always',
       },
     );

@@ -19,7 +19,6 @@ import useViewport from '../../hooks/useViewPort';
 import { format } from 'date-fns';
 import { useQuery } from '@tanstack/react-query';
 import { AxiosError } from 'axios';
-import { toast } from 'react-toastify';
 import { IPaginate } from 'types/Pagination';
 import { IProperties, PropertyOrderingType } from 'types/Properties';
 import { ResponseErrors, parseErrors } from 'utils/parseErrors';
@@ -267,7 +266,7 @@ const Properties = () => {
           totalPages: Math.ceil(res?.count / maxRowNumber),
         });
       },
-      onError: (error) => toast.error(parseErrors(error)),
+      onError: (error) => parseErrors(error),
       refetchOnMount: 'always',
     },
   );

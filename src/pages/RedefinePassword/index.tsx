@@ -50,7 +50,7 @@ function RedefinePassword() {
       });
     },
     onError: (error) => {
-      toast.error(parseErrors(error));
+      parseErrors(error);
     },
   });
 

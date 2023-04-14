@@ -53,7 +53,7 @@ const Position = () => {
       onSuccess: (res) => {
         setPositions(res);
       },
-      onError: (error) => toast.error(parseErrors(error)),
+      onError: (error) => parseErrors(error),
       refetchOnMount: 'always',
     },
   );
@@ -72,7 +72,7 @@ const Position = () => {
       setShowModal(false);
     },
     onError: (error) => {
-      toast.error(parseErrors(error));
+      parseErrors(error);
     },
   });
 
@@ -82,7 +82,7 @@ const Position = () => {
     { supportTable: Partial<IPostSupportTable>; id: string }
   >((mutation) => patchSupportTable(mutation.supportTable, mutation.id), {
     onError: (error) => {
-      toast.error(parseErrors(error));
+      parseErrors(error);
     },
   });
 

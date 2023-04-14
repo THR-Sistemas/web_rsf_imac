@@ -75,7 +75,7 @@ const Institution = () => {
     ['getAllInstitutions'],
     () => getAllInstitutions({ limit: 999, offset: 0 }),
     {
-      onError: (error) => toast.error(parseErrors(error)),
+      onError: (error) => parseErrors(error),
       refetchOnMount: 'always',
     },
   );
@@ -86,7 +86,7 @@ const Institution = () => {
     string
   >((mutation) => deleteInstitution(mutation), {
     onError: (error) => {
-      toast.error(parseErrors(error));
+      parseErrors(error);
     },
     onSettled: () => {
       refetch();
@@ -109,7 +109,7 @@ const Institution = () => {
       });
     },
     onError: (error, vars) => {
-      toast.error(parseErrors(error));
+      parseErrors(error);
       deleteInstitutionMutation(vars.institution);
     },
   });
@@ -128,7 +128,7 @@ const Institution = () => {
         });
       },
       onError: (error) => {
-        toast.error(parseErrors(error));
+        parseErrors(error);
       },
       onSettled: () => {
         refetch();
@@ -158,7 +158,7 @@ const Institution = () => {
           });
         },
         onError: (error) => {
-          toast.error(parseErrors(error));
+          parseErrors(error);
         },
         onSettled: () => {
           refetch();
@@ -177,7 +177,7 @@ const Institution = () => {
       }),
     {
       onError: (error) => {
-        toast.error(parseErrors(error));
+        parseErrors(error);
       },
       onSettled: () => {
         refetch();

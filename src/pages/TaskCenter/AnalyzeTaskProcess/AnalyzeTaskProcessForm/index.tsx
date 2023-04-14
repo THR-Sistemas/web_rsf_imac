@@ -50,7 +50,7 @@ const AnalyzeTaskProcessForm = ({ propertyId, task }: Props) => {
     (documentId) => getOwnerDocumentByID(documentId),
     {
       onError: (error) => {
-        toast.error(parseErrors(error));
+        parseErrors(error);
       },
     },
   );
@@ -64,7 +64,7 @@ const AnalyzeTaskProcessForm = ({ propertyId, task }: Props) => {
     string
   >((documentId) => getLegalRepresentativeDocumentById(documentId), {
     onError: (error) => {
-      toast.error(parseErrors(error));
+      parseErrors(error);
     },
   });
 
@@ -157,7 +157,7 @@ const AnalyzeTaskProcessForm = ({ propertyId, task }: Props) => {
       getLegalRepresentativeById(legalRepresentativeId),
     {
       onError: (error) => {
-        toast.error(parseErrors(error));
+        parseErrors(error);
       },
     },
   );
@@ -186,7 +186,7 @@ const AnalyzeTaskProcessForm = ({ propertyId, task }: Props) => {
         },
       );
     },
-    onError: (error) => toast.error(parseErrors(error)),
+    onError: (error) => parseErrors(error),
     refetchOnMount: 'always',
   });
 

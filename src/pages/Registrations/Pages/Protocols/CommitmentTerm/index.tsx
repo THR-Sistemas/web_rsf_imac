@@ -42,7 +42,7 @@ const RegisterCommitmentTerm: React.FC = () => {
         template_type: ProtocolEnum.TermoDeCompromisso,
       }),
     {
-      onError: (error) => toast.error(parseErrors(error)),
+      onError: (error) => parseErrors(error),
       refetchOnMount: 'always',
     },
   );
@@ -62,7 +62,7 @@ const RegisterCommitmentTerm: React.FC = () => {
           });
         },
         onError: (error) => {
-          toast.error(parseErrors(error));
+          parseErrors(error);
         },
       },
     );
@@ -82,7 +82,7 @@ const RegisterCommitmentTerm: React.FC = () => {
           });
         },
         onError: (error) => {
-          toast.error(parseErrors(error));
+          parseErrors(error);
         },
       },
     );

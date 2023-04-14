@@ -52,7 +52,7 @@ const Role = () => {
       onSuccess: (res) => {
         setRoles(res);
       },
-      onError: (error) => toast.error(parseErrors(error)),
+      onError: (error) => parseErrors(error),
       refetchOnMount: 'always',
     },
   );
@@ -71,7 +71,7 @@ const Role = () => {
       setShowModal(false);
     },
     onError: (error) => {
-      toast.error(parseErrors(error));
+      parseErrors(error);
     },
   });
 
@@ -81,7 +81,7 @@ const Role = () => {
     { supportTable: Partial<IPostSupportTable>; id: string }
   >((mutation) => patchSupportTable(mutation.supportTable, mutation.id), {
     onError: (error) => {
-      toast.error(parseErrors(error));
+      parseErrors(error);
     },
   });
 

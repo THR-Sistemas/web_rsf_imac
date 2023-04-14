@@ -42,7 +42,7 @@ const RegisterLicense: React.FC = () => {
         template_type: ProtocolEnum.Licenca,
       }),
     {
-      onError: (error) => toast.error(parseErrors(error)),
+      onError: (error) => parseErrors(error),
       refetchOnMount: 'always',
     },
   );
@@ -62,7 +62,7 @@ const RegisterLicense: React.FC = () => {
           });
         },
         onError: (error) => {
-          toast.error(parseErrors(error));
+          parseErrors(error);
         },
       },
     );
@@ -83,7 +83,7 @@ const RegisterLicense: React.FC = () => {
       });
     },
     onError: (error) => {
-      toast.error(parseErrors(error));
+      parseErrors(error);
     },
   });
 

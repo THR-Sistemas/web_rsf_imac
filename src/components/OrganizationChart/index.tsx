@@ -72,7 +72,7 @@ const OrganizationChart = ({
       toast.success('Cadastro realizado com sucesso! ');
     },
     onError: (error) => {
-      toast.error(parseErrors(error));
+      parseErrors(error);
     },
   });
 
@@ -85,7 +85,7 @@ const OrganizationChart = ({
       toast.success('Edição realizada com sucesso! ');
     },
     onError: (error) => {
-      toast.error(parseErrors(error));
+      parseErrors(error);
     },
   });
 
@@ -105,7 +105,7 @@ const OrganizationChart = ({
       });
     },
     onError: (error) => {
-      toast.error(parseErrors(error));
+      parseErrors(error);
     },
   });
 
