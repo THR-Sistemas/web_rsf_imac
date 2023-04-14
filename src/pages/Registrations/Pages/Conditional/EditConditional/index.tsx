@@ -5,7 +5,6 @@ import ConditionalsForm, {
 import { useNavigate, useParams } from 'react-router-dom';
 import { useQuery, useMutation } from '@tanstack/react-query';
 import { AxiosError } from 'axios';
-import { toast } from 'react-toastify';
 import { getConditionalById, putConditional } from 'services/http/conditional';
 import Swal from 'sweetalert2';
 import withReactContent from 'sweetalert2-react-content';
@@ -37,7 +36,7 @@ const EditConditionals: React.FC = () => {
     AxiosError<ResponseErrors>,
     IConditional
   >(['getConditionalById'], () => getConditionalById(id!), {
-    onError: (error) => toast.error(parseErrors(error)),
+    onError: (error) => parseErrors(error),
     refetchOnMount: 'always',
   });
 
@@ -57,7 +56,7 @@ const EditConditionals: React.FC = () => {
       });
     },
     onError: (error) => {
-      toast.error(parseErrors(error));
+      parseErrors(error);
     },
   });
 

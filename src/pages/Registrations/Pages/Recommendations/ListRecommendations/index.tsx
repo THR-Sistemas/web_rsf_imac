@@ -134,7 +134,7 @@ const ListRecommendations = () => {
       refetch();
     },
     onError: (error) => {
-      toast.error(parseErrors(error));
+      parseErrors(error);
     },
   });
 
@@ -150,7 +150,7 @@ const ListRecommendations = () => {
       refetch();
     },
     onError: (error) => {
-      toast.error(parseErrors(error));
+      parseErrors(error);
     },
   });
 
@@ -164,7 +164,7 @@ const ListRecommendations = () => {
         refetch();
       },
       onError: (error) => {
-        toast.error(parseErrors(error));
+        parseErrors(error);
       },
     },
   );

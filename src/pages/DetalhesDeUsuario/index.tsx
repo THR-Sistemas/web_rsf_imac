@@ -94,7 +94,7 @@ const UsuariosCadastrados = () => {
           }),
         );
       },
-      onError: (error) => toast.error(parseErrors(error)),
+      onError: (error) => parseErrors(error),
       refetchOnMount: 'always',
     },
   );
@@ -120,7 +120,7 @@ const UsuariosCadastrados = () => {
           ),
         );
       },
-      onError: (error) => toast.error(parseErrors(error)),
+      onError: (error) => parseErrors(error),
       refetchOnMount: 'always',
     },
   );
@@ -189,7 +189,7 @@ const UsuariosCadastrados = () => {
     onSuccess: (res) => {
       handleSets(res);
     },
-    onError: (error) => toast.error(parseErrors(error)),
+    onError: (error) => parseErrors(error),
     refetchOnMount: 'always',
   });
 

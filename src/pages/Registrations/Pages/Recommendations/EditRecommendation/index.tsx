@@ -4,7 +4,6 @@ import RecommendationForm, {
 } from 'components/RecommendationForm';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { AxiosError } from 'axios';
-import { toast } from 'react-toastify';
 import { IRecommendation } from 'types/Recommendation';
 import { ResponseErrors, parseErrors } from 'utils/parseErrors';
 import Swal from 'sweetalert2';
@@ -30,7 +29,7 @@ const EditRecommendation: React.FC = () => {
     AxiosError<ResponseErrors>,
     IRecommendation
   >(['getRecommendationById'], () => getRecommendationById(id!), {
-    onError: (error) => toast.error(parseErrors(error)),
+    onError: (error) => parseErrors(error),
     refetchOnMount: 'always',
   });
 
@@ -50,7 +49,7 @@ const EditRecommendation: React.FC = () => {
       });
     },
     onError: (error) => {
-      toast.error(parseErrors(error));
+      parseErrors(error);
     },
   });
 

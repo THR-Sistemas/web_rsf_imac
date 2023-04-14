@@ -112,7 +112,7 @@ function SingIn() {
       setShowModal((prev) => !prev);
     },
     onError: (error) => {
-      toast.error(parseErrors(error));
+      parseErrors(error);
     },
   });
 

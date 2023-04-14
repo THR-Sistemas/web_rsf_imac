@@ -11,7 +11,6 @@ import { useNavigate, useParams } from 'react-router-dom';
 import Label from 'components/styled/Containers/Labels';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { AxiosError } from 'axios';
-import { toast } from 'react-toastify';
 import {
   ILicensePdf,
   getLicensePdfById,
@@ -69,7 +68,7 @@ const AttendantMovement = () => {
     onSuccess: (res) => {
       setBase64File(res.file);
     },
-    onError: (error) => toast.error(parseErrors(error)),
+    onError: (error) => parseErrors(error),
   });
 
   const {
@@ -111,7 +110,7 @@ const AttendantMovement = () => {
           setTableBodyState([]);
         }
       },
-      onError: (error) => toast.error(parseErrors(error)),
+      onError: (error) => parseErrors(error),
       refetchOnMount: 'always',
     },
   );

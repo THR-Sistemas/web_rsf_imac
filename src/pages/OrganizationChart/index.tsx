@@ -51,7 +51,7 @@ const OrganizationChartPage = () => {
         }),
       ]);
     },
-    onError: (error) => toast.error(parseErrors(error)),
+    onError: (error) => parseErrors(error),
     refetchOnMount: 'always',
   });
 
@@ -64,7 +64,7 @@ const OrganizationChartPage = () => {
     () =>
       getOrganizationUnits({ level: 0, institution: activeIstitution?.value }),
     {
-      onError: (error) => toast.error(parseErrors(error)),
+      onError: (error) => parseErrors(error),
       refetchOnMount: 'always',
     },
   );
@@ -81,7 +81,7 @@ const OrganizationChartPage = () => {
         setOrganizationUnitsDictionary([...temp]);
       },
       onError: (error) => {
-        toast.error(parseErrors(error));
+        parseErrors(error);
       },
     });
 

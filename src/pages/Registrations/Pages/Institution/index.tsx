@@ -10,7 +10,6 @@ import Img from 'components/styled/Images/Img';
 import Text from 'components/styled/Texts/Text';
 import React, { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { toast } from 'react-toastify';
 import { parseErrors, ResponseErrors } from 'utils/parseErrors';
 import * as yup from 'yup';
 import { yupResolver } from '@hookform/resolvers/yup';
@@ -75,7 +74,7 @@ const Institution = () => {
     ['getAllInstitutions'],
     () => getAllInstitutions({ limit: 999, offset: 0 }),
     {
-      onError: (error) => toast.error(parseErrors(error)),
+      onError: (error) => parseErrors(error),
       refetchOnMount: 'always',
     },
   );
@@ -86,7 +85,7 @@ const Institution = () => {
     string
   >((mutation) => deleteInstitution(mutation), {
     onError: (error) => {
-      toast.error(parseErrors(error));
+      parseErrors(error);
     },
     onSettled: () => {
       refetch();
@@ -109,7 +108,7 @@ const Institution = () => {
       });
     },
     onError: (error, vars) => {
-      toast.error(parseErrors(error));
+      parseErrors(error);
       deleteInstitutionMutation(vars.institution);
     },
   });
@@ -128,7 +127,7 @@ const Institution = () => {
         });
       },
       onError: (error) => {
-        toast.error(parseErrors(error));
+        parseErrors(error);
       },
       onSettled: () => {
         refetch();
@@ -158,7 +157,7 @@ const Institution = () => {
           });
         },
         onError: (error) => {
-          toast.error(parseErrors(error));
+          parseErrors(error);
         },
         onSettled: () => {
           refetch();
@@ -177,7 +176,7 @@ const Institution = () => {
       }),
     {
       onError: (error) => {
-        toast.error(parseErrors(error));
+        parseErrors(error);
       },
       onSettled: () => {
         refetch();

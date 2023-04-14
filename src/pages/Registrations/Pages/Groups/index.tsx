@@ -10,7 +10,6 @@ import Text from 'components/styled/Texts/Text';
 import { AxiosError } from 'axios';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useMutation, useQuery } from '@tanstack/react-query';
-import { toast } from 'react-toastify';
 import {
   IActivityGroupRes,
   IActivityGroupPost,
@@ -55,7 +54,7 @@ const Groups = () => {
       setShowModal(false);
     },
     onError: (error) => {
-      toast.error(parseErrors(error));
+      parseErrors(error);
     },
   });
 
@@ -65,7 +64,7 @@ const Groups = () => {
     { body: Partial<IActivityGroupPost>; id: string; index?: number }
   >((group) => patchActivityGroup(group.body, group.id), {
     onError: (error) => {
-      toast.error(parseErrors(error));
+      parseErrors(error);
     },
   });
 
@@ -77,7 +76,7 @@ const Groups = () => {
     onSuccess: (res) => {
       setGroups(res);
     },
-    onError: (error) => toast.error(parseErrors(error)),
+    onError: (error) => parseErrors(error),
     refetchOnMount: 'always',
   });
 

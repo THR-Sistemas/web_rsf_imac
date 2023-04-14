@@ -11,7 +11,6 @@ import { EndingTermsStep } from 'components/Steps/ProtocolSteps/EndingTerms';
 import { FormProvider, useForm } from 'react-hook-form';
 import FormInput from 'components/Inputs/FormInput';
 import Text from 'components/styled/Texts/Text';
-import { toast } from 'react-toastify';
 import DefaultButton from 'components/Buttons/DefaultButton';
 import Div from 'components/styled/Containers/Div';
 import { LoadingModal } from 'components/LoadingModal';
@@ -46,7 +45,7 @@ const Protocol = ({ task, isDisabled }: Props) => {
     ['getTaskTemplateById'],
     () => getTaskTemplateById(task.id!),
     {
-      onError: (error) => toast.error(parseErrors(error)),
+      onError: (error) => parseErrors(error),
       refetchOnMount: 'always',
     },
   );
@@ -127,7 +126,7 @@ const Protocol = ({ task, isDisabled }: Props) => {
         setValue('generateFact', generateFactFormatted);
         setValue('activityAddress', propertyAddress);
       },
-      onError: (error) => toast.error(parseErrors(error)),
+      onError: (error) => parseErrors(error),
       refetchOnMount: 'always',
     },
   );

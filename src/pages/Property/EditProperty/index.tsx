@@ -16,7 +16,6 @@ import {
 } from 'services/http/properties';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { AxiosError } from 'axios';
-import { toast } from 'react-toastify';
 import { IProperties, IPropertiesRegister } from 'types/Properties';
 import { ResponseErrors, parseErrors } from 'utils/parseErrors';
 import { LoadingModal } from 'components/LoadingModal';
@@ -83,7 +82,7 @@ const EditPropertyForm = () => {
     (documentId) => getOwnerDocumentByID(documentId),
     {
       onError: (error) => {
-        toast.error(parseErrors(error));
+        parseErrors(error);
       },
     },
   );
@@ -97,7 +96,7 @@ const EditPropertyForm = () => {
     string
   >((documentId) => getLegalRepresentativeDocumentById(documentId), {
     onError: (error) => {
-      toast.error(parseErrors(error));
+      parseErrors(error);
     },
   });
 
@@ -195,7 +194,7 @@ const EditPropertyForm = () => {
       getLegalRepresentativeById(legalRepresentativeId),
     {
       onError: (error) => {
-        toast.error(parseErrors(error));
+        parseErrors(error);
       },
     },
   );
@@ -225,7 +224,7 @@ const EditPropertyForm = () => {
         );
       }
     },
-    onError: (error) => toast.error(parseErrors(error)),
+    onError: (error) => parseErrors(error),
     refetchOnMount: 'always',
   });
 
@@ -238,7 +237,7 @@ const EditPropertyForm = () => {
     { id: string; body: IPropertiesRegister }
   >((property) => putProperty(property.id, property.body), {
     onError: (error) => {
-      toast.error(parseErrors(error));
+      parseErrors(error);
     },
   });
 
@@ -251,7 +250,7 @@ const EditPropertyForm = () => {
     { id: string; body: Partial<IPropertiesRegister> }
   >((property) => patchProperty(property.id, property.body), {
     onError: (error) => {
-      toast.error(parseErrors(error));
+      parseErrors(error);
     },
   });
 
@@ -264,7 +263,7 @@ const EditPropertyForm = () => {
     ILegalRepresentativeDocument
   >((document) => postLegalRepresentativeDocument(document), {
     onError: (error) => {
-      toast.error(parseErrors(error));
+      parseErrors(error);
     },
   });
 
@@ -275,7 +274,7 @@ const EditPropertyForm = () => {
     (document) => postOwnerDocument(document),
     {
       onError: (error) => {
-        toast.error(parseErrors(error));
+        parseErrors(error);
       },
     },
   );
@@ -289,7 +288,7 @@ const EditPropertyForm = () => {
     { id: string; body: Partial<IOwnerDocument> }
   >((document) => patchOwnerDocument(document.id, document.body), {
     onError: (error) => {
-      toast.error(parseErrors(error));
+      parseErrors(error);
     },
   });
 
@@ -300,7 +299,7 @@ const EditPropertyForm = () => {
     (ownerId) => deleteOwner(ownerId),
     {
       onError: (error) => {
-        toast.error(parseErrors(error));
+        parseErrors(error);
       },
     },
   );
@@ -329,7 +328,7 @@ const EditPropertyForm = () => {
       );
     },
     onError: (error) => {
-      toast.error(parseErrors(error));
+      parseErrors(error);
     },
   });
 
@@ -369,7 +368,7 @@ const EditPropertyForm = () => {
         );
       },
       onError: (error) => {
-        toast.error(parseErrors(error));
+        parseErrors(error);
       },
     });
 
@@ -402,7 +401,7 @@ const EditPropertyForm = () => {
         mySwalSuccess();
       },
       onError: (error) => {
-        toast.error(parseErrors(error));
+        parseErrors(error);
       },
     },
   );

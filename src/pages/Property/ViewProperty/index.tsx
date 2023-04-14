@@ -12,7 +12,6 @@ import { mergeValidationSchemas } from 'utils/yup';
 import { getPropertyById } from 'services/http/properties';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { AxiosError } from 'axios';
-import { toast } from 'react-toastify';
 import { IProperties } from 'types/Properties';
 import { ResponseErrors, parseErrors } from 'utils/parseErrors';
 import { LoadingModal } from 'components/LoadingModal';
@@ -54,7 +53,7 @@ const ViewPropertyForm = () => {
     (documentId) => getOwnerDocumentByID(documentId),
     {
       onError: (error) => {
-        toast.error(parseErrors(error));
+        parseErrors(error);
       },
     },
   );
@@ -68,7 +67,7 @@ const ViewPropertyForm = () => {
     string
   >((documentId) => getLegalRepresentativeDocumentById(documentId), {
     onError: (error) => {
-      toast.error(parseErrors(error));
+      parseErrors(error);
     },
   });
 
@@ -166,7 +165,7 @@ const ViewPropertyForm = () => {
       getLegalRepresentativeById(legalRepresentativeId),
     {
       onError: (error) => {
-        toast.error(parseErrors(error));
+        parseErrors(error);
       },
     },
   );
@@ -195,7 +194,7 @@ const ViewPropertyForm = () => {
         );
       }
     },
-    onError: (error) => toast.error(parseErrors(error)),
+    onError: (error) => parseErrors(error),
     refetchOnMount: 'always',
   });
 

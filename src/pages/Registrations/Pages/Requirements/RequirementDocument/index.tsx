@@ -7,7 +7,6 @@ import Text from 'components/styled/Texts/Text';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { AxiosError } from 'axios';
-import { toast } from 'react-toastify';
 import { ResponseErrors, parseErrors } from 'utils/parseErrors';
 import DefaultButton from 'components/styled/Buttons/DefaultButton';
 import { getRequirementById } from 'services/http/requirement';
@@ -30,7 +29,7 @@ const RequirementDocument = () => {
     AxiosError<ResponseErrors>,
     IRequirement
   >(['getRequirementById', id], () => getRequirementById(id!), {
-    onError: (error) => toast.error(parseErrors(error)),
+    onError: (error) => parseErrors(error),
     refetchOnMount: 'always',
   });
   const base64File = requirementData?.file;

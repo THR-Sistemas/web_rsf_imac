@@ -4,7 +4,6 @@ import Text from 'components/styled/Texts/Text';
 import { ITask } from 'types/Task';
 import { useQuery } from '@tanstack/react-query';
 import { AxiosError } from 'axios';
-import { toast } from 'react-toastify';
 import { getAllTasks } from 'services/http/task';
 import { IPaginate } from 'types/Pagination';
 import { ResponseErrors, parseErrors } from 'utils/parseErrors';
@@ -29,7 +28,7 @@ const Bonds = ({ task }: Props) => {
         limit: 999,
       }),
     {
-      onError: (error) => toast.error(parseErrors(error)),
+      onError: (error) => parseErrors(error),
       refetchOnMount: 'always',
     },
   );
