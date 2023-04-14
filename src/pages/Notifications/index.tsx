@@ -17,7 +17,7 @@ import { INotification, NotificationOrderingType } from 'types/Notification';
 import { NotificationsOrderingOptions } from 'utils/selectOptions';
 import {
   IGetAllNotificationsQuery,
-  getAllNotifications,
+  getMyNotifications,
   patchActivity,
 } from 'services/http/notification';
 import { useMutation, useQuery } from '@tanstack/react-query';
@@ -38,7 +38,6 @@ interface ITasksQueryForm {
 
 const Notifications = () => {
   const { getUser } = useContext(AuthContext);
-
   const navigate = useNavigate();
   const [query, setQuery] = useState<IGetAllNotificationsQuery>();
   const [showModal, setShowModal] = useState<boolean>(false);
@@ -69,9 +68,9 @@ const Notifications = () => {
     AxiosError<ResponseErrors>,
     IPaginate<INotification>
   >(
-    ['getAllNotifications', query],
+    ['getMyNotifications', query],
     () =>
-      getAllNotifications({
+      getMyNotifications({
         limit: 999,
         offset: 0,
         user_id: getUser().uuid,
@@ -529,7 +528,7 @@ const Notifications = () => {
             overflowY="auto"
             className="scroll_list"
           >
-            {notifications.map((notification, index) => {
+            {notifications?.map((notification, index) => {
               const dateFormatted = new Date(
                 notification.created_date,
               ).toLocaleString('pt-br', {

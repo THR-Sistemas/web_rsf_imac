@@ -29,6 +29,19 @@ export const getAllNotifications = async (query: IGetAllNotificationsQuery) => {
   return response.data;
 };
 
+export const getMyNotifications = async (query: IGetAllNotificationsQuery) => {
+  const notificationApi = getAxios();
+
+  const response = await notificationApi.get<IPaginate<INotification>>(
+    ENDPOINTS.myNotification,
+    {
+      params: { ...query },
+    },
+  );
+
+  return response.data;
+};
+
 export const putNotification = async (
   notificationId: string,
   notification: Partial<INotification>,
