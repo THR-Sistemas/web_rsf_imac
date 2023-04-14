@@ -1,5 +1,5 @@
 /* eslint-disable @typescript-eslint/no-unused-vars */
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import Flex from '../../../styled/Containers/Flex';
 
 import { fromLonLat, get } from 'ol/proj';
@@ -23,51 +23,56 @@ import { geoUpload } from 'services/http/spatialData';
 import { ISpatialData } from 'types/SpatialData';
 import { ResponseErrors, parseErrors } from 'utils/parseErrors';
 import { toBase64 } from 'utils/file';
+import { LoadingModal } from 'components/LoadingModal';
+import { objectToFormData } from 'utils/convertObjectToFormData';
 
 interface Props {
   methods: any;
   isDisabled: boolean;
 }
 
-const SpatialData = ({ isDisabled }: Props) => {
+const SpatialData = ({ methods, isDisabled }: Props) => {
   const [file, setFile] = useState<File | null>(null);
   const [center, setCenter] = useState(mapConfig.center);
-  const [zoom, setZoom] = useState(12);
+  const [zoom, setZoom] = useState(15);
 
-  const { setValue, control, handleSubmit } = useForm();
+  // const { register, setValue, control, handleSubmit } = useForm();
 
-  const { mutateAsync: uploadFile, isLoading: uploading } = useMutation<
-    ISpatialData,
-    AxiosError<ResponseErrors>,
-    ISpatialData
-  >((zipFile) => geoUpload(zipFile), {
-    onSuccess: (res) => {
-      console.log(res);
-    },
-    onError: (error) => {
-      toast.error(parseErrors(error));
-    },
-  });
+  // const { mutateAsync: uploadFile, isLoading: uploading } = useMutation<
+  //   ISpatialData,
+  //   AxiosError<ResponseErrors>,
+  //   ISpatialData
+  // >((zipFile) => geoUpload(zipFile), {
+  //   onSuccess: (res) => {
+  //     console.log(res);
+  //   },
+  //   onError: (error) => {
+  //     toast.error(parseErrors(error));
+  //   },
+  // });
 
-  const onSubmit = async (uploadedfile: any) => {
-    if (!uploadedfile) return;
+  // const onSubmit = async (uploadedfile: any) => {
+  //   if (!uploadedfile) return;
 
-    console.log('aqui', uploadedfile);
+  //   const formattedDataForAPI = {
+  //     file_uploaded: uploadedfile,
+  //     property_id: 'property_id',
+  //   };
 
-    let fileBase64 = uploadedfile?.file
-      ? await toBase64(uploadedfile.file)
-      : null;
+  //   const formDataToAPI = objectToFormData(formattedDataForAPI);
 
-    const formattedDataForAPI = {
-      file_uploaded: fileBase64 as string,
-      property_id: 'property_id',
-    };
+  //   console.log(formDataToAPI);
 
-    uploadFile(formattedDataForAPI);
-  };
+  //   await uploadFile(formDataToAPI);
+  // };
+
+  useEffect(() => {
+    methods.register('uploadedZipFile');
+  }, []);
 
   return (
     <>
+      {/* {uploading && <LoadingModal />} */}
       <form>
         <Flex
           width="100%"
@@ -80,7 +85,7 @@ const SpatialData = ({ isDisabled }: Props) => {
             lg: 'row',
           }}
           alignItems="center"
-          style={{ columnGap: '4rem' }}
+          style={{ columnGap: '5rem' }}
         >
           <Flex
             height="225px"
@@ -108,13 +113,15 @@ const SpatialData = ({ isDisabled }: Props) => {
 
                 const newFile = tempInput.files[0];
                 setFile(newFile);
+                methods.setValue('uploadedZipFile', newFile);
+                // onSubmit(newFile);
 
                 if (newFile?.type !== 'application/x-zip-compressed') {
                   setFile(null);
                   return toast.error('O arquivo deve ser um zip');
                 }
               };
-              onSubmit(file);
+
               tempInput.click();
             }}
           >

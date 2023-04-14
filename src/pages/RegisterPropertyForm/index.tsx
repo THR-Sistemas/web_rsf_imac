@@ -41,6 +41,8 @@ import {
 } from 'services/http/owner';
 import DefaultButton from 'components/styled/Buttons/DefaultButton';
 import Img from 'components/styled/Images/Img';
+import { geoUpload } from 'services/http/spatialData';
+import { ISpatialData } from 'types/SpatialData';
 
 const RegisterPropertyForm = () => {
   const { state } = useLocation();
@@ -180,6 +182,16 @@ const RegisterPropertyForm = () => {
     },
   );
 
+  const { mutateAsync: uploadFile, isLoading: uploading } = useMutation<
+    ISpatialData,
+    AxiosError<ResponseErrors>,
+    ISpatialData
+  >((zipFile) => geoUpload(zipFile), {
+    onError: (error) => {
+      toast.error(parseErrors(error));
+    },
+  });
+
   const redirectIfPropertyTypeNotInformed = () => {
     if (
       !state &&
@@ -198,8 +210,13 @@ const RegisterPropertyForm = () => {
   }
 
   const onSubmit = async (isPartial?: boolean) => {
-    const { propertyData, ownerData, holderData, legalRepresentative } =
-      methods.getValues();
+    const {
+      propertyData,
+      ownerData,
+      holderData,
+      legalRepresentative,
+      uploadedZipFile,
+    } = methods.getValues();
 
     const holderFiles = await Promise.all(
       holderData?.files?.map(async (file: any) => {
@@ -247,7 +264,6 @@ const RegisterPropertyForm = () => {
         city: holderData?.city,
         owner_documents: holderFiles,
       },
-      // holder: owners[0],
     };
 
     removeEmptyValuesFromObject(property);
@@ -263,7 +279,6 @@ const RegisterPropertyForm = () => {
             ownerData.map(async (owner: any) => {
               const ownerFiles = await Promise.all(
                 owner.files.map(async (file: any) => {
-                  // const fileBase64 = await toBase64(file.file);
                   return file;
                 }),
               );
@@ -338,11 +353,17 @@ const RegisterPropertyForm = () => {
 
     await createPropertyMutationAsync(property, {
       onSuccess: async (res) => {
+        const formattedDataForAPI = {
+          file_uploaded: uploadedZipFile,
+          property_id: res.id,
+        };
+
+        await uploadFile(formattedDataForAPI);
+
         await Promise.all(
           ownerData.map(async (owner: any) => {
             const ownerFiles = await Promise.all(
               owner.files.map(async (file: any) => {
-                // const fileBase64 = await toBase64(file.file);
                 return file;
               }),
             );
@@ -416,7 +437,8 @@ const RegisterPropertyForm = () => {
         createLegalRepresentativeLoading ||
         createOwnerLoading ||
         createOwnerDocumentLoading ||
-        createPropertyPartialLoading) && <LoadingModal />}
+        createPropertyPartialLoading ||
+        uploading) && <LoadingModal />}
       <Div
         width={{
           xxsm: '70vw',

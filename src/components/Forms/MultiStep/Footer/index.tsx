@@ -105,6 +105,7 @@ const Footer = ({
         flexDirection={{
           xxsm: 'column',
           xsm: 'column',
+          sm: 'column',
           md: 'row',
         }}
         mt="1.25rem"
@@ -239,7 +240,8 @@ const Footer = ({
                 xxsm: '12rem',
                 xsm: '18rem',
                 sm: '20rem',
-                md: '26rem',
+                md: '18rem',
+                lg: '26rem',
               }}
               height="2.5rem"
               bg="green-primary-300"
@@ -253,7 +255,7 @@ const Footer = ({
               }}
               cursor="pointer"
               letterSpacing="0.25rem"
-              padding="0.5rem"
+              px="0.25rem"
               fontWeight="100"
             >
               CADASTRAR PROPRIEDADE
