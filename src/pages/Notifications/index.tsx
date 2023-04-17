@@ -17,7 +17,8 @@ import { INotification, NotificationOrderingType } from 'types/Notification';
 import { NotificationsOrderingOptions } from 'utils/selectOptions';
 import {
   IGetAllNotificationsQuery,
-  getMyNotifications,
+  getAllNotifications,
+  // getMyNotifications,
   patchActivity,
 } from 'services/http/notification';
 import { useMutation, useQuery } from '@tanstack/react-query';
@@ -68,9 +69,9 @@ const Notifications = () => {
     AxiosError<ResponseErrors>,
     IPaginate<INotification>
   >(
-    ['getMyNotifications', query],
+    ['getAllNotifications', query],
     () =>
-      getMyNotifications({
+      getAllNotifications({
         limit: 999,
         offset: 0,
         user_id: getUser().uuid,
