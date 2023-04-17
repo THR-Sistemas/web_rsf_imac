@@ -95,7 +95,7 @@ export const postAnalyzeProtocol = async (protocol?: IAnalyzeProtocol) => {
   return response.data;
 };
 
-export const getPersonalLicenses = async (query: IGetAllLicensesQuery) => {
+export const getProtocol = async (query: IGetAllLicensesQuery) => {
   const licenseApi = getAxios();
 
   const response = await licenseApi.get<IPaginate<IGetAllLicenses>>(
