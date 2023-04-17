@@ -30,10 +30,11 @@ const Profile = () => {
       MySwal.fire({
         title: <p>Edição realizada com sucesso!</p>,
         icon: 'success',
-        showConfirmButton: true,
+        showConfirmButton: false,
         didClose: () => {
           navigate('/');
         },
+        timer: 2000,
       });
     } catch (error) {
       console.log(error);

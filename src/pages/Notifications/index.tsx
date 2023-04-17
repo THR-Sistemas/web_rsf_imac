@@ -427,7 +427,7 @@ const Notifications = () => {
                             color="#353D49"
                             ml="1rem"
                           >
-                            Foi lido?
+                            Lido
                           </Text>
                         </Flex>
 
@@ -451,7 +451,7 @@ const Notifications = () => {
                             color="#353D49"
                             ml="1rem"
                           >
-                            Não foi lido?
+                            Não lido
                           </Text>
                         </Flex>
                       </Flex>
@@ -492,7 +492,7 @@ const Notifications = () => {
                           backgroundColor="blue-positive"
                           width="6rem"
                         >
-                          Aceitar
+                          Filtrar
                         </Button>
                       </Flex>
                     </Flex>
