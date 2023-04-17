@@ -29,6 +29,9 @@ import {
 import DefaultButton from 'components/styled/Buttons/DefaultButton';
 import Img from 'components/styled/Images/Img';
 import { format } from 'date-fns';
+import { getGeoArea } from 'services/http/spatialData';
+import { IPaginate } from 'types/Pagination';
+import { IGeoArea } from 'types/SpatialData';
 
 const ViewPropertyForm = () => {
   const { id } = useParams();
@@ -170,6 +173,18 @@ const ViewPropertyForm = () => {
     },
   );
 
+  const { isLoading: isGeoAreaLoading } = useQuery<
+    IPaginate<IGeoArea>,
+    AxiosError<ResponseErrors>,
+    IPaginate<IGeoArea>
+  >(['getGeoArea'], () => getGeoArea({ limit: 999, offset: 0 }), {
+    onSuccess: async (res) => {
+      methods.setValue('geoAreaFromApi', res);
+    },
+    onError: (error) => parseErrors(error),
+    refetchOnMount: 'always',
+  });
+
   const { data, isLoading } = useQuery<
     IProperties,
     AxiosError<ResponseErrors>,
@@ -213,7 +228,8 @@ const ViewPropertyForm = () => {
         isGetDocumentLoading ||
         isGetLegalRepresentativeLoading ||
         isGetLegalRepresentativeDocumentLoading ||
-        isFunctionaLoading) && <LoadingModal />}
+        isFunctionaLoading ||
+        isGeoAreaLoading) && <LoadingModal />}
       <Div
         width={{
           xxsm: '70vw',
@@ -294,7 +310,8 @@ const ViewPropertyForm = () => {
                 !isGetDocumentLoading &&
                 !isGetLegalRepresentativeLoading &&
                 !isGetLegalRepresentativeDocumentLoading &&
-                !isFunctionaLoading && (
+                !isFunctionaLoading &&
+                !isGeoAreaLoading && (
                   <currentPage.Component
                     methods={methods}
                     isDisabled={true}

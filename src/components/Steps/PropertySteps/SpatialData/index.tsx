@@ -1,8 +1,6 @@
-/* eslint-disable @typescript-eslint/no-unused-vars */
 import React, { useEffect, useState } from 'react';
 import Flex from '../../../styled/Containers/Flex';
-
-import { fromLonLat, get } from 'ol/proj';
+import { Projection, fromLonLat, get } from 'ol/proj';
 import GeoJSON from 'ol/format/GeoJSON';
 import Map from 'components/Map';
 import Layers from 'components/Layers/Layers';
@@ -15,16 +13,14 @@ import { osm, vector } from 'utils/SpatialData';
 import { FeatureStyles } from 'components/Features/Styles';
 import Text from 'components/styled/Texts/Text';
 import Img from 'components/styled/Images/Img';
-import { useForm } from 'react-hook-form';
 import { toast } from 'react-toastify';
 import { useMutation } from '@tanstack/react-query';
 import { AxiosError } from 'axios';
 import { geoUpload } from 'services/http/spatialData';
-import { ISpatialData } from 'types/SpatialData';
+import { IGeoArea, IUploadFile } from 'types/SpatialData';
 import { ResponseErrors, parseErrors } from 'utils/parseErrors';
-import { toBase64 } from 'utils/file';
 import { LoadingModal } from 'components/LoadingModal';
-import { objectToFormData } from 'utils/convertObjectToFormData';
+import { Coordinate } from 'ol/coordinate';
 
 interface Props {
   methods: any;
@@ -32,47 +28,53 @@ interface Props {
 }
 
 const SpatialData = ({ methods, isDisabled }: Props) => {
+  const [geoData, setGeoData] = useState<IGeoArea[] | null>();
   const [file, setFile] = useState<File | null>(null);
-  const [center, setCenter] = useState(mapConfig.center);
-  const [zoom, setZoom] = useState(15);
+  const [center, setCenter] = useState<Coordinate>(mapConfig.center);
+  const [zoom, setZoom] = useState(12);
 
-  // const { register, setValue, control, handleSubmit } = useForm();
+  const geoAreaFromApi = methods.getValues('geoAreaFromApi');
+  console.log(geoAreaFromApi);
 
-  // const { mutateAsync: uploadFile, isLoading: uploading } = useMutation<
-  //   ISpatialData,
-  //   AxiosError<ResponseErrors>,
-  //   ISpatialData
-  // >((zipFile) => geoUpload(zipFile), {
-  //   onSuccess: (res) => {
-  //     console.log(res);
-  //   },
-  //   onError: (error) => {
-  //     toast.error(parseErrors(error));
-  //   },
-  // });
+  const { mutateAsync: uploadFile, isLoading: uploading } = useMutation<
+    IGeoArea[],
+    AxiosError<ResponseErrors>,
+    IUploadFile
+  >((zipFile) => geoUpload(zipFile), {
+    onSuccess: (res) => {
+      setGeoData(res);
+      setCenter(res[0].geometry.coordinates[0][1]);
+    },
+    onError: (error) => {
+      parseErrors(error);
+    },
+  });
 
-  // const onSubmit = async (uploadedfile: any) => {
-  //   if (!uploadedfile) return;
+  const onSubmit = async (uploadedfile: File) => {
+    if (!uploadedfile) return;
 
-  //   const formattedDataForAPI = {
-  //     file_uploaded: uploadedfile,
-  //     property_id: 'property_id',
-  //   };
+    const formattedDataForAPI = {
+      file_uploaded: uploadedfile,
+    };
 
-  //   const formDataToAPI = objectToFormData(formattedDataForAPI);
-
-  //   console.log(formDataToAPI);
-
-  //   await uploadFile(formDataToAPI);
-  // };
+    await uploadFile(formattedDataForAPI);
+  };
 
   useEffect(() => {
     methods.register('uploadedZipFile');
+
+    if (isDisabled && geoAreaFromApi) {
+      setGeoData(geoAreaFromApi);
+      setCenter(
+        geoAreaFromApi?.results?.features[0].geometry.coordinates[0][1],
+      );
+      setZoom(15);
+    }
   }, []);
 
   return (
     <>
-      {/* {uploading && <LoadingModal />} */}
+      {uploading && <LoadingModal />}
       <form>
         <Flex
           width="100%"
@@ -100,9 +102,9 @@ const SpatialData = ({ methods, isDisabled }: Props) => {
             justifyContent="center"
             alignItems="center"
             className="shadow_lg"
-            cursor="pointer"
+            cursor={isDisabled ? 'not-allowed' : 'pointer'}
             onClick={async () => {
-              // if (isDisabled) return;
+              if (isDisabled) return;
 
               const tempInput = document.createElement('input');
               tempInput.type = 'file';
@@ -112,14 +114,22 @@ const SpatialData = ({ methods, isDisabled }: Props) => {
                 }
 
                 const newFile = tempInput.files[0];
+
                 setFile(newFile);
-                methods.setValue('uploadedZipFile', newFile);
-                // onSubmit(newFile);
 
                 if (newFile?.type !== 'application/x-zip-compressed') {
                   setFile(null);
+                  setGeoData(null);
+                  setCenter(mapConfig.center);
+                  setZoom(12);
                   return toast.error('O arquivo deve ser um zip');
                 }
+
+                methods.setValue('uploadedZipFile', newFile);
+
+                onSubmit(newFile);
+
+                setZoom(15);
               };
 
               tempInput.click();
@@ -134,14 +144,14 @@ const SpatialData = ({ methods, isDisabled }: Props) => {
               bg="dark-primary-50"
               borderRadius="0.625rem"
               border="2px dotted #ced4db"
-              cursor="pointer"
+              cursor={isDisabled ? 'not-allowed' : 'pointer'}
               style={{ wordBreak: 'break-word' }}
             >
               <Img
                 src="/icons/file_upload_icon.svg"
                 height="65px"
                 width="65px"
-                cursor="pointer"
+                cursor={isDisabled ? 'not-allowed' : 'pointer'}
               />
               {file ? (
                 <Text
@@ -186,17 +196,63 @@ const SpatialData = ({ methods, isDisabled }: Props) => {
               <Layers>
                 <TileLayer source={osm()} zIndex={0} />
 
-                <VectorLayer
-                  source={vector({
-                    features: new GeoJSON().readFeatures(
-                      mapConfig.geojsonObject,
-                      {
-                        featureProjection: get('EPSG:3857') as any,
+                {isDisabled ? (
+                  <>
+                    {geoAreaFromApi?.results?.features?.map(
+                      (geoJsonMap: IGeoArea) => {
+                        return (
+                          <>
+                            <VectorLayer
+                              key={Math.random()}
+                              source={vector({
+                                features: new GeoJSON().readFeatures(
+                                  geoJsonMap.geometry,
+                                  {
+                                    featureProjection: get(
+                                      'EPSG:3857',
+                                    ) as Projection,
+                                  },
+                                ),
+                              })}
+                              style={
+                                geoJsonMap.geometry.type === 'Polygon'
+                                  ? FeatureStyles.Polygon
+                                  : FeatureStyles.MultiPolygon
+                              }
+                            />
+                          </>
+                        );
                       },
-                    ),
-                  })}
-                  style={FeatureStyles.MultiPolygon}
-                />
+                    )}
+                  </>
+                ) : (
+                  <>
+                    {geoData?.map((geoJsonMap: IGeoArea) => {
+                      return (
+                        <>
+                          <VectorLayer
+                            key={Math.random()}
+                            source={vector({
+                              features: new GeoJSON().readFeatures(
+                                geoJsonMap.geometry,
+                                {
+                                  featureProjection: get(
+                                    'EPSG:3857',
+                                  ) as Projection,
+                                },
+                              ),
+                            })}
+                            style={
+                              geoJsonMap.geometry.type === 'Polygon'
+                                ? FeatureStyles.Polygon
+                                : FeatureStyles.MultiPolygon
+                            }
+                          />
+                        </>
+                      );
+                    })}
+                  </>
+                )}
               </Layers>
 
               <Controls>

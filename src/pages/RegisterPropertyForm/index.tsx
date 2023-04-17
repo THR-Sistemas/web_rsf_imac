@@ -41,7 +41,7 @@ import {
 import DefaultButton from 'components/styled/Buttons/DefaultButton';
 import Img from 'components/styled/Images/Img';
 import { geoUpload } from 'services/http/spatialData';
-import { ISpatialData } from 'types/SpatialData';
+import { IGeoArea, IUploadFile } from 'types/SpatialData';
 
 const RegisterPropertyForm = () => {
   const { state } = useLocation();
@@ -182,12 +182,12 @@ const RegisterPropertyForm = () => {
   );
 
   const { mutateAsync: uploadFile, isLoading: uploading } = useMutation<
-    ISpatialData,
+    IGeoArea[],
     AxiosError<ResponseErrors>,
-    ISpatialData
+    IUploadFile
   >((zipFile) => geoUpload(zipFile), {
     onError: (error) => {
-      toast.error(parseErrors(error));
+      parseErrors(error);
     },
   });
 
@@ -270,6 +270,13 @@ const RegisterPropertyForm = () => {
     if (isPartial) {
       await createPropertyPartialMutationAsync(property, {
         onSuccess: async (res) => {
+          const formattedDataForAPI = {
+            file_uploaded: uploadedZipFile,
+            property_id: res.id,
+          };
+
+          await uploadFile(formattedDataForAPI);
+
           if (!ownerData) {
             return mySwalSuccess();
           }
