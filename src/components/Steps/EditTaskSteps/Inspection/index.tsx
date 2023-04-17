@@ -276,22 +276,8 @@ const Inspection = ({ task }: Props) => {
                         ml="1rem"
                         cursor="pointer"
                         onClick={async () => {
-                          // const tempFiles = structuredClone(files);
-                          // tempFiles.splice(index, 1);
-                          // return setFiles(tempFiles);
-
-                          let tempFiles;
-
-                          tempFiles = await Promise.all(
-                            files!.map(async () => {
-                              return {
-                                name: '',
-                                file: null,
-                                wasUploaded: false,
-                              };
-                            }),
-                          );
-
+                          const tempFiles = structuredClone(files);
+                          tempFiles.splice(index, 1);
                           return setFiles(tempFiles);
                         }}
                       />
