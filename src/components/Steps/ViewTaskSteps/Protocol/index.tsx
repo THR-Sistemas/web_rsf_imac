@@ -23,6 +23,8 @@ import {
 } from 'services/http/task';
 import { IPaginate } from 'types/Pagination';
 import { ResponseErrors, parseErrors } from 'utils/parseErrors';
+import { getProtocol } from 'services/http/protocol';
+import { IGetAllLicenses } from 'types/Protocol';
 
 interface Props {
   task: ITask;
@@ -32,8 +34,9 @@ interface Props {
 
 interface IForm {
   generateFact: string;
-  dueDate: string;
+  dueDate: number;
   activityAddress: string;
+  conditionalAndRecommendation: string;
 }
 
 const Protocol = ({ task, isDisabled }: Props) => {
@@ -131,9 +134,39 @@ const Protocol = ({ task, isDisabled }: Props) => {
     },
   );
 
+  const { isLoading: isProtocolLoading, isRefetching: isProtocolRefetching } =
+    useQuery<
+      IPaginate<IGetAllLicenses>,
+      AxiosError<ResponseErrors>,
+      IPaginate<IGetAllLicenses>
+    >(
+      ['getProtocol'],
+      () =>
+        getProtocol({
+          limit: 999,
+          offset: 0,
+          task: task.id,
+        }),
+      {
+        onSuccess: async (res) => {
+          setValue('dueDate', res?.results[0]?.validity);
+          setValue(
+            'conditionalAndRecommendation',
+            res?.results[0]?.condicionante_recomendacao,
+          );
+        },
+        onError: (error) => parseErrors(error),
+        refetchOnMount: 'always',
+      },
+    );
+
   return (
     <>
-      {(isLoading || isTaskLoading || isRefetching) && <LoadingModal />}
+      {(isLoading ||
+        isTaskLoading ||
+        isRefetching ||
+        isProtocolLoading ||
+        isProtocolRefetching) && <LoadingModal />}
       <Flex
         width="100%"
         height="100%"
