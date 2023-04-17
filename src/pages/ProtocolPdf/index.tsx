@@ -7,7 +7,6 @@ import Text from 'components/styled/Texts/Text';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { AxiosError } from 'axios';
-import { toast } from 'react-toastify';
 import { ResponseErrors, parseErrors } from 'utils/parseErrors';
 import DefaultButton from 'components/styled/Buttons/DefaultButton';
 import useViewport from 'hooks/useViewPort';
@@ -31,7 +30,7 @@ const ProtocolPdf = () => {
     AxiosError<ResponseErrors>,
     IProtocolPdf
   >(['getProtocolPdfById', id], () => getProtocolPdfById(id!), {
-    onError: (error) => toast.error(parseErrors(error)),
+    onError: (error) => parseErrors(error),
     refetchOnMount: 'always',
   });
 

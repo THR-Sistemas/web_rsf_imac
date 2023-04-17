@@ -10,7 +10,6 @@ import { ISolicitation } from 'types/Solicitation';
 import { dataUrlToFile } from 'utils/file';
 import { useMutation } from '@tanstack/react-query';
 import { AxiosError } from 'axios';
-import { toast } from 'react-toastify';
 import {
   IDocument,
   IFrameworkSolicitationDocumentQuery,
@@ -43,7 +42,7 @@ const Activity = ({ isDisabled, solicitation }: Props) => {
     IFrameworkSolicitationDocumentQuery
   >((mutation) => getFrameworkSolicitationDocument(mutation), {
     onError: (error) => {
-      toast.error(parseErrors(error));
+      parseErrors(error);
     },
   });
 

@@ -6,7 +6,6 @@ import { AnalyzeTaskProcessForm } from './AnalyzeTaskProcessForm';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { AxiosError } from 'axios';
-import { toast } from 'react-toastify';
 import { getTaskById } from 'services/http/task';
 import { ITask } from 'types/Task';
 import { ResponseErrors, parseErrors } from 'utils/parseErrors';
@@ -23,7 +22,7 @@ const AnalyzeTaskProcess = () => {
     AxiosError<ResponseErrors>,
     ITask
   >(['getTaskById'], () => getTaskById(id!), {
-    onError: (error) => toast.error(parseErrors(error)),
+    onError: (error) => parseErrors(error),
     refetchOnMount: 'always',
   });
 

@@ -11,7 +11,6 @@ import Input from 'components/styled/Inputs/Input';
 import Text from 'components/styled/Texts/Text';
 import React, { useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { toast } from 'react-toastify';
 import {
   getSupportTable,
   IPostSupportTable,
@@ -55,7 +54,7 @@ const Instituition = () => {
       onSuccess: (res) => {
         setInstituitions(res);
       },
-      onError: (error) => toast.error(parseErrors(error)),
+      onError: (error) => parseErrors(error),
       refetchOnMount: 'always',
     },
   );
@@ -74,7 +73,7 @@ const Instituition = () => {
       setShowModal(false);
     },
     onError: (error) => {
-      toast.error(parseErrors(error));
+      parseErrors(error);
     },
   });
 
@@ -84,7 +83,7 @@ const Instituition = () => {
     { supportTable: Partial<IPostSupportTable>; id: string }
   >((mutation) => patchSupportTable(mutation.supportTable, mutation.id), {
     onError: (error) => {
-      toast.error(parseErrors(error));
+      parseErrors(error);
     },
   });
 

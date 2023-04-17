@@ -98,7 +98,7 @@ const Activities = () => {
           ),
         );
       },
-      onError: (error) => toast.error(parseErrors(error)),
+      onError: (error) => parseErrors(error),
       refetchOnMount: 'always',
     },
   );
@@ -148,7 +148,7 @@ const Activities = () => {
           setShowModal({ show: false, shouldEdit: false });
         },
         onError: (error) => {
-          toast.error(parseErrors(error));
+          parseErrors(error);
         },
         onSettled: () => {
           refetch();
@@ -174,7 +174,7 @@ const Activities = () => {
         });
       },
       onError: (error) => {
-        toast.error(parseErrors(error));
+        parseErrors(error);
       },
       onSettled: () => {
         refetch();
@@ -193,7 +193,7 @@ const Activities = () => {
       }),
     {
       onError: (error) => {
-        toast.error(parseErrors(error));
+        parseErrors(error);
       },
       onSettled: () => {
         refetch();

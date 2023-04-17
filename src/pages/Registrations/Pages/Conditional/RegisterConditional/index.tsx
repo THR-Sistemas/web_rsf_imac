@@ -9,7 +9,6 @@ import withReactContent from 'sweetalert2-react-content';
 import { IConditional } from 'types/Conditional';
 import { useMutation } from '@tanstack/react-query';
 import { AxiosError } from 'axios';
-import { toast } from 'react-toastify';
 import { postConditional } from 'services/http/conditional';
 import { ResponseErrors, parseErrors } from 'utils/parseErrors';
 
@@ -50,7 +49,7 @@ const RegisterConditionals: React.FC = () => {
       });
     },
     onError: (error) => {
-      toast.error(parseErrors(error));
+      parseErrors(error);
     },
   });
 

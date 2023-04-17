@@ -18,7 +18,6 @@ import { FormReactSelect } from 'components/Selects/FormReactSelect';
 import { useForm } from 'react-hook-form';
 import { PersonalLicenseOrderingType } from 'types/Protocol';
 import { PersonalLicensesOrderingOptions } from 'utils/selectOptions';
-import { toast } from 'react-toastify';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { AxiosError } from 'axios';
 import { IPaginate } from 'types/Pagination';
@@ -92,7 +91,7 @@ const PersonalLicenses = () => {
     AxiosError<ResponseErrors>,
     string
   >((taskId) => getLicensePdfById(taskId), {
-    onError: (error) => toast.error(parseErrors(error)),
+    onError: (error) => parseErrors(error),
   });
 
   const displayLinkColumn = (base64?: string) => {
@@ -326,7 +325,7 @@ const PersonalLicenses = () => {
           totalPages: Math.ceil(res?.count / maxRowNumber),
         });
       },
-      onError: (error) => toast.error(parseErrors(error)),
+      onError: (error) => parseErrors(error),
       refetchOnMount: 'always',
     },
   );

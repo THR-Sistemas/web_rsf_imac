@@ -95,7 +95,7 @@ const Notifications = () => {
       Partial<INotification>
     >((notification) => patchActivity(notification.id!, notification), {
       onError: (error) => {
-        toast.error(parseErrors(error));
+        parseErrors(error);
       },
     });
 

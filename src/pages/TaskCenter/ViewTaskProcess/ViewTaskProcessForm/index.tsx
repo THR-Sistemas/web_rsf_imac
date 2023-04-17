@@ -10,7 +10,6 @@ import { mergeValidationSchemas } from 'utils/yup';
 import { getPropertyById } from 'services/http/properties';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { AxiosError } from 'axios';
-import { toast } from 'react-toastify';
 import { IProperties } from 'types/Properties';
 import { ResponseErrors, parseErrors } from 'utils/parseErrors';
 import { LoadingModal } from 'components/LoadingModal';
@@ -50,7 +49,7 @@ const ViewTaskProcessForm = ({ propertyId, task }: Props) => {
     (documentId) => getOwnerDocumentByID(documentId),
     {
       onError: (error) => {
-        toast.error(parseErrors(error));
+        parseErrors(error);
       },
     },
   );
@@ -64,7 +63,7 @@ const ViewTaskProcessForm = ({ propertyId, task }: Props) => {
     string
   >((documentId) => getLegalRepresentativeDocumentById(documentId), {
     onError: (error) => {
-      toast.error(parseErrors(error));
+      parseErrors(error);
     },
   });
 
@@ -157,7 +156,7 @@ const ViewTaskProcessForm = ({ propertyId, task }: Props) => {
       getLegalRepresentativeById(legalRepresentativeId),
     {
       onError: (error) => {
-        toast.error(parseErrors(error));
+        parseErrors(error);
       },
     },
   );
@@ -186,7 +185,7 @@ const ViewTaskProcessForm = ({ propertyId, task }: Props) => {
         },
       );
     },
-    onError: (error) => toast.error(parseErrors(error)),
+    onError: (error) => parseErrors(error),
     refetchOnMount: 'always',
   });
 

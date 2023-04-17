@@ -12,7 +12,6 @@ import Img from 'components/styled/Images/Img';
 import Text from 'components/styled/Texts/Text';
 import { useQuery } from '@tanstack/react-query';
 import { parseErrors, ResponseErrors } from 'utils/parseErrors';
-import { toast } from 'react-toastify';
 import { getAllInstitutions } from 'services/http/institution';
 import { InstitutionProps } from 'types/Institution';
 import { IPaginate } from 'types/Pagination';
@@ -139,7 +138,7 @@ const PropertyData = ({ methods, isDisabled }: Props) => {
           }),
         );
       },
-      onError: (error) => toast.error(parseErrors(error)),
+      onError: (error) => parseErrors(error),
       onSettled: () => {},
       refetchOnMount: 'always',
     },

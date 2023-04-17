@@ -6,7 +6,6 @@ import { AxiosError } from 'axios';
 import { Link } from 'react-router-dom';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { IPaginate } from 'types/Pagination';
-import { toast } from 'react-toastify';
 import { ResponseErrors, parseErrors } from 'utils/parseErrors';
 import { LoadingModal } from 'components/LoadingModal';
 import { Pagination, TableHeader } from 'components/Tables/DataTable/types';
@@ -92,7 +91,7 @@ const Requests = () => {
     onSuccess: (res) => {
       setBase64File(res.file);
     },
-    onError: (error) => toast.error(parseErrors(error)),
+    onError: (error) => parseErrors(error),
   });
 
   const {
@@ -132,7 +131,7 @@ const Requests = () => {
         }
       },
       onError: (error: AxiosError<ResponseErrors, any> | undefined) => {
-        toast.error(parseErrors(error));
+        parseErrors(error);
       },
     },
   );
@@ -288,7 +287,7 @@ const Requests = () => {
           totalPages: Math.ceil(res?.count / maxRowNumber),
         });
       },
-      onError: (error) => toast.error(parseErrors(error)),
+      onError: (error) => parseErrors(error),
       refetchOnMount: 'always',
     },
   );
