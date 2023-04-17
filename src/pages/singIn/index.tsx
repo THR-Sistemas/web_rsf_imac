@@ -361,6 +361,7 @@ function SingIn() {
                   md: '55%',
                   lg: '40%',
                 }}
+                maxWidth="448px"
                 height="60%"
                 className="login"
               >
@@ -547,7 +548,10 @@ function SingIn() {
                   </Link>
                 </Div>
                 <Div className="aviso">
-                  <Text fontSize="0.9rem" fontWeight="500">
+                  <Text
+                    fontSize={{ xxs: '0.7rem', md: '0.9rem' }}
+                    fontWeight="500"
+                  >
                     O Instituto de Meio Ambiente do Acre – IMAC, Autarquia
                     Estadual, foi criada através da lei nº 851,de 23 de outubro
                     de 1986 e tem como princípio básico ser o executor da
