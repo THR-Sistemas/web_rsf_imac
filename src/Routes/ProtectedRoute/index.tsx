@@ -11,8 +11,6 @@ const ProtectedRoute = () => {
 
   useEffect(() => {
     if (getUser() && !socket) {
-      console.log(socket);
-
       const socketTemp = initializeSocket(`${getUser().uuid}/`);
       setSocket(socketTemp);
     }
