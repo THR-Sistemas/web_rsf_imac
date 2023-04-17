@@ -69,7 +69,7 @@ const LicenseType = () => {
       onSuccess: (res) => {
         setLicenseTypes(res);
       },
-      onError: (error) => toast.error(parseErrors(error)),
+      onError: (error) => parseErrors(error),
       refetchOnMount: 'always',
     },
   );
@@ -79,7 +79,7 @@ const LicenseType = () => {
       (requirement) => newRequirement(requirement),
       {
         onError: (error) => {
-          toast.error(parseErrors(error));
+          parseErrors(error);
         },
       },
     );
@@ -107,7 +107,7 @@ const LicenseType = () => {
       setFile(null);
     },
     onError: (error) => {
-      toast.error(parseErrors(error));
+      parseErrors(error);
     },
   });
 
@@ -118,7 +118,7 @@ const LicenseType = () => {
       { body: Partial<IRequirement>; id: string; file: string }
     >((requirement) => putRequirement(requirement.id, requirement.body), {
       onError: (error) => {
-        toast.error(parseErrors(error));
+        parseErrors(error);
       },
     });
 
@@ -138,7 +138,7 @@ const LicenseType = () => {
         setFile(base64ToFile);
       },
       onError: (error) => {
-        toast.error(parseErrors(error));
+        parseErrors(error);
       },
     },
   );
@@ -163,7 +163,7 @@ const LicenseType = () => {
       });
     },
     onError: (error) => {
-      toast.error(parseErrors(error));
+      parseErrors(error);
     },
   });
 

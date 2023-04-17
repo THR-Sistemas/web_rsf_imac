@@ -11,7 +11,6 @@ import Input from 'components/styled/Inputs/Input';
 import Text from 'components/styled/Texts/Text';
 import React, { useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { toast } from 'react-toastify';
 import {
   getSupportTable,
   IPostSupportTable,
@@ -52,7 +51,7 @@ const Role = () => {
       onSuccess: (res) => {
         setRoles(res);
       },
-      onError: (error) => toast.error(parseErrors(error)),
+      onError: (error) => parseErrors(error),
       refetchOnMount: 'always',
     },
   );
@@ -71,7 +70,7 @@ const Role = () => {
       setShowModal(false);
     },
     onError: (error) => {
-      toast.error(parseErrors(error));
+      parseErrors(error);
     },
   });
 
@@ -81,7 +80,7 @@ const Role = () => {
     { supportTable: Partial<IPostSupportTable>; id: string }
   >((mutation) => patchSupportTable(mutation.supportTable, mutation.id), {
     onError: (error) => {
-      toast.error(parseErrors(error));
+      parseErrors(error);
     },
   });
 

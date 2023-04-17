@@ -97,7 +97,7 @@ const Feedback = ({ task }: Props) => {
         });
       },
       onError: (error) => {
-        toast.error(parseErrors(error));
+        parseErrors(error);
       },
     },
   );

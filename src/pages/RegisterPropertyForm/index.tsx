@@ -21,7 +21,6 @@ import {
 } from 'services/http/properties';
 import { useMutation } from '@tanstack/react-query';
 import { AxiosError } from 'axios';
-import { toast } from 'react-toastify';
 import { IPropertiesRegister } from 'types/Properties';
 import { ResponseErrors, parseErrors } from 'utils/parseErrors';
 import Swal from 'sweetalert2';
@@ -78,7 +77,7 @@ const RegisterPropertyForm = () => {
     IPropertiesRegister
   >((property) => postProperties(property), {
     onError: (error) => {
-      toast.error(parseErrors(error));
+      parseErrors(error);
     },
   });
 
@@ -91,7 +90,7 @@ const RegisterPropertyForm = () => {
     Partial<IPropertiesRegister>
   >((property) => postPropertiesPartial(property), {
     onError: (error) => {
-      toast.error(parseErrors(error));
+      parseErrors(error);
     },
   });
 
@@ -104,7 +103,7 @@ const RegisterPropertyForm = () => {
     ILegalRepresentativeDocument
   >((document) => postLegalRepresentativeDocument(document), {
     onError: (error) => {
-      toast.error(parseErrors(error));
+      parseErrors(error);
     },
   });
 
@@ -115,7 +114,7 @@ const RegisterPropertyForm = () => {
     (document) => postOwnerDocument(document),
     {
       onError: (error) => {
-        toast.error(parseErrors(error));
+        parseErrors(error);
       },
     },
   );
@@ -144,7 +143,7 @@ const RegisterPropertyForm = () => {
       );
     },
     onError: (error) => {
-      toast.error(parseErrors(error));
+      parseErrors(error);
     },
   });
 
@@ -177,7 +176,7 @@ const RegisterPropertyForm = () => {
         mySwalSuccess();
       },
       onError: (error) => {
-        toast.error(parseErrors(error));
+        parseErrors(error);
       },
     },
   );

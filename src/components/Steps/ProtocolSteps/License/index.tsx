@@ -11,7 +11,6 @@ import { ErrorMessage } from '@hookform/error-message';
 import { ErrorText } from 'components/styled/Texts/ErrorText';
 import { useQuery } from '@tanstack/react-query';
 import { AxiosError } from 'axios';
-import { toast } from 'react-toastify';
 import { getAllProtocols } from 'services/http/protocol';
 import { IProtocol } from 'types/Protocol';
 import { ResponseErrors, parseErrors } from 'utils/parseErrors';
@@ -47,7 +46,7 @@ const LicenseStep = ({ isDisabled, taskData }: Props) => {
         template_type: ProtocolEnum.Licenca,
       }),
     {
-      onError: (error) => toast.error(parseErrors(error)),
+      onError: (error) => parseErrors(error),
       refetchOnMount: 'always',
     },
   );

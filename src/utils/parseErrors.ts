@@ -1,13 +1,15 @@
 import { AxiosError } from 'axios';
+import { toast } from 'react-toastify';
 
 export interface ResponseErrors {
-  // errors?: {  //   [key: string]: string[];  // };  message: string;
+  errors?: { [key: string]: string[] };
+  message: string;
 }
 
 export const parseErrors = (errors?: AxiosError<ResponseErrors>) => {
-  if (!errors) return 'Ocorreu um erro';
-  return (
-    (errors?.response?.data && Object.values(errors.response.data)[0][0]) ||
-    'Ocorreu um erro'
-  );
+  const errorData = errors?.response?.data;
+  if (!errors || !errorData) return toast.error('Ocorreu um erro');
+  Object.values(errorData).forEach((errorMessage) => {
+    toast.error(errorMessage);
+  });
 };

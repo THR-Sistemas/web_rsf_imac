@@ -9,7 +9,6 @@ import Text from 'components/styled/Texts/Text';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { AxiosError } from 'axios';
 import { format } from 'date-fns';
-import { toast } from 'react-toastify';
 import { ITask } from 'types/Task';
 import { ResponseErrors, parseErrors } from 'utils/parseErrors';
 import { LoadingModal } from 'components/LoadingModal';
@@ -39,7 +38,7 @@ const ProcessMovementQRCode = () => {
     onSuccess: (res) => {
       setBase64File(res.file);
     },
-    onError: (error) => toast.error(parseErrors(error)),
+    onError: (error) => parseErrors(error),
   });
 
   const {
@@ -79,7 +78,7 @@ const ProcessMovementQRCode = () => {
           setTableBodyState([]);
         }
       },
-      onError: (error) => toast.error(parseErrors(error)),
+      onError: (error) => parseErrors(error),
       refetchOnMount: 'always',
     },
   );

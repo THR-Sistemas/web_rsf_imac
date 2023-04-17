@@ -76,6 +76,7 @@ export const ENDPOINTS = {
   solicitationById: (id: string) =>
     `framework-solicitation/solicitation/${id}/`,
   notification: 'notification/',
+  myNotification: 'notification/me/',
   notificationById: (id: string) => `notification/${id}/`,
   taskTemplateById: (id: string) => `task_center/task/${id}/templates/`,
   geoArea: 'geo/area/',

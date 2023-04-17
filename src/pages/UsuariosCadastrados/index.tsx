@@ -9,7 +9,6 @@ import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import User, { UserOrderingType } from 'types/User';
 import { IPaginate } from 'types/Pagination';
-import { toast } from 'react-toastify';
 import { getAllUsers, IGetAllUsersQuery } from 'services/http/user';
 import { ResponseErrors, parseErrors } from 'utils/parseErrors';
 import { unmaskValue } from 'utils/mask';
@@ -187,7 +186,7 @@ const UsuariosCadastrados = () => {
           totalPages: Math.ceil(res?.count / maxRowNumber),
         });
       },
-      onError: (error) => toast.error(parseErrors(error)),
+      onError: (error) => parseErrors(error),
       refetchOnMount: 'always',
     },
   );
