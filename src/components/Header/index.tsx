@@ -4,7 +4,7 @@ import Flex from 'components/styled/Containers/Flex';
 import React from 'react';
 
 interface Props {
-  showGoBackButton: boolean;
+  showGoBackButton?: boolean;
   [key: string]: any;
 }
 
@@ -13,9 +13,8 @@ const Header = ({ showGoBackButton, children, ...props }: Props) => {
     <>
       <Flex
         position="relative"
-        width="100%"
-        px="2rem"
-        my="1rem"
+        width="90%"
+        my="1.25rem"
         alignItems="center"
         justifyContent="center"
         flexDirection={{
@@ -38,10 +37,15 @@ const Header = ({ showGoBackButton, children, ...props }: Props) => {
           </GoBackButton>
         )}
         <Div
-          paddingLeft={{
-            xxsm: '0',
-            md: '5.75rem',
-          }}
+          width="100%"
+          paddingLeft={
+            showGoBackButton
+              ? {
+                  xxsm: '0',
+                  md: '5.75rem',
+                }
+              : 0
+          }
         >
           {children}
         </Div>

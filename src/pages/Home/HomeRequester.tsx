@@ -51,6 +51,7 @@ const HomeRequester = () => {
         borderRadius="12px"
         border={`2px solid ${theme.colors['dark-primary-100']}`}
         cursor="pointer"
+        px="0.5rem"
         className="home_card__transition home_card__hover home_card__hover_yellow"
         onClick={() => navigate('/notifications')}
       >
@@ -112,6 +113,7 @@ const HomeRequester = () => {
         borderRadius="12px"
         border={`2px solid ${theme.colors['dark-primary-100']}`}
         cursor="pointer"
+        px="0.5rem"
         className="home_card__transition home_card__hover home_card__hover_green"
         onClick={() => navigate('/properties', { state: 'me' })}
       >
@@ -193,6 +195,7 @@ const HomeRequester = () => {
         borderRadius="12px"
         border={`2px solid ${theme.colors['dark-primary-100']}`}
         cursor="pointer"
+        px="0.5rem"
         className="home_card__transition home_card__hover home_card__hover_blue"
         onClick={() => navigate('/requests')}
       >
@@ -274,6 +277,7 @@ const HomeRequester = () => {
         borderRadius="12px"
         border={`2px solid ${theme.colors['dark-primary-100']}`}
         cursor="pointer"
+        px="0.5rem"
         className="home_card__transition home_card__hover home_card__hover_yellow"
         onClick={() => navigate('/personal-licenses')}
       >
@@ -357,6 +361,7 @@ const HomeRequester = () => {
         borderRadius="12px"
         border={`2px solid ${theme.colors['dark-primary-100']}`}
         cursor="pointer"
+        px="0.5rem"
         className="home_card__transition home_card__hover home_card__hover_light_green"
         onClick={() => navigate('/requirements')}
       >

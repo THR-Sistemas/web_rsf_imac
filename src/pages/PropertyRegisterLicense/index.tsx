@@ -32,6 +32,8 @@ import { toast } from 'react-toastify';
 import { ROUTES } from 'utils/routes';
 import Swal from 'sweetalert2';
 import withReactContent from 'sweetalert2-react-content';
+import { Title } from 'components/styled/Texts/Title';
+import { Header } from 'components/Header';
 
 interface RequiredFile {
   id: string;
@@ -313,23 +315,13 @@ const PropertyRegisterLicense = () => {
       <Flex
         width="100%"
         height="100%"
+        minHeight="80vh"
         flexDirection="column"
         alignItems="center"
       >
-        <Text
-          as="h1"
-          mt="2rem"
-          textAlign="center"
-          color="green-primary-700"
-          fontWeight="700"
-          fontSize={{
-            xxsm: '1rem',
-            xsm: '1.5rem',
-            md: '2rem',
-          }}
-        >
-          Enquadramento da Atividade
-        </Text>
+        <Header showGoBackButton>
+          <Title pl="0">Enquadramento da Atividade</Title>
+        </Header>
 
         <Flex
           maxHeight={{
@@ -338,15 +330,8 @@ const PropertyRegisterLicense = () => {
             md: '35rem',
             lg: '25rem',
           }}
-          width={{
-            xsm: '90%',
-            xxsm: '90%',
-            md: '90%',
-            lg: '90%',
-            xl: '80%',
-          }}
+          width="90%"
           flexDirection="column"
-          mt="1.5rem"
           py="1rem"
           bg="dark-primary-50"
           borderRadius="0.75rem"
@@ -605,7 +590,7 @@ const PropertyRegisterLicense = () => {
         </Flex>
 
         <Flex
-          mt="1rem"
+          mt="auto"
           alignItems="center"
           justifyContent="center"
           flexWrap={{

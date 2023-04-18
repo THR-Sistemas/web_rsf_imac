@@ -1,5 +1,4 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
 import Div from 'components/styled/Containers/Div';
 import Flex from 'components/styled/Containers/Flex';
 import Img from 'components/styled/Images/Img';
@@ -9,7 +8,6 @@ import {
   Pagination,
   TableHeader,
 } from 'components/Tables/DataTableLicenses/types';
-import DefaultButton from 'components/styled/Buttons/DefaultButton';
 import Button from '../../components/Buttons/DefaultButton';
 import { ISelectOption } from 'types/Select';
 import FormInput from 'components/Inputs/FormInput';
@@ -30,6 +28,8 @@ import {
 } from 'services/http/protocol';
 import { IGetAllLicenses } from 'types/Protocol';
 import { ILicensePdf, getLicensePdfById } from 'services/http/task';
+import { Title } from 'components/styled/Texts/Title';
+import { Header } from 'components/Header';
 
 interface PersonalLicensesDataTable {
   id: string;
@@ -384,338 +384,313 @@ const PersonalLicenses = () => {
       {(areTasksLoading || isRefetching || isPdfLoading) && <LoadingModal />}
       <Flex
         width="100%"
-        px="1.25rem"
-        my="1rem"
+        flexDirection="column"
         alignItems="center"
         justifyContent="center"
-        flexDirection={{
-          xxsm: 'column',
-          xsm: 'column',
-          md: 'row',
-        }}
-        style={{ rowGap: '1rem' }}
       >
-        <Link to="/">
-          <DefaultButton
-            height="2.125rem"
-            minWidth="5.75rem"
-            backgroundColor="#D4D8DE"
-            border="none"
-            borderRadius="100px"
-            ml={{
-              xxsm: '0rem',
-              xsm: '0rem',
-              md: '2rem',
+        <Header>
+          <Flex
+            width="100%"
+            my="1rem"
+            justifyContent="center"
+            alignContent="center"
+            flexDirection={{
+              xxsm: 'column',
+              xsm: 'column',
+              md: 'row',
             }}
-            style={{ alignSelf: 'center', cursor: 'pointer' }}
+            alignItems="center"
+            style={{ rowGap: '1rem' }}
           >
-            <Img src="/icons/arrow_left.svg" size="0.75rem" mr="0.25rem"></Img>
-            Voltar
-          </DefaultButton>
-        </Link>
+            <Title mx="auto">Minhas Licenças</Title>
+
+            <Flex
+              position="relative"
+              alignItems="center"
+              justifyContent="center"
+            >
+              <Flex
+                alignItems="center"
+                justifyContent="center"
+                cursor="pointer"
+                onClick={openModal}
+              >
+                <img
+                  id="filterIcon"
+                  src="/icons/filter.svg"
+                  height="20px"
+                  alt="filter"
+                />
+
+                <Text fontWeight="700" color="dark-primary-600">
+                  Filtro
+                </Text>
+              </Flex>
+
+              {showModal ? (
+                <form
+                  onSubmit={handleSubmit(handleFilter)}
+                  className="formFilter"
+                >
+                  <Flex
+                    ref={modalRef}
+                    justifyContent="center"
+                    alignItems="center"
+                    width={{
+                      xxsm: '16rem',
+                      xsm: '19rem',
+                      md: '22rem',
+                      lg: '25rem',
+                    }}
+                    position="absolute"
+                    top="2rem"
+                    left={{
+                      xxsm: '-8rem',
+                      xsm: '-8rem',
+                      md: '-18rem',
+                      lg: '-20rem',
+                      xl: '-18rem',
+                    }}
+                    background="#FFFFFF"
+                    borderRadius="0.5rem"
+                    className="shadow"
+                  >
+                    <Div
+                      py="0.75rem"
+                      position="absolute"
+                      right="3%"
+                      top="0%"
+                      onClick={openModal}
+                      cursor="pointer"
+                    >
+                      <img src={'/icons/x.svg'} height="10px" alt="close" />
+                    </Div>
+                    <Flex
+                      width="100%"
+                      height="100%"
+                      py="1rem"
+                      px="1rem"
+                      flexDirection="column"
+                      justifyContent="center"
+                    >
+                      <Label>
+                        <Text
+                          fontSize="0.9rem"
+                          fontWeight="600"
+                          color="#353D49"
+                          mt={{ xsm: '1.1rem', sm: '0', md: '0' }}
+                        >
+                          Ordenar por:
+                        </Text>
+                        <FormReactSelect
+                          control={control}
+                          label=""
+                          clearable
+                          options={PersonalLicensesOrderingOptions}
+                          validationName="ordering"
+                          selectStyles={{
+                            control: (baseStyles) => ({
+                              ...baseStyles,
+                              borderColor: '#9CDBAD !important',
+                              outline: 'none',
+                              borderRadius: '0.6rem',
+                              height: '2.5rem',
+                            }),
+                            container: (baseStyles) => ({
+                              ...baseStyles,
+                              outline: 'none',
+                            }),
+                          }}
+                        ></FormReactSelect>
+                      </Label>
+
+                      <Label>
+                        <Text
+                          fontSize="0.9rem"
+                          fontWeight="600"
+                          color="#353D49"
+                        >
+                          Data da emissão:
+                        </Text>
+                        <FormInput
+                          type="date"
+                          width="100%"
+                          height="2.5rem"
+                          label=""
+                          register={register}
+                          validationName="issueDate"
+                          errors={errors?.issueDate}
+                          border="1px solid #9CDBAD"
+                        />
+                      </Label>
+                      <Label>
+                        <Text
+                          fontSize="0.9rem"
+                          fontWeight="600"
+                          color="#353D49"
+                          mt={{ xsm: '1.1rem', sm: '0', md: '0' }}
+                        >
+                          Número do Processo:
+                        </Text>
+                        <FormInput
+                          type="text"
+                          width="100%"
+                          height="2.5rem"
+                          label=""
+                          register={register}
+                          validationName="licenseNumber"
+                          errors={errors?.licenseNumber}
+                          border="1px solid #9CDBAD"
+                          mask="999999/9999"
+                        />
+                      </Label>
+                      <Label>
+                        <Text
+                          fontSize="0.9rem"
+                          fontWeight="600"
+                          color="#353D49"
+                          mt={{ xsm: '1.1rem', sm: '0', md: '0' }}
+                        >
+                          Tipologia da Licença:
+                        </Text>
+                        <FormInput
+                          type="text"
+                          width="100%"
+                          height="2.5rem"
+                          label=""
+                          register={register}
+                          validationName="typology"
+                          errors={errors?.typology}
+                          border="1px solid #9CDBAD"
+                        />
+                      </Label>
+
+                      <Label>
+                        <Text
+                          fontSize="0.9rem"
+                          fontWeight="600"
+                          color="#353D49"
+                          mt={{ xsm: '1.1rem', sm: '0', md: '0' }}
+                        >
+                          Atividade:
+                        </Text>
+                        <FormInput
+                          type="text"
+                          width="100%"
+                          height="2.5rem"
+                          label=""
+                          register={register}
+                          validationName="activity"
+                          errors={errors?.activity}
+                          border="1px solid #9CDBAD"
+                        />
+                      </Label>
+
+                      <Label>
+                        <Text
+                          fontSize="0.9rem"
+                          fontWeight="600"
+                          color="#353D49"
+                        >
+                          Data de vencimento:
+                        </Text>
+                        <FormInput
+                          type="date"
+                          width="100%"
+                          height="2.5rem"
+                          label=""
+                          register={register}
+                          validationName="dueDate"
+                          errors={errors?.dueDate}
+                          border="1px solid #9CDBAD"
+                        />
+                      </Label>
+
+                      <Label>
+                        <Text
+                          fontSize="0.9rem"
+                          fontWeight="600"
+                          color="#353D49"
+                        >
+                          Status:
+                        </Text>
+                        <FormReactSelect
+                          control={control}
+                          label=""
+                          clearable
+                          options={[
+                            {
+                              value: 'vigente',
+                              label: 'Vigente',
+                            },
+                            {
+                              value: 'vencida',
+                              label: 'Vencida',
+                            },
+                            {
+                              value: 'aguardando',
+                              label: 'Aguardando Assinatura',
+                            },
+                          ]}
+                          validationName="status"
+                          selectStyles={{
+                            control: (baseStyles) => ({
+                              ...baseStyles,
+                              borderColor: '#9CDBAD !important',
+                              outline: 'none',
+                              borderRadius: '0.6rem',
+                              height: '2.5rem',
+                            }),
+                            container: (baseStyles) => ({
+                              ...baseStyles,
+                              outline: 'none',
+                            }),
+                          }}
+                        ></FormReactSelect>
+                      </Label>
+
+                      <Flex py="1rem" justifyContent="flex-end">
+                        <Button
+                          type="submit"
+                          backgroundColor="blue-positive"
+                          width="6rem"
+                        >
+                          Filtrar
+                        </Button>
+                      </Flex>
+                    </Flex>
+                  </Flex>
+                </form>
+              ) : null}
+            </Flex>
+          </Flex>
+        </Header>
+
         <Flex
-          width="100%"
+          width="90%"
           my="1rem"
           justifyContent="center"
           alignContent="center"
-          flexDirection={{
-            xxsm: 'column',
-            xsm: 'column',
-            md: 'row',
-          }}
           alignItems="center"
-          style={{ rowGap: '1rem' }}
         >
-          <Text
-            as="h1"
-            color="green-primary-700"
-            fontSize={{
-              xxsm: '1.2rem',
-              xsm: '1.5rem',
-              sm: '1.7rem',
-              lg: '2rem',
-            }}
-            textAlign="center"
-            mr={{
-              xxsm: '0rem',
-              xsm: '0rem',
-              md: '2rem',
-            }}
-          >
-            Minhas Licenças
-          </Text>
-
-          <Flex position="relative" alignItems="center" justifyContent="center">
-            <Flex
-              alignItems="center"
-              justifyContent="center"
-              cursor="pointer"
-              onClick={openModal}
-            >
-              <img
-                id="filterIcon"
-                src="/icons/filter.svg"
-                height="20px"
-                alt="filter"
-              />
-
-              <Text fontWeight="700" color="dark-primary-600">
-                Filtro
-              </Text>
-            </Flex>
-
-            {showModal ? (
-              <form
-                onSubmit={handleSubmit(handleFilter)}
-                className="formFilter"
-              >
-                <Flex
-                  ref={modalRef}
-                  justifyContent="center"
-                  alignItems="center"
-                  width={{
-                    xxsm: '16rem',
-                    xsm: '19rem',
-                    md: '22rem',
-                    lg: '25rem',
-                  }}
-                  position="absolute"
-                  top="2rem"
-                  left={{
-                    xxsm: '-8rem',
-                    xsm: '-8rem',
-                    md: '-12rem',
-                    lg: '-10rem',
-                    xl: '0rem',
-                  }}
-                  background="#FFFFFF"
-                  borderRadius="0.5rem"
-                  className="shadow"
-                >
-                  <Div
-                    py="0.75rem"
-                    position="absolute"
-                    right="3%"
-                    top="0%"
-                    onClick={openModal}
-                    cursor="pointer"
-                  >
-                    <img src={'/icons/x.svg'} height="10px" alt="close" />
-                  </Div>
-                  <Flex
-                    width="100%"
-                    height="100%"
-                    py="1rem"
-                    px="1rem"
-                    flexDirection="column"
-                    justifyContent="center"
-                  >
-                    <Label>
-                      <Text
-                        fontSize="0.9rem"
-                        fontWeight="600"
-                        color="#353D49"
-                        mt={{ xsm: '1.1rem', sm: '0', md: '0' }}
-                      >
-                        Ordenar por:
-                      </Text>
-                      <FormReactSelect
-                        control={control}
-                        label=""
-                        clearable
-                        options={PersonalLicensesOrderingOptions}
-                        validationName="ordering"
-                        selectStyles={{
-                          control: (baseStyles) => ({
-                            ...baseStyles,
-                            borderColor: '#9CDBAD !important',
-                            outline: 'none',
-                            borderRadius: '0.6rem',
-                            height: '2.5rem',
-                          }),
-                          container: (baseStyles) => ({
-                            ...baseStyles,
-                            outline: 'none',
-                          }),
-                        }}
-                      ></FormReactSelect>
-                    </Label>
-
-                    <Label>
-                      <Text fontSize="0.9rem" fontWeight="600" color="#353D49">
-                        Data da emissão:
-                      </Text>
-                      <FormInput
-                        type="date"
-                        width="100%"
-                        height="2.5rem"
-                        label=""
-                        register={register}
-                        validationName="issueDate"
-                        errors={errors?.issueDate}
-                        border="1px solid #9CDBAD"
-                      />
-                    </Label>
-                    <Label>
-                      <Text
-                        fontSize="0.9rem"
-                        fontWeight="600"
-                        color="#353D49"
-                        mt={{ xsm: '1.1rem', sm: '0', md: '0' }}
-                      >
-                        Número do Processo:
-                      </Text>
-                      <FormInput
-                        type="text"
-                        width="100%"
-                        height="2.5rem"
-                        label=""
-                        register={register}
-                        validationName="licenseNumber"
-                        errors={errors?.licenseNumber}
-                        border="1px solid #9CDBAD"
-                        mask="999999/9999"
-                      />
-                    </Label>
-                    <Label>
-                      <Text
-                        fontSize="0.9rem"
-                        fontWeight="600"
-                        color="#353D49"
-                        mt={{ xsm: '1.1rem', sm: '0', md: '0' }}
-                      >
-                        Tipologia da Licença:
-                      </Text>
-                      <FormInput
-                        type="text"
-                        width="100%"
-                        height="2.5rem"
-                        label=""
-                        register={register}
-                        validationName="typology"
-                        errors={errors?.typology}
-                        border="1px solid #9CDBAD"
-                      />
-                    </Label>
-
-                    <Label>
-                      <Text
-                        fontSize="0.9rem"
-                        fontWeight="600"
-                        color="#353D49"
-                        mt={{ xsm: '1.1rem', sm: '0', md: '0' }}
-                      >
-                        Atividade:
-                      </Text>
-                      <FormInput
-                        type="text"
-                        width="100%"
-                        height="2.5rem"
-                        label=""
-                        register={register}
-                        validationName="activity"
-                        errors={errors?.activity}
-                        border="1px solid #9CDBAD"
-                      />
-                    </Label>
-
-                    <Label>
-                      <Text fontSize="0.9rem" fontWeight="600" color="#353D49">
-                        Data de vencimento:
-                      </Text>
-                      <FormInput
-                        type="date"
-                        width="100%"
-                        height="2.5rem"
-                        label=""
-                        register={register}
-                        validationName="dueDate"
-                        errors={errors?.dueDate}
-                        border="1px solid #9CDBAD"
-                      />
-                    </Label>
-
-                    <Label>
-                      <Text fontSize="0.9rem" fontWeight="600" color="#353D49">
-                        Status:
-                      </Text>
-                      <FormReactSelect
-                        control={control}
-                        label=""
-                        clearable
-                        options={[
-                          {
-                            value: 'vigente',
-                            label: 'Vigente',
-                          },
-                          {
-                            value: 'vencida',
-                            label: 'Vencida',
-                          },
-                          {
-                            value: 'aguardando',
-                            label: 'Aguardando Assinatura',
-                          },
-                        ]}
-                        validationName="status"
-                        selectStyles={{
-                          control: (baseStyles) => ({
-                            ...baseStyles,
-                            borderColor: '#9CDBAD !important',
-                            outline: 'none',
-                            borderRadius: '0.6rem',
-                            height: '2.5rem',
-                          }),
-                          container: (baseStyles) => ({
-                            ...baseStyles,
-                            outline: 'none',
-                          }),
-                        }}
-                      ></FormReactSelect>
-                    </Label>
-
-                    <Flex py="1rem" justifyContent="flex-end">
-                      <Button
-                        type="submit"
-                        backgroundColor="blue-positive"
-                        width="6rem"
-                      >
-                        Aceitar
-                      </Button>
-                    </Flex>
-                  </Flex>
-                </Flex>
-              </form>
-            ) : null}
-          </Flex>
+          <DataTableLicenses
+            tableHeader={tableHeader}
+            tableData={personalLicenses}
+            columns={[
+              'issueDate',
+              'licenseNumber',
+              'typology',
+              'activity',
+              'dueDate',
+              'license',
+              'status',
+              'requestRenewal',
+            ]}
+            hasPagination={true}
+            pagination={pages}
+            setPagination={setPages}
+          ></DataTableLicenses>
         </Flex>
-      </Flex>
-
-      <Flex
-        width="100%"
-        px="2rem"
-        my="1rem"
-        justifyContent="center"
-        alignContent="center"
-        alignItems="center"
-      >
-        <DataTableLicenses
-          tableHeader={tableHeader}
-          tableData={personalLicenses}
-          columns={[
-            'issueDate',
-            'licenseNumber',
-            'typology',
-            'activity',
-            'dueDate',
-            'license',
-            'status',
-            'requestRenewal',
-          ]}
-          hasPagination={true}
-          pagination={pages}
-          setPagination={setPages}
-        ></DataTableLicenses>
       </Flex>
     </>
   );

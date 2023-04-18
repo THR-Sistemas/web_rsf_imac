@@ -88,51 +88,55 @@ const Footer = ({ pagination, setPagination, fetchData }: Props) => {
   };
 
   return (
-    <Div as="tfoot" width="100%" height="2rem">
-      <Flex
-        as="tr"
-        width="100%"
-        height="2rem"
-        flexDirection="row"
-        justifyContent="center"
-      >
-        <Flex as="td" mr="0.25rem" flexDirection="row" alignItems="center">
-          <Img
-            height="70%"
-            cursor="pointer"
-            src="/icons/chevron_left.svg"
-            alt="Seta para voltar uma página"
-            onClick={previousPage}
-          />
-          {isMobile ? (
-            <Text
-              as="strong"
-              mx="0.5rem"
-              py="0.25rem"
-              px="0.5rem"
-              bg="green-primary-600"
-              color="white"
-              className="rounded-md"
-              style={{
-                borderRadius: '0.3rem',
-              }}
-            >
-              {' '}
-              {pagination.currentPage}{' '}
-            </Text>
-          ) : (
-            renderPageProgress(computePageProgress())
-          )}
-          <Img
-            height="70%"
-            cursor="pointer"
-            src="/icons/chevron_right.svg"
-            alt="Seta para avançar uma página"
-            onClick={nextPage}
-          />
-        </Flex>
-      </Flex>
-    </Div>
+    <>
+      {pagination.totalPages && (
+        <Div as="tfoot" width="100%" height="2rem">
+          <Flex
+            as="tr"
+            width="100%"
+            height="2rem"
+            flexDirection="row"
+            justifyContent="center"
+          >
+            <Flex as="td" mr="0.25rem" flexDirection="row" alignItems="center">
+              <Img
+                height="70%"
+                cursor="pointer"
+                src="/icons/chevron_left.svg"
+                alt="Seta para voltar uma página"
+                onClick={previousPage}
+              />
+              {isMobile ? (
+                <Text
+                  as="strong"
+                  mx="0.5rem"
+                  py="0.25rem"
+                  px="0.5rem"
+                  bg="green-primary-600"
+                  color="white"
+                  className="rounded-md"
+                  style={{
+                    borderRadius: '0.3rem',
+                  }}
+                >
+                  {' '}
+                  {pagination.currentPage}{' '}
+                </Text>
+              ) : (
+                renderPageProgress(computePageProgress())
+              )}
+              <Img
+                height="70%"
+                cursor="pointer"
+                src="/icons/chevron_right.svg"
+                alt="Seta para avançar uma página"
+                onClick={nextPage}
+              />
+            </Flex>
+          </Flex>
+        </Div>
+      )}
+    </>
   );
 };
 

@@ -3,7 +3,6 @@ import Text from '../../components/styled/Texts/Text';
 import Flex from '../../components/styled/Containers/Flex';
 import Button from '../../components/Buttons/DefaultButton';
 import { AxiosError } from 'axios';
-import { Link } from 'react-router-dom';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { IPaginate } from 'types/Pagination';
 import { ResponseErrors, parseErrors } from 'utils/parseErrors';
@@ -16,7 +15,6 @@ import Div from 'components/styled/Containers/Div';
 import { TableWithGap } from 'components/Tables/TableWithGap';
 import Modal from 'components/Modal';
 import Grid from 'components/styled/Containers/Grid';
-import DefaultButton from 'components/styled/Buttons/DefaultButton';
 import H3 from 'components/styled/Texts/H3';
 import Img from 'components/styled/Images/Img';
 import { FormReactSelect } from 'components/Selects/FormReactSelect';
@@ -41,6 +39,8 @@ import {
   IGetAllTasks,
   ILicensePdf,
 } from 'services/http/task';
+import { Header } from 'components/Header';
+import { Title } from 'components/styled/Texts/Title';
 
 interface ITableObject {
   date: string;
@@ -629,44 +629,9 @@ const Requests = () => {
           </Flex>
         </Modal>
 
-        <Flex
-          width="100%"
-          my="2rem"
-          mb="3rem"
-          justifyContent="center"
-          alignContent="center"
-          flexDirection={{
-            xxsm: 'column',
-            xsm: 'column',
-            md: 'row',
-          }}
-          alignItems="center"
-          style={{ rowGap: '1rem' }}
-        >
-          <Link to="/">
-            <DefaultButton
-              height="2.125rem"
-              minWidth="5.75rem"
-              backgroundColor="#D4D8DE"
-              border="none"
-              borderRadius="100px"
-              ml={{
-                xxsm: '0rem',
-                xsm: '0rem',
-                md: '2rem',
-              }}
-              style={{ alignSelf: 'center', cursor: 'pointer' }}
-            >
-              <Img
-                src="/icons/arrow_left.svg"
-                size="0.75rem"
-                mr="0.25rem"
-              ></Img>
-              Voltar
-            </DefaultButton>
-          </Link>
+        <Header>
           <Flex
-            marginX="auto"
+            width="100%"
             alignItems="center"
             flexDirection={{
               xxs: 'column',
@@ -674,25 +639,9 @@ const Requests = () => {
             }}
             style={{ rowGap: '1rem' }}
           >
-            <Text
-              as="h1"
-              color="green-primary-700"
-              fontSize={{
-                xxsm: '1.2rem',
-                xsm: '1.5rem',
-                sm: '1.7rem',
-                lg: '2rem',
-              }}
-              textAlign="center"
-              mr={{
-                xxsm: '0rem',
-                xsm: '0rem',
-                md: '2rem',
-              }}
-            >
-              Minhas Solicitações
-            </Text>
+            <Title mx="auto">Minhas Solicitações</Title>
             <Flex
+              ml="2rem"
               position="relative"
               alignItems="center"
               justifyContent="center"
@@ -735,8 +684,8 @@ const Requests = () => {
                       xxsm: '-8rem',
                       xsm: '-8rem',
                       md: '-12rem',
-                      lg: '-10rem',
-                      xl: '0rem',
+                      lg: '-20rem',
+                      xl: '-18rem',
                     }}
                     background="#FFFFFF"
                     borderRadius="0.5rem"
@@ -894,7 +843,7 @@ const Requests = () => {
                           backgroundColor="blue-positive"
                           width="6rem"
                         >
-                          Aceitar
+                          Filtrar
                         </Button>
                       </Flex>
                     </Flex>
@@ -903,11 +852,11 @@ const Requests = () => {
               ) : null}
             </Flex>
           </Flex>
-        </Flex>
+        </Header>
 
         <Flex
           width="90%"
-          my="1rem"
+          mb="1rem"
           justifyContent="center"
           alignContent="center"
           flexDirection={{

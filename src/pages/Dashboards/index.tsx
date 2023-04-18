@@ -15,7 +15,7 @@ import { ResponseErrors, parseErrors } from 'utils/parseErrors';
 const Dashboard = () => {
   const { getUser } = useContext(AuthContext);
 
-  const [organizationId, setOrganizationId] = useState<string>(
+  const [organizationId, setOrganizationId] = useState<string | undefined>(
     getUser()?.user_organization_units?.[0]?.organization_unit?.id,
   );
 
@@ -80,6 +80,7 @@ const Dashboard = () => {
       },
       onError: (error) => parseErrors(error),
       refetchOnMount: 'always',
+      enabled: !!organizationId,
     },
   );
 
@@ -102,7 +103,7 @@ const Dashboard = () => {
 
   return (
     <>
-      {(isLoading || isRefetching) && <LoadingModal />}
+      {!!organizationId && (isLoading || isRefetching) && <LoadingModal />}
       <Div px="1rem">
         <Flex
           width="100%"
@@ -123,17 +124,24 @@ const Dashboard = () => {
         >
           <DashboardMenu></DashboardMenu>
         </Flex>
-
-        <DashboardDefault
-          gradientGreenCardContent={tableBodyDaysAnalyzing}
-          gradientBlueCardContent={tableBodyProcessByTechnician}
-          progressCardContent={progressCardContent}
-          onNextPage={onNextPage}
-          onPreviousPage={onPreviousPage}
-          userOrganizationUnits={getUser()?.user_organization_units}
-          isLoading={isLoading}
-          isRefetching={isRefetching}
-        />
+        {!!organizationId ? (
+          <DashboardDefault
+            gradientGreenCardContent={tableBodyDaysAnalyzing}
+            gradientBlueCardContent={tableBodyProcessByTechnician}
+            progressCardContent={progressCardContent}
+            onNextPage={onNextPage}
+            onPreviousPage={onPreviousPage}
+            userOrganizationUnits={getUser()?.user_organization_units}
+            isLoading={isLoading}
+            isRefetching={isRefetching}
+          />
+        ) : (
+          <>
+            <Flex mt="4rem" alignItems="center" justifyContent="center">
+              Nenhuma unidade organizacional registrada para o seu usuário...
+            </Flex>
+          </>
+        )}
       </Div>
     </>
   );
