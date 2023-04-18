@@ -56,7 +56,7 @@ const Inspection = ({ task }: Props) => {
 
   const MySwal = withReactContent(Swal);
 
-  const { mutate: getDocuments, isLoading: areInspectionsDocuments } =
+  const { mutate: getDocuments, isLoading: areInspectionsDocumentsLoading } =
     useMutation<
       IPaginate<Partial<IInspectionDocument>>,
       AxiosError<ResponseErrors>,
@@ -70,29 +70,43 @@ const Inspection = ({ task }: Props) => {
         }),
       {
         onSuccess: async (res) => {
-          if (!res.results) return;
+          if (res.results) {
+            let tempFiles;
+
+            tempFiles = await Promise.all(
+              res!.results!.map(async (document) => {
+                const fileFromApi = document;
+
+                const fileConvertedBack = await dataUrlToFile(
+                  fileFromApi.file!,
+                  fileFromApi.name!,
+                  fileFromApi.application_type!,
+                );
+
+                return {
+                  name: fileConvertedBack.name,
+                  file: fileConvertedBack,
+                  wasUploaded: true,
+                };
+              }),
+            );
+
+            setFiles(tempFiles);
+          }
 
           let tempFiles;
 
           tempFiles = await Promise.all(
-            res!.results!.map(async (document) => {
-              const fileFromApi = document;
-
-              const fileConvertedBack = await dataUrlToFile(
-                fileFromApi.file!,
-                fileFromApi.name!,
-                fileFromApi.application_type!,
-              );
-
+            files!.map(async () => {
               return {
-                name: fileConvertedBack.name,
-                file: fileConvertedBack,
-                wasUploaded: true,
+                name: '',
+                file: null,
+                wasUploaded: false,
               };
             }),
           );
 
-          setFiles(tempFiles);
+          return setFiles(tempFiles);
         },
         onError: (error) => toast.error(error.message),
       },
@@ -189,7 +203,7 @@ const Inspection = ({ task }: Props) => {
       {(isPostInspectionLoading ||
         createInspectionDocumentLoading ||
         areInspectionsLoading ||
-        areInspectionsDocuments ||
+        areInspectionsDocumentsLoading ||
         isRefetchingInspectionData) && <LoadingModal />}
       <form
         action="post"
@@ -276,22 +290,8 @@ const Inspection = ({ task }: Props) => {
                         ml="1rem"
                         cursor="pointer"
                         onClick={async () => {
-                          // const tempFiles = structuredClone(files);
-                          // tempFiles.splice(index, 1);
-                          // return setFiles(tempFiles);
-
-                          let tempFiles;
-
-                          tempFiles = await Promise.all(
-                            files!.map(async () => {
-                              return {
-                                name: '',
-                                file: null,
-                                wasUploaded: false,
-                              };
-                            }),
-                          );
-
+                          const tempFiles = structuredClone(files);
+                          tempFiles.splice(index, 1);
                           return setFiles(tempFiles);
                         }}
                       />

@@ -33,8 +33,8 @@ import {
 import { IPaginate } from 'types/Pagination';
 import { ResponseErrors, parseErrors } from 'utils/parseErrors';
 import { LoadingModal } from 'components/LoadingModal';
-import { postAnalyzeProtocol } from 'services/http/protocol';
-import { IAnalyzeProtocol } from 'types/Protocol';
+import { getProtocol, postAnalyzeProtocol } from 'services/http/protocol';
+import { IAnalyzeProtocol, IGetAllLicenses } from 'types/Protocol';
 import { ROUTES } from 'utils/routes';
 import Swal from 'sweetalert2';
 import withReactContent from 'sweetalert2-react-content';
@@ -145,6 +145,7 @@ const Protocol = ({ task }: Props) => {
       getAllTasks({
         property: task.property.id,
         limit: 999,
+        offset: 0,
       }),
     {
       onSuccess: (res) => {
@@ -158,6 +159,32 @@ const Protocol = ({ task }: Props) => {
       refetchOnMount: 'always',
     },
   );
+
+  const { isLoading: isProtocolLoading, isRefetching: isProtocolRefetching } =
+    useQuery<
+      IPaginate<IGetAllLicenses>,
+      AxiosError<ResponseErrors>,
+      IPaginate<IGetAllLicenses>
+    >(
+      ['getProtocol'],
+      () =>
+        getProtocol({
+          limit: 999,
+          offset: 0,
+          task: task.id,
+        }),
+      {
+        onSuccess: async (res) => {
+          setValue('dueDate', res?.results[0]?.validity);
+          setValue(
+            'conditionalAndRecommendation',
+            res?.results[0]?.condicionante_recomendacao,
+          );
+        },
+        onError: (error) => parseErrors(error),
+        refetchOnMount: 'always',
+      },
+    );
 
   const { mutateAsync: createProtocol } = useMutation<
     IAnalyzeProtocol,
@@ -208,7 +235,11 @@ const Protocol = ({ task }: Props) => {
 
   return (
     <>
-      {(isLoading || isTaskLoading || isRefetching) && <LoadingModal />}
+      {(isLoading ||
+        isTaskLoading ||
+        isRefetching ||
+        isProtocolLoading ||
+        isProtocolRefetching) && <LoadingModal />}
       <Flex
         width="100%"
         height="100%"
