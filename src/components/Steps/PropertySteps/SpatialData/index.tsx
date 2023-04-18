@@ -34,7 +34,6 @@ const SpatialData = ({ methods, isDisabled }: Props) => {
   const [zoom, setZoom] = useState(12);
 
   const geoAreaFromApi = methods.getValues('geoAreaFromApi');
-  console.log(geoAreaFromApi);
 
   const { mutateAsync: uploadFile, isLoading: uploading } = useMutation<
     IGeoArea[],
@@ -42,8 +41,10 @@ const SpatialData = ({ methods, isDisabled }: Props) => {
     IUploadFile
   >((zipFile) => geoUpload(zipFile), {
     onSuccess: (res) => {
+      if (!res) return;
+
       setGeoData(res);
-      setCenter(res[0].geometry.coordinates[0][1]);
+      setCenter(res[0]?.geometry?.coordinates?.[0]?.[1]);
     },
     onError: (error) => {
       parseErrors(error);
@@ -63,10 +64,10 @@ const SpatialData = ({ methods, isDisabled }: Props) => {
   useEffect(() => {
     methods.register('uploadedZipFile');
 
-    if (isDisabled && geoAreaFromApi) {
+    if (geoAreaFromApi?.results?.features[0]) {
       setGeoData(geoAreaFromApi);
       setCenter(
-        geoAreaFromApi?.results?.features[0].geometry.coordinates[0][1],
+        geoAreaFromApi?.results?.features[0]?.geometry?.coordinates?.[0]?.[1],
       );
       setZoom(15);
     }
@@ -196,7 +197,7 @@ const SpatialData = ({ methods, isDisabled }: Props) => {
               <Layers>
                 <TileLayer source={osm()} zIndex={0} />
 
-                {isDisabled ? (
+                {geoAreaFromApi?.results?.features[0] ? (
                   <>
                     {geoAreaFromApi?.results?.features?.map(
                       (geoJsonMap: IGeoArea) => {

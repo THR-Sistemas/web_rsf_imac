@@ -49,6 +49,10 @@ import { removeEmptyValuesFromObject } from 'utils/object';
 import Swal from 'sweetalert2';
 import withReactContent from 'sweetalert2-react-content';
 import { format } from 'date-fns';
+import { geoUpload, getGeoArea } from 'services/http/spatialData';
+import { IGeoArea, IUploadFile } from 'types/SpatialData';
+import { toast } from 'react-toastify';
+import { IPaginate } from 'types/Pagination';
 
 const EditPropertyForm = () => {
   const { id } = useParams();
@@ -196,6 +200,22 @@ const EditPropertyForm = () => {
       onError: (error) => {
         parseErrors(error);
       },
+    },
+  );
+
+  const { isLoading: isGeoAreaLoading } = useQuery<
+    IPaginate<IGeoArea>,
+    AxiosError<ResponseErrors>,
+    IPaginate<IGeoArea>
+  >(
+    ['getGeoArea'],
+    () => getGeoArea({ limit: 999, offset: 0, property: id! }),
+    {
+      onSuccess: async (res) => {
+        methods.setValue('geoAreaFromApi', res);
+      },
+      onError: (error) => parseErrors(error),
+      refetchOnMount: 'always',
     },
   );
 
@@ -406,6 +426,16 @@ const EditPropertyForm = () => {
     },
   );
 
+  const { mutateAsync: uploadFile, isLoading: uploading } = useMutation<
+    IGeoArea[],
+    AxiosError<ResponseErrors>,
+    IUploadFile
+  >((zipFile) => geoUpload(zipFile), {
+    onError: (error) => {
+      parseErrors(error);
+    },
+  });
+
   function FormatStringDate(date: string) {
     var day = date?.split('/')[0];
     var month = date?.split('/')[1];
@@ -415,8 +445,13 @@ const EditPropertyForm = () => {
   }
 
   const onSubmit = async (isPartial?: boolean) => {
-    const { propertyData, ownerData, holderData, legalRepresentative } =
-      methods.getValues();
+    const {
+      propertyData,
+      ownerData,
+      holderData,
+      legalRepresentative,
+      uploadedZipFile,
+    } = methods.getValues();
 
     const holderFiles = await Promise.all(
       holderData?.files?.map(async (file: any) => {
@@ -463,6 +498,15 @@ const EditPropertyForm = () => {
         { id: id!, body: property },
         {
           onSuccess: async (res) => {
+            if (uploadedZipFile) {
+              const formattedDataForAPI = {
+                file_uploaded: uploadedZipFile,
+                property_id: res.id,
+              };
+
+              await uploadFile(formattedDataForAPI);
+            }
+
             if (!ownerData) {
               return mySwalSuccess();
             }
@@ -556,87 +600,101 @@ const EditPropertyForm = () => {
       return;
     }
 
-    await putPropertyMutationAsync(
-      { id: id!, body: { ...property, is_partial: false } },
-      {
-        onSuccess: async (res) => {
-          await Promise.all(
-            ownerData.map(async (owner: any) => {
-              const ownerFiles = await Promise.all(
-                owner.files.map(async (file: any) => {
-                  // const fileBase64 = await toBase64(file.file);
-                  return file;
-                }),
-              );
+    if (!uploadedZipFile) {
+      return toast.error('O arquivo deve ser um zip');
+    } else {
+      await putPropertyMutationAsync(
+        { id: id!, body: { ...property, is_partial: false } },
+        {
+          onSuccess: async (res) => {
+            const formattedDataForAPI = {
+              file_uploaded: uploadedZipFile,
+              property_id: res.id,
+            };
 
-              const ownerFormattedForApi: IOwners = {
-                ...owner,
-                application_type: owner.application_type.value,
-                document_number: owner.cpfCnpj.replace(/\D/g, ''),
-                ssp: 'string',
-                birth_date: FormatStringDate(owner.birth_date),
-                mobile_number: owner.mobile_number.replace(/\D/g, ''),
-                nationality: 'BR',
-                marital_status: owner.marital_status.value,
-                address_type: owner.address_type.value,
-                postal_code: owner.postal_code.replace(/\D/g, ''),
-                complement: owner.complement || 'Sem complemento',
-                property: res.id!,
-              };
-              const ownerFound = res?.owners?.find(
-                (found) =>
-                  ownerFormattedForApi.document_number ===
-                  found.document_number,
-              );
+            await uploadFile(formattedDataForAPI);
 
-              if (res?.owners && res?.owners?.length > 0) {
-                for (const ownerBeforeChanges of res?.owners) {
-                  if (
-                    !ownerData.some(
-                      (ownerFiltered: IOwners) =>
-                        ownerFiltered.id === ownerBeforeChanges.id,
-                    )
-                  ) {
-                    await deleteOwnerMutationAsync(ownerBeforeChanges.id!);
+            await Promise.all(
+              ownerData.map(async (owner: any) => {
+                const ownerFiles = await Promise.all(
+                  owner.files.map(async (file: any) => {
+                    // const fileBase64 = await toBase64(file.file);
+                    return file;
+                  }),
+                );
+
+                const ownerFormattedForApi: IOwners = {
+                  ...owner,
+                  application_type: owner.application_type.value,
+                  document_number: owner.cpfCnpj.replace(/\D/g, ''),
+                  ssp: 'string',
+                  birth_date: FormatStringDate(owner.birth_date),
+                  mobile_number: owner.mobile_number.replace(/\D/g, ''),
+                  nationality: 'BR',
+                  marital_status: owner.marital_status.value,
+                  address_type: owner.address_type.value,
+                  postal_code: owner.postal_code.replace(/\D/g, ''),
+                  complement: owner.complement || 'Sem complemento',
+                  property: res.id!,
+                };
+                const ownerFound = res?.owners?.find(
+                  (found) =>
+                    ownerFormattedForApi.document_number ===
+                    found.document_number,
+                );
+
+                if (res?.owners && res?.owners?.length > 0) {
+                  for (const ownerBeforeChanges of res?.owners) {
+                    if (
+                      !ownerData.some(
+                        (ownerFiltered: IOwners) =>
+                          ownerFiltered.id === ownerBeforeChanges.id,
+                      )
+                    ) {
+                      await deleteOwnerMutationAsync(ownerBeforeChanges.id!);
+                    }
                   }
                 }
-              }
 
-              if (ownerFound) {
-                await putOwnerMutationAsync({
-                  body: ownerFormattedForApi,
-                  files: ownerFiles,
-                });
-              } else {
-                await createOwnerMutationAsync({
-                  body: ownerFormattedForApi,
-                  files: ownerFiles,
-                });
-              }
+                if (ownerFound) {
+                  await putOwnerMutationAsync({
+                    body: ownerFormattedForApi,
+                    files: ownerFiles,
+                  });
+                } else {
+                  await createOwnerMutationAsync({
+                    body: ownerFormattedForApi,
+                    files: ownerFiles,
+                  });
+                }
 
-              return ownerFormattedForApi;
-            }),
-          );
+                return ownerFormattedForApi;
+              }),
+            );
 
-          const legalRepresentativeForApi = {
-            ...legalRepresentative,
-            document_number: legalRepresentative.cpf.replace(/\D/g, ''),
-            ssp: 'string',
-            representation_function:
-              legalRepresentative.representation_function.value,
-            mobile_number: legalRepresentative.mobile_number.replace(/\D/g, ''),
-            postal_code: legalRepresentative.postal_code.replace(/\D/g, ''),
-            complement: legalRepresentative.complement || 'Sem complemento',
-            property: res.id!,
-          };
+            const legalRepresentativeForApi = {
+              ...legalRepresentative,
+              document_number: legalRepresentative.cpf.replace(/\D/g, ''),
+              ssp: 'string',
+              representation_function:
+                legalRepresentative.representation_function.value,
+              mobile_number: legalRepresentative.mobile_number.replace(
+                /\D/g,
+                '',
+              ),
+              postal_code: legalRepresentative.postal_code.replace(/\D/g, ''),
+              complement: legalRepresentative.complement || 'Sem complemento',
+              property: res.id!,
+            };
 
-          createLegalRepresentativeMutationAsync({
-            body: legalRepresentativeForApi,
-            files: legalRepresentative.files,
-          });
+            createLegalRepresentativeMutationAsync({
+              body: legalRepresentativeForApi,
+              files: legalRepresentative.files,
+            });
+          },
         },
-      },
-    );
+      );
+    }
   };
 
   useEffect(() => {
@@ -661,7 +719,9 @@ const EditPropertyForm = () => {
         createLegalRepresentativeLoading ||
         putOwnerLoading ||
         patchOwnerDocumentLoading ||
-        deleteOwnerLoading) && <LoadingModal />}
+        deleteOwnerLoading ||
+        uploading ||
+        isGeoAreaLoading) && <LoadingModal />}
       <Div
         width={{
           xxsm: '70vw',

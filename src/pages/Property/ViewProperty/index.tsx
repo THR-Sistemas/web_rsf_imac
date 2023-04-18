@@ -177,13 +177,17 @@ const ViewPropertyForm = () => {
     IPaginate<IGeoArea>,
     AxiosError<ResponseErrors>,
     IPaginate<IGeoArea>
-  >(['getGeoArea'], () => getGeoArea({ limit: 999, offset: 0 }), {
-    onSuccess: async (res) => {
-      methods.setValue('geoAreaFromApi', res);
+  >(
+    ['getGeoArea'],
+    () => getGeoArea({ limit: 999, offset: 0, property: id! }),
+    {
+      onSuccess: async (res) => {
+        methods.setValue('geoAreaFromApi', res);
+      },
+      onError: (error) => parseErrors(error),
+      refetchOnMount: 'always',
     },
-    onError: (error) => parseErrors(error),
-    refetchOnMount: 'always',
-  });
+  );
 
   const { data, isLoading } = useQuery<
     IProperties,

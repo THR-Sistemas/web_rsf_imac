@@ -42,6 +42,7 @@ import DefaultButton from 'components/styled/Buttons/DefaultButton';
 import Img from 'components/styled/Images/Img';
 import { geoUpload } from 'services/http/spatialData';
 import { IGeoArea, IUploadFile } from 'types/SpatialData';
+import { toast } from 'react-toastify';
 
 const RegisterPropertyForm = () => {
   const { state } = useLocation();
@@ -270,12 +271,14 @@ const RegisterPropertyForm = () => {
     if (isPartial) {
       await createPropertyPartialMutationAsync(property, {
         onSuccess: async (res) => {
-          const formattedDataForAPI = {
-            file_uploaded: uploadedZipFile,
-            property_id: res.id,
-          };
+          if (uploadedZipFile) {
+            const formattedDataForAPI = {
+              file_uploaded: uploadedZipFile,
+              property_id: res.id,
+            };
 
-          await uploadFile(formattedDataForAPI);
+            await uploadFile(formattedDataForAPI);
+          }
 
           if (!ownerData) {
             return mySwalSuccess();
@@ -356,80 +359,83 @@ const RegisterPropertyForm = () => {
       });
       return;
     }
+    if (!uploadedZipFile) {
+      return toast.error('O arquivo deve ser um zip');
+    } else {
+      await createPropertyMutationAsync(property, {
+        onSuccess: async (res) => {
+          const formattedDataForAPI = {
+            file_uploaded: uploadedZipFile,
+            property_id: res.id,
+          };
 
-    await createPropertyMutationAsync(property, {
-      onSuccess: async (res) => {
-        const formattedDataForAPI = {
-          file_uploaded: uploadedZipFile,
-          property_id: res.id,
-        };
+          await uploadFile(formattedDataForAPI);
 
-        await uploadFile(formattedDataForAPI);
+          await Promise.all(
+            ownerData.map(async (owner: any) => {
+              const ownerFiles = await Promise.all(
+                owner.files.map(async (file: any) => {
+                  return file;
+                }),
+              );
 
-        await Promise.all(
-          ownerData.map(async (owner: any) => {
-            const ownerFiles = await Promise.all(
-              owner.files.map(async (file: any) => {
-                return file;
-              }),
-            );
+              const ownerFormattedForApi: IOwners = {
+                application_type: owner.application_type.value,
+                name: owner.name,
+                document_number: owner.cpfCnpj.replace(/\D/g, ''),
+                identity_document: owner.identity_document,
+                ssp: 'string',
+                email: owner.email,
+                birth_date: FormatStringDate(owner.birth_date),
+                mobile_number: owner.mobile_number.replace(/\D/g, ''),
+                nationality: 'BR',
+                marital_status: owner.marital_status.value,
+                nativity: owner.nativity,
+                address_type: owner.address_type.value,
+                postal_code: owner.postal_code.replace(/\D/g, ''),
+                address: owner.address,
+                number: owner.number,
+                neighborhood: owner.neighborhood,
+                complement: owner.complement || 'Sem complemento',
+                state: owner.state,
+                city: owner.city,
+                property: res.id!,
+              };
+              await createOwnerMutationAsync({
+                body: ownerFormattedForApi,
+                files: ownerFiles,
+              });
 
-            const ownerFormattedForApi: IOwners = {
-              application_type: owner.application_type.value,
-              name: owner.name,
-              document_number: owner.cpfCnpj.replace(/\D/g, ''),
-              identity_document: owner.identity_document,
-              ssp: 'string',
-              email: owner.email,
-              birth_date: FormatStringDate(owner.birth_date),
-              mobile_number: owner.mobile_number.replace(/\D/g, ''),
-              nationality: 'BR',
-              marital_status: owner.marital_status.value,
-              nativity: owner.nativity,
-              address_type: owner.address_type.value,
-              postal_code: owner.postal_code.replace(/\D/g, ''),
-              address: owner.address,
-              number: owner.number,
-              neighborhood: owner.neighborhood,
-              complement: owner.complement || 'Sem complemento',
-              state: owner.state,
-              city: owner.city,
-              property: res.id!,
-            };
-            await createOwnerMutationAsync({
-              body: ownerFormattedForApi,
-              files: ownerFiles,
-            });
+              return ownerFormattedForApi;
+            }),
+          );
 
-            return ownerFormattedForApi;
-          }),
-        );
+          const legalRepresentativeForApi = {
+            name: legalRepresentative.name,
+            document_number: legalRepresentative.cpf.replace(/\D/g, ''),
+            identity_document: legalRepresentative.identity_document,
+            ssp: 'string',
+            representation_function:
+              legalRepresentative.representation_function.value,
+            mobile_number: legalRepresentative.mobile_number.replace(/\D/g, ''),
+            email: legalRepresentative.email,
+            postal_code: legalRepresentative.postal_code.replace(/\D/g, ''),
+            address: legalRepresentative.address,
+            number: legalRepresentative.number,
+            neighborhood: legalRepresentative.neighborhood,
+            complement: legalRepresentative.complement || 'Sem complemento',
+            state: legalRepresentative.state,
+            city: legalRepresentative.city,
+            property: res.id!,
+          };
 
-        const legalRepresentativeForApi = {
-          name: legalRepresentative.name,
-          document_number: legalRepresentative.cpf.replace(/\D/g, ''),
-          identity_document: legalRepresentative.identity_document,
-          ssp: 'string',
-          representation_function:
-            legalRepresentative.representation_function.value,
-          mobile_number: legalRepresentative.mobile_number.replace(/\D/g, ''),
-          email: legalRepresentative.email,
-          postal_code: legalRepresentative.postal_code.replace(/\D/g, ''),
-          address: legalRepresentative.address,
-          number: legalRepresentative.number,
-          neighborhood: legalRepresentative.neighborhood,
-          complement: legalRepresentative.complement || 'Sem complemento',
-          state: legalRepresentative.state,
-          city: legalRepresentative.city,
-          property: res.id!,
-        };
-
-        createLegalRepresentativeMutationAsync({
-          body: legalRepresentativeForApi,
-          files: legalRepresentative.files,
-        });
-      },
-    });
+          createLegalRepresentativeMutationAsync({
+            body: legalRepresentativeForApi,
+            files: legalRepresentative.files,
+          });
+        },
+      });
+    }
   };
 
   useEffect(() => {

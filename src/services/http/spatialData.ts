@@ -7,6 +7,7 @@ import { objectToFormData } from 'utils/convertObjectToFormData';
 export interface IGetGeoAreaQuery {
   limit?: number;
   offset?: number;
+  property?: string;
 }
 
 export const getGeoArea = async (query: IGetGeoAreaQuery) => {

@@ -10,6 +10,7 @@ interface IProperties {
   area: number;
   municipio: string;
   estado: string;
+  property: string;
 }
 
 interface IGeometry {
