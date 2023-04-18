@@ -112,6 +112,7 @@ const DashboardMenu = () => {
           ? attendantMenus.map((menu) => {
               return (
                 <Flex
+                  key={menu.label}
                   background="#F1F3F5"
                   minHeight="5rem"
                   alignItems="center"
@@ -135,6 +136,7 @@ const DashboardMenu = () => {
           : notAttendantMenus.map((menu) => {
               return (
                 <Flex
+                  key={menu.label}
                   background="#F1F3F5"
                   minHeight="5rem"
                   alignItems="center"
