@@ -898,8 +898,7 @@ const OwnerData = ({ methods, isDisabled }: Props) => {
                         >
                           <Img
                             src="/icons/green_circle_check_icon.svg"
-                            height="50px"
-                            width="50px"
+                            size="41px"
                             ml="1rem"
                             mr="1rem"
                           />

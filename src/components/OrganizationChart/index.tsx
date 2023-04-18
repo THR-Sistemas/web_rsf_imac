@@ -16,11 +16,11 @@ import { UseMutateFunction, useMutation } from '@tanstack/react-query';
 import { AxiosError } from 'axios';
 import { toast } from 'react-toastify';
 import { ResponseErrors, parseErrors } from 'utils/parseErrors';
-import useViewport from 'hooks/useViewPort';
 import { OrganizationUnitLevelsEnumArray } from 'utils/enums/organizationUnitLevels.enum';
 import { ISelectOption } from 'types/Select';
 
 interface Props {
+  cardsQuant: number;
   organizationUnitsArray: IOrganizationUnit[][];
   setOrganizationUnitsDictionary: React.Dispatch<
     React.SetStateAction<IOrganizationUnit[][]>
@@ -36,6 +36,7 @@ interface Props {
 }
 
 const OrganizationChart = ({
+  cardsQuant,
   organizationUnitsArray,
   setOrganizationUnitsDictionary,
   firstSelectedCard,
@@ -48,10 +49,6 @@ const OrganizationChart = ({
 
   const [selectedCards, setSelectedCards] = useState<string[]>([]);
   const [cardParentNames, setCardParentNames] = useState<string[]>([]);
-
-  const { width } = useViewport();
-
-  const [cardsQuant, setCardsQuant] = useState<number>(1);
   const cardWidthInRem = 11;
   const cardGapInRem = 1.25;
   const [pageOffset, setPageOffset] = useState<number[]>([0]);
@@ -163,7 +160,7 @@ const OrganizationChart = ({
   };
 
   const prevPage = (line: number) => {
-    if (index[line] <= 1) return;
+    if (index[line] <= 1 || !index[line]) return;
     const tempOffset = pageOffset;
     const tempIndex = index;
     tempIndex[line] = (index[line] || 1) - 1;
@@ -172,12 +169,6 @@ const OrganizationChart = ({
     setPageOffset([...tempOffset]);
     setIndex([...tempIndex]);
   };
-
-  useEffect(() => {
-    if (width < 700) setCardsQuant(1);
-    if (width > 700 && width < 1000) setCardsQuant(3);
-    if (width > 1000) setCardsQuant(4);
-  }, [width]);
 
   useEffect(() => {
     setCardParentNames([]);
@@ -191,7 +182,11 @@ const OrganizationChart = ({
           <Div
             mb="1.125rem"
             key={line}
-            width={(cardWidthInRem + cardGapInRem) * cardsQuant + 'rem'}
+            width={
+              (cardWidthInRem + cardGapInRem) * cardsQuant -
+              cardGapInRem +
+              'rem'
+            }
             overflowX="hidden"
             marginX="auto"
             position="relative"
@@ -266,12 +261,12 @@ const OrganizationChart = ({
                     onDelete={deleteOrganizationUnitMutation}
                     backgroundColor={
                       selectedCards[line] === organizationUnit?.id
-                        ? '#009E2C !important'
+                        ? '#5FC89A !important'
                         : ''
                     }
                     hover={
                       selectedCards[line] === organizationUnit?.id
-                        ? 'background-color: #017622 !important'
+                        ? 'background-color: #52af87 !important'
                         : 'background-color: #556275 !important'
                     }
                     onClick={() => {
@@ -311,27 +306,49 @@ const OrganizationChart = ({
                 );
               })}
             </Flex>
-            <Flex mt="6rem">
+            <Flex mt="6rem" ml="auto">
               <Img
                 src="/icons/chevron_left.svg"
                 width="1.5rem"
-                height="20px"
+                height="26px"
                 cursor="pointer"
                 onClick={() => prevPage(line)}
               />
-              {index[line] > 1 && <Text mr="0.5rem">{index[line] - 1}</Text>}
+              {index[line] > 1 && (
+                <Text
+                  width="24px"
+                  textAlign="center"
+                  padding="0.25rem 0.5rem"
+                  mx="0.25rem"
+                >
+                  {index[line] - 1}
+                </Text>
+              )}
               <Text
-                mr={hasMorePages(line) ? '0.5rem' : ''}
-                color="blue"
-                style={{ textDecoration: 'underline' }}
+                width="24px"
+                textAlign="center"
+                mx="0.25rem"
+                color="white"
+                backgroundColor="green-primary-600"
+                padding="0.25rem 0.5rem"
+                style={{ borderRadius: '0.3rem' }}
               >
                 {index[line] || 1}
               </Text>
-              {hasMorePages(line) && <Text>{(index[line] || 1) + 1}</Text>}
+              {hasMorePages(line) && (
+                <Text
+                  width="24px"
+                  textAlign="center"
+                  padding="0.25rem 0.5rem"
+                  mx="0.25rem"
+                >
+                  {(index[line] || 1) + 1}
+                </Text>
+              )}
               <Img
                 src="/icons/chevron_right.svg"
                 width="1.5rem"
-                height="20px"
+                height="26px"
                 cursor="pointer"
                 onClick={() => nextPage(line)}
               />

@@ -109,6 +109,7 @@ const Footer = ({
           md: 'row',
         }}
         mt="1.25rem"
+        style={{ columnGap: '1rem' }}
       >
         {currentPage.number > 1 && (
           <Flex
@@ -154,48 +155,7 @@ const Footer = ({
             md: '0',
           }}
           mb="1.25rem"
-          cursor="pointer"
-          alignItems={{
-            xxsm: 'center',
-            xsm: 'center',
-            md: 'flex-start',
-          }}
-          mx="1rem"
-        >
-          {isDisabled ? (
-            ''
-          ) : (
-            <DefaultButton
-              type="button"
-              minWidth="10rem"
-              height="2.5rem"
-              bg="blue-positive"
-              borderRadius="2rem"
-              border="0px"
-              color="white"
-              fontSize={{
-                xsm: '0.75rem',
-                sm: '0.75rem',
-                md: '0.9rem',
-              }}
-              cursor="pointer"
-              letterSpacing="0.25rem"
-              padding="0.5rem"
-              fontWeight="100"
-              onClick={() => onSubmit(true)}
-            >
-              SALVAR
-            </DefaultButton>
-          )}
-        </Flex>
-
-        <Flex
-          mt={{
-            xxsm: '7px',
-            xsm: '0',
-            md: '0',
-          }}
-          mb="1.25rem"
+          mr={currentPage.number !== pages.at(-1)?.number ? 'auto' : 0}
           cursor="pointer"
           onClick={() => applyActions(PageActionEnum.NEXT_PAGE)}
           alignItems={{
@@ -259,6 +219,46 @@ const Footer = ({
               fontWeight="100"
             >
               CADASTRAR PROPRIEDADE
+            </DefaultButton>
+          )}
+        </Flex>
+        <Flex
+          mt={{
+            xxsm: '7px',
+            xsm: '0',
+            md: '0',
+          }}
+          mb="1.25rem"
+          cursor="pointer"
+          alignItems={{
+            xxsm: 'center',
+            xsm: 'center',
+            md: 'flex-start',
+          }}
+        >
+          {isDisabled ? (
+            ''
+          ) : (
+            <DefaultButton
+              type="button"
+              minWidth="10rem"
+              height="2.5rem"
+              bg="blue-positive"
+              borderRadius="2rem"
+              border="0px"
+              color="white"
+              fontSize={{
+                xsm: '0.75rem',
+                sm: '0.75rem',
+                md: '0.9rem',
+              }}
+              cursor="pointer"
+              letterSpacing="0.25rem"
+              padding="0.5rem"
+              fontWeight="100"
+              onClick={() => onSubmit(true)}
+            >
+              SALVAR
             </DefaultButton>
           )}
         </Flex>

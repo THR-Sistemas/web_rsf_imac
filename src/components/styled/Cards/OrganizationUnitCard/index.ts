@@ -7,7 +7,7 @@ flex-direction: column;
 align-items: center;
 justify-content: center;
 min-height: 5.5rem;
-height: 100%;;
+height: 100%;
 width: 11rem;
 padding: 0.5rem;
 background-color: #AFB7C2;
@@ -15,7 +15,7 @@ border-radius: 8px;
 color: white;
 font-size: 0.75rem;
 cursor: pointer;
-&:hover {background-color: #009E2C;};
+&:hover {background-color: #5FC89A;};
 `;
 
 export default OrganizationUnitCard;
