@@ -14,6 +14,8 @@ import { getAllRequirements } from 'services/http/requirement';
 import { IPaginate } from 'types/Pagination';
 import { IRequirement } from 'types/Requirement';
 import { LoadingModal } from 'components/LoadingModal';
+import { Title } from 'components/styled/Texts/Title';
+import { Header } from 'components/Header';
 
 const ListRequirements = () => {
   const navigate = useNavigate();
@@ -35,18 +37,9 @@ const ListRequirements = () => {
     <>
       {isLoading && <LoadingModal />}
       <Div minHeight="90vh" overflowY="hidden">
-        <Text
-          as="h1"
-          my="2rem"
-          mb="3rem"
-          textAlign="center"
-          fontSize="28px"
-          fontWeight="700"
-          lineHeight="34px"
-          color="green-primary-700"
-        >
-          Requerimentos
-        </Text>
+        <Header>
+          <Title>Requerimentos</Title>
+        </Header>
 
         <Flex as="main" flexDirection="column" alignItems="center" mb="2rem">
           <Div as="table" width="80%">
@@ -113,8 +106,9 @@ const ListRequirements = () => {
                     >
                       <Text
                         fontWeight="700"
-                        fontSize="1.2rem"
+                        fontSize="0.875rem"
                         textAlign="center"
+                        color="dark-primary-300"
                       >
                         {licenseType.name}
                       </Text>
@@ -129,6 +123,9 @@ const ListRequirements = () => {
                     ></Div>
                     <Div
                       as="td"
+                      display="flex"
+                      alignItems="center"
+                      justifyContent="center"
                       justifySelf={{
                         xxsm: 'center',
                         xsm: 'center',
@@ -138,7 +135,11 @@ const ListRequirements = () => {
                         navigate(`/requirements/document/${licenseType.id}`)
                       }
                     >
-                      <Img src="/icons/search_icon.svg" cursor="pointer" />
+                      <Img
+                        size="16px"
+                        src="/icons/search_icon.svg"
+                        cursor="pointer"
+                      />
                     </Div>
                   </Grid>
                 );
@@ -178,8 +179,9 @@ const ListRequirements = () => {
                     >
                       <Text
                         fontWeight="700"
-                        fontSize="1.2rem"
+                        fontSize="0.875rem"
                         textAlign="center"
+                        color="dark-primary-300"
                       >
                         {licenseType.name}
                       </Text>
@@ -194,6 +196,9 @@ const ListRequirements = () => {
                     ></Div>
                     <Div
                       as="td"
+                      display="flex"
+                      alignItems="center"
+                      justifyContent="center"
                       justifySelf={{
                         xxsm: 'center',
                         xsm: 'center',
@@ -203,7 +208,11 @@ const ListRequirements = () => {
                         navigate(`/requirements/document/${licenseType.id}`)
                       }
                     >
-                      <Img src="/icons/search_icon.svg" cursor="pointer" />
+                      <Img
+                        size="16px"
+                        src="/icons/search_icon.svg"
+                        cursor="pointer"
+                      />
                     </Div>
                   </Grid>
                 );
@@ -231,19 +240,6 @@ const ListRequirements = () => {
             </Flex>
           </Div>
         </Flex>
-
-        <Div
-          display={{
-            xxsm: 'none',
-            xsm: 'none',
-            md: 'block',
-          }}
-          position="absolute"
-          right="1.3rem"
-          bottom="1.3rem"
-        >
-          <Img src="/icons/brasil_icon.svg" />
-        </Div>
       </Div>
     </>
   );

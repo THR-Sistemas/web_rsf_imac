@@ -21,14 +21,13 @@ import { IPropertyLicenses } from 'types/Properties';
 import { ResponseErrors, parseErrors } from 'utils/parseErrors';
 import { LoadingModal } from 'components/LoadingModal';
 import { Title } from 'components/styled/Texts/Title';
-import { GoBackButton } from 'components/Buttons/GoBackButton';
 import { Header } from 'components/Header';
 import { useForm } from 'react-hook-form';
-import Button from 'components/Button';
 import FormInput from 'components/Inputs/FormInput';
 import { FormReactSelect } from 'components/Selects/FormReactSelect';
 import Label from 'components/styled/Containers/Labels';
 import { PropertiesOrderingOptions } from 'utils/selectOptions';
+import Button from 'components/Buttons/DefaultButton';
 
 interface PropertyLicenseDataTable {
   id: string;
@@ -186,22 +185,28 @@ const PropertyLicenses = () => {
   return (
     <>
       {(getPropertyLicensesLoading || isRefetching) && <LoadingModal />}
-      <Header showGoBackButton={true}>
-        <Flex
-          width="100%"
-          my="1rem"
-          justifyContent="center"
-          alignContent="center"
-          flexDirection={{
-            xxsm: 'column',
-            xsm: 'column',
-            md: 'row',
-          }}
-          alignItems="center"
-          style={{ rowGap: '1rem' }}
-        >
-          <Title>Minhas Licenças</Title>
+      <Flex
+        width="100%"
+        flexDirection="column"
+        alignItems="center"
+        justifyContent="center"
+      >
+        <Header showGoBackButton={true}>
           <Flex
+            width="100%"
+            my="1rem"
+            justifyContent="center"
+            alignContent="center"
+            flexDirection={{
+              xxsm: 'column',
+              xsm: 'column',
+              md: 'row',
+            }}
+            alignItems="center"
+            style={{ rowGap: '1rem' }}
+          >
+            <Title>Minhas Licenças</Title>
+            {/* <Flex
             ml="2rem"
             position="relative"
             alignItems="center"
@@ -413,73 +418,74 @@ const PropertyLicenses = () => {
                 </Flex>
               </form>
             ) : null}
+          </Flex> */}
           </Flex>
-        </Flex>
-      </Header>
-      <Div as="div"></Div>
-      <Div width="100%" px={`${showSearchBarInMobile ? '1.25rem' : '2rem'}`}>
-        <DataTable
-          tableHeader={tableHeader}
-          tableData={properties}
-          columns={[
-            'requestDate',
-            'licenseTypology',
-            'activity',
-            'dueDate',
-            'status',
-          ]}
-          hasPagination={true}
-          pagination={pages}
-          setPagination={setPages}
-        ></DataTable>
-      </Div>
-      <Flex
-        width="100%"
-        justifyContent="center"
-        mt="1.25rem"
-        mb={{
-          xxsm: '1rem',
-          xsm: '1rem',
-          md: '0rem',
-        }}
-      >
-        <Div></Div>
-        <DefaultButton
-          width={{
-            xxsm: '19rem',
-            xsm: '19rem',
-            sm: '21rem',
-            md: '25rem',
+        </Header>
+        <Div as="div"></Div>
+        <Div width="90%">
+          <DataTable
+            tableHeader={tableHeader}
+            tableData={properties}
+            columns={[
+              'requestDate',
+              'licenseTypology',
+              'activity',
+              'dueDate',
+              'status',
+            ]}
+            hasPagination={true}
+            pagination={pages}
+            setPagination={setPages}
+          ></DataTable>
+        </Div>
+        <Flex
+          width="100%"
+          justifyContent="center"
+          mt="1.25rem"
+          mb={{
+            xxsm: '1rem',
+            xsm: '1rem',
+            md: '0rem',
           }}
-          height="2.75rem"
-          bg="green-primary-700"
-          color="white"
-          border="0px"
-          borderRadius="2rem"
-          letterSpacing="0.25rem"
-          fontWeight="100"
-          fontSize={{
-            xxsm: '0.75rem',
-            xsm: '0.75rem',
-            sm: '0.75rem',
-            md: '0.9rem',
-          }}
-          cursor="pointer"
-          onClick={() => navigate(`/properties/${id}/licenses/register`)}
         >
-          SOLICITAR NOVA LICENÇA
-        </DefaultButton>
-        <Img
-          src="/icons/brasil_icon.svg"
-          position="absolute"
-          right="2rem"
-          bottom="1rem"
-          display={{
-            xxsm: 'none',
-            xsm: 'none',
-            md: 'inline',
-          }}
-        />
+          <Div></Div>
+          <DefaultButton
+            width={{
+              xxsm: '19rem',
+              xsm: '19rem',
+              sm: '21rem',
+              md: '25rem',
+            }}
+            height="2.75rem"
+            bg="green-primary-700"
+            color="white"
+            border="0px"
+            borderRadius="2rem"
+            letterSpacing="0.25rem"
+            fontWeight="100"
+            fontSize={{
+              xxsm: '0.75rem',
+              xsm: '0.75rem',
+              sm: '0.75rem',
+              md: '0.9rem',
+            }}
+            cursor="pointer"
+            onClick={() => navigate(`/properties/${id}/licenses/register`)}
+          >
+            SOLICITAR NOVA LICENÇA
+          </DefaultButton>
+          <Img
+            src="/icons/brasil_icon.svg"
+            position="absolute"
+            right="2rem"
+            bottom="1rem"
+            display={{
+              xxsm: 'none',
+              xsm: 'none',
+              md: 'inline',
+            }}
+          />
+        </Flex>
       </Flex>
     </>
   );

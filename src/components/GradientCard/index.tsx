@@ -81,6 +81,7 @@ const GradientCard = ({ title, bgColor, content }: Props) => {
                   lg: bgColor === 'green' ? '8%' : '5%',
                   xl: bgColor === 'green' ? '17%' : '5%',
                 }}
+                fontWeight="700"
               >
                 {line.endContent}
               </Text>
