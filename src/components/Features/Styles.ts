@@ -1,6 +1,15 @@
-import { Fill, Stroke, Style } from 'ol/style';
+import { Circle as CircleStyle, Fill, Stroke, Style } from 'ol/style';
 
 export const FeatureStyles = {
+  Point: new Style({
+    image: new CircleStyle({
+      radius: 10,
+      fill: undefined,
+      stroke: new Stroke({
+        color: 'magenta',
+      }),
+    }),
+  }),
   Polygon: new Style({
     stroke: new Stroke({
       color: 'blue',

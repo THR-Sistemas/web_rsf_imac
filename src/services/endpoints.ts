@@ -79,4 +79,7 @@ export const ENDPOINTS = {
   myNotification: 'notification/me/',
   notificationById: (id: string) => `notification/${id}/`,
   taskTemplateById: (id: string) => `task_center/task/${id}/templates/`,
+  geoArea: 'geo/area/',
+  geoAreaById: (id: string) => `geo/area/${id}/`,
+  geoUpload: 'geo/upload/',
 };
