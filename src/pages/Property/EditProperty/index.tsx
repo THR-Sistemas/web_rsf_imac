@@ -578,7 +578,7 @@ const EditPropertyForm = () => {
               document_number: legalRepresentative?.cpf?.replace(/\D/g, ''),
               ssp: 'string',
               representation_function:
-                legalRepresentative?.representation_function?.value,
+                legalRepresentative?.representation_function?.label,
               mobile_number: legalRepresentative?.mobile_number?.replace(
                 /\D/g,
                 '',
@@ -677,7 +677,7 @@ const EditPropertyForm = () => {
               document_number: legalRepresentative.cpf.replace(/\D/g, ''),
               ssp: 'string',
               representation_function:
-                legalRepresentative.representation_function.value,
+                legalRepresentative.representation_function.label,
               mobile_number: legalRepresentative.mobile_number.replace(
                 /\D/g,
                 '',
