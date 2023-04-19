@@ -19,11 +19,10 @@ const NotificationsProvider = ({ children }: { children: JSX.Element }) => {
       setIsConnected(true);
       const messageParsed = JSON.parse(event.data);
       if (isNaN(messageParsed.message)) return;
-
       if (+messageParsed.message === notificationsNumber) return;
-
+      if (+messageParsed.message > notificationsNumber)
+        toast.success('Você possuí notificações não lidas!');
       setNotificationsNumber(+messageParsed.message);
-      toast.success('Nova notificação!');
     };
 
     // Add the event listener when the component mounts.
@@ -32,7 +31,7 @@ const NotificationsProvider = ({ children }: { children: JSX.Element }) => {
     return () => {
       socket?.removeAllMessageListeners();
     };
-  }, [socket]);
+  }, [notificationsNumber, socket]);
 
   useEffect(() => {
     return () => {
