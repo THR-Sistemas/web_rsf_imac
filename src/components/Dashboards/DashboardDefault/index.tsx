@@ -119,7 +119,12 @@ const DashboardDefault = ({
             <GradientCard
               content={gradientGreenCardContent}
               bgColor="green"
-              title="Média de dias em análise de um processo por técnico"
+              title={
+                userOrganizationUnits?.[currentIndex]?.organization_unit
+                  .name === 'Presidência'
+                  ? 'Processos por departamento'
+                  : 'Média de dias em análise de um processo por técnico'
+              }
             ></GradientCard>
           </Div>
 
@@ -135,7 +140,12 @@ const DashboardDefault = ({
             <GradientCard
               content={gradientBlueCardContent}
               bgColor="blue"
-              title="Processos por Técnico"
+              title={
+                userOrganizationUnits?.[currentIndex]?.organization_unit
+                  .name === 'Presidência'
+                  ? 'Licenças emitidas nos últimos 5 anos'
+                  : 'Processos por Técnico'
+              }
             ></GradientCard>
           </Div>
         </Flex>

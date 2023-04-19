@@ -18,6 +18,9 @@ const Dashboard = () => {
   const [organizationId, setOrganizationId] = useState<string | undefined>(
     getUser()?.user_organization_units?.[0]?.organization_unit?.id,
   );
+  const [organizationName, setOrganizationName] = useState<string | undefined>(
+    getUser()?.user_organization_units?.[0]?.organization_unit?.name,
+  );
 
   const [tableBodyDaysAnalyzing, setTableBodyDaysAnalyzing] = useState<
     IGradientCardData[]
@@ -30,11 +33,17 @@ const Dashboard = () => {
     setOrganizationId(
       getUser()?.user_organization_units?.[index]?.organization_unit?.id,
     );
+    setOrganizationName(
+      getUser()?.user_organization_units?.[index]?.organization_unit?.name,
+    );
   };
 
   const onNextPage = (index: number) => {
     setOrganizationId(
       getUser()?.user_organization_units?.[index]?.organization_unit?.id,
+    );
+    setOrganizationName(
+      getUser()?.user_organization_units?.[index]?.organization_unit?.name,
     );
   };
 
@@ -47,36 +56,71 @@ const Dashboard = () => {
     () => getDashboardByOrganizationId(organizationId!),
     {
       onSuccess: (res) => {
-        if (!res.processos_divisao) return;
+        if (!res) return;
 
-        const tableDataDaysAnalyzing: IGradientCardData[] = [];
-        const tableDataProcessByTechnician: IGradientCardData[] = [];
+        if (organizationName !== 'Presidência') {
+          if (!res.processos_divisao || !res.processos_media) return;
 
-        const daysAnalyzing: IGradientCardData[] = res.processos_media.map(
-          (process) => {
-            const endContentFormatted =
-              process.qtda > 1 || process.qtda === 0 ? ' dias' : ' dia';
+          const tableDataDaysAnalyzing: IGradientCardData[] = [];
+          const tableDataProcessByTechnician: IGradientCardData[] = [];
 
-            return {
-              startContent: process.divisao,
-              endContent: process.qtda.toFixed(0) + endContentFormatted,
-            };
-          },
-        );
+          const daysAnalyzing: IGradientCardData[] = res.processos_media.map(
+            (process) => {
+              const endContentFormatted =
+                process.qtda > 1 || process.qtda === 0 ? ' dias' : ' dia';
 
-        const processByTechnician: IGradientCardData[] =
-          res.processos_divisao.map((process) => {
-            return {
-              startContent: process.divisao,
-              endContent: String(process.qtda),
-            };
-          });
+              return {
+                startContent: process.divisao,
+                endContent: process.qtda.toFixed(0) + endContentFormatted,
+              };
+            },
+          );
 
-        tableDataDaysAnalyzing.push(...daysAnalyzing);
-        tableDataProcessByTechnician.push(...processByTechnician);
+          const processByTechnician: IGradientCardData[] =
+            res.processos_divisao.map((process) => {
+              return {
+                startContent: process.divisao,
+                endContent: String(process.qtda),
+              };
+            });
 
-        setTableBodyDaysAnalyzing(tableDataDaysAnalyzing!);
-        setTableBodyProcessByTechnician(tableDataProcessByTechnician!);
+          tableDataDaysAnalyzing.push(...daysAnalyzing);
+          tableDataProcessByTechnician.push(...processByTechnician);
+
+          setTableBodyDaysAnalyzing(tableDataDaysAnalyzing!);
+          setTableBodyProcessByTechnician(tableDataProcessByTechnician!);
+        } else {
+          if (!res.processos_divisao_qtda || !res.processos_emitidos) return;
+
+          const tableDataProcessByDivision: IGradientCardData[] = [];
+          const tableDataIssuedProcess: IGradientCardData[] = [];
+
+          const processByDivision: IGradientCardData[] =
+            res.processos_divisao_qtda.map((process) => {
+              const endContentFormatted =
+                process.qtda > 1 || process.qtda === 0 ? ' dias' : ' dia';
+
+              return {
+                startContent: process.divisao,
+                endContent: process.qtda.toFixed(0) + endContentFormatted,
+              };
+            });
+
+          const issuedProcess: IGradientCardData[] = res.processos_emitidos.map(
+            (process) => {
+              return {
+                startContent: process.divisao,
+                endContent: String(process.qtda),
+              };
+            },
+          );
+
+          tableDataProcessByDivision.push(...processByDivision);
+          tableDataIssuedProcess.push(...issuedProcess);
+
+          setTableBodyDaysAnalyzing(tableDataProcessByDivision!);
+          setTableBodyProcessByTechnician(tableDataIssuedProcess!);
+        }
       },
       onError: (error) => parseErrors(error),
       refetchOnMount: 'always',

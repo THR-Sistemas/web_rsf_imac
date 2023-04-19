@@ -48,6 +48,8 @@ export interface IDashboard {
   processos_abertos: number;
   processos_andamento: number;
   processos_divisao: IDivisionProcesses[];
+  processos_divisao_qtda: IDivisionProcesses[];
+  processos_emitidos: IDivisionProcesses[];
   processos_media: IDivisionProcesses[];
 }
 
