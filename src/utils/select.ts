@@ -23,6 +23,12 @@ export const findValueInSelectOption = (
         optionRes = option;
         return optionRes;
       }
+
+    if ('label' in option)
+      if (option?.label === value) {
+        optionRes = option;
+        return optionRes;
+      }
   });
 
   return optionRes;

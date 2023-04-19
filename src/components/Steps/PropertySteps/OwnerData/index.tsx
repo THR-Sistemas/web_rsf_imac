@@ -915,7 +915,6 @@ const OwnerData = ({ methods, isDisabled }: Props) => {
                           ml="1rem"
                           cursor="pointer"
                           onClick={async () => {
-                            console.log('entrou no click', file);
                             window.open(
                               URL.createObjectURL(file.file!),
                               '_blank',

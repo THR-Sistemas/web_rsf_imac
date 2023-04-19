@@ -22,7 +22,6 @@ import { IDocument } from 'services/http/document';
 import { dataUrlToFile } from 'utils/file';
 import { ILegalRepresentative } from 'types/LegalRepresentative';
 import {
-  getLegalRepresentativeById,
   getLegalRepresentativeDocumentById,
   ILegalRepresentativeDocumentRes,
 } from 'services/http/legalRepresentative';
@@ -160,19 +159,6 @@ const ViewPropertyForm = () => {
     setIsFunctionaLoading(false);
   };
 
-  const {
-    mutateAsync: getLegalRepresentativeByIdMutation,
-    isLoading: isGetLegalRepresentativeLoading,
-  } = useMutation<ILegalRepresentative, AxiosError<ResponseErrors>, string>(
-    (legalRepresentativeId) =>
-      getLegalRepresentativeById(legalRepresentativeId),
-    {
-      onError: (error) => {
-        parseErrors(error);
-      },
-    },
-  );
-
   const { isLoading: isGeoAreaLoading } = useQuery<
     IPaginate<IGeoArea>,
     AxiosError<ResponseErrors>,
@@ -202,15 +188,9 @@ const ViewPropertyForm = () => {
       if (res.holder) {
         setOwnerData(res.holder, 'holderData');
       }
+
       if (res.local_representatives.length > 0) {
-        await getLegalRepresentativeByIdMutation(
-          res.local_representatives[0].id!,
-          {
-            onSuccess: (legalRepresentativeRes) => {
-              setLegalRepresentativeData(legalRepresentativeRes);
-            },
-          },
-        );
+        setLegalRepresentativeData(res.local_representatives[0]);
       }
     },
     onError: (error) => parseErrors(error),
@@ -230,7 +210,6 @@ const ViewPropertyForm = () => {
     <>
       {(isLoading ||
         isGetDocumentLoading ||
-        isGetLegalRepresentativeLoading ||
         isGetLegalRepresentativeDocumentLoading ||
         isFunctionaLoading ||
         isGeoAreaLoading) && <LoadingModal />}
@@ -312,7 +291,6 @@ const ViewPropertyForm = () => {
             <Flex width="100%" maxHeight="3000px" justifyContent="center" p="2">
               {!isLoading &&
                 !isGetDocumentLoading &&
-                !isGetLegalRepresentativeLoading &&
                 !isGetLegalRepresentativeDocumentLoading &&
                 !isFunctionaLoading &&
                 !isGeoAreaLoading && (

@@ -37,7 +37,6 @@ import {
   ILegalRepresentativeDocument,
 } from 'types/LegalRepresentative';
 import {
-  getLegalRepresentativeById,
   getLegalRepresentativeDocumentById,
   ILegalRepresentativeDocumentRes,
   postLegalRepresentative,
@@ -190,19 +189,6 @@ const EditPropertyForm = () => {
     methods.setValue('legalRepresentative', tempLegalRepresentative);
   };
 
-  const {
-    mutateAsync: getLegalRepresentativeByIdMutation,
-    isLoading: isGetLegalRepresentativeLoading,
-  } = useMutation<ILegalRepresentative, AxiosError<ResponseErrors>, string>(
-    (legalRepresentativeId) =>
-      getLegalRepresentativeById(legalRepresentativeId),
-    {
-      onError: (error) => {
-        parseErrors(error);
-      },
-    },
-  );
-
   const { isLoading: isGeoAreaLoading } = useQuery<
     IPaginate<IGeoArea>,
     AxiosError<ResponseErrors>,
@@ -227,21 +213,14 @@ const EditPropertyForm = () => {
     onSuccess: async (res) => {
       for (const owner of res.owners) {
         setOwnerData(owner, 'ownerData');
-        return;
       }
 
       if (res.holder) {
         setOwnerData(res.holder, 'holderData');
       }
+
       if (res.local_representatives.length > 0) {
-        await getLegalRepresentativeByIdMutation(
-          res.local_representatives[0].id!,
-          {
-            onSuccess: (legalRepresentativeRes) => {
-              setLegalRepresentativeData(legalRepresentativeRes);
-            },
-          },
-        );
+        setLegalRepresentativeData(res.local_representatives[0]);
       }
     },
     onError: (error) => parseErrors(error),
@@ -709,7 +688,6 @@ const EditPropertyForm = () => {
     <>
       {(isLoading ||
         isGetDocumentLoading ||
-        isGetLegalRepresentativeLoading ||
         isGetLegalRepresentativeDocumentLoading ||
         putPropertyLoading ||
         patchPropertyLoading ||
@@ -800,7 +778,6 @@ const EditPropertyForm = () => {
             <Flex width="100%" maxHeight="3000px" justifyContent="center" p="2">
               {!isLoading &&
                 !isGetDocumentLoading &&
-                !isGetLegalRepresentativeLoading &&
                 !isGetLegalRepresentativeDocumentLoading && (
                   <currentPage.Component
                     methods={methods}
