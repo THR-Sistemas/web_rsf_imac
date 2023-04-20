@@ -33,48 +33,48 @@ const DocumentTypes = () => {
   // ]);
 
   const documentTypes = [
-    {
-      id: SupportTableEnum.Processo,
-      type: SupportTableEnum.Processo,
-      name: 'Processo',
-      active: true,
-    },
+    // {
+    //   id: SupportTableEnum.Processo,
+    //   type: SupportTableEnum.Processo,
+    //   name: 'Processo',
+    //   active: true,
+    // },
     {
       id: SupportTableEnum.Proprietario,
       type: SupportTableEnum.Proprietario,
       name: 'Proprietário',
       active: true,
     },
-    {
-      id: SupportTableEnum.CAE,
-      type: SupportTableEnum.CAE,
-      name: 'CAE',
-      active: true,
-    },
-    {
-      id: SupportTableEnum.CAPR,
-      type: SupportTableEnum.CAPR,
-      name: 'CAPR',
-      active: true,
-    },
-    {
-      id: SupportTableEnum.Oficio,
-      type: SupportTableEnum.Oficio,
-      name: 'Oficio',
-      active: true,
-    },
-    {
-      id: SupportTableEnum.ParecerTecnico,
-      type: SupportTableEnum.ParecerTecnico,
-      name: 'Parecer Técnico',
-      active: true,
-    },
-    {
-      id: SupportTableEnum.Posse,
-      type: SupportTableEnum.Posse,
-      name: 'Posse',
-      active: true,
-    },
+    // {
+    //   id: SupportTableEnum.CAE,
+    //   type: SupportTableEnum.CAE,
+    //   name: 'CAE',
+    //   active: true,
+    // },
+    // {
+    //   id: SupportTableEnum.CAPR,
+    //   type: SupportTableEnum.CAPR,
+    //   name: 'CAPR',
+    //   active: true,
+    // },
+    // {
+    //   id: SupportTableEnum.Oficio,
+    //   type: SupportTableEnum.Oficio,
+    //   name: 'Oficio',
+    //   active: true,
+    // },
+    // {
+    //   id: SupportTableEnum.ParecerTecnico,
+    //   type: SupportTableEnum.ParecerTecnico,
+    //   name: 'Parecer Técnico',
+    //   active: true,
+    // },
+    // {
+    //   id: SupportTableEnum.Posse,
+    //   type: SupportTableEnum.Posse,
+    //   name: 'Posse',
+    //   active: true,
+    // },
   ];
 
   const navigate = useNavigate();
