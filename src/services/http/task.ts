@@ -70,12 +70,27 @@ export const getAllTasks = async (query: IGetAllTasks) => {
   return response.data;
 };
 
+// get my tasks by organization unit
 export const getMyTasks = async (query: IGetAllTasks) => {
   const taskApi = getAxios();
 
   const response = await taskApi.get<IPaginate<ITask>>(ENDPOINTS.myTasks, {
     params: { ...query },
   });
+
+  return response.data;
+};
+
+// get my tasks by user properties
+export const getMyTasksByUser = async (query: IGetAllTasks) => {
+  const taskApi = getAxios();
+
+  const response = await taskApi.get<IPaginate<ITask>>(
+    ENDPOINTS.myTasksByUser,
+    {
+      params: { ...query },
+    },
+  );
 
   return response.data;
 };

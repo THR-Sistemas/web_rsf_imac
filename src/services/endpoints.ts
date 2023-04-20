@@ -54,6 +54,7 @@ export const ENDPOINTS = {
   template: 'support/template/',
   templateById: (id: string) => `support/template/${id}/`,
   task: 'task_center/task/',
+  myTasksByUser: 'task_center/task/me/',
   myTasks: 'task_center/my_tasks/',
   taskById: (id: string) => `task_center/task/${id}/`,
   taskByQRCodeId: (id: string) => `task_center/task_qrcode/${id}/`,

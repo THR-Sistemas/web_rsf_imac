@@ -34,7 +34,7 @@ import {
 import { setColorAcordingToProcessStatus } from 'utils/statusColor';
 import {
   getLicensePdfById,
-  getMyTasks,
+  getMyTasksByUser,
   getTaskById,
   IGetAllTasks,
   ILicensePdf,
@@ -253,9 +253,9 @@ const Requests = () => {
     AxiosError<ResponseErrors>,
     IPaginate<ITask>
   >(
-    ['getMyTasks', pages, query],
+    ['getMyTasksByUser', pages, query],
     () =>
-      getMyTasks({
+      getMyTasksByUser({
         limit: maxRowNumber,
         offset: (pages.currentPage - 1) * maxRowNumber,
         ...query,
