@@ -70,7 +70,7 @@ const Inspection = ({ task }: Props) => {
         }),
       {
         onSuccess: async (res) => {
-          if (res.results) {
+          if (res.results.length >= 0) {
             let tempFiles;
 
             tempFiles = await Promise.all(
@@ -92,21 +92,21 @@ const Inspection = ({ task }: Props) => {
             );
 
             setFiles(tempFiles);
+          } else {
+            let tempFiles;
+
+            tempFiles = await Promise.all(
+              files!.map(async () => {
+                return {
+                  name: '',
+                  file: null,
+                  wasUploaded: false,
+                };
+              }),
+            );
+
+            return setFiles(tempFiles);
           }
-
-          let tempFiles;
-
-          tempFiles = await Promise.all(
-            files!.map(async () => {
-              return {
-                name: '',
-                file: null,
-                wasUploaded: false,
-              };
-            }),
-          );
-
-          return setFiles(tempFiles);
         },
         onError: (error) => toast.error(error.message),
       },

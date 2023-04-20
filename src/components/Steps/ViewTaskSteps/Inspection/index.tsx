@@ -61,29 +61,43 @@ const Inspection = ({ task, isDisabled }: Props) => {
         }),
       {
         onSuccess: async (res) => {
-          if (!res.results) return;
+          if (res.results.length >= 0) {
+            let tempFiles;
 
-          let tempFiles;
+            tempFiles = await Promise.all(
+              res!.results!.map(async (document) => {
+                const fileFromApi = document;
 
-          tempFiles = await Promise.all(
-            res!.results!.map(async (document) => {
-              const fileFromApi = document;
+                const fileConvertedBack = await dataUrlToFile(
+                  fileFromApi.file!,
+                  fileFromApi.name!,
+                  fileFromApi.application_type!,
+                );
 
-              const fileConvertedBack = await dataUrlToFile(
-                fileFromApi.file!,
-                fileFromApi.name!,
-                fileFromApi.application_type!,
-              );
+                return {
+                  name: fileConvertedBack.name,
+                  file: fileConvertedBack,
+                  wasUploaded: true,
+                };
+              }),
+            );
 
-              return {
-                name: fileConvertedBack.name,
-                file: fileConvertedBack,
-                wasUploaded: true,
-              };
-            }),
-          );
+            setFiles(tempFiles);
+          } else {
+            let tempFiles;
 
-          setFiles(tempFiles);
+            tempFiles = await Promise.all(
+              files!.map(async () => {
+                return {
+                  name: '',
+                  file: null,
+                  wasUploaded: false,
+                };
+              }),
+            );
+
+            return setFiles(tempFiles);
+          }
         },
         onError: (error) => toast.error(error.message),
       },
